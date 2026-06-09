@@ -39,8 +39,8 @@ const overlayVariants = {
 
 const drawerVariants = {
   hidden: { x: "100%" },
-  show: { x: 0, transition: { type: "spring", stiffness: 300, damping: 30 } },
-  exit: { x: "100%", transition: { type: "spring", stiffness: 300, damping: 30 } },
+  show: { x: 0, transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
+  exit: { x: "100%", transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
 }
 
 const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
