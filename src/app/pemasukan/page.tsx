@@ -1,15 +1,18 @@
 "use client"
 
-import { useMemo } from "react"
-import { motion } from "framer-motion"
-import { transactions } from "@/data/transactions"
-import { formatCurrency, formatDate } from "@/lib/formatter"
+import { useState, useMemo } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { useApp } from "@/context/AppContext"
+import { formatCurrency } from "@/lib/formatter"
 import {
   TrendingUp,
   Calendar,
   BarChart3,
   Receipt,
   Wallet,
+  Plus,
+  X,
+  ArrowUpCircle,
 } from "lucide-react"
 
 const containerVariants = {
@@ -25,13 +28,47 @@ const itemVariants = {
   show: { y: 0, opacity: 1, transition: { type: "spring" as const, stiffness: 100 } },
 }
 
+const overlayVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1 },
+}
+
+const drawerVariants = {
+  hidden: { x: "100%" },
+  show: { x: 0, transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
+  exit: { x: "100%", transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
+}
+
+const INCOME_CATEGORIES = ["Gaji", "Freelance", "Bonus", "THR", "Hadiah", "Penjualan", "Dividen", "Lainnya"]
+
+interface FormState {
+  title: string
+  amount: string
+  category: string
+  date: string
+  accountId: string
+}
+
+const initialForm: FormState = {
+  title: "",
+  amount: "",
+  category: "Gaji",
+  date: new Date().toISOString().slice(0, 10),
+  accountId: "",
+}
+
 const PemasukanPage = () => {
+  const { accounts, transactions, addTransaction, updateAccountBalance } = useApp()
+  const [modalOpen, setModalOpen] = useState(false)
+  const [form, setForm] = useState<FormState>(initialForm)
+  const [saving, setSaving] = useState(false)
+
   const currentYear = 2026
   const currentMonth = 6
 
   const incomeTransactions = useMemo(
     () => transactions.filter((t) => t.type === "INCOME"),
-    []
+    [transactions]
   )
 
   const totalYear = useMemo(
@@ -69,6 +106,55 @@ const PemasukanPage = () => {
     [incomeTransactions]
   )
 
+  const targetAccounts = useMemo(
+    () => accounts.filter((a) =>
+      ["PHYSICAL_CASH", "DIGITAL_BALANCE", "DIGITAL_SAVINGS"].includes(a.type)
+    ),
+    [accounts]
+  )
+
+  const handleChange = (field: keyof FormState, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const handleSubmit = async () => {
+    if (!form.title || !form.amount || !form.accountId) return
+
+    setSaving(true)
+
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+    const amount = Number(form.amount)
+
+    const newTransaction = {
+      id,
+      accountId: form.accountId,
+      category: form.category,
+      title: form.title,
+      amount,
+      type: "INCOME" as const,
+      date: form.date,
+    }
+
+    const targetAccount = accounts.find((a) => a.id === form.accountId)
+    if (targetAccount) {
+      updateAccountBalance(form.accountId, targetAccount.balance + amount)
+    }
+
+    addTransaction(newTransaction)
+    setForm(initialForm)
+    setModalOpen(false)
+    setSaving(false)
+  }
+
+  const openModal = () => {
+    setForm({
+      ...initialForm,
+      date: new Date().toISOString().slice(0, 10),
+      accountId: targetAccounts[0]?.id || "",
+    })
+    setModalOpen(true)
+  }
+
   return (
     <motion.div
       variants={containerVariants}
@@ -86,9 +172,18 @@ const PemasukanPage = () => {
             Lacak seluruh pemasukan dan pendapatanmu
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-bold text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200/50 dark:border-zinc-800/80 w-fit">
-          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Live Update</span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200/50 dark:border-zinc-800/80 w-fit">
+            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Live Update</span>
+          </div>
+          <button
+            onClick={openModal}
+            className="flex items-center gap-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-xl transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah Pemasukan</span>
+          </button>
         </div>
       </motion.div>
 
@@ -193,7 +288,7 @@ const PemasukanPage = () => {
                 >
                   <td className="py-3 pr-4">
                     <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                      {formatDate(t.date)}
+                      {t.date}
                     </span>
                   </td>
                   <td className="py-3 pr-4">
@@ -217,6 +312,147 @@ const PemasukanPage = () => {
           </table>
         </div>
       </motion.div>
+
+      {/* MODAL OVERLAY */}
+      <AnimatePresence>
+        {modalOpen && (
+          <motion.div
+            variants={overlayVariants}
+            initial="hidden"
+            animate="show"
+            exit="hidden"
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-end"
+          >
+            <motion.div
+              variants={drawerVariants}
+              initial="hidden"
+              animate="show"
+              exit="exit"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg h-full bg-white dark:bg-zinc-900 shadow-2xl border-l border-zinc-200/50 dark:border-zinc-800/80 overflow-y-auto"
+            >
+              <div className="p-6">
+                {/* Modal Header */}
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                      <ArrowUpCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
+                        Tambah Pemasukan
+                      </h3>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                        Catat pendapatan baru
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setModalOpen(false)}
+                    className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 flex items-center justify-center transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Form */}
+                <div className="space-y-5">
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-400 mb-1.5 uppercase tracking-wider">
+                      Judul
+                    </label>
+                    <input
+                      type="text"
+                      value={form.title}
+                      onChange={(e) => handleChange("title", e.target.value)}
+                      placeholder="Contoh: Gaji Bulanan"
+                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-400 mb-1.5 uppercase tracking-wider">
+                      Nominal
+                    </label>
+                    <input
+                      type="number"
+                      value={form.amount}
+                      onChange={(e) => handleChange("amount", e.target.value)}
+                      placeholder="0"
+                      min="0"
+                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-400 mb-1.5 uppercase tracking-wider">
+                      Kategori
+                    </label>
+                    <select
+                      value={form.category}
+                      onChange={(e) => handleChange("category", e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-colors"
+                    >
+                      {INCOME_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-400 mb-1.5 uppercase tracking-wider">
+                      Tanggal
+                    </label>
+                    <input
+                      type="date"
+                      value={form.date}
+                      onChange={(e) => handleChange("date", e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-400 mb-1.5 uppercase tracking-wider">
+                      Akun Tujuan
+                    </label>
+                    <select
+                      value={form.accountId}
+                      onChange={(e) => handleChange("accountId", e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-colors"
+                    >
+                      <option value="" disabled>
+                        Pilih akun tujuan
+                      </option>
+                      {targetAccounts.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name} — {formatCurrency(a.balance)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    onClick={handleSubmit}
+                    disabled={saving || !form.title || !form.amount || !form.accountId}
+                    className="w-full py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                  >
+                    {saving ? (
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4" />
+                        <span>Simpan Pemasukan</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }

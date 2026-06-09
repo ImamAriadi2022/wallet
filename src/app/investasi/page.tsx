@@ -1,16 +1,25 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { getTotalInvestmentValue, getTotalInvestmentPL, getCryptoTotalValue, getStockTotalValue } from "@/data/investments"
+import { useApp } from "@/context/AppContext"
 import { formatCurrency } from "@/lib/formatter"
 import { BarChart3, Bitcoin, TrendingUp, ArrowUpRight, ArrowDownRight, ArrowRight } from "lucide-react"
 import Link from "next/link"
 
 const InvestasiPage = () => {
-  const totalValue = getTotalInvestmentValue()
-  const totalPL = getTotalInvestmentPL()
-  const cryptoValue = getCryptoTotalValue()
-  const stockValue = getStockTotalValue()
+  const { holdings } = useApp()
+
+  const cryptoTotal = holdings
+    .filter(h => h.assetType === "CRYPTO")
+    .reduce((sum, h) => sum + h.quantity * h.currentPrice, 0)
+
+  const stockTotal = holdings
+    .filter(h => h.assetType === "US_STOCK")
+    .reduce((sum, h) => sum + h.quantity * h.currentPrice, 0)
+
+  const totalValue = cryptoTotal + stockTotal
+  const totalCost = holdings.reduce((sum, h) => sum + h.quantity * h.averageBuyPrice, 0)
+  const totalPL = totalValue - totalCost
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -92,7 +101,7 @@ const InvestasiPage = () => {
                 Total Nilai
               </span>
               <span className="text-sm font-extrabold text-zinc-900 dark:text-white">
-                {formatCurrency(cryptoValue)}
+                {formatCurrency(cryptoTotal)}
               </span>
             </div>
           </div>
@@ -117,7 +126,7 @@ const InvestasiPage = () => {
                 Total Nilai
               </span>
               <span className="text-sm font-extrabold text-zinc-900 dark:text-white">
-                {formatCurrency(stockValue)}
+                {formatCurrency(stockTotal)}
               </span>
             </div>
           </div>
@@ -137,9 +146,9 @@ const InvestasiPage = () => {
             </div>
             <div className="flex items-center gap-3">
               <span className="text-xs text-zinc-400">
-                {totalValue > 0 ? ((cryptoValue / totalValue) * 100).toFixed(1) : 0}%
+                {totalValue > 0 ? ((cryptoTotal / totalValue) * 100).toFixed(1) : 0}%
               </span>
-              <span className="text-xs font-bold text-zinc-900 dark:text-white">{formatCurrency(cryptoValue)}</span>
+              <span className="text-xs font-bold text-zinc-900 dark:text-white">{formatCurrency(cryptoTotal)}</span>
             </div>
           </div>
           <div className="flex items-center justify-between">
@@ -149,9 +158,9 @@ const InvestasiPage = () => {
             </div>
             <div className="flex items-center gap-3">
               <span className="text-xs text-zinc-400">
-                {totalValue > 0 ? ((stockValue / totalValue) * 100).toFixed(1) : 0}%
+                {totalValue > 0 ? ((stockTotal / totalValue) * 100).toFixed(1) : 0}%
               </span>
-              <span className="text-xs font-bold text-zinc-900 dark:text-white">{formatCurrency(stockValue)}</span>
+              <span className="text-xs font-bold text-zinc-900 dark:text-white">{formatCurrency(stockTotal)}</span>
             </div>
           </div>
           <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden flex">
@@ -159,13 +168,13 @@ const InvestasiPage = () => {
               <>
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: `${(cryptoValue / totalValue) * 100}%` }}
+                  animate={{ width: `${(cryptoTotal / totalValue) * 100}%` }}
                   transition={{ duration: 1, ease: "easeOut" }}
                   className="h-full bg-orange-500 rounded-l-full"
                 />
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: `${(stockValue / totalValue) * 100}%` }}
+                  animate={{ width: `${(stockTotal / totalValue) * 100}%` }}
                   transition={{ duration: 1, ease: "easeOut" }}
                   className="h-full bg-blue-500 rounded-r-full"
                 />

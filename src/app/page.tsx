@@ -1,11 +1,8 @@
-"use client";
+'use client'
 
-import { motion } from "framer-motion";
-import { accounts, getAccountsByType, getNetWorth } from "@/data/accounts";
-import { getMonthlyIncome, getMonthlyExpense } from "@/data/transactions";
-import { goals } from "@/data/goals";
-import { getTotalInvestmentValue, getTotalInvestmentPL } from "@/data/investments";
-import { formatCurrency } from "@/lib/formatter";
+import { motion } from 'framer-motion'
+import { useApp } from '@/context/AppContext'
+import { formatCurrency } from '@/lib/formatter'
 import {
   Wallet,
   TrendingUp,
@@ -19,39 +16,89 @@ import {
   Bitcoin,
   Receipt,
   ChevronRight,
-} from "lucide-react";
-import Link from "next/link";
+  PiggyBank,
+} from 'lucide-react'
+import Link from 'next/link'
 
 export default function Dashboard() {
-  const currentYear = 2026;
-  const currentMonth = 6;
+  const { accounts, transactions, goals, holdings } = useApp()
+  const currentYear = 2026
+  const currentMonth = 6
 
-  const netWorth = getNetWorth();
-  const cashFisik = getAccountsByType("PHYSICAL_CASH").reduce((s, a) => s + a.balance, 0);
-  const saldoDigital = getAccountsByType("DIGITAL_BALANCE").reduce((s, a) => s + a.balance, 0);
-  const tabungan = getAccountsByType("DIGITAL_SAVINGS").reduce((s, a) => s + a.balance, 0);
-  const investasi = getAccountsByType("CRYPTO").reduce((s, a) => s + a.balance, 0) +
-    getAccountsByType("US_STOCK").reduce((s, a) => s + a.balance, 0);
+  const netWorth = accounts.reduce((s, a) => s + a.balance, 0)
+  const cashFisik = accounts
+    .filter((a) => a.type === 'PHYSICAL_CASH')
+    .reduce((s, a) => s + a.balance, 0)
+  const saldoDigital = accounts
+    .filter((a) => a.type === 'DIGITAL_BALANCE')
+    .reduce((s, a) => s + a.balance, 0)
+  const tabungan = accounts
+    .filter((a) => a.type === 'DIGITAL_SAVINGS')
+    .reduce((s, a) => s + a.balance, 0)
+  const investasi = accounts
+    .filter((a) => a.type === 'CRYPTO' || a.type === 'US_STOCK')
+    .reduce((s, a) => s + a.balance, 0)
 
-  const monthlyIncome = getMonthlyIncome(currentYear, currentMonth);
-  const monthlyExpense = getMonthlyExpense(currentYear, currentMonth);
+  const isCurrentMonth = (date: string) => {
+    const [y, m] = date.split('-')
+    return Number(y) === currentYear && Number(m) === currentMonth
+  }
 
-  const monthlyIncomePrev = getMonthlyIncome(currentYear, currentMonth - 1);
-  const monthlyExpensePrev = getMonthlyExpense(currentYear, currentMonth - 1);
+  const isPrevMonth = (date: string) => {
+    const [y, m] = date.split('-')
+    if (currentMonth === 1) return Number(y) === currentYear - 1 && Number(m) === 12
+    return Number(y) === currentYear && Number(m) === currentMonth - 1
+  }
 
-  const incomeChange = monthlyIncomePrev > 0
-    ? ((monthlyIncome - monthlyIncomePrev) / monthlyIncomePrev) * 100 : 0;
-  const expenseChange = monthlyExpensePrev > 0
-    ? ((monthlyExpense - monthlyExpensePrev) / monthlyExpensePrev) * 100 : 0;
+  const monthlyIncome = transactions
+    .filter((t) => t.type === 'INCOME' && isCurrentMonth(t.date))
+    .reduce((s, t) => s + t.amount, 0)
 
-  const topGoals = goals.slice(0, 3);
-  const recentTransactions = [
-    { id: "r1", title: "Gaji Bulanan", amount: 8500000, type: "INCOME", account: "DANA" },
-    { id: "r2", title: "Makan Siang", amount: 35000, type: "EXPENSE", account: "Cash Dompet" },
-    { id: "r3", title: "Kopi Kenangan", amount: 25000, type: "EXPENSE", account: "GoPay" },
-    { id: "r4", title: "Gojek ke Kantor", amount: 15000, type: "EXPENSE", account: "DANA" },
-    { id: "r5", title: "Project Website", amount: 2500000, type: "INCOME", account: "DANA" },
-  ];
+  const monthlyExpense = transactions
+    .filter((t) => t.type === 'EXPENSE' && isCurrentMonth(t.date))
+    .reduce((s, t) => s + t.amount, 0)
+
+  const monthlyIncomePrev = transactions
+    .filter((t) => t.type === 'INCOME' && isPrevMonth(t.date))
+    .reduce((s, t) => s + t.amount, 0)
+
+  const monthlyExpensePrev = transactions
+    .filter((t) => t.type === 'EXPENSE' && isPrevMonth(t.date))
+    .reduce((s, t) => s + t.amount, 0)
+
+  const incomeChange =
+    monthlyIncomePrev > 0
+      ? ((monthlyIncome - monthlyIncomePrev) / monthlyIncomePrev) * 100
+      : 0
+
+  const expenseChange =
+    monthlyExpensePrev > 0
+      ? ((monthlyExpense - monthlyExpensePrev) / monthlyExpensePrev) * 100
+      : 0
+
+  const sortedGoals = [...goals]
+    .map((g) => ({
+      ...g,
+      progress: g.targetAmount > 0 ? (g.currentAmount / g.targetAmount) * 100 : 0,
+    }))
+    .sort((a, b) => b.progress - a.progress)
+    .slice(0, 3)
+
+  const recentTransactions = [...transactions]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5)
+
+  const accountMap = new Map(accounts.map((a) => [a.id, a]))
+
+  const totalInvestmentValue = holdings.reduce(
+    (s, h) => s + h.quantity * h.currentPrice,
+    0
+  )
+
+  const totalInvestmentPL = holdings.reduce(
+    (s, h) => s + (h.currentPrice - h.averageBuyPrice) * h.quantity,
+    0
+  )
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -59,18 +106,18 @@ export default function Dashboard() {
       opacity: 1,
       transition: { staggerChildren: 0.06 },
     },
-  };
+  }
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
-    show: { y: 0, opacity: 1, transition: { type: "spring" as const, stiffness: 100 } },
-  };
+    show: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 100 } },
+  }
 
   const formatCompactCurrency = (value: number) => {
-    if (value >= 1000000) return `Rp${(value / 1000000).toFixed(1)}jt`;
-    if (value >= 1000) return `Rp${(value / 1000).toFixed(0)}rb`;
-    return formatCurrency(value);
-  };
+    if (value >= 1000000) return `Rp${(value / 1000000).toFixed(1)}jt`
+    if (value >= 1000) return `Rp${(value / 1000).toFixed(0)}rb`
+    return formatCurrency(value)
+  }
 
   return (
     <motion.div
@@ -80,7 +127,10 @@ export default function Dashboard() {
       className="space-y-8"
     >
       {/* HEADER */}
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <motion.div
+        variants={itemVariants}
+        className="flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
         <div>
           <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
             Dashboard
@@ -116,7 +166,10 @@ export default function Dashboard() {
       </motion.div>
 
       {/* FINANCIAL OVERVIEW CARDS */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <motion.div
+        variants={itemVariants}
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
@@ -176,7 +229,7 @@ export default function Dashboard() {
 
       {/* MONTHLY INCOME & EXPENSE + GOALS + RECENT */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* INCOME & EXPENSE */}
+        {/* LEFT: INCOME & EXPENSE */}
         <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
@@ -195,8 +248,13 @@ export default function Dashboard() {
                 ) : (
                   <ArrowDownRight className="w-3 h-3 text-red-500" />
                 )}
-                <span className={`text-[10px] font-bold ${incomeChange >= 0 ? "text-emerald-500" : "text-red-500"}`}>
-                  {incomeChange >= 0 ? "+" : ""}{incomeChange.toFixed(1)}%
+                <span
+                  className={`text-[10px] font-bold ${
+                    incomeChange >= 0 ? 'text-emerald-500' : 'text-red-500'
+                  }`}
+                >
+                  {incomeChange >= 0 ? '+' : ''}
+                  {incomeChange.toFixed(1)}%
                 </span>
                 <span className="text-[10px] text-zinc-400">dari bulan lalu</span>
               </div>
@@ -218,8 +276,13 @@ export default function Dashboard() {
                 ) : (
                   <ArrowUpRight className="w-3 h-3 text-red-500" />
                 )}
-                <span className={`text-[10px] font-bold ${expenseChange <= 0 ? "text-emerald-500" : "text-red-500"}`}>
-                  {expenseChange >= 0 ? "+" : ""}{expenseChange.toFixed(1)}%
+                <span
+                  className={`text-[10px] font-bold ${
+                    expenseChange <= 0 ? 'text-emerald-500' : 'text-red-500'
+                  }`}
+                >
+                  {expenseChange >= 0 ? '+' : ''}
+                  {expenseChange.toFixed(1)}%
                 </span>
                 <span className="text-[10px] text-zinc-400">dari bulan lalu</span>
               </div>
@@ -227,26 +290,35 @@ export default function Dashboard() {
           </div>
 
           {/* PORTFOLIO SUMMARY */}
-          <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
-            <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4 flex items-center gap-2">
-              <Bitcoin className="w-4 h-4 text-amber-500" />
-              Ringkasan Portfolio Investasi
-            </h3>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-zinc-500">Total Nilai Investasi</span>
-                <span className="text-sm font-bold text-zinc-900 dark:text-white">
-                  {formatCurrency(getTotalInvestmentValue())}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-zinc-500">Total Profit/Loss</span>
-                <span className={`text-sm font-bold ${getTotalInvestmentPL() >= 0 ? "text-emerald-500" : "text-red-500"}`}>
-                  {getTotalInvestmentPL() >= 0 ? "+" : ""}{formatCurrency(getTotalInvestmentPL())}
-                </span>
+          {holdings.length > 0 && (
+            <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+              <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4 flex items-center gap-2">
+                <Bitcoin className="w-4 h-4 text-amber-500" />
+                Ringkasan Portfolio Investasi
+              </h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-zinc-500">Total Nilai Investasi</span>
+                  <span className="text-sm font-bold text-zinc-900 dark:text-white">
+                    {formatCurrency(totalInvestmentValue)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-zinc-500">Total Profit/Loss</span>
+                  <span
+                    className={`text-sm font-bold ${
+                      totalInvestmentPL >= 0
+                        ? 'text-emerald-500'
+                        : 'text-red-500'
+                    }`}
+                  >
+                    {totalInvestmentPL >= 0 ? '+' : ''}
+                    {formatCurrency(totalInvestmentPL)}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </motion.div>
 
         {/* RIGHT COLUMN: GOALS + RECENT */}
@@ -266,33 +338,43 @@ export default function Dashboard() {
                 <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
-            <div className="space-y-4">
-              {topGoals.map((g) => {
-                const progress = (g.currentAmount / g.targetAmount) * 100;
-                return (
-                  <div key={g.id} className="space-y-1.5">
-                    <div className="flex justify-between text-xs">
-                      <span className="font-semibold text-zinc-700 dark:text-zinc-300">{g.name}</span>
-                      <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                        {progress.toFixed(0)}%
-                      </span>
+            {sortedGoals.length > 0 ? (
+              <div className="space-y-4">
+                {sortedGoals.map((g) => {
+                  const progress = Math.min(g.progress, 100)
+                  return (
+                    <div key={g.id} className="space-y-1.5">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                          {g.name}
+                        </span>
+                        <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                          {progress.toFixed(0)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${progress}%` }}
+                          transition={{ duration: 1, ease: 'easeOut' }}
+                          className="h-full rounded-full"
+                          style={{ backgroundColor: g.color || '#7c3aed' }}
+                        />
+                      </div>
+                      <p className="text-[10px] text-zinc-400">
+                        {formatCurrency(g.currentAmount)} /{' '}
+                        {formatCurrency(g.targetAmount)}
+                      </p>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(progress, 100)}%` }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                        className="h-full rounded-full"
-                        style={{ backgroundColor: g.color || "#7c3aed" }}
-                      />
-                    </div>
-                    <p className="text-[10px] text-zinc-400">
-                      {formatCurrency(g.currentAmount)} / {formatCurrency(g.targetAmount)}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-2 py-6 text-zinc-400">
+                <PiggyBank className="w-8 h-8" />
+                <p className="text-xs">Belum ada goals</p>
+              </div>
+            )}
           </div>
 
           {/* RECENT ACTIVITIES */}
@@ -301,75 +383,103 @@ export default function Dashboard() {
               <Receipt className="w-4 h-4 text-zinc-500" />
               Aktivitas Terbaru
             </h3>
-            <div className="space-y-3">
-              {recentTransactions.map((t) => (
-                <div key={t.id} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                        t.type === "INCOME"
-                          ? "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
-                          : "bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400"
-                      }`}
-                    >
-                      {t.type === "INCOME" ? (
-                        <TrendingUp className="w-3.5 h-3.5" />
-                      ) : (
-                        <TrendingDown className="w-3.5 h-3.5" />
-                      )}
+            {recentTransactions.length > 0 ? (
+              <div className="space-y-3">
+                {recentTransactions.map((t) => {
+                  const accountName = accountMap.get(t.accountId)?.name || '—'
+                  return (
+                    <div key={t.id} className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                            t.type === 'INCOME'
+                              ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
+                              : t.type === 'EXPENSE'
+                                ? 'bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400'
+                                : 'bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
+                          }`}
+                        >
+                          {t.type === 'INCOME' ? (
+                            <TrendingUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <TrendingDown className="w-3.5 h-3.5" />
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                            {t.title}
+                          </p>
+                          <p className="text-[10px] text-zinc-400">{accountName}</p>
+                        </div>
+                      </div>
+                      <span
+                        className={`text-xs font-extrabold ${
+                          t.type === 'INCOME'
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-red-600 dark:text-red-400'
+                        }`}
+                      >
+                        {t.type === 'INCOME' ? '+' : '-'}
+                        {formatCurrency(t.amount)}
+                      </span>
                     </div>
-                    <div>
-                      <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.title}</p>
-                      <p className="text-[10px] text-zinc-400">{t.account}</p>
-                    </div>
-                  </div>
-                  <span
-                    className={`text-xs font-extrabold ${
-                      t.type === "INCOME"
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-red-600 dark:text-red-400"
-                    }`}
-                  >
-                    {t.type === "INCOME" ? "+" : "-"}
-                    {formatCurrency(t.amount)}
-                  </span>
-                </div>
-              ))}
-            </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-2 py-6 text-zinc-400">
+                <Receipt className="w-8 h-8" />
+                <p className="text-xs">Belum ada transaksi</p>
+              </div>
+            )}
           </div>
         </motion.div>
       </div>
 
       {/* ACCOUNTS OVERVIEW */}
-      <motion.div variants={itemVariants} className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+      <motion.div
+        variants={itemVariants}
+        className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80"
+      >
         <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4">
           Semua Akun
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {accounts.map((a) => (
-            <div
-              key={a.id}
-              className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-900/50 rounded-xl px-4 py-3 border border-zinc-100 dark:border-zinc-800/50"
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold"
-                  style={{ backgroundColor: a.color || "#7c3aed" }}
-                >
-                  {a.name.charAt(0)}
+        {accounts.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {accounts.map((a) => (
+              <div
+                key={a.id}
+                className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-900/50 rounded-xl px-4 py-3 border border-zinc-100 dark:border-zinc-800/50"
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold"
+                    style={{ backgroundColor: a.color || '#7c3aed' }}
+                  >
+                    {a.name.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                      {a.name}
+                    </p>
+                    <p className="text-[9px] text-zinc-400">
+                      {a.institution || '—'}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{a.name}</p>
-                  <p className="text-[9px] text-zinc-400">{a.institution || "—"}</p>
-                </div>
+                <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
+                  {formatCurrency(a.balance)}
+                </span>
               </div>
-              <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
-                {formatCurrency(a.balance)}
-              </span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-2 py-6 text-zinc-400">
+            <Wallet className="w-8 h-8" />
+            <p className="text-xs">Belum ada akun</p>
+          </div>
+        )}
       </motion.div>
     </motion.div>
-  );
+  )
 }

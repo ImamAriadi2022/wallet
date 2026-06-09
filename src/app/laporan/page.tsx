@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
-import { transactions } from "@/data/transactions"
+import { useApp } from "@/context/AppContext"
 import { formatCurrency } from "@/lib/formatter"
 import {
   BarChart3, PieChart as PieIcon, TrendingUp, CalendarDays
@@ -72,6 +72,7 @@ const CustomTooltip = ({ active, payload, label, formatter }: CustomTooltipProps
 }
 
 export default function LaporanPage() {
+  const { transactions } = useApp()
   const [mounted, setMounted] = useState(false)
 
   const years = Array.from(new Set(transactions.map(t => t.date.split("-")[0]))).sort().reverse()

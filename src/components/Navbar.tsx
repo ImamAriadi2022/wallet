@@ -14,7 +14,7 @@ import {
   BarChart3,
   Target,
   Plane,
-  Scan,
+
   FileText,
   Settings,
   Sun,
@@ -44,7 +44,7 @@ const navItems = [
   },
   { href: "/goals", label: "Financial Goals", icon: Target },
   { href: "/travel", label: "Travel Budget", icon: Plane },
-  { href: "/ocr", label: "OCR Scanner", icon: Scan },
+
   { href: "/laporan", label: "Laporan", icon: FileText },
   { href: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];

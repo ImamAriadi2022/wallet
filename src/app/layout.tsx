@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { AppProvider } from "@/context/AppContext";
 import Navbar from "@/components/Navbar";
 import PWARegister from "@/components/PWARegister";
 
@@ -42,6 +43,7 @@ export default function RootLayout({
     <html lang="id" className={`${outfit.variable} font-sans transition-theme scroll-smooth`}>
       <body className="bg-background text-foreground antialiased selection:bg-violet-500/30 selection:text-violet-900 dark:selection:text-violet-100 overflow-x-hidden min-h-screen">
         <ThemeProvider>
+          <AppProvider>
           <div className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
             <Navbar />
 
@@ -55,6 +57,7 @@ export default function RootLayout({
 
           {/* PWA Register and Offline Banners */}
           <PWARegister />
+          </AppProvider>
         </ThemeProvider>
       </body>
     </html>
