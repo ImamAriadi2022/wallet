@@ -1,270 +1,375 @@
 "use client";
 
 import { motion } from "framer-motion";
-import eventsData from "@/data/events.json";
-import { SocialEvent } from "@/types";
-import { 
-  getTotalSpending, 
-  getTotalEvents, 
-  getAverageSpending, 
-  getYearSpending, 
-  getMonthSpending 
-} from "@/lib/statistics";
-import { generateInsights } from "@/lib/analytics";
-import { formatCurrency, formatDate } from "@/lib/formatter";
-import { 
-  Wallet, 
-  Calendar, 
-  Sparkles, 
-  TrendingUp, 
-  PiggyBank, 
-  ChevronRight,
+import { accounts, getAccountsByType, getNetWorth } from "@/data/accounts";
+import { getMonthlyIncome, getMonthlyExpense } from "@/data/transactions";
+import { goals } from "@/data/goals";
+import { getTotalInvestmentValue, getTotalInvestmentPL } from "@/data/investments";
+import { formatCurrency } from "@/lib/formatter";
+import {
+  Wallet,
+  TrendingUp,
+  TrendingDown,
+  BarChart3,
+  Target,
   ArrowUpRight,
-  MapPin,
-  Clock
+  ArrowDownRight,
+  Smartphone,
+  Landmark,
+  Bitcoin,
+  Receipt,
+  ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
 
 export default function Dashboard() {
-  const events = eventsData as SocialEvent[];
-  
-  // Dynamic local date context (2026)
-  const currentYear = 2026; // Match system context year
-  const currentMonth = 6; // June (Month 6)
-  const indonesianMonths = [
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  const currentYear = 2026;
+  const currentMonth = 6;
+
+  const netWorth = getNetWorth();
+  const cashFisik = getAccountsByType("PHYSICAL_CASH").reduce((s, a) => s + a.balance, 0);
+  const saldoDigital = getAccountsByType("DIGITAL_BALANCE").reduce((s, a) => s + a.balance, 0);
+  const tabungan = getAccountsByType("DIGITAL_SAVINGS").reduce((s, a) => s + a.balance, 0);
+  const investasi = getAccountsByType("CRYPTO").reduce((s, a) => s + a.balance, 0) +
+    getAccountsByType("US_STOCK").reduce((s, a) => s + a.balance, 0);
+
+  const monthlyIncome = getMonthlyIncome(currentYear, currentMonth);
+  const monthlyExpense = getMonthlyExpense(currentYear, currentMonth);
+
+  const monthlyIncomePrev = getMonthlyIncome(currentYear, currentMonth - 1);
+  const monthlyExpensePrev = getMonthlyExpense(currentYear, currentMonth - 1);
+
+  const incomeChange = monthlyIncomePrev > 0
+    ? ((monthlyIncome - monthlyIncomePrev) / monthlyIncomePrev) * 100 : 0;
+  const expenseChange = monthlyExpensePrev > 0
+    ? ((monthlyExpense - monthlyExpensePrev) / monthlyExpensePrev) * 100 : 0;
+
+  const topGoals = goals.slice(0, 3);
+  const recentTransactions = [
+    { id: "r1", title: "Gaji Bulanan", amount: 8500000, type: "INCOME", account: "DANA" },
+    { id: "r2", title: "Makan Siang", amount: 35000, type: "EXPENSE", account: "Cash Dompet" },
+    { id: "r3", title: "Kopi Kenangan", amount: 25000, type: "EXPENSE", account: "GoPay" },
+    { id: "r4", title: "Gojek ke Kantor", amount: 15000, type: "EXPENSE", account: "DANA" },
+    { id: "r5", title: "Project Website", amount: 2500000, type: "INCOME", account: "DANA" },
   ];
 
-  const totalSpent = getTotalSpending(events);
-  const totalEvents = getTotalEvents(events);
-  const avgEnvelope = getAverageSpending(events);
-  const yearSpent = getYearSpending(events, currentYear);
-  const monthSpent = getMonthSpending(events, currentYear, currentMonth);
-
-  const insights = generateInsights(events);
-
-  // Take the 3 most recent events
-  const recentEvents = [...events]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 3);
-
-  // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: { staggerChildren: 0.08 }
-    }
+      transition: { staggerChildren: 0.06 },
+    },
   };
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
-    show: { y: 0, opacity: 1, transition: { type: "spring" as const, stiffness: 100 } }
+    show: { y: 0, opacity: 1, transition: { type: "spring" as const, stiffness: 100 } },
+  };
+
+  const formatCompactCurrency = (value: number) => {
+    if (value >= 1000000) return `Rp${(value / 1000000).toFixed(1)}jt`;
+    if (value >= 1000) return `Rp${(value / 1000).toFixed(0)}rb`;
+    return formatCurrency(value);
   };
 
   return (
-    <motion.div 
+    <motion.div
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-10"
+      className="space-y-8"
     >
-      {/* HEADER SECTION */}
+      {/* HEADER */}
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
-            Jurnal Kondangan Imam
+            Dashboard
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1 flex items-center gap-1.5 text-sm">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            Setiap amplop punya cerita.
+          <p className="text-zinc-500 dark:text-zinc-400 mt-1 text-sm">
+            Ringkasan keuangan pribadimu bulan Juni 2026
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs font-bold text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200/50 dark:border-zinc-800/80 w-fit">
-          <Clock className="w-3.5 h-3.5" />
-          <span>Update Terakhir: Juni 2026</span>
+          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>Live Update</span>
         </div>
       </motion.div>
 
-      {/* STATS CARDS (Apple Wallet / Premium Grid style) */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        
-        {/* TOTAL SPENT - Styled like a premium credit card */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-tr from-violet-600 via-indigo-600 to-indigo-800 text-white p-6 shadow-xl shadow-violet-500/10 flex flex-col justify-between h-48 border border-violet-500/20 group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl -mr-8 -mt-8 group-hover:bg-white/20 transition-all duration-500"></div>
-          <div className="flex justify-between items-start">
-            <span className="text-xs font-bold uppercase tracking-wider text-violet-200">Total Uang Sosial</span>
-            <Wallet className="w-5 h-5 text-violet-200" />
-          </div>
-          <div>
-            <h3 className="text-3xl font-extrabold tracking-tight text-white mb-1">
-              {formatCurrency(totalSpent)}
-            </h3>
-            <p className="text-[11px] text-violet-100/80 font-medium">Akumulasi pengeluaran sosial sejak 2024</p>
-          </div>
+      {/* NET WORTH HERO */}
+      <motion.div
+        variants={itemVariants}
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-indigo-800 text-white p-6 md:p-8 shadow-xl shadow-violet-500/10"
+      >
+        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-16 -mt-16" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-violet-500/20 rounded-full blur-3xl -ml-12 -mb-12" />
+        <div className="relative z-10">
+          <p className="text-sm font-semibold text-violet-200 uppercase tracking-wider">
+            Total Net Worth
+          </p>
+          <h1 className="text-4xl md:text-5xl font-black tracking-tight mt-2">
+            {formatCurrency(netWorth)}
+          </h1>
+          <p className="text-violet-200/80 text-sm mt-1">
+            {formatCompactCurrency(monthlyIncome)} pemasukan bulan ini
+          </p>
         </div>
-
-        {/* YEAR SPENDING */}
-        <div className="glass-card rounded-3xl p-6 shadow-md flex flex-col justify-between h-48 group hover:border-zinc-300 dark:hover:border-zinc-700 transition-theme">
-          <div className="flex justify-between items-start">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Pengeluaran Tahun Ini ({currentYear})</span>
-            <TrendingUp className="w-5 h-5 text-violet-500 dark:text-violet-400" />
-          </div>
-          <div>
-            <h3 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-1">
-              {formatCurrency(yearSpent)}
-            </h3>
-            <p className="text-[11px] text-zinc-400 dark:text-zinc-500 font-medium">Total dana kondangan sepanjang 2026</p>
-          </div>
-        </div>
-
-        {/* MONTH SPENDING */}
-        <div className="glass-card rounded-3xl p-6 shadow-md flex flex-col justify-between h-48 group hover:border-zinc-300 dark:hover:border-zinc-700 transition-theme">
-          <div className="flex justify-between items-start">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Bulan Ini ({indonesianMonths[currentMonth - 1]})</span>
-            <Calendar className="w-5 h-5 text-pink-500 dark:text-pink-400" />
-          </div>
-          <div>
-            <h3 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-1">
-              {formatCurrency(monthSpent)}
-            </h3>
-            <p className="text-[11px] text-zinc-400 dark:text-zinc-500 font-medium">
-              {monthSpent > 0 ? "Akumulasi pengeluaran bulan ini" : "Belum ada acara sosial bulan ini"}
-            </p>
-          </div>
-        </div>
-
-        {/* TOTAL EVENTS */}
-        <div className="glass-card rounded-3xl p-6 shadow-md flex flex-col justify-between h-44 group hover:border-zinc-300 dark:hover:border-zinc-700 transition-theme">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Jumlah Acara Dihadiri</p>
-            <h3 className="text-4xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 mt-2">
-              {totalEvents} <span className="text-lg font-bold text-zinc-400 dark:text-zinc-500">Acara</span>
-            </h3>
-          </div>
-          <p className="text-[11px] text-zinc-400 dark:text-zinc-500 font-medium">Meliputi pernikahan, wisuda, khitanan, dll.</p>
-        </div>
-
-        {/* AVERAGE SPENT */}
-        <div className="glass-card rounded-3xl p-6 shadow-md flex flex-col justify-between h-44 group hover:border-zinc-300 dark:hover:border-zinc-700 transition-theme">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Rata-Rata per Amplop</p>
-            <h3 className="text-3xl font-black tracking-tight text-zinc-950 dark:text-zinc-50 mt-2">
-              {formatCurrency(avgEnvelope)}
-            </h3>
-          </div>
-          <p className="text-[11px] text-zinc-400 dark:text-zinc-500 font-medium">Rata-rata pengeluaran sekali undangan</p>
-        </div>
-
-        {/* FRIENDSHIP STATUS SUMMARY */}
-        <div className="relative overflow-hidden rounded-3xl bg-zinc-900 text-white p-6 shadow-lg flex flex-col justify-between h-44 dark:bg-zinc-900/40 dark:border dark:border-zinc-800">
-          <div className="flex justify-between items-start z-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Harga Pertemanan</span>
-            <PiggyBank className="w-5 h-5 text-amber-400" />
-          </div>
-          <div className="z-10">
-            <p className="text-xs text-zinc-300 mb-2">Lihat analisis finansial lengkap untuk mempertahankan koneksi sosialmu.</p>
-            <Link 
-              href="/harga-pertemanan"
-              className="inline-flex items-center gap-1 text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors"
-            >
-              <span>Analisis Harga Pertemanan</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-
       </motion.div>
 
-      {/* INSIGHT OTOMATIS & RECENT MEMORIES */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-        
-        {/* AUTOMATIC INSIGHTS */}
-        <motion.div variants={itemVariants} className="lg:col-span-3 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-violet-500" />
-              Insight Hubungan Sosial
-            </h3>
-            <span className="text-[10px] bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
-              Otomatis
+      {/* FINANCIAL OVERVIEW CARDS */}
+      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+              Cash Fisik
             </span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <Wallet className="w-4 h-4" />
+            </div>
           </div>
+          <p className="text-2xl font-extrabold text-zinc-900 dark:text-white">
+            {formatCurrency(cashFisik)}
+          </p>
+        </div>
 
-          <div className="glass-card rounded-3xl p-6 shadow-sm divide-y divide-zinc-100 dark:divide-zinc-900">
-            {insights.map((insight, idx) => (
-              <div key={insight.id} className={`py-4 ${idx === 0 ? "pt-0" : ""} ${idx === insights.length - 1 ? "pb-0" : ""}`}>
-                <h4 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-1 flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${
-                    insight.type === "success" ? "bg-emerald-500" :
-                    insight.type === "warning" ? "bg-amber-500" :
-                    insight.type === "primary" ? "bg-violet-500" : "bg-sky-500"
-                  }`}></span>
-                  {insight.title}
-                </h4>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 pl-4 leading-relaxed">
-                  {insight.description}
-                </p>
+        <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+              Saldo Digital
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <Smartphone className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-zinc-900 dark:text-white">
+            {formatCurrency(saldoDigital)}
+          </p>
+        </div>
+
+        <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+              Tabungan
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+              <Landmark className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-zinc-900 dark:text-white">
+            {formatCurrency(tabungan)}
+          </p>
+        </div>
+
+        <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+              Investasi
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+              <BarChart3 className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-2xl font-extrabold text-zinc-900 dark:text-white">
+            {formatCurrency(investasi)}
+          </p>
+        </div>
+      </motion.div>
+
+      {/* MONTHLY INCOME & EXPENSE + GOALS + RECENT */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* INCOME & EXPENSE */}
+        <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                  Pemasukan Bulan Ini
+                </span>
+                <TrendingUp className="w-4 h-4 text-emerald-500" />
               </div>
-            ))}
-          </div>
-        </motion.div>
+              <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                {formatCurrency(monthlyIncome)}
+              </p>
+              <div className="flex items-center gap-1 mt-1">
+                {incomeChange >= 0 ? (
+                  <ArrowUpRight className="w-3 h-3 text-emerald-500" />
+                ) : (
+                  <ArrowDownRight className="w-3 h-3 text-red-500" />
+                )}
+                <span className={`text-[10px] font-bold ${incomeChange >= 0 ? "text-emerald-500" : "text-red-500"}`}>
+                  {incomeChange >= 0 ? "+" : ""}{incomeChange.toFixed(1)}%
+                </span>
+                <span className="text-[10px] text-zinc-400">dari bulan lalu</span>
+              </div>
+            </div>
 
-        {/* RECENT EVENTS */}
-        <motion.div variants={itemVariants} className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
-              Kenangan Terbaru
+            <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                  Pengeluaran Bulan Ini
+                </span>
+                <TrendingDown className="w-4 h-4 text-red-500" />
+              </div>
+              <p className="text-2xl font-extrabold text-red-600 dark:text-red-400">
+                {formatCurrency(monthlyExpense)}
+              </p>
+              <div className="flex items-center gap-1 mt-1">
+                {expenseChange <= 0 ? (
+                  <ArrowDownRight className="w-3 h-3 text-emerald-500" />
+                ) : (
+                  <ArrowUpRight className="w-3 h-3 text-red-500" />
+                )}
+                <span className={`text-[10px] font-bold ${expenseChange <= 0 ? "text-emerald-500" : "text-red-500"}`}>
+                  {expenseChange >= 0 ? "+" : ""}{expenseChange.toFixed(1)}%
+                </span>
+                <span className="text-[10px] text-zinc-400">dari bulan lalu</span>
+              </div>
+            </div>
+          </div>
+
+          {/* PORTFOLIO SUMMARY */}
+          <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+            <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4 flex items-center gap-2">
+              <Bitcoin className="w-4 h-4 text-amber-500" />
+              Ringkasan Portfolio Investasi
             </h3>
-            <Link 
-              href="/kenangan"
-              className="text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
-            >
-              <span>Semua</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="space-y-4">
-            {recentEvents.map((e) => (
-              <div 
-                key={e.id}
-                className="glass-card rounded-2xl p-4 shadow-sm hover:border-zinc-300 dark:hover:border-zinc-850 hover:translate-x-1 transition-all duration-300 flex items-center justify-between"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200/50 dark:border-zinc-800/80">
-                      {e.category}
-                    </span>
-                    <span className="text-[10px] text-zinc-400 dark:text-zinc-500 flex items-center gap-1">
-                      <MapPin className="w-3 h-3" />
-                      {e.location}
-                    </span>
-                  </div>
-                  <h4 className="text-sm font-semibold text-zinc-800 dark:text-zinc-150">
-                    {e.person}
-                  </h4>
-                  <p className="text-[10px] text-zinc-400 dark:text-zinc-500">
-                    {formatDate(e.date)}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <span className="text-sm font-extrabold text-violet-600 dark:text-violet-400">
-                    {formatCurrency(e.amount)}
-                  </span>
-                  {e.note && (
-                    <p className="text-[9px] text-zinc-400 dark:text-zinc-500 max-w-[120px] truncate" title={e.note}>
-                      &ldquo;{e.note}&rdquo;
-                    </p>
-                  )}
-                </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-zinc-500">Total Nilai Investasi</span>
+                <span className="text-sm font-bold text-zinc-900 dark:text-white">
+                  {formatCurrency(getTotalInvestmentValue())}
+                </span>
               </div>
-            ))}
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-zinc-500">Total Profit/Loss</span>
+                <span className={`text-sm font-bold ${getTotalInvestmentPL() >= 0 ? "text-emerald-500" : "text-red-500"}`}>
+                  {getTotalInvestmentPL() >= 0 ? "+" : ""}{formatCurrency(getTotalInvestmentPL())}
+                </span>
+              </div>
+            </div>
           </div>
         </motion.div>
 
+        {/* RIGHT COLUMN: GOALS + RECENT */}
+        <motion.div variants={itemVariants} className="space-y-6">
+          {/* FINANCIAL GOALS PROGRESS */}
+          <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
+                <Target className="w-4 h-4 text-violet-500" />
+                Financial Goals
+              </h3>
+              <Link
+                href="/goals"
+                className="text-[10px] font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
+              >
+                <span>Lihat Semua</span>
+                <ChevronRight className="w-3 h-3" />
+              </Link>
+            </div>
+            <div className="space-y-4">
+              {topGoals.map((g) => {
+                const progress = (g.currentAmount / g.targetAmount) * 100;
+                return (
+                  <div key={g.id} className="space-y-1.5">
+                    <div className="flex justify-between text-xs">
+                      <span className="font-semibold text-zinc-700 dark:text-zinc-300">{g.name}</span>
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                        {progress.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${Math.min(progress, 100)}%` }}
+                        transition={{ duration: 1, ease: "easeOut" }}
+                        className="h-full rounded-full"
+                        style={{ backgroundColor: g.color || "#7c3aed" }}
+                      />
+                    </div>
+                    <p className="text-[10px] text-zinc-400">
+                      {formatCurrency(g.currentAmount)} / {formatCurrency(g.targetAmount)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* RECENT ACTIVITIES */}
+          <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+            <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4 flex items-center gap-2">
+              <Receipt className="w-4 h-4 text-zinc-500" />
+              Aktivitas Terbaru
+            </h3>
+            <div className="space-y-3">
+              {recentTransactions.map((t) => (
+                <div key={t.id} className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                        t.type === "INCOME"
+                          ? "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+                          : "bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400"
+                      }`}
+                    >
+                      {t.type === "INCOME" ? (
+                        <TrendingUp className="w-3.5 h-3.5" />
+                      ) : (
+                        <TrendingDown className="w-3.5 h-3.5" />
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.title}</p>
+                      <p className="text-[10px] text-zinc-400">{t.account}</p>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-xs font-extrabold ${
+                      t.type === "INCOME"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-red-600 dark:text-red-400"
+                    }`}
+                  >
+                    {t.type === "INCOME" ? "+" : "-"}
+                    {formatCurrency(t.amount)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
       </div>
+
+      {/* ACCOUNTS OVERVIEW */}
+      <motion.div variants={itemVariants} className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+        <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4">
+          Semua Akun
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {accounts.map((a) => (
+            <div
+              key={a.id}
+              className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-900/50 rounded-xl px-4 py-3 border border-zinc-100 dark:border-zinc-800/50"
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold"
+                  style={{ backgroundColor: a.color || "#7c3aed" }}
+                >
+                  {a.name.charAt(0)}
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{a.name}</p>
+                  <p className="text-[9px] text-zinc-400">{a.institution || "—"}</p>
+                </div>
+              </div>
+              <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
+                {formatCurrency(a.balance)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </motion.div>
     </motion.div>
   );
 }

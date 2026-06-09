@@ -12,12 +12,13 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Dompet Kondangan Imam | Setiap Amplop Punya Cerita",
-  description: "Personal Social Spending Dashboard - Mencatat, menganalisis, dan merayakan perjalanan kehidupan sosial dan harga pertemanan Imam Ariadi.",
+  title: "Wallet AI | Kelola Uang, Bangun Masa Depan",
+  description:
+    "Personal Finance, Wealth Tracker & Budget Planner - Mencatat pemasukan, pengeluaran, investasi, dan merencanakan masa depan keuangan.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Dompet Kondangan",
+    title: "Wallet AI",
   },
   formatDetection: {
     telephone: false,
@@ -43,7 +44,7 @@ export default function RootLayout({
         <ThemeProvider>
           <div className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
             <Navbar />
-            
+
             {/* Main Content Area */}
             <main className="flex-1 min-h-screen md:pl-64 pb-28 md:pb-8 transition-all duration-300">
               <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10">
@@ -51,7 +52,7 @@ export default function RootLayout({
               </div>
             </main>
           </div>
-          
+
           {/* PWA Register and Offline Banners */}
           <PWARegister />
         </ThemeProvider>

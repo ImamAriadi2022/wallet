@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Dompet Kondangan Imam",
-    short_name: "Dompet Kondangan",
-    description: "Dashboard Pribadi Pencatatan & Analisis Pengeluaran Sosial",
+    name: "Wallet AI",
+    short_name: "Wallet AI",
+    description: "Personal Finance, Wealth Tracker & Budget Planner",
     start_url: "/",
     display: "standalone",
-    background_color: "#09090b", // zinc-950
-    theme_color: "#7c3aed", // violet-600
+    background_color: "#09090b",
+    theme_color: "#7c3aed",
     icons: [
       {
         src: "/icon-192.png",
