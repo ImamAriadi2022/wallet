@@ -72,7 +72,7 @@ const modalOverlayVariants = {
 
 const modalContentVariants = {
   hidden: { scale: 0.92, opacity: 0, y: 20 },
-  visible: { scale: 1, opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 30 } },
+  visible: { scale: 1, opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 30 } },
   exit: { scale: 0.92, opacity: 0, y: 20, transition: { duration: 0.15 } },
 }
 

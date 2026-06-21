@@ -1,16 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AppProvider } from "@/context/AppContext";
 import Navbar from "@/components/Navbar";
 import PWARegister from "@/components/PWARegister";
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-outfit",
-});
 
 export const metadata: Metadata = {
   title: "Wallet AI | Kelola Uang, Bangun Masa Depan",
@@ -40,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${outfit.variable} font-sans transition-theme scroll-smooth`}>
+    <html lang="id" className="font-sans transition-theme scroll-smooth">
       <body className="bg-background text-foreground antialiased selection:bg-violet-500/30 selection:text-violet-900 dark:selection:text-violet-100 overflow-x-hidden min-h-screen">
         <ThemeProvider>
           <AppProvider>

@@ -1,0 +1,71 @@
+[
+  {
+    "id": "tsk-1",
+    "title": "Revisi Bab 4 Skripsi",
+    "description": "Revisi metodologi penelitian dan hasil pengujian sesuai feedback dosen pembimbing.",
+    "priority": "HIGH",
+    "status": "Todo",
+    "dueDate": "2026-06-25",
+    "labels": ["Education", "Academic"],
+    "projectId": "prj-3"
+  },
+  {
+    "id": "tsk-2",
+    "title": "Setup Prisma Schema",
+    "description": "Inisialisasi Prisma ORM dan mendesain skema database relasional untuk user, wallet, dan transaksi.",
+    "priority": "MEDIUM",
+    "status": "In Progress",
+    "dueDate": "2026-06-23",
+    "labels": ["Development", "Backend"],
+    "projectId": "prj-2"
+  },
+  {
+    "id": "tsk-3",
+    "title": "Beli Kado Ulang Tahun Chelsea",
+    "description": "Cari kado ulang tahun spesial untuk Chelsea di Mall Boemi Kedaton Lampung.",
+    "priority": "LOW",
+    "status": "Todo",
+    "dueDate": "2026-06-28",
+    "labels": ["Social", "Personal"]
+  },
+  {
+    "id": "tsk-4",
+    "title": "Slicing Landing Page ParkFinder",
+    "description": "Slicing desain Figma landing page ke komponen React & Tailwind.",
+    "priority": "HIGH",
+    "status": "In Progress",
+    "dueDate": "2026-06-24",
+    "labels": ["Frontend", "Design"],
+    "projectId": "prj-1"
+  },
+  {
+    "id": "tsk-5",
+    "title": "Review Mockup UI Mobile ParkFinder",
+    "description": "Review mockup UI mobile untuk pencarian tempat parkir terdekat bersama tim.",
+    "priority": "MEDIUM",
+    "status": "Review",
+    "dueDate": "2026-06-20",
+    "labels": ["Design"],
+    "projectId": "prj-1"
+  },
+  {
+    "id": "tsk-6",
+    "title": "Integrasi PWA Service Worker",
+    "description": "Menambahkan konfigurasi offline support dan manifest untuk PWA agar aplikasi bisa diinstall.",
+    "priority": "HIGH",
+    "status": "Done",
+    "dueDate": "2026-06-18",
+    "labels": ["Frontend", "PWA"],
+    "projectId": "prj-2"
+  },
+  {
+    "id": "tsk-7",
+    "title": "Beli Cat Tembok Abu-Abu",
+    "description": "Beli cat tembok warna abu-abu minimalis merk Dulux 5kg untuk kamar baru.",
+    "priority": "LOW",
+    "status": "Backlog",
+    "dueDate": "2026-07-05",
+    "labels": ["Personal", "Home"],
+    "projectId": "prj-4"
+  }
+]

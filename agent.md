@@ -92,6 +92,158 @@ Keuangan harus dapat mendukung:
 
 # CORE ECOSYSTEM
 
+
+# AUTHENTICATION MODULE
+
+NEXAI menggunakan sistem autentikasi tunggal.
+
+Tidak ada halaman login terpisah untuk:
+
+- Admin
+- User
+- Owner
+
+Semua pengguna login melalui halaman yang sama.
+
+Role ditentukan oleh backend setelah autentikasi berhasil.
+
+---
+
+Flow:
+
+Email / Username
++
+Password
+
+↓
+
+Backend Validation
+
+↓
+
+Role Detection
+
+↓
+
+Redirect
+
+Admin → Admin Dashboard
+
+User → User Workspace
+
+Owner → Owner Dashboard
+
+
+# QUICK UNLOCK SYSTEM
+
+Setelah login pertama berhasil:
+
+Pengguna dapat mengaktifkan:
+
+☑ PIN Unlock
+
+☑ Biometric Unlock
+
+☑ Device Unlock
+
+---
+
+PIN Unlock
+
+4 Digit
+6 Digit
+
+---
+
+Biometric Unlock
+
+- Fingerprint
+- Face ID
+- Windows Hello
+
+Menggunakan WebAuthn
+
+---
+
+Remember Device
+
+Pengguna dapat memilih:
+
+☑ Keep Me Signed In
+
+Session disimpan secara aman.
+
+Saat aplikasi dibuka kembali:
+
+Tidak perlu login ulang.
+
+Cukup:
+
+PIN
+atau
+Biometric Authentication
+
+
+# ACCOUNT RECOVERY
+
+Pengguna harus dapat:
+
+- Change Password
+- Reset Password
+- Recovery Email
+
+---
+
+Untuk data terenkripsi:
+
+Recovery Key harus tersedia.
+
+Contoh:
+
+Recovery Code
+
+ABCD-EFGH-IJKL-MNOP
+
+Pengguna diminta menyimpan kode ini.
+
+Administrator tidak dapat melihat recovery code.
+
+
+# ADMIN MODULE
+
+Admin Dashboard terpisah dari User Workspace.
+
+Admin tidak menggunakan fitur user sehari-hari.
+
+Admin fokus pada:
+
+- User Management
+- Subscription Management
+- Billing
+- Payment Gateway
+- AI Usage
+- Analytics
+- System Health
+
+---
+
+Admin tidak boleh memiliki akses langsung ke data terenkripsi pengguna.
+
+Admin hanya dapat melihat:
+
+- User Count
+- Subscription Status
+- Storage Usage
+- Activity Statistics
+
+Admin tidak dapat membaca:
+
+- Tasks
+- Notes
+- Goals
+- Financial Records
+- Memories
+
 ## Workspace
 
 Halaman utama aplikasi.
@@ -571,3 +723,398 @@ Think.
 Plan.
 Execute.
 Achieve.
+
+# PRIVACY & TRUST PRINCIPLE
+
+Trust is a Product Feature.
+
+NEXAI harus dirancang dengan asumsi bahwa pengguna tidak ingin administrator, developer, atau pihak lain dapat membaca data pribadi mereka.
+
+Privasi bukan fitur tambahan.
+
+Privasi adalah bagian inti dari produk.
+
+---
+
+## User Data Ownership
+
+Pengguna adalah pemilik penuh data mereka.
+
+NEXAI hanya menyediakan alat untuk:
+
+* menyimpan
+* mengelola
+* menganalisis
+
+data tersebut.
+
+---
+
+## Privacy First
+
+Data sensitif harus dianggap sebagai private by default.
+
+Contoh data sensitif:
+
+* Tasks
+* Projects
+* Goals
+* Wishlist
+* Financial Records
+* Travel Records
+* Kondangan Records
+* Kenangan
+* Notes
+* AI Conversations
+
+---
+
+## Offline First
+
+NEXAI harus tetap dapat digunakan tanpa koneksi internet.
+
+Data utama harus dapat berjalan secara lokal menggunakan:
+
+* IndexedDB
+* Browser Storage
+* Local Cache
+
+Pengalaman offline adalah fitur inti.
+
+Bukan fitur tambahan.
+
+---
+
+## Cloud Backup Optional
+
+Sinkronisasi cloud adalah fitur opsional.
+
+Pengguna dapat:
+
+* menggunakan hanya perangkat lokal
+* mengaktifkan backup cloud
+* menonaktifkan backup kapan saja
+
+---
+
+## End-to-End Encryption Ready
+
+Seluruh arsitektur harus dipersiapkan untuk mendukung:
+
+Client-Side Encryption
+
+dimana data dienkripsi sebelum meninggalkan perangkat pengguna.
+
+Target jangka panjang:
+
+Zero Knowledge Architecture
+
+Server tidak dapat membaca isi data pengguna.
+
+---
+
+## What The Server Can Know
+
+Server diperbolehkan mengetahui:
+
+* User ID
+* Email
+* Profile Information
+* Subscription Status
+* Team Membership Metadata
+
+---
+
+## What The Server Should Not Know
+
+Server tidak boleh dapat membaca:
+
+* Task Content
+* Goal Details
+* Financial Records
+* Wishlist Content
+* Personal Notes
+* Social Records
+* Travel Records
+* Memories
+
+Data tersebut harus dapat dienkripsi sebelum disimpan.
+
+---
+
+## AI Access Policy
+
+AI diperbolehkan membantu pengguna menganalisis data.
+
+Namun:
+
+AI hanya dapat mengakses data ketika pengguna secara eksplisit meminta analisis.
+
+Contoh:
+
+* Generate Task Breakdown
+* Analyze Financial Goals
+* Create Savings Plan
+* Analyze Spending Habits
+* Build Project Roadmap
+
+Tidak boleh ada proses analisis tersembunyi.
+
+Tidak boleh ada pengiriman data diam-diam.
+
+---
+
+## User Consent
+
+Setiap penggunaan AI terhadap data pribadi harus berada dalam kendali pengguna.
+
+Pengguna harus dapat:
+
+* mengetahui data apa yang dikirim
+* mengetahui tujuan pengiriman
+* menonaktifkan fitur tersebut
+
+kapan saja.
+
+---
+
+## Trust Dashboard
+
+Di masa depan NEXAI harus memiliki halaman:
+
+Privacy & Trust
+
+yang menampilkan:
+
+* Local Storage Status
+* Encryption Status
+* Backup Status
+* Connected Devices
+* AI Access History
+
+Tujuannya adalah memberikan transparansi penuh kepada pengguna.
+
+---
+
+## Product Promise
+
+NEXAI is built on trust.
+
+Users should feel confident storing:
+
+* goals
+* finances
+* projects
+* personal memories
+* life plans
+
+because the system is designed to protect them from unnecessary exposure, including exposure to administrators.
+
+
+
+# PRIVACY & TRUST CENTER
+
+NEXAI harus memiliki halaman khusus:
+
+Settings → Privacy & Trust
+
+Halaman ini menjadi pusat kontrol privasi pengguna.
+
+Tujuan:
+
+* meningkatkan transparansi
+* meningkatkan kepercayaan pengguna
+* memberikan kontrol penuh atas data pribadi
+
+---
+
+## Privacy Controls
+
+Pengguna dapat mengaktifkan atau menonaktifkan:
+
+☑ Encrypt Personal Data
+
+☑ Encrypt Financial Data
+
+☑ Encrypt Social Data
+
+☑ Encrypt Notes
+
+☑ Encrypt Attachments
+
+☑ Encrypt Travel Data
+
+☑ Encrypt Goal Data
+
+☑ Encrypt Wishlist Data
+
+---
+
+## AI Controls
+
+☑ Allow AI To Analyze My Data
+
+☑ Allow AI To Analyze Financial Records
+
+☑ Allow AI To Analyze Goals
+
+☑ Allow AI To Analyze Tasks
+
+☑ Allow AI To Analyze Wishlist
+
+☑ Allow AI To Analyze Social Records
+
+☑ Allow AI To Analyze Travel Records
+
+☑ Allow AI To Analyze Personal Notes
+
+---
+
+## AI Data Transparency
+
+Ketika pengguna menggunakan fitur AI:
+
+NEXAI harus menjelaskan:
+
+* data apa yang akan digunakan
+* tujuan penggunaan data
+* AI provider yang digunakan
+
+Contoh:
+
+AI Analysis Request
+
+Data Accessed:
+
+* Goals
+* Wishlist
+* Financial Records
+
+Purpose:
+
+* Generate Saving Strategy
+
+Provider:
+
+* OpenAI GPT
+* Gemini
+* Claude
+
+---
+
+## Privacy Status Dashboard
+
+Tampilkan status keamanan pengguna.
+
+Contoh:
+
+Encryption Status
+🟢 Active
+
+Cloud Backup
+🟢 Enabled
+
+AI Analysis
+🟡 Limited Access
+
+Offline Mode
+🟢 Active
+
+Last Backup
+2026-06-21 22:15
+
+Connected Devices
+3 Devices
+
+---
+
+## Data Ownership
+
+Halaman harus menjelaskan secara eksplisit:
+
+Your Data Belongs To You
+
+NEXAI administrators cannot directly read encrypted personal records when encryption is enabled.
+
+---
+
+## Backup Controls
+
+Pengguna dapat memilih:
+
+☑ Local Device Only
+
+☑ Local + Cloud Backup
+
+☑ Cloud Backup Only
+
+☑ Manual Backup
+
+☑ Automatic Backup
+
+---
+
+## Data Export
+
+Pengguna dapat mengunduh seluruh data:
+
+* JSON
+* ZIP Archive
+
+Data harus dapat dipindahkan ke perangkat lain.
+
+---
+
+## Data Import
+
+Pengguna dapat mengembalikan data dari:
+
+* JSON Backup
+* ZIP Backup
+
+---
+
+## AI Access History
+
+Tampilkan riwayat penggunaan AI.
+
+Contoh:
+
+21 Jun 2026
+
+Financial Goal Analysis
+
+Accessed:
+
+* Goals
+* Wishlist
+
+---
+
+20 Jun 2026
+
+Task Breakdown
+
+Accessed:
+
+* Tasks
+* Projects
+
+---
+
+## Long-Term Objective
+
+NEXAI harus memberikan pengalaman dimana pengguna merasa aman menyimpan:
+
+* target hidup
+* data finansial
+* catatan pribadi
+* hubungan sosial
+* rencana masa depan
+
+karena mereka mengetahui dengan jelas:
+
+* siapa yang memiliki akses
+* data apa yang digunakan
+* kapan data digunakan
+* bagaimana data diamankan

@@ -47,6 +47,8 @@ export interface ExpenseCategory {
   color: string;
 }
 
+export type GoalCategory = "FINANCIAL" | "CAREER" | "EDUCATION" | "PROJECT";
+
 export interface Goal {
   id: string;
   name: string;
@@ -55,6 +57,7 @@ export interface Goal {
   deadline?: string;
   icon?: string;
   color?: string;
+  category?: GoalCategory;
 }
 
 export interface Holding {
@@ -87,4 +90,44 @@ export interface WeddingEvent {
   amount: number;
   accountId: string;
   notes?: string;
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  description: string;
+  priority: "HIGH" | "MEDIUM" | "LOW";
+  status: "Backlog" | "Todo" | "In Progress" | "Review" | "Done";
+  dueDate: string;
+  labels: string[];
+  projectId?: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  description: string;
+  progress: number;
+  status: "PLANNING" | "ACTIVE" | "COMPLETED" | "ON_HOLD";
+  color: string;
+}
+
+export interface WishlistItem {
+  id: string;
+  name: string;
+  category: string;
+  estimatedPrice: number;
+  currentPrice: number;
+  marketplaceLinks: { name: string; url: string }[];
+  offlineStore?: string;
+  notes?: string;
+  isPurchased: boolean;
+}
+
+export interface ActivityLog {
+  id: string;
+  type: "FINANCE" | "TASK" | "PROJECT" | "SOCIAL" | "TRAVEL";
+  title: string;
+  description: string;
+  timestamp: string;
 }

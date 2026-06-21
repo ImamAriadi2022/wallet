@@ -8,7 +8,16 @@ import type {
   Holding,
   WeddingEvent,
   Trip,
+  Task,
+  Project,
+  WishlistItem,
+  ActivityLog,
 } from "@/types"
+
+import initialTasks from "@/data/tasks.json"
+import initialProjects from "@/data/projects.json"
+import initialWishlist from "@/data/wishlist.json"
+import initialActivities from "@/data/activities.json"
 
 const initialAccounts: Account[] = [
   { id: "cash-wallet", name: "Cash Dompet", type: "PHYSICAL_CASH", balance: 750000, color: "#10b981", institution: "Tunai" },
@@ -52,11 +61,14 @@ const initialTransactions: Transaction[] = [
 ]
 
 const initialGoals: Goal[] = [
-  { id: "g1", name: "Dana Nikah", targetAmount: 50000000, currentAmount: 18500000, deadline: "2027-12-31", icon: "heart", color: "#ec4899" },
-  { id: "g2", name: "Dana Laptop", targetAmount: 15000000, currentAmount: 12000000, deadline: "2026-08-31", icon: "monitor", color: "#8b5cf6" },
-  { id: "g3", name: "Dana Traveling", targetAmount: 10000000, currentAmount: 4500000, deadline: "2026-12-31", icon: "plane", color: "#3b82f6" },
-  { id: "g4", name: "Dana Motor", targetAmount: 25000000, currentAmount: 5000000, deadline: "2027-06-30", icon: "bike", color: "#f97316" },
-  { id: "g5", name: "Dana Darurat", targetAmount: 30000000, currentAmount: 15000000, icon: "shield", color: "#10b981" },
+  { id: "g1", name: "Dana Nikah", targetAmount: 50000000, currentAmount: 18500000, deadline: "2027-12-31", icon: "heart", color: "#ec4899", category: "FINANCIAL" },
+  { id: "g2", name: "Dana Laptop", targetAmount: 15000000, currentAmount: 12000000, deadline: "2026-08-31", icon: "monitor", color: "#8b5cf6", category: "FINANCIAL" },
+  { id: "g3", name: "Dana Traveling", targetAmount: 10000000, currentAmount: 4500000, deadline: "2026-12-31", icon: "plane", color: "#3b82f6", category: "FINANCIAL" },
+  { id: "g4", name: "Dana Motor", targetAmount: 25000000, currentAmount: 5000000, deadline: "2027-06-30", icon: "bike", color: "#f97316", category: "FINANCIAL" },
+  { id: "g5", name: "Dana Darurat", targetAmount: 30000000, currentAmount: 15000000, icon: "shield", color: "#10b981", category: "FINANCIAL" },
+  { id: "g6", name: "Lulus TOEFL 600", targetAmount: 100, currentAmount: 85, deadline: "2026-09-30", icon: "target", color: "#3b82f6", category: "EDUCATION" },
+  { id: "g7", name: "Promosi Senior Engineer", targetAmount: 100, currentAmount: 60, deadline: "2026-12-31", icon: "shield", color: "#8b5cf6", category: "CAREER" },
+  { id: "g8", name: "Launch ParkFinder v1.0", targetAmount: 100, currentAmount: 65, deadline: "2026-07-31", icon: "monitor", color: "#10b981", category: "PROJECT" },
 ]
 
 const initialHoldings: Holding[] = [
@@ -104,6 +116,10 @@ interface AppContextType {
   holdings: Holding[]
   weddingEvents: WeddingEvent[]
   trips: Trip[]
+  tasks: Task[]
+  projects: Project[]
+  wishlist: WishlistItem[]
+  activities: ActivityLog[]
 
   addTransaction: (t: Transaction) => void
   updateAccountBalance: (accountId: string, newBalance: number) => void
@@ -119,6 +135,19 @@ interface AppContextType {
 
   addTrip: (t: Trip) => void
   addTripExpense: (tripId: string, amount: number) => void
+
+  addTask: (task: Task) => void
+  updateTaskStatus: (taskId: string, newStatus: Task["status"]) => void
+  deleteTask: (taskId: string) => void
+
+  addProject: (project: Project) => void
+  updateProjectProgress: (projectId: string, progress: number) => void
+
+  addWishlist: (item: WishlistItem) => void
+  toggleWishlistPurchased: (wishlistId: string) => void
+  deleteWishlist: (wishlistId: string) => void
+
+  addActivityLog: (log: ActivityLog) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -130,6 +159,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [holdings, setHoldings] = useState<Holding[]>(initialHoldings)
   const [weddingEvents, setWeddingEvents] = useState<WeddingEvent[]>(initialWeddingEvents)
   const [trips, setTrips] = useState<Trip[]>(initialTrips)
+  const [tasks, setTasks] = useState<Task[]>(initialTasks as Task[])
+  const [projects, setProjects] = useState<Project[]>(initialProjects as Project[])
+  const [wishlist, setWishlist] = useState<WishlistItem[]>(initialWishlist as WishlistItem[])
+  const [activities, setActivities] = useState<ActivityLog[]>(initialActivities as ActivityLog[])
 
   const addTransaction = (t: Transaction) => {
     setTransactions((prev) => [t, ...prev])
@@ -183,6 +216,48 @@ export function AppProvider({ children }: { children: ReactNode }) {
     )
   }
 
+  const addTask = (task: Task) => {
+    setTasks((prev) => [task, ...prev])
+  }
+
+  const updateTaskStatus = (taskId: string, newStatus: Task["status"]) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t))
+    )
+  }
+
+  const deleteTask = (taskId: string) => {
+    setTasks((prev) => prev.filter((t) => t.id !== taskId))
+  }
+
+  const addProject = (project: Project) => {
+    setProjects((prev) => [...prev, project])
+  }
+
+  const updateProjectProgress = (projectId: string, progress: number) => {
+    setProjects((prev) =>
+      prev.map((p) => (p.id === projectId ? { ...p, progress: Math.min(100, Math.max(0, progress)) } : p))
+    )
+  }
+
+  const addWishlist = (item: WishlistItem) => {
+    setWishlist((prev) => [item, ...prev])
+  }
+
+  const toggleWishlistPurchased = (wishlistId: string) => {
+    setWishlist((prev) =>
+      prev.map((w) => (w.id === wishlistId ? { ...w, isPurchased: !w.isPurchased } : w))
+    )
+  }
+
+  const deleteWishlist = (wishlistId: string) => {
+    setWishlist((prev) => prev.filter((w) => w.id !== wishlistId))
+  }
+
+  const addActivityLog = (log: ActivityLog) => {
+    setActivities((prev) => [log, ...prev])
+  }
+
   return (
     <AppContext.Provider
       value={{
@@ -192,6 +267,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         holdings,
         weddingEvents,
         trips,
+        tasks,
+        projects,
+        wishlist,
+        activities,
         addTransaction,
         updateAccountBalance,
         addAccount,
@@ -202,6 +281,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addWeddingEvent,
         addTrip,
         addTripExpense,
+        addTask,
+        updateTaskStatus,
+        deleteTask,
+        addProject,
+        updateProjectProgress,
+        addWishlist,
+        toggleWishlistPurchased,
+        deleteWishlist,
+        addActivityLog,
       }}
     >
       {children}

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "wish-1",
+    "name": "Steam Deck OLED 512GB",
+    "category": "Gaming",
+    "estimatedPrice": 11500000,
+    "currentPrice": 10800000,
+    "marketplaceLinks": [
+      {
+        "name": "Tokopedia",
+        "url": "https://tokopedia.com"
+      },
+      {
+        "name": "Shopee",
+        "url": "https://shopee.co.id"
+      }
+    ],
+    "notes": "Konsol gaming genggam terbaik untuk main game Steam saat traveling.",
+    "isPurchased": false
+  },
+  {
+    "id": "wish-2",
+    "name": "Sony A6700 Mirrorless Camera",
+    "category": "Photography",
+    "estimatedPrice": 22000000,
+    "currentPrice": 21900000,
+    "marketplaceLinks": [
+      {
+        "name": "Tokopedia",
+        "url": "https://tokopedia.com"
+      }
+    ],
+    "notes": "Upgrade kamera untuk dokumentasi travel dan kenangan sosial.",
+    "isPurchased": false
+  },
+  {
+    "id": "wish-3",
+    "name": "Lenovo Legion Slim 5",
+    "category": "Work & Gaming",
+    "estimatedPrice": 19500000,
+    "currentPrice": 19500000,
+    "marketplaceLinks": [
+      {
+        "name": "Official Store",
+        "url": "https://lenovo.com"
+      }
+    ],
+    "offlineStore": "Legion Store Jakarta",
+    "notes": "Laptop kerja utama untuk skripsi dan coding project ParkFinder.",
+    "isPurchased": true
+  },
+  {
+    "id": "wish-4",
+    "name": "Mechanical Keyboard NuPhy Air75 V2",
+    "category": "Setup Desk",
+    "estimatedPrice": 2300000,
+    "currentPrice": 2100000,
+    "marketplaceLinks": [
+      {
+        "name": "Tokopedia",
+        "url": "https://tokopedia.com"
+      }
+    ],
+    "notes": "Keyboard mekanik low-profile terbaik untuk mengetik skripsi.",
+    "isPurchased": false
+  }
+]
