@@ -79,9 +79,118 @@ const initialWeddingEvents: WeddingEvent[] = [
 ]
 
 const initialTrips: Trip[] = [
-  { id: "tr1", name: "Bandung 2026", budget: 3000000, spent: 1250000, savings: 3000000, status: "Active", startDate: "2026-03-10", endDate: "2026-03-13", destination: "Bandung" },
-  { id: "tr2", name: "Jakarta 2027", budget: 5000000, spent: 0, savings: 2000000, status: "Saving", startDate: "2027-01-15", endDate: "2027-01-18", destination: "Jakarta" },
-  { id: "tr3", name: "Bali 2028", budget: 10000000, spent: 2000000, savings: 10000000, status: "Completed", startDate: "2028-06-20", endDate: "2028-06-25", destination: "Bali" },
+  {
+    id: "tr1",
+    name: "Bandung 2026",
+    budget: 3000000,
+    spent: 1250000,
+    savings: 3000000,
+    status: "Active",
+    startDate: "2026-03-10",
+    endDate: "2026-03-13",
+    destination: "Bandung",
+    goalId: "g3",
+    budgetBreakdown: {
+      transport: 800000,
+      accommodation: 1000000,
+      food: 600000,
+      tourism: 300000,
+      shopping: 200000,
+      emergencyFund: 100000,
+      other: 0
+    },
+    checklist: [
+      { id: "c1", name: "Jaket Tebal & Hoodie", category: "Pakaian", estimatedCost: 0, status: "Done", notes: "Cuaca Bandung cenderung dingin" },
+      { id: "c2", name: "KTP & Tiket Fisik/E-Ticket", category: "Dokumen", estimatedCost: 0, status: "Done", notes: "Siapkan di handphone" },
+      { id: "c3", name: "Charger HP & Powerbank 10.000mAh", category: "Elektronik", estimatedCost: 0, status: "Done" },
+      { id: "c4", name: "Sikat Gigi & Sabun Mandi Cair", category: "Mandi & Kosmetik", estimatedCost: 0, status: "Done" },
+      { id: "c5", name: "Obat Maag & Tolak Angin", category: "Obat-obatan", estimatedCost: 0, status: "Pending" }
+    ],
+    research: [
+      { id: "r1", category: "Transport", vendor: "KAI Argo Parahyangan", price: 300000, researchDate: "2026-02-15", referenceUrl: "https://booking.kai.id", notes: "Eksekutif", departurePoint: "Stasiun Gambir (Jakarta)", arrivalPoint: "Stasiun Bandung" },
+      { id: "r2", category: "Hotel", vendor: "Serela Cihampelas", price: 1000000, researchDate: "2026-02-16", referenceUrl: "https://traveloka.com", notes: "2 malam" }
+    ],
+    agenda: [
+      { id: "a1_1", day: 1, startTime: "08:00", endTime: "11:00", activity: "Perjalanan Gambir ke Bandung via Argo Parahyangan", location: "Stasiun Gambir" },
+      { id: "a1_2", day: 1, startTime: "11:30", endTime: "12:30", activity: "Check-in Hotel Serela Cihampelas & Istirahat", location: "Hotel Serela" },
+      { id: "a1_3", day: 1, startTime: "13:00", endTime: "14:30", activity: "Makan Siang Nasi Bancakan Cihampelas", location: "Nasi Bancakan" },
+      { id: "a1_4", day: 1, startTime: "16:00", endTime: "19:00", activity: "Jalan-jalan & Foto di Dago Dream Park", location: "Dago Dream Park" },
+      { id: "a2_1", day: 2, startTime: "09:00", endTime: "12:30", activity: "Wisata Kawah Tangkuban Perahu", location: "Tangkuban Perahu" },
+      { id: "a2_2", day: 2, startTime: "13:05", endTime: "15:00", activity: "Makan Siang di Dusun Bambu", location: "Dusun Bambu" },
+      { id: "a2_3", day: 2, startTime: "16:00", endTime: "19:00", activity: "Belanja Pakaian di Factory Outlet Jalan Riau", location: "FO Riau" },
+      { id: "a3_1", day: 3, startTime: "09:30", endTime: "11:00", activity: "Beli Oleh-oleh Kartika Sari Dago", location: "Kartika Sari" },
+      { id: "a3_2", day: 3, startTime: "13:00", endTime: "16:15", activity: "Perjalanan Pulang ke Gambir via Kereta", location: "Stasiun Bandung" }
+    ]
+  },
+  {
+    id: "tr2",
+    name: "Jakarta 2027",
+    budget: 5000000,
+    spent: 0,
+    savings: 2000000,
+    status: "Saving",
+    startDate: "2027-01-15",
+    endDate: "2027-01-18",
+    destination: "Jakarta",
+    budgetBreakdown: {
+      transport: 1200000,
+      accommodation: 1800000,
+      food: 1000000,
+      tourism: 400000,
+      shopping: 300000,
+      emergencyFund: 300000,
+      other: 0
+    },
+    checklist: [
+      { id: "c201", name: "Kemeja Formal & Celana Bahan", category: "Pakaian", estimatedCost: 0, status: "Pending", notes: "Untuk acara pertemuan formal" },
+      { id: "c202", name: "Laptop & Mouse & Charger Laptop", category: "Elektronik", estimatedCost: 0, status: "Done" },
+      { id: "c203", name: "KTP & Kartu BPJS Kesehatan", category: "Dokumen", estimatedCost: 0, status: "Done" }
+    ],
+    research: [
+      { id: "r201", category: "Transport", vendor: "Garuda Indonesia", price: 1500000, researchDate: "2026-06-10", notes: "Terlalu mahal", departurePoint: "Bandara Juanda (Surabaya)", arrivalPoint: "Bandara Soekarno-Hatta (Tangerang)" },
+      { id: "r202", category: "Transport", vendor: "Citilink", price: 1200000, researchDate: "2026-06-11", notes: "Harga terbaik", departurePoint: "Bandara Juanda (Surabaya)", arrivalPoint: "Bandara Halim Perdanakusuma (Jakarta)" }
+    ],
+    agenda: []
+  },
+  {
+    id: "tr3",
+    name: "Bali 2028",
+    budget: 10000000,
+    spent: 10000000,
+    savings: 10000000,
+    status: "Completed",
+    startDate: "2028-06-20",
+    endDate: "2028-06-25",
+    destination: "Bali",
+    budgetBreakdown: {
+      transport: 3000000,
+      accommodation: 4000000,
+      food: 1500000,
+      tourism: 500000,
+      shopping: 500000,
+      emergencyFund: 500000,
+      other: 0
+    },
+    checklist: [
+      { id: "c301", name: "Baju Pantai & Celana Pendek", category: "Pakaian", estimatedCost: 0, status: "Done" },
+      { id: "c302", name: "Kamera Mirrorless & Charger", category: "Elektronik", estimatedCost: 0, status: "Done" },
+      { id: "c303", name: "KTP & SIM A/C Aktif", category: "Dokumen", estimatedCost: 0, status: "Done", notes: "Untuk sewa motor/mobil" },
+      { id: "c304", name: "Sunblock SPF 50 & Pelembab Kulit", category: "Mandi & Kosmetik", estimatedCost: 0, status: "Done" }
+    ],
+    research: [],
+    review: {
+      summary: "Perjalanan luar biasa di Bali! Cuaca sangat mendukung dan semua rencana berjalan lancar.",
+      costEfficiency: 100,
+      biggestCategory: "Accommodation",
+      notes: "Sewa motor lebih efisien daripada mobil.",
+      lessonsLearned: "Pesan tiket pesawat 3 bulan sebelum keberangkatan untuk harga murah."
+    },
+    knowledgeBase: [
+      { id: "k1", category: "Hotel", title: "Seminyak Villa Bali", rating: 5, notes: "Kolam renang pribadi bersih, pelayanan bintang 5." },
+      { id: "k2", category: "Food", title: "Nasi Pedas Ibu Andika", rating: 4, notes: "Pedas mantap, murah meriah, buka 24 jam." }
+    ],
+    agenda: []
+  }
 ]
 
 const initialNotifications: NotificationItem[] = [
@@ -149,6 +258,7 @@ interface AppContextType {
   // v2.2 Travel Savings
   addTripSaving: (tripId: string, amount: number, sourceAccountId: string) => void
   setTripStatus: (tripId: string, status: Trip["status"]) => void
+  updateTrip: (tripId: string, updatedTrip: Partial<Trip>) => void
 
   addTask: (task: Task) => void
   updateTaskStatus: (taskId: string, newStatus: Task["status"]) => void
@@ -422,6 +532,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const updateTrip = (tripId: string, updatedTrip: Partial<Trip>) => {
+    setTrips((prev) =>
+      prev.map((t) => {
+        if (t.id === tripId) {
+          const merged = { ...t, ...updatedTrip }
+          if (updatedTrip.budgetBreakdown) {
+            const b = updatedTrip.budgetBreakdown
+            merged.budget = b.transport + b.accommodation + b.food + b.tourism + b.shopping + b.emergencyFund + b.other
+          }
+          return merged
+        }
+        return t
+      })
+    )
+
+    const trip = trips.find((t) => t.id === tripId)
+    if (trip && updatedTrip.status && updatedTrip.status !== trip.status) {
+      addActivityLog({
+        id: `act-trip-status-${Date.now()}`,
+        type: "TRAVEL",
+        title: "Status Perjalanan Diperbarui",
+        description: `Trip '${trip.name}' sekarang berstatus: ${updatedTrip.status}.`,
+        timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
+      })
+
+      addNotification({
+        id: `notif-trip-status-${Date.now()}`,
+        category: "TRAVEL",
+        title: "Status Trip Diperbarui",
+        description: `Trip '${trip.name}' sekarang berada di fase ${updatedTrip.status}.`,
+        time: "Baru saja",
+        unread: true,
+      })
+    }
+  }
+
   const addTask = (task: Task) => {
     setTasks((prev) => [task, ...prev])
   }
@@ -642,6 +788,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addTripExpense,
         addTripSaving,
         setTripStatus,
+        updateTrip,
         addTask,
         updateTaskStatus,
         deleteTask,

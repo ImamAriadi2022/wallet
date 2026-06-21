@@ -558,22 +558,210 @@ Menampilkan:
 
 ---
 
-# TRAVEL MODULE
+# TRAVEL PLANNING SYSTEM
 
-Travel Budget Management.
+Travel merupakan modul perencanaan perjalanan yang membantu pengguna:
+* merencanakan perjalanan
+* melakukan riset biaya
+* menyusun kebutuhan perjalanan
+* membuat simulasi budget
+* menabung
+* mencatat pengeluaran aktual
+* mengevaluasi hasil perjalanan
 
-Data:
+Travel bukan hanya pencatatan pengeluaran.
+Travel mencakup seluruh siklus perjalanan.
 
-* Destination
-* Budget
-* Expenses
+---
+
+## TRAVEL WORKFLOW
+
+Travel Idea
+↓
+Travel Planning
+↓
+Travel Research
+↓
+Budget Simulation
+↓
+Saving Phase
+↓
+Ready To Go
+↓
+Trip Active
+↓
+Trip Completed
+↓
+Trip Review
+
+---
+
+## TRAVEL PHASES
+
+Status resmi perjalanan:
+* Planning
+* Saving
+* Ready
+* Active
+* Completed
+* Archived
+
+---
+
+## TRAVEL CHECKLIST
+
+Setiap perjalanan dapat memiliki checklist.
+Kategori:
+* Transport
+* Accommodation
+* Equipment
+* Documents
+* Activities
+* Souvenir
+* Other
+
+Setiap item checklist memiliki:
+* Name
+* Category
+* Estimated Cost
+* Status
+* Notes
+* Reference Links
+
+---
+
+## TRAVEL RESEARCH
+
+Setiap perjalanan dapat memiliki riset biaya.
+Kategori:
+* Transport
+* Hotel
+* Food
+* Tourism
+* Rental Vehicle
+* Emergency
+
+Setiap riset memiliki:
+* Vendor
+* Price
+* Research Date
+* Reference URL
 * Notes
 
-Travel dapat terhubung dengan:
+---
 
+## BUDGET BREAKDOWN
+
+Travel wajib menggunakan budget breakdown. Bukan hanya satu angka total.
+Kategori minimum:
+* Transport
+* Accommodation
+* Food
+* Tourism
+* Shopping
+* Emergency Fund
+* Other
+
+---
+
+## EMERGENCY FUND POLICY
+
+Setiap perjalanan harus memiliki dana darurat.
+Travel Advisor harus menghitung: Emergency Fund Percentage.
+
+Risk Categories:
+* <5% (High Risk)
+* 5%-15% (Moderate)
+* 15%-30% (Safe)
+* > 30% (Very Safe)
+
+---
+
+## SAVING INTEGRATION
+
+Travel harus terhubung dengan:
+* Finance
 * Goals
 * Wishlist
-* Finance
+* Activity Feed
+* Notifications
+
+Ketika pengguna menabung:
+Cash
+↓
+Travel Saving
+↓
+Finance Ledger
+Harus tercatat otomatis.
+
+---
+
+## EXPENSE PROTECTION
+
+Saat mencatat pengeluaran:
+Sistem wajib melakukan validasi budget.
+Status:
+* Safe
+* Warning
+* Exceeded
+
+Jika melebihi budget: Tampilkan konfirmasi eksplisit.
+
+---
+
+## TRIP REVIEW
+
+Setelah perjalanan selesai:
+Generate:
+* Trip Summary
+* Budget vs Actual
+* Cost Efficiency
+* Biggest Expense Category
+* Travel Notes
+* Lessons Learned
+
+---
+
+## TRAVEL KNOWLEDGE BASE
+
+Pengguna dapat menyimpan:
+* Hotel Review
+* Transport Review
+* Food Notes
+* Tourism Notes
+* Personal Experience
+
+Tujuan: Setiap perjalanan menjadi sumber pembelajaran untuk perjalanan berikutnya.
+
+---
+
+## TRAVEL SIDEBAR NAVIGATION
+
+Untuk mengoptimalkan ruang vertikal terutama pada tampilan mobile/responsive:
+*   Daftar rencana perjalanan pada sidebar dikelompokkan ke dalam tab tersegmentasi dengan 4 opsi:
+    *   **Berjalan** (`berjalan`): Trip dengan status `Active` (Sedang Berjalan).
+    *   **Terdekat** (`terdekat`): Trip dengan status `Saving` / `Ready` (Menabung/Siap Berangkat).
+    *   **Rencana** (`rencana`): Trip dengan status `Planning` (Ide & Perencanaan).
+    *   **Riwayat** (`riwayat`): Trip dengan status `Completed` / `Archived` (Riwayat Selesai).
+*   Sistem secara otomatis menyesuaikan tab sidebar yang aktif berdasarkan trip terpilih (`selectedTripId`).
+
+---
+
+## AI INTEGRATION
+
+AI bukan modul terpisah. AI adalah capability.
+Travel dapat menggunakan AI untuk:
+* Budget Analysis
+* Cost Simulation
+* Trip Planning
+* Travel Checklist Generation
+* Expense Evaluation
+* Travel Recommendations
+
+Semua hasil AI:
+* dapat diedit
+* dapat disimpan
+* dapat digunakan kembali
 
 ---
 

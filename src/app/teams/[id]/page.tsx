@@ -9,10 +9,11 @@ import {
   Lock, Unlock, Shield, UserPlus, Info, CheckSquare, Calendar, ChevronRight, Activity
 } from "lucide-react"
 
-export default function TeamWorkspacePage({ params }: { params: { id: string } }) {
+export default function TeamWorkspacePage({ params }: { params: Promise<{ id: string }> }) {
   const { teams, addTeamMember, projects, tasks, featureFlags, setFeatureFlag } = useApp()
   const router = useRouter()
-  const teamId = params.id
+  const resolvedParams = React.use(params)
+  const teamId = resolvedParams.id
   
   // Find current team
   const team = teams.find((t) => t.id === teamId)

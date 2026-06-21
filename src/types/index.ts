@@ -81,17 +81,87 @@ export interface Holding {
   change24h?: number;
 }
 
+export type TravelChecklistCategory = "Pakaian" | "Dokumen" | "Elektronik" | "Mandi & Kosmetik" | "Obat-obatan" | "Perlengkapan" | "Lain-lain";
+
+export interface TravelChecklistItem {
+  id: string;
+  name: string;
+  category: TravelChecklistCategory;
+  estimatedCost: number;
+  status: "Pending" | "Done";
+  notes?: string;
+  referenceLinks?: string;
+}
+
+export type TravelResearchCategory = "Transport" | "Hotel" | "Food" | "Tourism" | "Rental Vehicle" | "Emergency";
+
+export interface TravelResearchItem {
+  id: string;
+  category: TravelResearchCategory;
+  vendor: string;
+  price: number;
+  researchDate: string;
+  referenceUrl?: string;
+  notes?: string;
+  departurePoint?: string; // Khusus Transport
+  arrivalPoint?: string;   // Khusus Transport
+}
+
+export interface TravelAgendaItem {
+  id: string;
+  day: number;
+  startTime: string;
+  endTime: string;
+  activity: string;
+  location?: string;
+  notes?: string;
+}
+
+export interface BudgetBreakdown {
+  transport: number;
+  accommodation: number;
+  food: number;
+  tourism: number;
+  shopping: number;
+  emergencyFund: number;
+  other: number;
+}
+
+export interface TravelReview {
+  summary: string;
+  costEfficiency: number;
+  biggestCategory: string;
+  notes: string;
+  lessonsLearned: string;
+}
+
+export interface TravelKnowledgeItem {
+  id: string;
+  category: "Hotel" | "Transport" | "Food" | "Tourism" | "Experience";
+  title: string;
+  rating: number; // 1-5
+  notes: string;
+}
+
 export interface Trip {
   id: string;
   name: string;
   budget: number;
   spent: number;
   savings: number;
-  status: "Saving" | "Ready" | "Active" | "Completed";
+  status: "Planning" | "Saving" | "Ready" | "Active" | "Completed" | "Archived";
   startDate: string;
   endDate: string;
   destination: string;
+  goalId?: string;
+  checklist?: TravelChecklistItem[];
+  research?: TravelResearchItem[];
+  budgetBreakdown?: BudgetBreakdown;
+  review?: TravelReview;
+  knowledgeBase?: TravelKnowledgeItem[];
+  agenda?: TravelAgendaItem[];
 }
+
 
 export interface WeddingEvent {
   id: string;
@@ -226,7 +296,7 @@ export interface AIConsents {
 
 export interface NotificationItem {
   id: string;
-  category: "TASK" | "GOAL" | "TEAM" | "FINANCE" | "AI";
+  category: "TASK" | "GOAL" | "TEAM" | "FINANCE" | "AI" | "TRAVEL";
   title: string;
   description: string;
   time: string;

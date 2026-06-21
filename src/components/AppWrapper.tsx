@@ -241,6 +241,16 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   ]
 
   // RENDER: Not Logged In (Onboarding -> Login -> PIN Setup -> Biometric Setup)
+  const isPublicRoute = pathname?.startsWith("/travel/share")
+
+  if (isPublicRoute) {
+    return (
+      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
+        {children}
+      </div>
+    )
+  }
+
   return (
     <>
       {!isLoggedIn && (
