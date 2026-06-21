@@ -834,7 +834,9 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300"
       style={{ display: (isLoggedIn && isUnlocked) ? "flex" : "none" }}
     >
-      <Navbar />
+      <React.Suspense fallback={null}>
+        <Navbar />
+      </React.Suspense>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-h-screen md:pl-64 transition-all duration-300">

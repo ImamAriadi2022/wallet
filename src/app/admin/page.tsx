@@ -11,6 +11,18 @@ import {
 } from "lucide-react"
 
 export default function AdminPage() {
+  return (
+    <React.Suspense fallback={
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
+        <div className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold animate-pulse">Loading Admin Console...</div>
+      </div>
+    }>
+      <AdminPageContent />
+    </React.Suspense>
+  )
+}
+
+function AdminPageContent() {
   const { 
     currentUser, featureFlags, setFeatureFlag, loginHistory, 
     activeSessions, aiAccessHistory, aiFeedbackLogs 

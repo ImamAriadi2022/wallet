@@ -1,0 +1,246 @@
+/* Component Classes */
+
+.nx-card {
+  background-color: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  padding: 1.5rem;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.nx-card-hover {
+  background-color: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  padding: 1.5rem;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  cursor: pointer;
+}
+.nx-card-hover:hover {
+  background-color: var(--card-hover);
+  border-color: var(--border);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.nx-input, .nx-select, .nx-textarea {
+  background-color: var(--input-background);
+  border: 1px solid var(--input-border);
+  color: var(--input-foreground);
+  border-radius: var(--radius-xl);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  outline: none;
+  width: 100%;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.nx-input:focus, .nx-select:focus, .nx-textarea:focus {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+.nx-input::placeholder, .nx-textarea::placeholder {
+  color: var(--foreground-muted);
+  opacity: 0.7;
+}
+
+.nx-button-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: var(--radius-xl);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+.nx-button-primary:hover {
+  background-color: var(--primary-hover);
+}
+.nx-button-primary:active {
+  transform: scale(0.98);
+}
+.nx-button-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.nx-button-secondary {
+  background-color: var(--surface-elevated);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+.nx-button-secondary:hover {
+  background-color: var(--card-hover);
+}
+.nx-button-secondary:active {
+  transform: scale(0.98);
+}
+.nx-button-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.nx-button-danger {
+  background-color: var(--danger);
+  color: var(--danger-foreground);
+  border-radius: var(--radius-xl);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+.nx-button-danger:hover {
+  opacity: 0.9;
+}
+.nx-button-danger:active {
+  transform: scale(0.98);
+}
+.nx-button-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.nx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+  color: var(--foreground-muted);
+  border: 1px solid var(--border);
+}
+
+.nx-modal, .nx-dialog {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3xl);
+  padding: 1.5rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  max-width: 28rem;
+  width: 100%;
+  position: relative;
+  z-index: 100;
+}
+
+.nx-navbar {
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+}
+
+.nx-sidebar {
+  background-color: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.nx-dropdown {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  padding: 0.5rem;
+  z-index: 50;
+  min-width: 12rem;
+}
+
+.nx-tooltip {
+  background-color: var(--foreground);
+  color: var(--background);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  z-index: 60;
+}
+
+.nx-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--foreground-muted);
+}
+
+.nx-alert {
+  padding: 1rem;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
+  background-color: var(--surface-elevated);
+  color: var(--foreground);
+  display: flex;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.nx-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.nx-table th {
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid var(--border);
+  color: var(--foreground-muted);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+.nx-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.nx-progress {
+  width: 100%;
+  height: 0.5rem;
+  background-color: var(--surface-elevated);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.nx-progress-bar {
+  height: 100%;
+  background-color: var(--primary);
+  border-radius: 9999px;
+  transition: width var(--transition-fast);
+}

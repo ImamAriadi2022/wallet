@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
 import { useApp } from "@/context/AppContext";
 import {
@@ -48,7 +48,8 @@ export default function Navbar() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Local state to track active admin tab based on window URL
-  const [activeAdminTab, setActiveAdminTab] = useState("dashboard");
+  const searchParams = useSearchParams();
+  const activeAdminTab = searchParams ? (searchParams.get("tab") || "dashboard") : "dashboard";
 
   // Click outside helper
   useEffect(() => {
@@ -60,19 +61,6 @@ export default function Navbar() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  // Update activeAdminTab when pathname/search changes
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const handleUrlChange = () => {
-        const params = new URLSearchParams(window.location.search);
-        setActiveAdminTab(params.get("tab") || "dashboard");
-      };
-      handleUrlChange();
-      window.addEventListener("popstate", handleUrlChange);
-      return () => window.removeEventListener("popstate", handleUrlChange);
-    }
-  }, [pathname]);
 
   // Group active checks for user navigation
   const isFinanceActive =

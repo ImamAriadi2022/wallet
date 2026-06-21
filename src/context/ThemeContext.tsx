@@ -1,51 +1,86 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
-type Theme = "light" | "dark";
+type Theme = "light" | "dark" | "system";
 
 interface ThemeContextType {
   theme: Theme;
+  effectiveTheme: "light" | "dark";
   toggleTheme: () => void;
+  setTheme: (t: Theme) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function getSystemTheme(): "light" | "dark" {
+  if (typeof window === "undefined") return "dark";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark"); // Dark mode default for premium dashboard look
+  const [theme, setThemeState] = useState<Theme>("dark");
+  const [systemTheme, setSystemTheme] = useState<"light" | "dark">("dark");
   const [mounted, setMounted] = useState(false);
 
+  const effectiveTheme = theme === "system" ? systemTheme : theme;
+
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") as Theme;
+    const savedTheme = localStorage.getItem("theme") as Theme | null;
     if (savedTheme) {
-      setTheme(savedTheme);
+      setThemeState(savedTheme);
     } else {
-      const systemPreference = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      setTheme(systemPreference);
+      setThemeState("system");
     }
+    setSystemTheme(getSystemTheme());
     setMounted(true);
   }, []);
 
   useEffect(() => {
     if (!mounted) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const handler = (e: MediaQueryListEvent) => setSystemTheme(e.matches ? "dark" : "light");
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, [mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
     const root = window.document.documentElement;
-    if (theme === "dark") {
+    
+    // Apply Tailwind v4 / standard dark class
+    if (effectiveTheme === "dark") {
       root.classList.add("dark");
       root.style.colorScheme = "dark";
     } else {
       root.classList.remove("dark");
       root.style.colorScheme = "light";
     }
-    localStorage.setItem("theme", theme);
-  }, [theme, mounted]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "light" ? "dark" : "light"));
-  };
+    // Apply data-theme attribute for design system CSS tokens
+    root.setAttribute("data-theme", effectiveTheme);
 
-  // Prevent flash by wrapping mounted checks
+    if (theme !== "system") {
+      localStorage.setItem("theme", theme);
+    } else {
+      localStorage.removeItem("theme");
+    }
+  }, [effectiveTheme, theme, mounted]);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const order: Theme[] = ["light", "dark", "system"];
+      const idx = order.indexOf(prev);
+      return order[(idx + 1) % order.length];
+    });
+  }, []);
+
+  const setTheme = useCallback((t: Theme) => {
+    setThemeState(t);
+  }, []);
+
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, effectiveTheme, toggleTheme, setTheme }}>
       <div style={{ visibility: mounted ? "visible" : "hidden" }}>
         {children}
       </div>

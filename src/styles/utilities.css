@@ -1,0 +1,21 @@
+/* Global Utility Classes mapping to Theme Design Tokens */
+
+.nx-text-muted {
+  color: var(--foreground-muted);
+}
+
+.nx-border-themed {
+  border-color: var(--border);
+}
+
+.nx-bg-themed {
+  background-color: var(--background);
+}
+
+.nx-bg-surface {
+  background-color: var(--surface);
+}
+
+.nx-bg-surface-elevated {
+  background-color: var(--surface-elevated);
+}

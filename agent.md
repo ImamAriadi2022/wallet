@@ -1118,3 +1118,59 @@ karena mereka mengetahui dengan jelas:
 * data apa yang digunakan
 * kapan data digunakan
 * bagaimana data diamankan
+
+---
+
+# DESIGN SYSTEM
+
+## Theme Architecture
+Arsitektur tema NEXAI dirancang terpusat di `src/styles/` dengan pembagian modul stylesheet berikut:
+* `src/styles/tokens.css` - Menyimpan token ukuran font, radius, dan transisi dasar.
+* `src/styles/theme-light.css` - Menyimpan variabel warna dan kontras untuk Light Mode.
+* `src/styles/theme-dark.css` - Menyimpan variabel warna premium untuk Dark Mode.
+* `src/styles/components.css` - Deklarasi class component standar sistem (.nx-*).
+* `src/styles/utilities.css` - Helper styling utilities global.
+* `src/styles/accessibility.css` - Pengaturan accessibility (focus states, prefers-contrast, prefers-reduced-motion).
+
+## Design Tokens
+Seluruh warna dan token gaya dikontrol melalui CSS Variables yang dideklarasikan pada `:root` dan `[data-theme]`.
+Contoh token utama:
+* `--background` - Warna latar belakang dasar halaman.
+* `--surface` / `--surface-elevated` - Latar belakang card dan dropdown.
+* `--foreground` / `--foreground-muted` - Warna teks utama dan teks redup/sekunder.
+* `--primary` / `--primary-hover` - Warna brand utama (violet) beserta state hover.
+* `--success` / `--warning` / `--danger` - Warna aksen status/sistem.
+* `--border` - Pemisah border kontras.
+* `--focus-ring` - Warna outline navigasi keyboard.
+
+## Component Classes
+Daftar class standar prefix `.nx-*` yang wajib digunakan di seluruh aplikasi:
+* `.nx-card` / `.nx-card-hover` - Komponen kartu dan interaksi hover.
+* `.nx-input` / `.nx-select` / `.nx-textarea` - Kontrol form input.
+* `.nx-modal` / `.nx-dialog` - Overlay dialog popup.
+* `.nx-button-primary` / `.nx-button-secondary` / `.nx-button-danger` - Aksi tombol standar.
+* `.nx-badge` - Lencana status/kategori.
+* `.nx-navbar` / `.nx-sidebar` - Panel navigasi atas dan samping.
+* `.nx-dropdown` - Menu pilihan layang.
+* `.nx-table` - Penyajian data tabular terstandarisasi.
+* `.nx-progress` - Indikator bar kemajuan.
+
+## Accessibility Rules
+Sistem wajib mematuhi standar WCAG AA Compliance:
+* **Focus Ring**: Seluruh elemen interaktif wajib menampilkan focus ring kontras (`*:focus-visible`) dan menonaktifkan focus default browser (`*:focus:not(:focus-visible)`).
+* **Reduced Motion**: Jika pengguna mengaktifkan "prefers-reduced-motion" di OS, seluruh durasi animasi dan transisi diatur ke `0.01ms` (instan).
+* **High Contrast**: Kontras border dan foreground otomatis ditingkatkan di bawah media query `prefers-contrast: high`.
+
+## Dark Mode Rules
+* Diaktifkan melalui class `.dark` pada tag `<html>` (untuk integrasi Tailwind) serta atribut `data-theme="dark"` (untuk pemetaan CSS Variables).
+* Memakai warna dasar gelap premium (`#09090b`) dengan teks terang (`#f4f4f5`) dan aksen primary ungu cerah (`#a78bfa`) untuk keterbacaan tinggi.
+
+## Light Mode Rules
+* Diaktifkan secara sistem atau manual melalui penghapusan class `.dark` dan penambahan atribut `data-theme="light"`.
+* Warna latar belakang putih abu-abu (`#fafafa`) dengan teks abu-abu tua/hitam (`#09090b`) dan aksen primary ungu tua kontras (`#6d28d9`) agar lulus pengujian kontras WCAG AA.
+
+## Developer Guidelines
+* **Dilarang keras** menggunakan utility class warna hardcoded (seperti `bg-white`, `text-black`, `bg-zinc-900`) langsung di file component halaman. Gunakan class `.nx-*` atau variable CSS `--*`.
+* Komponen yang menggunakan `useSearchParams()` wajib dibungkus dengan `<React.Suspense>` boundary untuk mencegah bailout statis Next.js.
+* Selalu uji tampilan tema dan accessibility melalui halaman QA Environment di `/dev/design-system`.
+

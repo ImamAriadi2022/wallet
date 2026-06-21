@@ -1,0 +1,29 @@
+:root, [data-theme="light"] {
+  --background: #fafafa;
+  --surface: #ffffff;
+  --surface-elevated: #f4f4f5;
+  --card: #ffffff;
+  --card-hover: #f4f4f5;
+  --foreground: #09090b;
+  --foreground-muted: #4b5563; /* zinc-600 for safe contrast on light gray bg */
+  --border: #d4d4d8; /* zinc-300 for readable border separation */
+  
+  --input-background: #ffffff;
+  --input-border: #d4d4d8;
+  --input-foreground: #09090b;
+  
+  --primary: #6d28d9; /* high contrast violet-700 */
+  --primary-hover: #5b21b6;
+  --primary-foreground: #ffffff;
+  
+  --success: #16a34a; /* emerald-600 */
+  --success-foreground: #ffffff;
+  
+  --warning: #ca8a04; /* yellow-600 */
+  --warning-foreground: #ffffff;
+  
+  --danger: #dc2626; /* red-600 */
+  --danger-foreground: #ffffff;
+  
+  --focus-ring: #8b5cf6;
+}
