@@ -47,7 +47,13 @@ export interface ExpenseCategory {
   color: string;
 }
 
-export type GoalCategory = "FINANCIAL" | "CAREER" | "EDUCATION" | "PROJECT";
+export type GoalCategory = "FINANCIAL" | "CAREER" | "EDUCATION" | "PROJECT" | "LIFE";
+
+export interface GoalMilestone {
+  id: string;
+  title: string;
+  completed: boolean;
+}
 
 export interface Goal {
   id: string;
@@ -58,6 +64,10 @@ export interface Goal {
   icon?: string;
   color?: string;
   category?: GoalCategory;
+  notes?: string;
+  milestones?: GoalMilestone[];
+  relatedTasks?: string[];
+  relatedProjects?: string[];
 }
 
 export interface Holding {
@@ -112,6 +122,13 @@ export interface Project {
   color: string;
 }
 
+export interface OfflineStoreDetails {
+  name: string;
+  location: string;
+  contact?: string;
+  notes?: string;
+}
+
 export interface WishlistItem {
   id: string;
   name: string;
@@ -119,7 +136,7 @@ export interface WishlistItem {
   estimatedPrice: number;
   currentPrice: number;
   marketplaceLinks: { name: string; url: string }[];
-  offlineStore?: string;
+  offlineStore?: OfflineStoreDetails;
   notes?: string;
   isPurchased: boolean;
 }
@@ -130,4 +147,77 @@ export interface ActivityLog {
   title: string;
   description: string;
   timestamp: string;
+}
+
+export interface UserProfile {
+  name: string;
+  email: string;
+  username: string;
+  bio: string;
+  avatar: string;
+  plan: "Free" | "Pro" | "Team" | "AI Premium";
+}
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  avatar: string;
+  role: "Owner" | "Admin" | "Member" | "Viewer";
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  description: string;
+  members: TeamMember[];
+  projects: string[]; // project ids
+  tasks: string[]; // task ids
+}
+
+export interface TrustedDevice {
+  id: string;
+  deviceName: string;
+  location: string;
+  lastActive: string;
+  isCurrent: boolean;
+}
+
+export interface LoginHistoryEntry {
+  id: string;
+  timestamp: string;
+  ipAddress: string;
+  location: string;
+  device: string;
+  status: "Success" | "Failed";
+}
+
+export interface ActiveSession {
+  id: string;
+  device: string;
+  location: string;
+  ipAddress: string;
+  startedAt: string;
+}
+
+export interface AIAccessHistoryEntry {
+  id: string;
+  timestamp: string;
+  action: string;
+  accessedData: string[];
+}
+
+export interface FeatureFlags {
+  ENABLE_BILLING: boolean;
+  ENABLE_PAYMENT_GATEWAY: boolean;
+  ENABLE_PREMIUM_FEATURES: boolean;
+  ENABLE_TEAMS: boolean;
+  ENABLE_AI_PREMIUM: boolean;
+}
+
+export interface AIConsents {
+  analyzeData: boolean;
+  analyzeFinance: boolean;
+  analyzeGoals: boolean;
+  analyzeTasks: boolean;
+  analyzeWishlist: boolean;
 }

@@ -33,7 +33,13 @@ export default function WishlistPage() {
   const [newCurPrice, setNewCurPrice] = useState('')
   const [newMarketplaceName, setNewMarketplaceName] = useState('')
   const [newMarketplaceUrl, setNewMarketplaceUrl] = useState('')
-  const [newOfflineStore, setNewOfflineStore] = useState('')
+  
+  // Offline store details form states
+  const [newOfflineName, setNewOfflineName] = useState('')
+  const [newOfflineLocation, setNewOfflineLocation] = useState('')
+  const [newOfflineContact, setNewOfflineContact] = useState('')
+  const [newOfflineNotes, setNewOfflineNotes] = useState('')
+
   const [newNotes, setNewNotes] = useState('')
 
   // Unique categories for filter dropdown
@@ -67,7 +73,14 @@ export default function WishlistPage() {
       estimatedPrice: Number(newEstPrice),
       currentPrice: Number(newCurPrice) || Number(newEstPrice),
       marketplaceLinks,
-      offlineStore: newOfflineStore || undefined,
+      offlineStore: newOfflineName.trim()
+        ? {
+            name: newOfflineName,
+            location: newOfflineLocation || "Tidak ditentukan",
+            contact: newOfflineContact || undefined,
+            notes: newOfflineNotes || undefined,
+          }
+        : undefined,
       notes: newNotes || undefined,
       isPurchased: false,
     }
@@ -79,7 +92,7 @@ export default function WishlistPage() {
       type: 'FINANCE',
       title: 'Wishlist Ditambahkan',
       description: `Menambahkan '${newName}' ke daftar impian.`,
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
     })
 
     setNewName('')
@@ -88,7 +101,10 @@ export default function WishlistPage() {
     setNewCurPrice('')
     setNewMarketplaceName('')
     setNewMarketplaceUrl('')
-    setNewOfflineStore('')
+    setNewOfflineName('')
+    setNewOfflineLocation('')
+    setNewOfflineContact('')
+    setNewOfflineNotes('')
     setNewNotes('')
     setShowAddModal(false)
   }
@@ -103,7 +119,7 @@ export default function WishlistPage() {
       description: `${
         isPurchased ? 'Membatalkan pembelian' : 'Membeli'
       } item '${name}' dari wishlist.`,
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
     })
   }
 
@@ -115,7 +131,7 @@ export default function WishlistPage() {
       type: 'FINANCE',
       title: 'Wishlist Dihapus',
       description: `Menghapus item '${name}' dari wishlist.`,
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
     })
   }
 
@@ -145,18 +161,18 @@ export default function WishlistPage() {
         className="flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
         <div>
-          <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
-            <Gift className="w-8 h-8 text-pink-500" />
+          <h2 className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
+            <Gift className="w-7 h-7 text-pink-500" />
             Wishlist
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1 text-sm">
-            Catat barang impian Anda, pantau pergerakan harga, dan tandai jika sudah terbeli.
+          <p className="text-zinc-500 dark:text-zinc-400 mt-1 text-xs font-semibold">
+            Catat barang impian Anda, pantau pergerakan harga, serta kelola detail store online & offline.
           </p>
         </div>
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 bg-gradient-to-r from-pink-550 to-pink-650 text-white bg-pink-600 px-4 py-2 rounded-xl text-xs font-extrabold hover:bg-pink-700 shadow-lg shadow-pink-500/10 active:scale-95 transition-all w-fit"
+          className="flex items-center gap-2 bg-pink-650 hover:bg-pink-600 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-lg shadow-pink-500/10 transition-all w-fit"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Impian</span>
@@ -208,7 +224,7 @@ export default function WishlistPage() {
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="text-xs bg-transparent focus:outline-none dark:text-white font-medium w-full"
+            className="text-xs bg-transparent focus:outline-none dark:text-white font-medium w-full border-none"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -240,7 +256,7 @@ export default function WishlistPage() {
             >
               {/* Purchased Stamp overlay */}
               {w.isPurchased && (
-                <div className="absolute top-2 right-2 flex items-center gap-1 bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider border border-emerald-200 dark:border-emerald-900/30">
+                <div className="absolute top-2 right-2 flex items-center gap-1 bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider border border-emerald-200 dark:border-emerald-900/30 z-10">
                   <CheckCircle className="w-3 h-3" />
                   <span>Terbeli</span>
                 </div>
@@ -265,15 +281,15 @@ export default function WishlistPage() {
                 {/* Item Name */}
                 <div>
                   <h3
-                    className={`text-sm font-black leading-snug ${
+                    className={`text-xs font-bold leading-tight ${
                       w.isPurchased
-                        ? 'line-through text-zinc-400 dark:text-zinc-500'
+                        ? 'line-through text-zinc-450 dark:text-zinc-500'
                         : 'text-zinc-900 dark:text-white'
                     }`}
                   >
                     {w.name}
                   </h3>
-                  <p className="text-[10px] text-zinc-450 dark:text-zinc-400 mt-1 line-clamp-3 leading-relaxed">
+                  <p className="text-[10px] text-zinc-450 dark:text-zinc-400 mt-1 line-clamp-3 leading-relaxed font-semibold">
                     {w.notes || 'Tidak ada catatan tambahan.'}
                   </p>
                 </div>
@@ -281,8 +297,8 @@ export default function WishlistPage() {
                 {/* Pricing info */}
                 <div className="bg-zinc-50/50 dark:bg-zinc-900/40 p-3 rounded-xl border border-zinc-100/50 dark:border-zinc-800/40 space-y-1.5">
                   <div className="flex justify-between items-center text-[10px]">
-                    <span className="text-zinc-400 font-semibold">Harga Estimasi</span>
-                    <span className="font-bold text-zinc-600 dark:text-zinc-400 line-through">
+                    <span className="text-zinc-405 font-semibold">Harga Estimasi</span>
+                    <span className="font-bold text-zinc-500 dark:text-zinc-400 line-through">
                       {formatCurrency(w.estimatedPrice)}
                     </span>
                   </div>
@@ -297,27 +313,46 @@ export default function WishlistPage() {
 
               {/* Stores & Action Buttons */}
               <div className="pt-3 border-t border-zinc-100 dark:border-zinc-850 space-y-3">
-                {/* Store links */}
+                {/* Store links & details */}
                 {(w.marketplaceLinks.length > 0 || w.offlineStore) && (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-col gap-2">
                     {w.marketplaceLinks.map((link) => (
                       <a
                         key={link.name}
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-[9px] font-bold text-zinc-500 hover:text-pink-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/80 px-2 py-1 rounded-lg transition-colors"
+                        className="flex items-center gap-1.5 text-[9px] font-bold text-zinc-650 hover:text-pink-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/80 px-2.5 py-1 rounded-lg transition-colors w-fit"
                       >
-                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <ShoppingBag className="w-3.5 h-3.5 text-pink-500" />
                         <span>{link.name}</span>
                         <ExternalLink className="w-2.5 h-2.5" />
                       </a>
                     ))}
                     {w.offlineStore && (
-                      <span className="flex items-center gap-1 text-[9px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900 border border-zinc-250 dark:border-zinc-800 px-2 py-1 rounded-lg">
-                        <Store className="w-3.5 h-3.5" />
-                        <span>{w.offlineStore}</span>
-                      </span>
+                      <div className="p-3 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-150 dark:border-zinc-850 rounded-2xl text-[9px] font-semibold text-zinc-600 dark:text-zinc-400 space-y-1">
+                        <div className="flex items-center gap-1 font-bold text-zinc-900 dark:text-white">
+                          <Store className="w-3.5 h-3.5 text-violet-500" />
+                          <span>{typeof w.offlineStore === 'string' ? w.offlineStore : w.offlineStore.name}</span>
+                        </div>
+                        {typeof w.offlineStore === 'object' && (
+                          <>
+                            <p className="flex items-start gap-1">
+                              <span className="text-zinc-400">Lokasi:</span> {w.offlineStore.location}
+                            </p>
+                            {w.offlineStore.contact && (
+                              <p className="flex items-start gap-1">
+                                <span className="text-zinc-400">Kontak:</span> {w.offlineStore.contact}
+                              </p>
+                            )}
+                            {w.offlineStore.notes && (
+                              <p className="flex items-start gap-1 italic text-zinc-450">
+                                <span className="text-zinc-400 not-italic">Info:</span> &quot;{w.offlineStore.notes}&quot;
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
                     )}
                   </div>
                 )}
@@ -337,7 +372,7 @@ export default function WishlistPage() {
                     className={`text-xs font-black px-3.5 py-1.5 rounded-xl border active:scale-95 transition-all shadow-sm ${
                       w.isPurchased
                         ? 'bg-zinc-100 dark:bg-zinc-850 hover:bg-zinc-200 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
-                        : 'bg-gradient-to-r from-pink-600 to-pink-550 hover:from-pink-700 text-white border-pink-600 hover:shadow-pink-500/10'
+                        : 'bg-pink-650 hover:bg-pink-600 text-white border-pink-600'
                     }`}
                   >
                     {w.isPurchased ? 'Buka Kembali' : 'Tandai Terbeli'}
@@ -348,8 +383,8 @@ export default function WishlistPage() {
           )
         })}
         {filteredWishlist.length === 0 && (
-          <div className="col-span-full flex flex-col items-center justify-center py-12 text-zinc-400">
-            <Gift className="w-12 h-12 text-zinc-300 mb-2" />
+          <div className="col-span-full flex flex-col items-center justify-center py-12 text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-3xl">
+            <Gift className="w-10 h-10 text-zinc-350 mb-2" />
             <p className="text-xs">Belum ada barang impian.</p>
           </div>
         )}
@@ -373,16 +408,16 @@ export default function WishlistPage() {
               initial={{ scale: 0.95, opacity: 0, y: 10 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 10 }}
-              className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-lg p-6 shadow-2xl z-10"
+              className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-lg p-6 shadow-2xl z-10 max-h-[90vh] overflow-y-auto no-scrollbar"
             >
               <button
                 onClick={() => setShowAddModal(false)}
-                className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-600 dark:hover:text-white"
+                className="absolute top-4 right-4 text-zinc-450 hover:text-zinc-600 dark:hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <h3 className="text-base font-black text-zinc-950 dark:text-white mb-4">
+              <h3 className="text-sm font-black text-zinc-950 dark:text-white mb-4">
                 Tambah Barang Impian Baru
               </h3>
 
@@ -398,12 +433,12 @@ export default function WishlistPage() {
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
                       placeholder="Contoh: Steam Deck OLED"
-                      className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-450 mb-1">
                       Kategori
                     </label>
                     <input
@@ -412,7 +447,7 @@ export default function WishlistPage() {
                       value={newCategory}
                       onChange={(e) => setNewCategory(e.target.value)}
                       placeholder="Contoh: Gaming, Gadget"
-                      className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
                     />
                   </div>
                 </div>
@@ -428,12 +463,12 @@ export default function WishlistPage() {
                       value={newEstPrice}
                       onChange={(e) => setNewEstPrice(e.target.value)}
                       placeholder="Contoh: 11500000"
-                      className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-450 mb-1">
                       Harga Saat Ini (Rp)
                     </label>
                     <input
@@ -441,14 +476,14 @@ export default function WishlistPage() {
                       value={newCurPrice}
                       onChange={(e) => setNewCurPrice(e.target.value)}
                       placeholder="Kosongkan jika sama"
-                      className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-450 mb-1">
                       Nama Toko Online (Opsional)
                     </label>
                     <input
@@ -456,12 +491,12 @@ export default function WishlistPage() {
                       value={newMarketplaceName}
                       onChange={(e) => setNewMarketplaceName(e.target.value)}
                       placeholder="Contoh: Tokopedia"
-                      className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-450 mb-1">
                       URL Toko Online (Opsional)
                     </label>
                     <input
@@ -469,34 +504,74 @@ export default function WishlistPage() {
                       value={newMarketplaceUrl}
                       onChange={(e) => setNewMarketplaceUrl(e.target.value)}
                       placeholder="https://tokopedia.com/..."
-                      className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
-                    Nama Toko Offline (Opsional)
-                  </label>
-                  <input
-                    type="text"
-                    value={newOfflineStore}
-                    onChange={(e) => setNewOfflineStore(e.target.value)}
-                    placeholder="Contoh: Legion Store Jakarta"
-                    className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
-                  />
+                {/* Extended offline store sub-form */}
+                <div className="p-4 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-3">
+                  <span className="text-[9px] uppercase font-black text-violet-500 tracking-wider flex items-center gap-1">
+                    <Store className="w-3.5 h-3.5" /> Detail Toko Offline (Opsional)
+                  </span>
+                  
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[8px] font-bold uppercase tracking-wider text-zinc-400 mb-0.5">Nama Toko</label>
+                      <input
+                        type="text"
+                        value={newOfflineName}
+                        onChange={(e) => setNewOfflineName(e.target.value)}
+                        placeholder="Contoh: Legion Store"
+                        className="w-full px-3 py-1.8 text-[11px] rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white font-medium"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[8px] font-bold uppercase tracking-wider text-zinc-450 mb-0.5">Lokasi Mall / Alamat</label>
+                      <input
+                        type="text"
+                        value={newOfflineLocation}
+                        onChange={(e) => setNewOfflineLocation(e.target.value)}
+                        placeholder="Contoh: Mall Ratu Indah Lt 2"
+                        className="w-full px-3 py-1.8 text-[11px] rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white font-medium"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[8px] font-bold uppercase tracking-wider text-zinc-450 mb-0.5">Kontak Sales / Telepon</label>
+                      <input
+                        type="text"
+                        value={newOfflineContact}
+                        onChange={(e) => setNewOfflineContact(e.target.value)}
+                        placeholder="Contoh: 0812-3456-7890"
+                        className="w-full px-3 py-1.8 text-[11px] rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white font-medium"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[8px] font-bold uppercase tracking-wider text-zinc-450 mb-0.5">Catatan Khusus Toko</label>
+                      <input
+                        type="text"
+                        value={newOfflineNotes}
+                        onChange={(e) => setNewOfflineNotes(e.target.value)}
+                        placeholder="Contoh: Stok warna hitam sisa 2"
+                        className="w-full px-3 py-1.8 text-[11px] rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white font-medium"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
-                    Catatan
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-zinc-450 mb-1">
+                    Catatan Utama Wishlist
                   </label>
                   <textarea
                     value={newNotes}
                     onChange={(e) => setNewNotes(e.target.value)}
                     placeholder="Catatan tambahan seperti alasan ingin beli..."
                     rows={2}
-                    className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white resize-none"
                   />
                 </div>
 
@@ -504,13 +579,13 @@ export default function WishlistPage() {
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-850 dark:hover:bg-zinc-800 dark:text-white rounded-xl text-xs font-bold transition-colors"
+                    className="px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-850 dark:hover:bg-zinc-800 dark:text-white rounded-xl text-xs font-bold transition-colors"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-gradient-to-r from-pink-600 to-pink-550 hover:bg-pink-700 text-white rounded-xl text-xs font-extrabold shadow-md shadow-pink-500/10 transition-colors"
+                    className="px-4 py-2.5 bg-pink-650 hover:bg-pink-600 text-white rounded-xl text-xs font-extrabold transition-colors shadow-md"
                   >
                     Simpan Wishlist
                   </button>

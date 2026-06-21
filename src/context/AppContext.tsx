@@ -12,6 +12,15 @@ import type {
   Project,
   WishlistItem,
   ActivityLog,
+  UserProfile,
+  Team,
+  TeamMember,
+  TrustedDevice,
+  LoginHistoryEntry,
+  ActiveSession,
+  AIAccessHistoryEntry,
+  FeatureFlags,
+  AIConsents,
 } from "@/types"
 
 import initialTasks from "@/data/tasks.json"
@@ -121,6 +130,18 @@ interface AppContextType {
   wishlist: WishlistItem[]
   activities: ActivityLog[]
 
+  // NEXAI v2.1 State
+  isLoggedIn: boolean
+  isUnlocked: boolean
+  currentUser: UserProfile
+  teams: Team[]
+  featureFlags: FeatureFlags
+  aiConsents: AIConsents
+  trustedDevices: TrustedDevice[]
+  loginHistory: LoginHistoryEntry[]
+  activeSessions: ActiveSession[]
+  aiAccessHistory: AIAccessHistoryEntry[]
+
   addTransaction: (t: Transaction) => void
   updateAccountBalance: (accountId: string, newBalance: number) => void
   addAccount: (a: Account) => void
@@ -128,6 +149,8 @@ interface AppContextType {
 
   addGoal: (g: Goal) => void
   addGoalProgress: (goalId: string, amount: number) => void
+  addGoalMilestone: (goalId: string, title: string) => void
+  toggleGoalMilestone: (goalId: string, milestoneId: string) => void
 
   addHolding: (h: Holding) => void
 
@@ -148,6 +171,16 @@ interface AppContextType {
   deleteWishlist: (wishlistId: string) => void
 
   addActivityLog: (log: ActivityLog) => void
+
+  // NEXAI v2.1 Action handlers
+  login: (role: "admin" | "user") => void
+  logout: () => void
+  lockScreen: () => void
+  unlockScreen: () => void
+  setFeatureFlag: (flag: keyof FeatureFlags, val: boolean) => void
+  setAIConsent: (consent: keyof AIConsents, val: boolean) => void
+  addTeam: (team: Team) => void
+  addTeamMember: (teamId: string, member: TeamMember) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -163,6 +196,63 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<Project[]>(initialProjects as Project[])
   const [wishlist, setWishlist] = useState<WishlistItem[]>(initialWishlist as WishlistItem[])
   const [activities, setActivities] = useState<ActivityLog[]>(initialActivities as ActivityLog[])
+
+  // NEXAI v2.1 States
+  const [isLoggedIn, setIsLoggedIn] = useState(true)
+  const [isUnlocked, setIsUnlocked] = useState(true)
+  const [currentUser, setCurrentUser] = useState<UserProfile>({
+    name: "Imam Ariadi",
+    email: "imam@example.com",
+    username: "imam_ariadi",
+    bio: "Tech Enthusiast & Software Engineer. Misi hidup saya adalah menyederhanakan pelacakan keuangan dan produktivitas.",
+    avatar: "IA",
+    plan: "Pro",
+  })
+  const [teams, setTeams] = useState<Team[]>([
+    {
+      id: "team-1",
+      name: "Dev Team",
+      description: "Tim inti pengembangan sistem kecerdasan NEXAI OS.",
+      members: [
+        { id: "m-1", name: "Imam Ariadi", avatar: "IA", role: "Owner" },
+        { id: "m-2", name: "Rian", avatar: "R", role: "Admin" },
+        { id: "m-3", name: "Chelsea", avatar: "C", role: "Member" },
+      ],
+      projects: ["prj-1", "prj-2"],
+      tasks: ["tsk-1", "tsk-2"],
+    },
+  ])
+  const [featureFlags, setFeatureFlags] = useState<FeatureFlags>({
+    ENABLE_BILLING: false,
+    ENABLE_PAYMENT_GATEWAY: false,
+    ENABLE_PREMIUM_FEATURES: false,
+    ENABLE_TEAMS: false,
+    ENABLE_AI_PREMIUM: false,
+  })
+  const [aiConsents, setAiConsents] = useState<AIConsents>({
+    analyzeData: false,
+    analyzeFinance: false,
+    analyzeGoals: false,
+    analyzeTasks: false,
+    analyzeWishlist: false,
+  })
+  const [trustedDevices, setTrustedDevices] = useState<TrustedDevice[]>([
+    { id: "dev-1", deviceName: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", lastActive: "Aktif Sekarang", isCurrent: true },
+    { id: "dev-2", deviceName: "iPhone 15 Pro (App)", location: "Jakarta, Indonesia", lastActive: "2 jam yang lalu", isCurrent: false },
+  ])
+  const [loginHistory, setLoginHistory] = useState<LoginHistoryEntry[]>([
+    { id: "log-1", timestamp: "2026-06-21 08:30:15", ipAddress: "192.168.1.50", location: "Bandar Lampung", device: "Chrome / Windows", status: "Success" },
+    { id: "log-2", timestamp: "2026-06-20 19:45:12", ipAddress: "114.124.180.20", location: "Jakarta", device: "Safari / iOS", status: "Success" },
+    { id: "log-3", timestamp: "2026-06-20 19:42:01", ipAddress: "114.124.180.20", location: "Jakarta", device: "Safari / iOS", status: "Failed" },
+  ])
+  const [activeSessions, setActiveSessions] = useState<ActiveSession[]>([
+    { id: "sess-1", device: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", ipAddress: "192.168.1.50", startedAt: "2026-06-21 08:30" },
+    { id: "sess-2", device: "iPhone 15 Pro", location: "Jakarta, Indonesia", ipAddress: "114.124.180.20", startedAt: "2026-06-21 09:15" },
+  ])
+  const [aiAccessHistory, setAiAccessHistory] = useState<AIAccessHistoryEntry[]>([
+    { id: "ai-1", timestamp: "2026-06-21 10:45", action: "Financial Goal Analysis", accessedData: ["Goals", "Financial Records"] },
+    { id: "ai-2", timestamp: "2026-06-20 14:20", action: "Task Breakdown generation", accessedData: ["Tasks", "Projects"] },
+  ])
 
   const addTransaction = (t: Transaction) => {
     setTransactions((prev) => [t, ...prev])
@@ -183,7 +273,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const addGoal = (g: Goal) => {
-    setGoals((prev) => [...prev, g])
+    setGoals((prev) => [...prev, { ...g, milestones: [], relatedTasks: [], relatedProjects: [] }])
   }
 
   const addGoalProgress = (goalId: string, amount: number) => {
@@ -193,6 +283,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ? { ...g, currentAmount: Math.min(g.currentAmount + amount, g.targetAmount) }
           : g
       )
+    )
+  }
+
+  const addGoalMilestone = (goalId: string, title: string) => {
+    setGoals((prev) =>
+      prev.map((g) => {
+        if (g.id === goalId) {
+          const milestones = g.milestones || []
+          const newM = { id: `m-${Date.now()}`, title, completed: false }
+          return { ...g, milestones: [...milestones, newM] }
+        }
+        return g
+      })
+    )
+  }
+
+  const toggleGoalMilestone = (goalId: string, milestoneId: string) => {
+    setGoals((prev) =>
+      prev.map((g) => {
+        if (g.id === goalId) {
+          const milestones = (g.milestones || []).map((m) =>
+            m.id === milestoneId ? { ...m, completed: !m.completed } : m
+          )
+          return { ...g, milestones }
+        }
+        return g
+      })
     )
   }
 
@@ -258,6 +375,48 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setActivities((prev) => [log, ...prev])
   }
 
+  // NEXAI v2.1 Action handlers
+  const login = (role: "admin" | "user") => {
+    setIsLoggedIn(true)
+    setIsUnlocked(true)
+    if (role === "admin") {
+      setCurrentUser((prev) => ({ ...prev, name: "Admin NEXAI", email: "admin@nexai.com", username: "admin" }))
+    } else {
+      setCurrentUser((prev) => ({ ...prev, name: "Imam Ariadi", email: "imam@example.com", username: "imam_ariadi" }))
+    }
+  }
+
+  const logout = () => {
+    setIsLoggedIn(false)
+    setIsUnlocked(false)
+  }
+
+  const lockScreen = () => {
+    setIsUnlocked(false)
+  }
+
+  const unlockScreen = () => {
+    setIsUnlocked(true)
+  }
+
+  const setFeatureFlag = (flag: keyof FeatureFlags, val: boolean) => {
+    setFeatureFlags((prev) => ({ ...prev, [flag]: val }))
+  }
+
+  const setAIConsent = (consent: keyof AIConsents, val: boolean) => {
+    setAiConsents((prev) => ({ ...prev, [consent]: val }))
+  }
+
+  const addTeam = (team: Team) => {
+    setTeams((prev) => [...prev, team])
+  }
+
+  const addTeamMember = (teamId: string, member: TeamMember) => {
+    setTeams((prev) =>
+      prev.map((t) => (t.id === teamId ? { ...t, members: [...t.members, member] } : t))
+    )
+  }
+
   return (
     <AppContext.Provider
       value={{
@@ -271,12 +430,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
         projects,
         wishlist,
         activities,
+        // NEXAI v2.1 states
+        isLoggedIn,
+        isUnlocked,
+        currentUser,
+        teams,
+        featureFlags,
+        aiConsents,
+        trustedDevices,
+        loginHistory,
+        activeSessions,
+        aiAccessHistory,
         addTransaction,
         updateAccountBalance,
         addAccount,
         removeAccount,
         addGoal,
         addGoalProgress,
+        addGoalMilestone,
+        toggleGoalMilestone,
         addHolding,
         addWeddingEvent,
         addTrip,
@@ -290,6 +462,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toggleWishlistPurchased,
         deleteWishlist,
         addActivityLog,
+        // NEXAI v2.1 actions
+        login,
+        logout,
+        lockScreen,
+        unlockScreen,
+        setFeatureFlag,
+        setAIConsent,
+        addTeam,
+        addTeamMember,
       }}
     >
       {children}
