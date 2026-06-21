@@ -23,10 +23,37 @@
 
   /* Central brand overrides for all violet Tailwind utilities */
   --color-violet-500: var(--primary);
-  --color-violet-600: var(--primary-hover);
+  --color-violet-605: var(--primary-hover);
   --color-violet-650: var(--primary-hover);
+  --color-violet-600: var(--primary-hover);
   --color-violet-700: var(--primary-hover);
   --color-violet-850: var(--surface-elevated);
+  --color-violet-405: var(--primary);
+
+  /* Custom color overrides to resolve component class discrepancies */
+  --color-zinc-150: var(--border);
+  --color-zinc-155: var(--border);
+  --color-zinc-205: var(--border);
+  --color-zinc-250: var(--border);
+  --color-zinc-305: var(--foreground-muted);
+  --color-zinc-355: var(--foreground-muted);
+  --color-zinc-405: var(--foreground-muted);
+  --color-zinc-455: var(--foreground-muted);
+  --color-zinc-555: var(--foreground-muted);
+  --color-zinc-650: var(--foreground-muted);
+  
+  --color-zinc-550: var(--foreground-muted);
+  --color-zinc-450: var(--foreground-muted);
+  --color-zinc-350: var(--foreground-muted);
+  --color-zinc-300: var(--foreground-muted);
+  
+  --color-zinc-850: var(--surface-elevated);
+  --color-zinc-955: var(--input-background);
+
+  --color-indigo-605: var(--primary-hover);
+  --color-indigo-650: var(--primary-hover);
+
+  --color-emerald-955: var(--success);
 }
 
 body {
