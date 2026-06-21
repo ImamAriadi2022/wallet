@@ -325,13 +325,13 @@ export default function PengaturanPage() {
               >
                 {/* Local Encryption */}
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
-                  <h3 className="text-xs font-bold text-zinc-900 dark:text-white mb-2">Enkripsi Basis Data Lokal (AES-256 Mock)</h3>
-                  <p className="text-[10px] text-zinc-450 mb-4">Mengamankan ledger finansial & wishlist Anda secara offline di memory penyimpanan web local storage.</p>
+                  <h3 className="text-xs font-bold text-zinc-900 dark:text-white mb-2">Lindungi Catatan Pribadi Saya</h3>
+                  <p className="text-[10px] text-zinc-450 mb-4">Mengamankan catatan keuangan, tugas, dan target Anda secara offline di media penyimpanan lokal.</p>
                   
                   <div className="flex items-center justify-between p-3.5 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-150 dark:border-zinc-850 rounded-2xl">
                     <div>
-                      <span className="text-xs font-bold text-zinc-900 dark:text-white">Status Enkripsi: {encryptionEnabled ? "AKTIF" : "NONAKTIF"}</span>
-                      <p className="text-[9px] text-zinc-400 mt-0.5">Enkripsi database lokal menggunakan kunci hash sandi pengguna.</p>
+                      <span className="text-xs font-bold text-zinc-900 dark:text-white">Perlindungan Catatan Lokal: {encryptionEnabled ? "AKTIF" : "NONAKTIF"}</span>
+                      <p className="text-[9px] text-zinc-400 mt-0.5">Mengaktifkan enkripsi internal demi keamanan privasi penuh data pribadi.</p>
                     </div>
                     
                     <button
@@ -346,21 +346,21 @@ export default function PengaturanPage() {
                     </button>
                   </div>
                 </div>
-
+ 
                 {/* AI Privacy Consent System */}
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
                   <div className="flex items-center gap-2.5 mb-2">
                     <Brain className="w-5 h-5 text-violet-500" />
-                    <h3 className="text-xs font-bold text-zinc-900 dark:text-white">AI Consent Management</h3>
+                    <h3 className="text-xs font-bold text-zinc-900 dark:text-white">Persetujuan Layanan Asisten AI</h3>
                   </div>
-                  <p className="text-[10px] text-zinc-400 mb-4">Atur izin persetujuan data apa saja yang boleh diakses dan dianalisis oleh modul AI Intelligence Center.</p>
+                  <p className="text-[10px] text-zinc-400 mb-4">Atur izin persetujuan mengenai data apa saja yang dapat diproses dan dibantu oleh asisten pintar AI.</p>
                   
                   <div className="space-y-2.5">
                     {[
-                      { key: "analyzeData" as const, label: "Analisis Data Utama", desc: "Mengizinkan AI mengakses data profil umum Anda." },
-                      { key: "analyzeFinance" as const, label: "Analisis Ledger Finansial", desc: "Mengizinkan AI membaca transaksi keuangan untuk saran tabungan." },
-                      { key: "analyzeGoals" as const, label: "Analisis Target (Goals)", desc: "Mengizinkan AI membaca target tabungan untuk strategi milestones." },
-                      { key: "analyzeTasks" as const, label: "Analisis Tugas & Project", desc: "Mengizinkan AI memecah prompt tugas di Workspace planner." }
+                      { key: "analyzeData" as const, label: "Izinkan AI Membantu Mengakses Data Profil Utama", desc: "Mengizinkan asisten AI memahami preferensi profil dasar Anda secara cerdas." },
+                      { key: "analyzeFinance" as const, label: "Izinkan AI Membantu Menganalisis Keuangan Saya", desc: "Mengizinkan asisten AI menganalisis kondisi finansial untuk memberikan rekomendasi rencana anggaran." },
+                      { key: "analyzeGoals" as const, label: "Izinkan AI Menganalisis Target Pencapaian Saya", desc: "Mengizinkan asisten AI memetakan roadmap strategis pencapaian target impian Anda." },
+                      { key: "analyzeTasks" as const, label: "Izinkan AI Membantu Menyusun Tugas Saya", desc: "Mengizinkan asisten AI membantu mengurai daftar tugas harian Anda." }
                     ].map((item) => (
                       <div key={item.key} className="flex items-center justify-between p-3.5 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-100 dark:border-zinc-850 rounded-2xl">
                         <div>

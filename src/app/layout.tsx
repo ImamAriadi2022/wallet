@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AppProvider } from "@/context/AppContext";
 import AppWrapper from "@/components/AppWrapper";
+import ErrorTelemetry from "@/components/ErrorTelemetry";
 
 export const metadata: Metadata = {
   title: "Wallet AI | Kelola Uang, Bangun Masa Depan",
@@ -36,6 +37,7 @@ export default function RootLayout({
       <body className="bg-background text-foreground antialiased selection:bg-violet-500/30 selection:text-violet-900 dark:selection:text-violet-100 overflow-x-hidden min-h-screen">
         <ThemeProvider>
           <AppProvider>
+            <ErrorTelemetry />
             <AppWrapper>
               {children}
             </AppWrapper>

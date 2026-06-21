@@ -86,6 +86,8 @@ export interface Trip {
   name: string;
   budget: number;
   spent: number;
+  savings: number;
+  status: "Saving" | "Ready" | "Active" | "Completed";
   startDate: string;
   endDate: string;
   destination: string;
@@ -220,4 +222,13 @@ export interface AIConsents {
   analyzeGoals: boolean;
   analyzeTasks: boolean;
   analyzeWishlist: boolean;
+}
+
+export interface NotificationItem {
+  id: string;
+  category: "TASK" | "GOAL" | "TEAM" | "FINANCE" | "AI";
+  title: string;
+  description: string;
+  time: string;
+  unread: boolean;
 }

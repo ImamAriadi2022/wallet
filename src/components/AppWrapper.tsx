@@ -5,18 +5,30 @@ import { usePathname, useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
 import Navbar from "@/components/Navbar"
+import TopNavbar from "@/components/TopNavbar"
 import PWARegister from "@/components/PWARegister"
-import { Shield, Lock, Eye, EyeOff, User, Mail, UserCheck, Key, Fingerprint, RefreshCw, Smartphone } from "lucide-react"
-
-// MOCK PIN is '1234'
-const MOCK_PIN = "1234"
+import { 
+  Shield, Lock, Eye, EyeOff, User, Mail, UserCheck, 
+  Key, Fingerprint, Sparkles, Plane, Layers, Smartphone, 
+  CheckCircle, ArrowRight, ShieldCheck
+} from "lucide-react"
 
 export default function AppWrapper({ children }: { children: React.ReactNode }) {
-  const { isLoggedIn, isUnlocked, login, unlockScreen, currentUser } = useApp()
+  const { 
+    isLoggedIn, isUnlocked, login, unlockScreen, 
+    currentUser, customPin, setCustomPin 
+  } = useApp()
   const pathname = usePathname()
   const router = useRouter()
 
-  // Local state for auth screens
+  // Onboarding Workflow Step
+  // "onboarding" -> "auth" -> "pin_setup" -> "biometric_setup"
+  const [step, setStep] = useState<"onboarding" | "auth" | "pin_setup" | "biometric_setup">("onboarding")
+
+  // Onboarding Carousel Slide
+  const [onboardingSlide, setOnboardingSlide] = useState(0)
+
+  // Auth Views
   const [authView, setAuthView] = useState<"login" | "register" | "forgot">("login")
 
   // Form states
@@ -32,69 +44,79 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   const [forgotEmail, setForgotEmail] = useState("")
   const [forgotSent, setForgotSent] = useState(false)
 
-  // PIN states for unlock
-  const [pin, setPin] = useState("")
-  const [pinError, setPinError] = useState(false)
+  // Custom PIN Setup States
+  const [pinSetupStep, setPinSetupStep] = useState<"enter" | "confirm">("enter")
+  const [enteredPin, setEnteredPin] = useState("")
+  const [confirmPinVal, setConfirmPinVal] = useState("")
+  const [pinSetupError, setPinSetupError] = useState("")
+
+  // Lockscreen state
+  const [pinUnlockVal, setPinUnlockVal] = useState("")
+  const [pinUnlockError, setPinUnlockError] = useState(false)
   const [bioScanning, setBioScanning] = useState(false)
   const [bioSuccess, setBioSuccess] = useState(false)
 
-  // Align internal view with URL if the user navigates directly
+  // Align internal auth view with URL if direct access
   useEffect(() => {
-    if (pathname === "/login") setAuthView("login")
-    else if (pathname === "/register") setAuthView("register")
-    else if (pathname === "/forgot-password") setAuthView("forgot")
+    if (pathname === "/login") {
+      setStep("auth")
+      setAuthView("login")
+    } else if (pathname === "/register") {
+      setStep("auth")
+      setAuthView("register")
+    } else if (pathname === "/forgot-password") {
+      setStep("auth")
+      setAuthView("forgot")
+    }
   }, [pathname])
 
-  // Reset errors when changing views
+  // Reset errors when changing step/authView
   useEffect(() => {
     setAuthError("")
-    setPinError(false)
-    setPin("")
-  }, [authView, isLoggedIn])
+    setPinSetupError("")
+    setEnteredPin("")
+    setConfirmPinVal("")
+    setPinSetupStep("enter")
+  }, [step, authView])
 
-  // Handle mock login submit
+  // Handlers
+  const handleNextSlide = () => {
+    if (onboardingSlide < 2) {
+      setOnboardingSlide(onboardingSlide + 1)
+    } else {
+      setStep("auth")
+    }
+  }
+
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!email || !password) {
       setAuthError("Email dan password harus diisi!")
       return
     }
-    // Simple demo validation
+    // Simple mock authentication
     if (email.includes("admin")) {
-      login("admin")
-      router.push("/admin")
+      setRole("admin")
     } else {
-      login("user")
-      router.push("/workspace")
+      setRole("user")
     }
+    setStep("pin_setup")
   }
 
-  // Quick action mock login
   const handleQuickLogin = (selectedRole: "user" | "admin") => {
-    login(selectedRole)
-    if (selectedRole === "admin") {
-      router.push("/admin")
-    } else {
-      router.push("/workspace")
-    }
+    setRole(selectedRole)
+    setStep("pin_setup")
   }
 
-  // Handle mock registration
   const handleRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!name || !email || !username || !password) {
       setAuthError("Semua field wajib diisi!")
       return
     }
-    login(role)
-    if (role === "admin") {
-      router.push("/admin")
-    } else {
-      router.push("/workspace")
-    }
+    setStep("pin_setup")
   }
 
-  // Handle mock forgot password
   const handleForgotSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!forgotEmail) {
@@ -105,38 +127,87 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     setAuthError("")
   }
 
-  // PIN Pad button click
-  const handlePinClick = (num: string) => {
-    if (pin.length < 4) {
-      const newPin = pin + num
-      setPin(newPin)
-      setPinError(false)
-      
-      // Auto-submit if PIN length reaches 4
-      if (newPin === MOCK_PIN) {
+  // PIN Pad setup clicks
+  const handleSetupPinClick = (num: string) => {
+    if (pinSetupStep === "enter") {
+      if (enteredPin.length < 4) {
+        const nextPin = enteredPin + num
+        setEnteredPin(nextPin)
+        if (nextPin.length === 4) {
+          setTimeout(() => {
+            setPinSetupStep("confirm")
+          }, 305)
+        }
+      }
+    } else {
+      if (confirmPinVal.length < 4) {
+        const nextConfirm = confirmPinVal + num
+        setConfirmPinVal(nextConfirm)
+        if (nextConfirm.length === 4) {
+          if (enteredPin === nextConfirm) {
+            setTimeout(() => {
+              setCustomPin(enteredPin)
+              setStep("biometric_setup")
+            }, 305)
+          } else {
+            setTimeout(() => {
+              setPinSetupError("PIN tidak cocok! Silakan ulangi setup.")
+              setEnteredPin("")
+              setConfirmPinVal("")
+              setPinSetupStep("enter")
+            }, 305)
+          }
+        }
+      }
+    }
+  }
+
+  const handleSetupPinClear = () => {
+    if (pinSetupStep === "enter") {
+      setEnteredPin("")
+    } else {
+      setConfirmPinVal("")
+    }
+  }
+
+  // Biometrics setup completion
+  const handleCompleteBiometric = (enabled: boolean) => {
+    login(role)
+    if (role === "admin") {
+      router.push("/admin")
+    } else {
+      router.push("/workspace")
+    }
+  }
+
+  // Unlock pad click handler
+  const handleUnlockPinClick = (num: string) => {
+    if (pinUnlockVal.length < 4) {
+      const nextUnlock = pinUnlockVal + num
+      setPinUnlockVal(nextUnlock)
+      setPinUnlockError(false)
+
+      if (nextUnlock === customPin) {
         setTimeout(() => {
           unlockScreen()
-          setPin("")
+          setPinUnlockVal("")
         }, 300)
-      } else if (newPin.length === 4) {
-        // Wrong PIN
+      } else if (nextUnlock.length === 4) {
         setTimeout(() => {
-          setPinError(true)
-          setPin("")
+          setPinUnlockError(true)
+          setPinUnlockVal("")
         }, 300)
       }
     }
   }
 
-  // PIN Clear / Backspace
-  const handlePinBackspace = () => {
-    setPin(pin.slice(0, -1))
+  const handleUnlockBackspace = () => {
+    setPinUnlockVal(pinUnlockVal.slice(0, -1))
   }
 
-  // Biometric Unlock Simulation
-  const handleBiometricUnlock = (type: "Face ID" | "Touch ID") => {
+  const handleBiometricUnlock = () => {
     setBioScanning(true)
-    setPinError(false)
+    setPinUnlockError(false)
     setTimeout(() => {
       setBioScanning(false)
       setBioSuccess(true)
@@ -147,331 +218,502 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     }, 1500)
   }
 
-  // Check if current route is a public auth route
-  const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password"
-  const isUnlockRoute = pathname === "/unlock"
+  // Onboarding carousel slide content
+  const onboardingSlides = [
+    {
+      title: "Selamat Datang di NEXAI OS v2.2",
+      desc: "Sistem Operasi Pribadi Cerdas yang dirancang untuk mengorganisasi produktivitas, tugas, proyek, dan pencapaian Anda dalam satu pengalaman visual yang menakjubkan.",
+      icon: <Sparkles className="w-12 h-12 text-violet-500" />,
+      color: "from-violet-600 to-indigo-650"
+    },
+    {
+      title: "Rencana Anggaran & Fase Perjalanan",
+      desc: "Kelola rencana travel dari awal menabung (Saving), target tercapai (Ready), trip berjalan (Active), hingga selesai (Completed). Saldo kas digital terintegrasi otomatis secara nyata.",
+      icon: <Plane className="w-12 h-12 text-emerald-500" />,
+      color: "from-emerald-600 to-teal-650"
+    },
+    {
+      title: "Kapabilitas AI yang Terintegrasi Asli",
+      desc: "Lupakan AI Center terpisah. Kecerdasan NEXAI kini tersemat langsung sebagai asisten pada tugas, roadmap goals, budget wishlist, dan milestones proyek Anda.",
+      icon: <Layers className="w-12 h-12 text-pink-500" />,
+      color: "from-pink-600 to-rose-650"
+    }
+  ]
 
-  // RENDER: Not Logged In
-  if (!isLoggedIn) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-zinc-900 text-zinc-100 p-4 font-sans relative overflow-hidden select-none">
-        {/* Dynamic Glowing Backgrounds */}
-        <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] rounded-full bg-violet-600/20 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-indigo-600/20 blur-[120px] pointer-events-none" />
+  // RENDER: Not Logged In (Onboarding -> Login -> PIN Setup -> Biometric Setup)
+  return (
+    <>
+      {!isLoggedIn && (
+      <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 font-sans relative overflow-hidden select-none">
+        {/* Glow BG */}
+        <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] rounded-full bg-violet-600/10 blur-[130px] pointer-events-none" />
+        <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-indigo-600/10 blur-[130px] pointer-events-none" />
 
         <div className="w-full max-w-md bg-white/5 dark:bg-zinc-900/40 backdrop-blur-2xl border border-white/10 dark:border-zinc-800/80 rounded-3xl p-8 shadow-2xl relative z-10">
           
-          {/* Logo header */}
-          <div className="flex flex-col items-center mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xl shadow-lg mb-3">
-              N
-            </div>
-            <h2 className="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-zinc-400">
-              NEXAI v2.1
-            </h2>
-            <p className="text-xs text-zinc-500 font-medium mt-1">
-              Personal Intelligent Operating System
-            </p>
-          </div>
-
           <AnimatePresence mode="wait">
-            {authView === "login" && (
+            
+            {/* STEP 1: ONBOARDING SLIDES */}
+            {step === "onboarding" && (
               <motion.div
-                key="login"
+                key="onboarding"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.25 }}
+                className="text-center space-y-6"
               >
-                <form onSubmit={handleLoginSubmit} className="space-y-4">
-                  <h3 className="text-lg font-bold text-white mb-2">Selamat Datang Kembali</h3>
-                  
-                  {authError && (
-                    <div className="text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl">
-                      {authError}
-                    </div>
-                  )}
-
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Email Address</label>
-                    <div className="relative">
-                      <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
-                      <input
-                        type="email"
-                        placeholder="nama@email.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-medium text-white placeholder-zinc-600 outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between items-center">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Password</label>
-                      <button
-                        type="button"
-                        onClick={() => setAuthView("forgot")}
-                        className="text-[11px] font-bold text-violet-400 hover:text-violet-300"
-                      >
-                        Lupa?
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <Key className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-11 text-xs font-medium text-white placeholder-zinc-600 outline-none transition-colors"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3.5 top-3.5 text-zinc-500 hover:text-zinc-350"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-bold shadow-lg shadow-violet-600/20 transition-all duration-200"
-                  >
-                    Masuk ke Workspace
-                  </button>
-                </form>
-
-                {/* Quick logins */}
-                <div className="mt-6 pt-6 border-t border-zinc-800/80">
-                  <p className="text-[10px] text-center font-bold text-zinc-500 uppercase tracking-widest mb-3">Akses Cepat Penguji (Mock Auth)</p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      onClick={() => handleQuickLogin("user")}
-                      className="flex items-center justify-center gap-2 bg-zinc-850 hover:bg-zinc-800 border border-zinc-850 hover:border-zinc-700 text-zinc-200 rounded-xl py-3 text-xs font-bold transition-all"
-                    >
-                      <User className="w-3.5 h-3.5 text-violet-400" />
-                      <span>Mode User</span>
-                    </button>
-                    <button
-                      onClick={() => handleQuickLogin("admin")}
-                      className="flex items-center justify-center gap-2 bg-zinc-850 hover:bg-zinc-800 border border-zinc-850 hover:border-zinc-700 text-zinc-200 rounded-xl py-3 text-xs font-bold transition-all"
-                    >
-                      <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Mode Admin</span>
-                    </button>
+                <div className="flex justify-center">
+                  <div className="w-24 h-24 rounded-3xl bg-zinc-900/80 border border-zinc-850 flex items-center justify-center shadow-xl">
+                    {onboardingSlides[onboardingSlide].icon}
                   </div>
                 </div>
 
-                <div className="text-center mt-6">
-                  <p className="text-xs text-zinc-400">
-                    Belum punya akun?{" "}
-                    <button
-                      onClick={() => setAuthView("register")}
-                      className="font-bold text-violet-400 hover:text-violet-300 transition-colors"
-                    >
-                      Daftar Baru
-                    </button>
+                <div className="space-y-2">
+                  <span className="text-[10px] font-black uppercase text-violet-400 tracking-wider">FITUR UTAMA</span>
+                  <h2 className="text-xl font-black text-white leading-tight">
+                    {onboardingSlides[onboardingSlide].title}
+                  </h2>
+                  <p className="text-xs text-zinc-400 font-semibold leading-relaxed px-4">
+                    {onboardingSlides[onboardingSlide].desc}
                   </p>
                 </div>
+
+                {/* Dot Indicators */}
+                <div className="flex gap-2 justify-center">
+                  {[0, 1, 2].map((idx) => (
+                    <div
+                      key={idx}
+                      className={`h-1.5 rounded-full transition-all duration-200 ${
+                        idx === onboardingSlide ? "w-6 bg-violet-500" : "w-1.5 bg-zinc-800"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  onClick={handleNextSlide}
+                  className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black shadow-lg shadow-violet-600/20 transition-all flex items-center justify-center gap-2"
+                >
+                  <span>{onboardingSlide === 2 ? "Setup Akun Sekarang" : "Lanjutkan"}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </motion.div>
             )}
 
-            {authView === "register" && (
+            {/* STEP 2: AUTH VIEW */}
+            {step === "auth" && (
               <motion.div
-                key="register"
+                key="auth"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.25 }}
               >
-                <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                  <h3 className="text-lg font-bold text-white mb-2">Buat Akun Baru</h3>
-
-                  {authError && (
-                    <div className="text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl">
-                      {authError}
-                    </div>
-                  )}
-
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Nama Lengkap</label>
-                    <div className="relative">
-                      <User className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
-                      <input
-                        type="text"
-                        placeholder="Nama Lengkap Anda"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-medium text-white placeholder-zinc-600 outline-none transition-colors"
-                      />
-                    </div>
+                {/* Branding */}
+                <div className="flex flex-col items-center mb-6">
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-605 flex items-center justify-center text-white font-extrabold text-lg shadow-md mb-2">
+                    N
                   </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Email</label>
-                    <div className="relative">
-                      <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
-                      <input
-                        type="email"
-                        placeholder="nama@email.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-medium text-white placeholder-zinc-600 outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Username</label>
-                    <div className="relative">
-                      <UserCheck className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
-                      <input
-                        type="text"
-                        placeholder="username_kamu"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-medium text-white placeholder-zinc-600 outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Password</label>
-                    <div className="relative">
-                      <Key className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
-                      <input
-                        type="password"
-                        placeholder="••••••••"
-                        value={password}
-                        className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-medium text-white placeholder-zinc-600 outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Role switch */}
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Pilih Role Awal</label>
-                    <div className="grid grid-cols-2 gap-2 bg-zinc-950/60 p-1 rounded-xl border border-zinc-800">
-                      <button
-                        type="button"
-                        onClick={() => setRole("user")}
-                        className={`py-2 text-[10px] font-bold rounded-lg transition-all ${
-                          role === "user" ? "bg-violet-600 text-white" : "text-zinc-400 hover:text-zinc-205"
-                        }`}
-                      >
-                        User Workspace
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRole("admin")}
-                        className={`py-2 text-[10px] font-bold rounded-lg transition-all ${
-                          role === "admin" ? "bg-emerald-600 text-white" : "text-zinc-400 hover:text-zinc-205"
-                        }`}
-                      >
-                        System Admin
-                      </button>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-bold transition-all duration-200"
-                  >
-                    Daftar Akun Baru
-                  </button>
-                </form>
-
-                <div className="text-center mt-6">
-                  <p className="text-xs text-zinc-400">
-                    Sudah punya akun?{" "}
-                    <button
-                      onClick={() => setAuthView("login")}
-                      className="font-bold text-violet-400 hover:text-violet-300 transition-colors"
-                    >
-                      Masuk
-                    </button>
-                  </p>
+                  <h2 className="text-lg font-black tracking-tight text-white">NEXAI OS</h2>
+                  <p className="text-[10px] text-zinc-500 mt-0.5">Personal Intelligent Operating System</p>
                 </div>
-              </motion.div>
-            )}
 
-            {authView === "forgot" && (
-              <motion.div
-                key="forgot"
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.2 }}
-              >
-                {!forgotSent ? (
-                  <form onSubmit={handleForgotSubmit} className="space-y-4">
-                    <h3 className="text-lg font-bold text-white mb-1">Lupa Password</h3>
-                    <p className="text-xs text-zinc-400 mb-3">Masukkan email terdaftar. Kami akan mengirimkan mock link untuk merestore akun Anda.</p>
+                {authView === "login" && (
+                  <form onSubmit={handleLoginSubmit} className="space-y-4">
+                    <h3 className="text-sm font-bold text-white mb-2">Masuk ke Sistem</h3>
+                    
+                    {authError && (
+                      <div className="text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl font-semibold">
+                        {authError}
+                      </div>
+                    )}
 
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Email Address</label>
+                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Alamat Email</label>
                       <div className="relative">
                         <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
                         <input
                           type="email"
                           placeholder="nama@email.com"
-                          value={forgotEmail}
-                          onChange={(e) => setForgotEmail(e.target.value)}
-                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-medium text-white placeholder-zinc-600 outline-none transition-colors"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none transition-colors"
                         />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between items-center">
+                        <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Password</label>
+                        <button
+                          type="button"
+                          onClick={() => setAuthView("forgot")}
+                          className="text-[10px] font-black text-violet-400 hover:text-violet-300"
+                        >
+                          Lupa?
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <Key className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="••••••••"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 rounded-xl py-3 pl-11 pr-11 text-xs font-semibold text-white placeholder-zinc-650 outline-none transition-colors"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3.5 top-3.5 text-zinc-550 hover:text-zinc-400"
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
                       </div>
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-bold transition-all"
+                      className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black shadow-lg shadow-violet-600/20 transition-all duration-200"
                     >
-                      Kirim Kode Reset
+                      Verifikasi Akun
                     </button>
-                  </form>
-                ) : (
-                  <div className="text-center space-y-4 py-4">
-                    <div className="w-12 h-12 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center justify-center mx-auto mb-2">
-                      <Mail className="w-6 h-6" />
+
+                    {/* Quick logins */}
+                    <div className="mt-6 pt-5 border-t border-zinc-800/80">
+                      <p className="text-[9px] text-center font-black text-zinc-500 uppercase tracking-widest mb-3">Akses Cepat Penguji</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickLogin("user")}
+                          className="flex items-center justify-center gap-2 bg-zinc-850 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-200 rounded-xl py-3 text-xs font-black transition-all"
+                        >
+                          <User className="w-3.5 h-3.5 text-violet-400" />
+                          <span>Mode User</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleQuickLogin("admin")}
+                          className="flex items-center justify-center gap-2 bg-zinc-850 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-200 rounded-xl py-3 text-xs font-black transition-all"
+                        >
+                          <Shield className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Mode Admin</span>
+                        </button>
+                      </div>
                     </div>
-                    <h3 className="text-lg font-bold text-white">Email Terkirim</h3>
-                    <p className="text-xs text-zinc-400 max-w-xs mx-auto">Kami telah mengirimkan instruksi pemulihan ke <span className="text-white font-semibold">{forgotEmail}</span>. (Dalam mode demo, Anda dapat langsung kembali masuk).</p>
-                    <button
-                      onClick={() => {
-                        setForgotSent(false)
-                        setAuthView("login")
-                      }}
-                      className="w-full bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl py-3.5 text-xs font-bold transition-all"
-                    >
-                      Kembali ke Halaman Login
-                    </button>
-                  </div>
+
+                    <div className="text-center mt-5">
+                      <p className="text-xs text-zinc-405 font-semibold">
+                        Belum punya akun?{" "}
+                        <button
+                          type="button"
+                          onClick={() => setAuthView("register")}
+                          className="font-black text-violet-400 hover:text-violet-300 transition-colors"
+                        >
+                          Daftar Baru
+                        </button>
+                      </p>
+                    </div>
+                  </form>
                 )}
 
-                {!forgotSent && (
-                  <div className="text-center mt-6">
+                {authView === "register" && (
+                  <form onSubmit={handleRegisterSubmit} className="space-y-4">
+                    <h3 className="text-sm font-bold text-white mb-2">Buat Akun Baru</h3>
+
+                    {authError && (
+                      <div className="text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl font-semibold">
+                        {authError}
+                      </div>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Nama Lengkap</label>
+                      <div className="relative">
+                        <User className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <input
+                          type="text"
+                          placeholder="Nama Lengkap"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Email</label>
+                      <div className="relative">
+                        <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <input
+                          type="email"
+                          placeholder="nama@email.com"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Username</label>
+                      <div className="relative">
+                        <UserCheck className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <input
+                          type="text"
+                          placeholder="username_kamu"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Password</label>
+                      <div className="relative">
+                        <Key className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <input
+                          type="password"
+                          placeholder="••••••••"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Role select */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Pilih Role Awal</label>
+                      <div className="grid grid-cols-2 gap-2 bg-zinc-950/60 p-1 rounded-xl border border-zinc-800">
+                        <button
+                          type="button"
+                          onClick={() => setRole("user")}
+                          className={`py-2 text-[10px] font-black rounded-lg transition-all ${
+                            role === "user" ? "bg-violet-600 text-white" : "text-zinc-400 hover:text-zinc-200"
+                          }`}
+                        >
+                          User Workspace
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRole("admin")}
+                          className={`py-2 text-[10px] font-black rounded-lg transition-all ${
+                            role === "admin" ? "bg-emerald-600 text-white" : "text-zinc-400 hover:text-zinc-200"
+                          }`}
+                        >
+                          System Admin
+                        </button>
+                      </div>
+                    </div>
+
                     <button
-                      onClick={() => setAuthView("login")}
-                      className="text-xs font-bold text-zinc-500 hover:text-zinc-300 transition-colors"
+                      type="submit"
+                      className="w-full bg-gradient-to-r from-violet-600 to-indigo-650 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black transition-all"
                     >
-                      Batal & Kembali ke Login
+                      Daftar Akun Baru
                     </button>
-                  </div>
+
+                    <div className="text-center mt-5">
+                      <p className="text-xs text-zinc-405 font-semibold">
+                        Sudah punya akun?{" "}
+                        <button
+                          type="button"
+                          onClick={() => setAuthView("login")}
+                          className="font-black text-violet-400 hover:text-violet-300 transition-colors"
+                        >
+                          Masuk
+                        </button>
+                      </p>
+                    </div>
+                  </form>
+                )}
+
+                {authView === "forgot" && (
+                  <form onSubmit={handleForgotSubmit} className="space-y-4">
+                    <h3 className="text-sm font-bold text-white mb-2">Lupa Password</h3>
+                    <p className="text-xs text-zinc-400 font-semibold leading-relaxed">Masukkan email terdaftar. Kami akan mengirimkan mock link pemulihan akun Anda.</p>
+
+                    {!forgotSent ? (
+                      <>
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Email Address</label>
+                          <div className="relative">
+                            <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                            <input
+                              type="email"
+                              placeholder="nama@email.com"
+                              value={forgotEmail}
+                              onChange={(e) => setForgotEmail(e.target.value)}
+                              className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        <button
+                          type="submit"
+                          className="w-full bg-gradient-to-r from-violet-600 to-indigo-650 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black transition-all"
+                        >
+                          Kirim Kode Reset
+                        </button>
+                      </>
+                    ) : (
+                      <div className="text-center space-y-4 py-2">
+                        <div className="w-12 h-12 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center justify-center mx-auto">
+                          <Mail className="w-6 h-6" />
+                        </div>
+                        <h4 className="text-xs font-bold text-white">Email Terkirim</h4>
+                        <p className="text-[11px] text-zinc-400 font-semibold max-w-xs mx-auto">
+                          Mock link instruksi pemulihan telah dikirim ke <span className="text-white font-bold">{forgotEmail}</span>.
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="text-center mt-6">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForgotSent(false)
+                          setAuthView("login")
+                        }}
+                        className="text-xs font-black text-zinc-400 hover:text-zinc-200"
+                      >
+                        Batal & Kembali ke Login
+                      </button>
+                    </div>
+                  </form>
                 )}
               </motion.div>
             )}
+
+            {/* STEP 3: MANDATORY PIN SETUP */}
+            {step === "pin_setup" && (
+              <motion.div
+                key="pin_setup"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -15 }}
+                transition={{ duration: 0.25 }}
+                className="flex flex-col items-center"
+              >
+                <div className="w-12 h-12 rounded-full bg-violet-650/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-4">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+
+                <h3 className="text-sm font-black text-white uppercase tracking-wider text-center">
+                  {pinSetupStep === "enter" ? "Buat PIN Keamanan Baru" : "Konfirmasi PIN Keamanan Baru"}
+                </h3>
+                <p className="text-[10px] text-zinc-400 font-semibold text-center mt-1 max-w-xs leading-relaxed">
+                  {pinSetupStep === "enter"
+                    ? "Sistem NEXAI mewajibkan kode PIN 4-digit untuk mengamankan data terenkripsi lokal Anda."
+                    : "Masukkan kembali 4-digit PIN Anda untuk memverifikasi kecocokan."}
+                </p>
+
+                {pinSetupError && (
+                  <div className="text-[10px] font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-xl mt-3 text-center">
+                    {pinSetupError}
+                  </div>
+                )}
+
+                {/* Dot Indicators */}
+                <div className="flex gap-4 justify-center my-6">
+                  {[0, 1, 2, 3].map((idx) => {
+                    const filled = pinSetupStep === "enter" ? idx < enteredPin.length : idx < confirmPinVal.length
+                    return (
+                      <div
+                        key={idx}
+                        className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
+                          filled
+                            ? "bg-violet-500 scale-110 shadow-lg shadow-violet-500/50"
+                            : "bg-zinc-800"
+                        }`}
+                      />
+                    )
+                  })}
+                </div>
+
+                {/* PIN Pad */}
+                <div className="grid grid-cols-3 gap-3 w-full max-w-[240px] mt-2">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => handleSetupPinClick(num)}
+                      className="w-14 h-14 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-sm font-bold transition-all text-white outline-none"
+                    >
+                      {num}
+                    </button>
+                  ))}
+                  <div />
+                  <button
+                    type="button"
+                    onClick={() => handleSetupPinClick("0")}
+                    className="w-14 h-14 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-sm font-bold transition-all text-white outline-none"
+                  >
+                    0
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSetupPinClear}
+                    className="w-14 h-14 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-[10px] font-black text-zinc-400 outline-none"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 4: OPTIONAL BIOMETRIC SETUP */}
+            {step === "biometric_setup" && (
+              <motion.div
+                key="biometric_setup"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -15 }}
+                transition={{ duration: 0.25 }}
+                className="text-center space-y-6"
+              >
+                <div className="flex justify-center">
+                  <div className="w-16 h-16 rounded-full bg-violet-600/10 border border-violet-500/20 text-violet-400 flex items-center justify-center shadow-xl">
+                    <Fingerprint className="w-8 h-8" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-[10px] font-black uppercase text-emerald-400 tracking-wider">MANDATORY PIN BERHASIL DISIAPKAN</span>
+                  <h3 className="text-sm font-black text-white uppercase tracking-wider">Aktifkan Kunci Biometrik?</h3>
+                  <p className="text-xs text-zinc-400 font-semibold leading-relaxed px-4">
+                    Gunakan simulasi sensor wajah (Face ID) atau sidik jari (Touch ID) WebAuthn untuk login cepat berikutnya.
+                  </p>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <button
+                    onClick={() => handleCompleteBiometric(true)}
+                    className="w-full bg-gradient-to-r from-violet-650 to-indigo-650 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black shadow-lg shadow-violet-605/20 transition-all flex items-center justify-center gap-2"
+                  >
+                    <Smartphone className="w-4 h-4" />
+                    <span>Aktifkan & Masuk ke Workspace</span>
+                  </button>
+                  <button
+                    onClick={() => handleCompleteBiometric(false)}
+                    className="w-full bg-transparent hover:bg-white/5 border border-zinc-800 text-zinc-400 hover:text-white rounded-xl py-3 text-xs font-black transition-all"
+                  >
+                    Lewati Setup Biometrik
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
           </AnimatePresence>
         </div>
       </div>
-    )
-  }
+    )}
 
-  // RENDER: Logged In but Locked Screen
-  if (isLoggedIn && !isUnlocked) {
-    return (
+    {/* RENDER: Logged In but Locked Screen (Decrypt UI view) */}
+    {isLoggedIn && !isUnlocked && (
       <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 font-sans relative overflow-hidden select-none">
         {/* Glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[70%] rounded-full bg-violet-900/10 blur-[130px] pointer-events-none" />
@@ -490,7 +732,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
               )}
             </div>
             <h2 className="text-xl font-bold text-white">{currentUser.name}</h2>
-            <p className="text-xs text-zinc-500 mt-1">Sistem Terkunci • Masukkan PIN {MOCK_PIN}</p>
+            <p className="text-xs text-zinc-500 mt-1">Sistem Terkunci • Masukkan PIN Anda</p>
           </motion.div>
 
           {/* Bio scanning panel */}
@@ -511,7 +753,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-emerald-950/20 border border-emerald-500/25 rounded-2xl p-4 w-full text-center text-xs font-semibold text-emerald-300 flex items-center justify-center gap-3 mb-6"
+                className="bg-emerald-955/20 border border-emerald-500/25 rounded-2xl p-4 w-full text-center text-xs font-semibold text-emerald-300 flex items-center justify-center gap-3 mb-6"
               >
                 <UserCheck className="w-5 h-5 text-emerald-400" />
                 <span>Biometrik Terverifikasi! Membuka Kunci...</span>
@@ -525,9 +767,9 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
               <div
                 key={idx}
                 className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
-                  pinError
+                  pinUnlockError
                     ? "bg-red-500 animate-bounce"
-                    : idx < pin.length
+                    : idx < pinUnlockVal.length
                     ? "bg-violet-500 scale-110 shadow-lg shadow-violet-500/50"
                     : "bg-zinc-800"
                 }`}
@@ -540,17 +782,17 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
               <button
                 key={num}
-                onClick={() => handlePinClick(num)}
+                onClick={() => handleUnlockPinClick(num)}
                 disabled={bioScanning || bioSuccess}
-                className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 hover:border-white/10 flex items-center justify-center text-lg font-bold transition-all text-white outline-none"
+                className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-605/20 border border-white/5 hover:border-white/10 flex items-center justify-center text-lg font-bold transition-all text-white outline-none"
               >
                 {num}
               </button>
             ))}
 
-            {/* Face ID / Fingerprint simulation shortcut */}
+            {/* Fingerprint shortcut */}
             <button
-              onClick={() => handleBiometricUnlock("Face ID")}
+              onClick={handleBiometricUnlock}
               disabled={bioScanning || bioSuccess}
               title="Simulasi Face ID"
               className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition-all text-violet-400 outline-none"
@@ -559,16 +801,16 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
             </button>
 
             <button
-              onClick={() => handlePinClick("0")}
+              onClick={() => handleUnlockPinClick("0")}
               disabled={bioScanning || bioSuccess}
-              className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-lg font-bold transition-all text-white outline-none"
+              className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-605/20 border border-white/5 flex items-center justify-center text-lg font-bold transition-all text-white outline-none"
             >
               0
             </button>
 
             {/* Backspace */}
             <button
-              onClick={handlePinBackspace}
+              onClick={handleUnlockBackspace}
               disabled={bioScanning || bioSuccess}
               className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-xs font-bold transition-all text-zinc-400 outline-none"
             >
@@ -577,30 +819,35 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
           </div>
           
           <button
-            onClick={() => handleBiometricUnlock("Face ID")}
-            className="mt-8 text-xs font-bold text-violet-400 hover:text-violet-300 flex items-center gap-1.5"
+            onClick={handleBiometricUnlock}
+            className="mt-8 text-xs font-bold text-violet-400 hover:text-violet-305 flex items-center gap-1.5"
           >
             <Smartphone className="w-3.5 h-3.5" />
             Simulasi Biometrik WebAuthn
           </button>
         </div>
       </div>
-    )
-  }
+    )}
 
-  // RENDER: Logged In and Unlocked (Show normal system workspace with Navbar layout)
-  return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
+    {/* RENDER: Logged In and Unlocked (Show normal system workspace with TopNavbar and Sidebar) */}
+    <div 
+      className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300"
+      style={{ display: (isLoggedIn && isUnlocked) ? "flex" : "none" }}
+    >
       <Navbar />
 
       {/* Main Content Area */}
-      <main className="flex-1 min-h-screen md:pl-64 pb-28 md:pb-8 transition-all duration-300">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10">
-          {children}
-        </div>
-      </main>
+      <div className="flex-1 flex flex-col min-h-screen md:pl-64 transition-all duration-300">
+        <TopNavbar />
+        <main className="flex-1 pb-28 md:pb-8">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10">
+            {children}
+          </div>
+        </main>
+      </div>
 
       <PWARegister />
     </div>
+    </>
   )
 }

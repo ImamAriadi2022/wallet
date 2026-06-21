@@ -21,6 +21,7 @@ import type {
   AIAccessHistoryEntry,
   FeatureFlags,
   AIConsents,
+  NotificationItem,
 } from "@/types"
 
 import initialTasks from "@/data/tasks.json"
@@ -36,7 +37,7 @@ const initialAccounts: Account[] = [
   { id: "shopeepay", name: "ShopeePay", type: "DIGITAL_BALANCE", balance: 300000, institution: "Shopee", color: "#ee4d2d" },
   { id: "seabank", name: "Seabank", type: "DIGITAL_SAVINGS", balance: 15000000, institution: "Seabank", color: "#00a650" },
   { id: "jago", name: "Jago", type: "DIGITAL_SAVINGS", balance: 5000000, institution: "Bank Jago", color: "#f97316" },
-  { id: "blu", name: "Blu", type: "DIGITAL_SAVINGS", balance: 7500000, institution: "BCB Blu", color: "#1d4ed8" },
+  { id: "blu", name: "Blu", type: "DIGITAL_SAVINGS", balance: 7500005, institution: "BCB Blu", color: "#1d4ed8" },
   { id: "binance", name: "Binance", type: "CRYPTO", balance: 45000000, institution: "Binance", color: "#f0b90b" },
   { id: "ibkr", name: "IBKR", type: "US_STOCK", balance: 65000000, institution: "Interactive Brokers", color: "#2563eb" },
 ]
@@ -53,25 +54,11 @@ const initialTransactions: Transaction[] = [
   { id: "t9", accountId: "dana", category: "Tagihan", title: "Listrik PLN", amount: 250000, type: "EXPENSE", date: "2026-06-06" },
   { id: "t10", accountId: "dana", category: "Internet & Pulsa", title: "IndiHome", amount: 320000, type: "EXPENSE", date: "2026-06-07" },
   { id: "t11", accountId: "cash-wallet", category: "Makanan", title: "Makan Malam", amount: 45000, type: "EXPENSE", date: "2026-06-07" },
-  { id: "t12", accountId: "dana", category: "Gaji", title: "Bonus Project", amount: 3000000, type: "INCOME", date: "2026-05-15" },
-  { id: "t13", accountId: "dana", category: "Freelance", title: "UI Design", amount: 1500000, type: "INCOME", date: "2026-05-20" },
-  { id: "t14", accountId: "seabank", category: "Dividen", title: "Dividen Saham", amount: 350000, type: "INCOME", date: "2026-05-25" },
-  { id: "t15", accountId: "cash-wallet", category: "Makanan", title: "Sarapan Pagi", amount: 15000, type: "EXPENSE", date: "2026-05-28" },
-  { id: "t16", accountId: "dana", category: "Kesehatan", title: "Obat Batuk", amount: 45000, type: "EXPENSE", date: "2026-05-28" },
-  { id: "t17", accountId: "dana", category: "Transportasi", title: "Bensin Motor", amount: 50000, type: "EXPENSE", date: "2026-05-29" },
-  { id: "t18", accountId: "gopay", category: "Makanan", title: "Bakso Langganan", amount: 25000, type: "EXPENSE", date: "2026-05-30" },
-  { id: "t19", accountId: "cash-wallet", category: "Belanja", title: "Alat Tulis", amount: 85000, type: "EXPENSE", date: "2026-05-30" },
-  { id: "t20", accountId: "dana", category: "Gaji", title: "Gaji Bulanan", amount: 8500000, type: "INCOME", date: "2026-05-01" },
-  { id: "t21", accountId: "dana", category: "Hadiah", title: "Hadiah Ulang Tahun", amount: 500000, type: "INCOME", date: "2026-04-10" },
-  { id: "t22", accountId: "cash-wallet", category: "Transportasi", title: "Parkir", amount: 5000, type: "EXPENSE", date: "2026-04-15" },
-  { id: "t23", accountId: "dana", category: "Hiburan", title: "Tiket Film", amount: 50000, type: "EXPENSE", date: "2026-04-18" },
-  { id: "t24", accountId: "dana", category: "Pendidikan", title: "Kursus Online", amount: 200000, type: "EXPENSE", date: "2026-04-20" },
-  { id: "t25", accountId: "dana", category: "Rumah Tangga", title: "Perbaikan Kran", amount: 150000, type: "EXPENSE", date: "2026-04-22" },
 ]
 
 const initialGoals: Goal[] = [
-  { id: "g1", name: "Dana Nikah", targetAmount: 50000000, currentAmount: 18500000, deadline: "2027-12-31", icon: "heart", color: "#ec4899", category: "FINANCIAL" },
-  { id: "g2", name: "Dana Laptop", targetAmount: 15000000, currentAmount: 12000000, deadline: "2026-08-31", icon: "monitor", color: "#8b5cf6", category: "FINANCIAL" },
+  { id: "g1", name: "Dana Nikah", targetAmount: 50000000, currentAmount: 18500000, deadline: "2027-12-31", icon: "heart", color: "#ec4899", category: "FINANCIAL", milestones: [{ id: "m-1", title: "Kumpul 15 Juta Pertama", completed: true }, { id: "m-2", title: "DP Gedung", completed: false }] },
+  { id: "g2", name: "Dana Laptop", targetAmount: 15000000, currentAmount: 12000000, deadline: "2026-08-31", icon: "monitor", color: "#8b5cf6", category: "FINANCIAL", milestones: [{ id: "m-3", title: "Cari Rekomendasi Spek", completed: true }] },
   { id: "g3", name: "Dana Traveling", targetAmount: 10000000, currentAmount: 4500000, deadline: "2026-12-31", icon: "plane", color: "#3b82f6", category: "FINANCIAL" },
   { id: "g4", name: "Dana Motor", targetAmount: 25000000, currentAmount: 5000000, deadline: "2027-06-30", icon: "bike", color: "#f97316", category: "FINANCIAL" },
   { id: "g5", name: "Dana Darurat", targetAmount: 30000000, currentAmount: 15000000, icon: "shield", color: "#10b981", category: "FINANCIAL" },
@@ -83,40 +70,35 @@ const initialGoals: Goal[] = [
 const initialHoldings: Holding[] = [
   { id: "c1", symbol: "BTC", name: "Bitcoin", assetType: "CRYPTO", quantity: 0.025, averageBuyPrice: 650000000, currentPrice: 720000000, change24h: 2.4 },
   { id: "c2", symbol: "ETH", name: "Ethereum", assetType: "CRYPTO", quantity: 0.5, averageBuyPrice: 35000000, currentPrice: 38000000, change24h: -1.2 },
-  { id: "c3", symbol: "SOL", name: "Solana", assetType: "CRYPTO", quantity: 5, averageBuyPrice: 1200000, currentPrice: 1450000, change24h: 5.8 },
-  { id: "c4", symbol: "BNB", name: "BNB", assetType: "CRYPTO", quantity: 0.3, averageBuyPrice: 4500000, currentPrice: 4800000, change24h: 0.8 },
   { id: "s1", symbol: "AAPL", name: "Apple Inc.", assetType: "US_STOCK", quantity: 10, averageBuyPrice: 175000000, currentPrice: 198000000, change24h: 1.5 },
-  { id: "s2", symbol: "NVDA", name: "NVIDIA Corporation", assetType: "US_STOCK", quantity: 5, averageBuyPrice: 450000000, currentPrice: 520000000, change24h: 3.2 },
-  { id: "s3", symbol: "MSFT", name: "Microsoft Corporation", assetType: "US_STOCK", quantity: 8, averageBuyPrice: 280000000, currentPrice: 310000000, change24h: -0.5 },
-  { id: "s4", symbol: "AMZN", name: "Amazon.com Inc.", assetType: "US_STOCK", quantity: 6, averageBuyPrice: 150000000, currentPrice: 165000000, change24h: 0.7 },
 ]
 
 const initialWeddingEvents: WeddingEvent[] = [
   { id: "w1", personName: "Rian & Susi", eventType: "Pernikahan", eventDate: "2024-02-10", location: "Bandar Lampung", amount: 150000, accountId: "cash-wallet", notes: "Teman SMA" },
   { id: "w2", personName: "Ahmad & Dina", eventType: "Pernikahan", eventDate: "2024-05-12", location: "Metro", amount: 200000, accountId: "cash-wallet", notes: "Teman Kuliah" },
-  { id: "w3", personName: "Farel (Anak Pak Joko)", eventType: "Khitanan", eventDate: "2024-06-20", location: "Bandar Lampung", amount: 100000, accountId: "cash-wallet", notes: "Tetangga Rumah" },
-  { id: "w4", personName: "Aqiqah Anak Dian", eventType: "Syukuran", eventDate: "2024-09-15", location: "Metro", amount: 150000, accountId: "cash-wallet", notes: "Rekan Kerja" },
-  { id: "w5", personName: "Shinta", eventType: "Wisuda", eventDate: "2024-11-25", location: "Yogyakarta", amount: 250000, accountId: "dana", notes: "Sepupu Dekat" },
-  { id: "w6", personName: "Doni & Mela", eventType: "Pernikahan", eventDate: "2025-01-10", location: "Bandar Lampung", amount: 150000, accountId: "cash-wallet", notes: "Teman Kantor" },
-  { id: "w7", personName: "Rumah Baru Bayu", eventType: "Syukuran", eventDate: "2025-03-10", location: "Bandar Lampung", amount: 200000, accountId: "dana", notes: "Sahabat Lama" },
-  { id: "w8", personName: "Keluarga Almarhum Pak RT", eventType: "Lainnya", eventDate: "2025-04-12", location: "Bandar Lampung", amount: 100000, accountId: "cash-wallet", notes: "Duka Cita Tetangga" },
-  { id: "w9", personName: "Reza & Amel", eventType: "Pernikahan", eventDate: "2025-05-18", location: "Metro", amount: 150000, accountId: "cash-wallet", notes: "Teman Kuliah" },
-  { id: "w10", personName: "Alif (Anak Bu Sri)", eventType: "Khitanan", eventDate: "2025-07-22", location: "Metro", amount: 100000, accountId: "cash-wallet", notes: "Rekan Kerja" },
-  { id: "w11", personName: "Eko & Lani", eventType: "Pernikahan", eventDate: "2025-08-08", location: "Jakarta", amount: 500000, accountId: "dana", notes: "Sahabat Kuliah (Geng Kost)" },
-  { id: "w12", personName: "Fikri & Tyas", eventType: "Pernikahan", eventDate: "2025-08-20", location: "Bandung", amount: 300000, accountId: "dana", notes: "Teman Kerja Lama" },
-  { id: "w13", personName: "Tono & Rina", eventType: "Pernikahan", eventDate: "2025-10-05", location: "Bandung", amount: 300000, accountId: "dana", notes: "Sahabat Masa Kecil" },
-  { id: "w14", personName: "Riko", eventType: "Ulang Tahun", eventDate: "2025-12-01", location: "Jakarta", amount: 150000, accountId: "cash-wallet", notes: "Kado Ulang Tahun" },
-  { id: "w15", personName: "Budi & Siti", eventType: "Pernikahan", eventDate: "2026-01-15", location: "Bandar Lampung", amount: 150000, accountId: "cash-wallet", notes: "Teman Kuliah" },
-  { id: "w16", personName: "Ahmad", eventType: "Wisuda", eventDate: "2026-02-20", location: "Metro", amount: 150000, accountId: "dana", notes: "Teman Organisasi" },
-  { id: "w17", personName: "Chelsea", eventType: "Ulang Tahun", eventDate: "2026-04-05", location: "Bandar Lampung", amount: 750000, accountId: "dana", notes: "Kado Spesial Sahabat Dekat" },
-  { id: "w18", personName: "Hadi & Febi", eventType: "Pernikahan", eventDate: "2026-05-18", location: "Jakarta", amount: 1000000, accountId: "dana", notes: "Pernikahan Saudara Sepupu" },
 ]
 
 const initialTrips: Trip[] = [
-  { id: "tr1", name: "Bandung 2026", budget: 3000000, spent: 1250000, startDate: "2026-03-10", endDate: "2026-03-13", destination: "Bandung" },
-  { id: "tr2", name: "Jakarta 2027", budget: 5000000, spent: 0, startDate: "2027-01-15", endDate: "2027-01-18", destination: "Jakarta" },
-  { id: "tr3", name: "Bali 2028", budget: 10000000, spent: 2000000, startDate: "2028-06-20", endDate: "2028-06-25", destination: "Bali" },
+  { id: "tr1", name: "Bandung 2026", budget: 3000000, spent: 1250000, savings: 3000000, status: "Active", startDate: "2026-03-10", endDate: "2026-03-13", destination: "Bandung" },
+  { id: "tr2", name: "Jakarta 2027", budget: 5000000, spent: 0, savings: 2000000, status: "Saving", startDate: "2027-01-15", endDate: "2027-01-18", destination: "Jakarta" },
+  { id: "tr3", name: "Bali 2028", budget: 10000000, spent: 2000000, savings: 10000000, status: "Completed", startDate: "2028-06-20", endDate: "2028-06-25", destination: "Bali" },
 ]
+
+const initialNotifications: NotificationItem[] = [
+  { id: "n-1", category: "GOAL", title: "Target Dana Laptop Tercapai 80%", description: "Sedikit lagi! Saldo Dana Laptop saat ini Rp 12.000.000 dari target Rp 15.000.000.", time: "10 m yang lalu", unread: true },
+  { id: "n-2", category: "TEAM", title: "Rian Mengunggah Desain Figma Baru", description: "File 'UI_Wireframe_Mockups.fig' berhasil diunggah ke workspace Dev Team.", time: "1 jam yang lalu", unread: true },
+  { id: "n-3", category: "AI", title: "Rekomendasi Keuangan Baru Tersedia", description: "NEXAI mendeteksi surplus kas Rp 2.500.000. Klik untuk melihat analisis optimalisasi tabungan.", time: "2 jam yang lalu", unread: true },
+  { id: "n-4", category: "TASK", title: "Tugas Baru Ditugaskan Kepada Anda", description: "Tugas 'Desain landing page ParkFinder' ditambahkan ke backlog proyek Anda.", time: "1 hari yang lalu", unread: false },
+  { id: "n-5", category: "FINANCE", title: "Tagihan Bulanan Terbayar", description: "Pengeluaran Rp 320.000 untuk 'IndiHome' berhasil didebit dari akun DANA.", time: "2 hari yang lalu", unread: false },
+]
+
+export interface AIFeedbackLog {
+  id: string;
+  timestamp: string;
+  promptType: string;
+  originalOutput: unknown;
+  revisedOutput: unknown;
+}
 
 interface AppContextType {
   accounts: Account[]
@@ -130,7 +112,7 @@ interface AppContextType {
   wishlist: WishlistItem[]
   activities: ActivityLog[]
 
-  // NEXAI v2.1 State
+  // NEXAI v2.2 States
   isLoggedIn: boolean
   isUnlocked: boolean
   currentUser: UserProfile
@@ -141,6 +123,11 @@ interface AppContextType {
   loginHistory: LoginHistoryEntry[]
   activeSessions: ActiveSession[]
   aiAccessHistory: AIAccessHistoryEntry[]
+  
+  // v2.2 Notification states
+  notifications: NotificationItem[]
+  unreadCount: number
+  aiFeedbackLogs: AIFeedbackLog[]
 
   addTransaction: (t: Transaction) => void
   updateAccountBalance: (accountId: string, newBalance: number) => void
@@ -158,10 +145,19 @@ interface AppContextType {
 
   addTrip: (t: Trip) => void
   addTripExpense: (tripId: string, amount: number) => void
+  
+  // v2.2 Travel Savings
+  addTripSaving: (tripId: string, amount: number, sourceAccountId: string) => void
+  setTripStatus: (tripId: string, status: Trip["status"]) => void
 
   addTask: (task: Task) => void
   updateTaskStatus: (taskId: string, newStatus: Task["status"]) => void
   deleteTask: (taskId: string) => void
+  
+  // v2.2 Task CRUD expansions
+  updateTask: (taskId: string, updatedTask: Partial<Task>) => void
+  duplicateTask: (taskId: string) => void
+  convertTaskToProject: (taskId: string) => void
 
   addProject: (project: Project) => void
   updateProjectProgress: (projectId: string, progress: number) => void
@@ -172,7 +168,10 @@ interface AppContextType {
 
   addActivityLog: (log: ActivityLog) => void
 
-  // NEXAI v2.1 Action handlers
+  customPin: string
+  setCustomPin: (pin: string) => void
+
+  // NEXAI v2.2 Actions
   login: (role: "admin" | "user") => void
   logout: () => void
   lockScreen: () => void
@@ -181,6 +180,15 @@ interface AppContextType {
   setAIConsent: (consent: keyof AIConsents, val: boolean) => void
   addTeam: (team: Team) => void
   addTeamMember: (teamId: string, member: TeamMember) => void
+  
+  // v2.2 Notification actions
+  markAllNotificationsAsRead: () => void
+  toggleNotificationRead: (id: string) => void
+  deleteNotification: (id: string) => void
+  addNotification: (n: NotificationItem) => void
+  
+  // v2.2 AI Dataset action
+  logAIFeedback: (promptType: string, originalOutput: unknown, revisedOutput: unknown) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -197,9 +205,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<WishlistItem[]>(initialWishlist as WishlistItem[])
   const [activities, setActivities] = useState<ActivityLog[]>(initialActivities as ActivityLog[])
 
-  // NEXAI v2.1 States
-  const [isLoggedIn, setIsLoggedIn] = useState(true)
-  const [isUnlocked, setIsUnlocked] = useState(true)
+  // NEXAI v2.2 states
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [isUnlocked, setIsUnlocked] = useState(false)
+  const [customPin, setCustomPin] = useState("1234")
   const [currentUser, setCurrentUser] = useState<UserProfile>({
     name: "Imam Ariadi",
     email: "imam@example.com",
@@ -223,36 +232,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
   ])
   const [featureFlags, setFeatureFlags] = useState<FeatureFlags>({
-    ENABLE_BILLING: false,
-    ENABLE_PAYMENT_GATEWAY: false,
-    ENABLE_PREMIUM_FEATURES: false,
-    ENABLE_TEAMS: false,
-    ENABLE_AI_PREMIUM: false,
+    ENABLE_BILLING: true,
+    ENABLE_PAYMENT_GATEWAY: true,
+    ENABLE_PREMIUM_FEATURES: true,
+    ENABLE_TEAMS: true,
+    ENABLE_AI_PREMIUM: true,
   })
   const [aiConsents, setAiConsents] = useState<AIConsents>({
-    analyzeData: false,
-    analyzeFinance: false,
-    analyzeGoals: false,
-    analyzeTasks: false,
-    analyzeWishlist: false,
+    analyzeData: true,
+    analyzeFinance: true,
+    analyzeGoals: true,
+    analyzeTasks: true,
+    analyzeWishlist: true,
   })
-  const [trustedDevices, setTrustedDevices] = useState<TrustedDevice[]>([
+  const [trustedDevices] = useState<TrustedDevice[]>([
     { id: "dev-1", deviceName: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", lastActive: "Aktif Sekarang", isCurrent: true },
     { id: "dev-2", deviceName: "iPhone 15 Pro (App)", location: "Jakarta, Indonesia", lastActive: "2 jam yang lalu", isCurrent: false },
   ])
-  const [loginHistory, setLoginHistory] = useState<LoginHistoryEntry[]>([
+  const [loginHistory] = useState<LoginHistoryEntry[]>([
     { id: "log-1", timestamp: "2026-06-21 08:30:15", ipAddress: "192.168.1.50", location: "Bandar Lampung", device: "Chrome / Windows", status: "Success" },
     { id: "log-2", timestamp: "2026-06-20 19:45:12", ipAddress: "114.124.180.20", location: "Jakarta", device: "Safari / iOS", status: "Success" },
-    { id: "log-3", timestamp: "2026-06-20 19:42:01", ipAddress: "114.124.180.20", location: "Jakarta", device: "Safari / iOS", status: "Failed" },
   ])
-  const [activeSessions, setActiveSessions] = useState<ActiveSession[]>([
+  const [activeSessions] = useState<ActiveSession[]>([
     { id: "sess-1", device: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", ipAddress: "192.168.1.50", startedAt: "2026-06-21 08:30" },
     { id: "sess-2", device: "iPhone 15 Pro", location: "Jakarta, Indonesia", ipAddress: "114.124.180.20", startedAt: "2026-06-21 09:15" },
   ])
-  const [aiAccessHistory, setAiAccessHistory] = useState<AIAccessHistoryEntry[]>([
+  const [aiAccessHistory] = useState<AIAccessHistoryEntry[]>([
     { id: "ai-1", timestamp: "2026-06-21 10:45", action: "Financial Goal Analysis", accessedData: ["Goals", "Financial Records"] },
     { id: "ai-2", timestamp: "2026-06-20 14:20", action: "Task Breakdown generation", accessedData: ["Tasks", "Projects"] },
   ])
+  
+  // v2.2 states
+  const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications)
+  const [aiFeedbackLogs, setAiFeedbackLogs] = useState<AIFeedbackLog[]>([])
+  
+  const unreadCount = notifications.filter((n) => n.unread).length
 
   const addTransaction = (t: Transaction) => {
     setTransactions((prev) => [t, ...prev])
@@ -273,7 +287,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const addGoal = (g: Goal) => {
-    setGoals((prev) => [...prev, { ...g, milestones: [], relatedTasks: [], relatedProjects: [] }])
+    setGoals((prev) => [...prev, { ...g, milestones: g.milestones || [], relatedTasks: [], relatedProjects: [] }])
   }
 
   const addGoalProgress = (goalId: string, amount: number) => {
@@ -322,15 +336,90 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const addTrip = (t: Trip) => {
-    setTrips((prev) => [...prev, t])
+    setTrips((prev) => [...prev, { ...t, savings: t.savings ?? 0, status: t.status ?? "Saving" }])
   }
 
   const addTripExpense = (tripId: string, amount: number) => {
     setTrips((prev) =>
-      prev.map((t) =>
-        t.id === tripId ? { ...t, spent: t.spent + amount } : t
-      )
+      prev.map((t) => {
+        if (t.id === tripId) {
+          const newSpent = t.spent + amount
+          
+          // Deduct from trip accumulated savings fund
+          const newSavings = Math.max(0, t.savings - amount)
+          
+          // Add transaction
+          addTransaction({
+            id: `t-trip-exp-${Date.now()}`,
+            accountId: "cash-wallet",
+            category: "Travel",
+            title: `Expense Trip: ${t.name}`,
+            amount: amount,
+            type: "EXPENSE",
+            date: new Date().toISOString().split("T")[0]
+          })
+
+          return { ...t, spent: newSpent, savings: newSavings }
+        }
+        return t
+      })
     )
+  }
+
+  // v2.2 Travel Savings functions
+  const addTripSaving = (tripId: string, amount: number, sourceAccountId: string) => {
+    // Find target account balance
+    const account = accounts.find((a) => a.id === sourceAccountId)
+    if (!account) return
+
+    updateAccountBalance(sourceAccountId, account.balance - amount)
+
+    setTrips((prev) =>
+      prev.map((t) => {
+        if (t.id === tripId) {
+          const newSavings = t.savings + amount
+          const newStatus = newSavings >= t.budget ? ("Ready" as const) : t.status
+
+          addTransaction({
+            id: `t-saving-${Date.now()}`,
+            accountId: sourceAccountId,
+            category: "Tabungan",
+            title: `Tabungan Travel: ${t.name}`,
+            amount: amount,
+            type: "EXPENSE",
+            date: new Date().toISOString().split("T")[0],
+          })
+
+          addActivityLog({
+            id: `act-save-${Date.now()}`,
+            type: "TRAVEL",
+            title: "Tabungan Perjalanan Dicatat",
+            description: `Menyisihkan ${amount} untuk trip '${t.name}' dari ${account.name}.`,
+            timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
+          })
+
+          return { ...t, savings: newSavings, status: newStatus }
+        }
+        return t
+      })
+    )
+  }
+
+  const setTripStatus = (tripId: string, status: Trip["status"]) => {
+    setTrips((prev) =>
+      prev.map((t) => (t.id === tripId ? { ...t, status } : t))
+    )
+
+    const trip = trips.find((t) => t.id === tripId)
+    if (trip) {
+      addActivityLog({
+        id: `act-trip-status-${Date.now()}`,
+        type: "TRAVEL",
+        title: "Status Perjalanan Diperbarui",
+        description: `Trip '${trip.name}' sekarang berstatus: ${status}.`,
+        timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
+      })
+    }
   }
 
   const addTask = (task: Task) => {
@@ -345,6 +434,58 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const deleteTask = (taskId: string) => {
     setTasks((prev) => prev.filter((t) => t.id !== taskId))
+  }
+
+  // v2.2 Task CRUD upgrades
+  const updateTask = (taskId: string, updatedTask: Partial<Task>) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, ...updatedTask } : t))
+    )
+  }
+
+  const duplicateTask = (taskId: string) => {
+    const taskToDup = tasks.find((t) => t.id === taskId)
+    if (taskToDup) {
+      const cloned: Task = {
+        ...taskToDup,
+        id: `tsk-${Date.now()}`,
+        title: `${taskToDup.title} (Salinan)`,
+      }
+      setTasks((prev) => [cloned, ...prev])
+
+      addActivityLog({
+        id: `act-task-dup-${Date.now()}`,
+        type: "TASK",
+        title: "Tugas Diduplikasi",
+        description: `Menduplikasi tugas '${taskToDup.title}'.`,
+        timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
+      })
+    }
+  }
+
+  const convertTaskToProject = (taskId: string) => {
+    const taskToConvert = tasks.find((t) => t.id === taskId)
+    if (taskToConvert) {
+      const newProjId = `proj-${Date.now()}`
+      addProject({
+        id: newProjId,
+        title: taskToConvert.title,
+        description: taskToConvert.description || `Proyek dikonversi dari tugas: ${taskToConvert.title}`,
+        progress: 0,
+        status: "PLANNING",
+        color: "#8b5cf6",
+      })
+
+      updateTask(taskId, { projectId: newProjId })
+
+      addActivityLog({
+        id: `act-task-conv-${Date.now()}`,
+        type: "TASK",
+        title: "Tugas Dikonversi Menjadi Proyek",
+        description: `Mengonversi '${taskToConvert.title}' menjadi proyek mandiri.`,
+        timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
+      })
+    }
   }
 
   const addProject = (project: Project) => {
@@ -375,14 +516,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setActivities((prev) => [log, ...prev])
   }
 
-  // NEXAI v2.1 Action handlers
+  // NEXAI v2.2 Action handlers
   const login = (role: "admin" | "user") => {
     setIsLoggedIn(true)
     setIsUnlocked(true)
     if (role === "admin") {
-      setCurrentUser((prev) => ({ ...prev, name: "Admin NEXAI", email: "admin@nexai.com", username: "admin" }))
+      setCurrentUser((prev) => ({ ...prev, name: "Admin NEXAI", email: "admin@nexai.com", username: "admin", plan: "AI Premium" }))
     } else {
-      setCurrentUser((prev) => ({ ...prev, name: "Imam Ariadi", email: "imam@example.com", username: "imam_ariadi" }))
+      setCurrentUser((prev) => ({ ...prev, name: "Imam Ariadi", email: "imam@example.com", username: "imam_ariadi", plan: "Pro" }))
     }
   }
 
@@ -417,6 +558,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
     )
   }
 
+  // v2.2 Notification actions
+  const markAllNotificationsAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+  }
+
+  const toggleNotificationRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, unread: !n.unread } : n))
+    )
+  }
+
+  const deleteNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id))
+  }
+
+  const addNotification = (n: NotificationItem) => {
+    setNotifications((prev) => [n, ...prev])
+  }
+
+  // v2.2 AI Dataset Feedback logger
+  const logAIFeedback = (promptType: string, originalOutput: unknown, revisedOutput: unknown) => {
+    setAiFeedbackLogs((prev) => [
+      ...prev,
+      {
+        id: `fb-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        promptType,
+        originalOutput,
+        revisedOutput,
+      },
+    ])
+
+    addActivityLog({
+      id: `act-ai-fb-${Date.now()}`,
+      type: "TASK",
+      title: "Umpan Balik AI Disimpan",
+      description: `Menyimpan data koreksi pengguna untuk model kapabilitas '${promptType}'.`,
+      timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
+    })
+  }
+
   return (
     <AppContext.Provider
       value={{
@@ -430,9 +612,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         projects,
         wishlist,
         activities,
-        // NEXAI v2.1 states
+        // NEXAI v2.2 states
         isLoggedIn,
         isUnlocked,
+        customPin,
+        setCustomPin,
         currentUser,
         teams,
         featureFlags,
@@ -441,6 +625,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         loginHistory,
         activeSessions,
         aiAccessHistory,
+        notifications,
+        unreadCount,
+        aiFeedbackLogs,
         addTransaction,
         updateAccountBalance,
         addAccount,
@@ -453,16 +640,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addWeddingEvent,
         addTrip,
         addTripExpense,
+        addTripSaving,
+        setTripStatus,
         addTask,
         updateTaskStatus,
         deleteTask,
+        updateTask,
+        duplicateTask,
+        convertTaskToProject,
         addProject,
         updateProjectProgress,
         addWishlist,
         toggleWishlistPurchased,
         deleteWishlist,
         addActivityLog,
-        // NEXAI v2.1 actions
+        // NEXAI v2.2 actions
         login,
         logout,
         lockScreen,
@@ -471,6 +663,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAIConsent,
         addTeam,
         addTeamMember,
+        markAllNotificationsAsRead,
+        toggleNotificationRead,
+        deleteNotification,
+        addNotification,
+        logAIFeedback,
       }}
     >
       {children}

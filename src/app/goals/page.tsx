@@ -1,15 +1,16 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useApp } from '@/context/AppContext'
-import { formatCurrency, formatDate } from '@/lib/formatter'
+import { useState } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { useApp } from "@/context/AppContext"
+import { formatCurrency, formatDate } from "@/lib/formatter"
 import {
   Target, Heart, Monitor, Plane, Bike, Shield, Calendar, Plus, X, 
   TrendingUp, Briefcase, GraduationCap, Sparkles, CheckSquare, 
-  ChevronDown, ChevronUp, Link2, ListTodo, FolderKanban, AlertCircle
-} from 'lucide-react'
-import { Goal, GoalCategory } from '@/types'
+  ChevronDown, ChevronUp, Link2, ListTodo, FolderKanban, AlertCircle,
+  Send, Edit2
+} from "lucide-react"
+import { Goal, GoalCategory } from "@/types"
 
 const iconMap: Record<string, React.ElementType> = {
   heart: Heart,
@@ -22,52 +23,65 @@ const iconMap: Record<string, React.ElementType> = {
   graduation: GraduationCap,
 }
 
+const backdrop = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+}
+
 const categoryIcons: Record<GoalCategory, string> = {
-  FINANCIAL: 'heart',
-  CAREER: 'briefcase',
-  EDUCATION: 'graduation',
-  PROJECT: 'monitor',
-  LIFE: 'target'
+  FINANCIAL: "heart",
+  CAREER: "briefcase",
+  EDUCATION: "graduation",
+  PROJECT: "monitor",
+  LIFE: "target"
 }
 
 const colorOptions = [
-  { label: 'Pink', value: '#ec4899' },
-  { label: 'Violet', value: '#8b5cf6' },
-  { label: 'Blue', value: '#3b82f6' },
-  { label: 'Orange', value: '#f97316' },
-  { label: 'Green', value: '#10b981' },
+  { label: "Pink", value: "#ec4899" },
+  { label: "Violet", value: "#8b5cf6" },
+  { label: "Blue", value: "#3b82f6" },
+  { label: "Orange", value: "#f97316" },
+  { label: "Green", value: "#10b981" },
 ]
 
 export default function GoalsPage() {
   const { 
     goals, addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone,
-    tasks, projects, addActivityLog 
+    tasks, projects, addActivityLog, logAIFeedback 
   } = useApp()
 
   const [showAddModal, setShowAddModal] = useState(false)
   const [showProgressModal, setShowProgressModal] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<string>('ALL')
+  const [activeTab, setActiveTab] = useState<string>("ALL")
   const [expandedGoalId, setExpandedGoalId] = useState<string | null>(null)
 
+  // AI Roadmap Modal States
+  const [showAIModal, setShowAIModal] = useState<Goal | null>(null)
+  const [aiMilestone1, setAiMilestone1] = useState("")
+  const [aiMilestone2, setAiMilestone2] = useState("")
+  const [aiMilestone3, setAiMilestone3] = useState("")
+  const [aiRevisionReason, setAiRevisionReason] = useState("")
+  const [aiOriginalMilestones, setAiOriginalMilestones] = useState<string[]>([])
+
   // Form States
-  const [newName, setNewName] = useState('')
-  const [newTargetAmount, setNewTargetAmount] = useState('')
-  const [newDeadline, setNewDeadline] = useState('')
-  const [newColor, setNewColor] = useState('#8b5cf6')
-  const [newCategory, setNewCategory] = useState<GoalCategory>('FINANCIAL')
-  const [progressAmount, setProgressAmount] = useState('')
+  const [newName, setNewName] = useState("")
+  const [newTargetAmount, setNewTargetAmount] = useState("")
+  const [newDeadline, setNewDeadline] = useState("")
+  const [newColor, setNewColor] = useState("#8b5cf6")
+  const [newCategory, setNewCategory] = useState<GoalCategory>("FINANCIAL")
+  const [progressAmount, setProgressAmount] = useState("")
 
   // Milestone inline form state
   const [newMilestoneTitle, setNewMilestoneTitle] = useState("")
 
   // Filter logic
   const filteredGoals = goals.filter((g) => {
-    if (activeTab === 'ALL') return true
+    if (activeTab === "ALL") return true
     return g.category === activeTab
   })
 
   // Stats
-  const financialGoals = goals.filter((g) => !g.category || g.category === 'FINANCIAL')
+  const financialGoals = goals.filter((g) => !g.category || g.category === "FINANCIAL")
   const totalFinancialTarget = financialGoals.reduce((sum, g) => sum + g.targetAmount, 0)
   const totalFinancialCurrent = financialGoals.reduce((sum, g) => sum + g.currentAmount, 0)
   const overallFinancialProgress =
@@ -75,7 +89,7 @@ export default function GoalsPage() {
 
   const totalGoalsCount = goals.length
   const completedGoalsCount = goals.filter((g) => {
-    const isFin = !g.category || g.category === 'FINANCIAL'
+    const isFin = !g.category || g.category === "FINANCIAL"
     const pct = isFin ? (g.currentAmount / g.targetAmount) * 100 : g.currentAmount
     return pct >= 100
   }).length
@@ -90,7 +104,7 @@ export default function GoalsPage() {
       targetAmount: Number(newTargetAmount),
       currentAmount: 0,
       deadline: newDeadline || undefined,
-      icon: categoryIcons[selectedCategory] || 'target',
+      icon: categoryIcons[selectedCategory] || "target",
       color: newColor,
       category: selectedCategory,
       milestones: [],
@@ -102,17 +116,17 @@ export default function GoalsPage() {
 
     addActivityLog({
       id: `act-${Date.now()}`,
-      type: 'FINANCE',
-      title: 'Goal Baru Ditambahkan',
+      type: "FINANCE",
+      title: "Goal Baru Ditambahkan",
       description: `Membuat target baru '${newName}' di kategori ${selectedCategory}.`,
-      timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
+      timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     })
 
-    setNewName('')
-    setNewTargetAmount('')
-    setNewDeadline('')
-    setNewColor('#8b5cf6')
-    setNewCategory('FINANCIAL')
+    setNewName("")
+    setNewTargetAmount("")
+    setNewDeadline("")
+    setNewColor("#8b5cf6")
+    setNewCategory("FINANCIAL")
     setShowAddModal(false)
   }
 
@@ -124,37 +138,70 @@ export default function GoalsPage() {
     if (targetGoal) {
       addActivityLog({
         id: `act-${Date.now()}`,
-        type: 'FINANCE',
-        title: 'Progress Goal Diperbarui',
+        type: "FINANCE",
+        title: "Progress Goal Diperbarui",
         description: `Menambahkan progress sebesar ${progressAmount}${
-          targetGoal.category === 'FINANCIAL' ? ' Rupiah' : '%'
+          targetGoal.category === "FINANCIAL" ? " Rupiah" : "%"
         } pada target '${targetGoal.name}'.`,
-        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
+        timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
       })
     }
 
-    setProgressAmount('')
+    setProgressAmount("")
     setShowProgressModal(null)
   }
 
-  // Handle adding milestone inline
   const handleAddMilestone = (goalId: string) => {
     if (!newMilestoneTitle.trim()) return
     addGoalMilestone(goalId, newMilestoneTitle.trim())
     
     addActivityLog({
       id: `act-${Date.now()}`,
-      type: 'FINANCE',
-      title: 'Milestone Goal Ditambahkan',
+      type: "FINANCE",
+      title: "Milestone Goal Ditambahkan",
       description: `Menambahkan milestone '${newMilestoneTitle}' ke target.`,
-      timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
+      timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     })
 
     setNewMilestoneTitle("")
   }
 
+  // Trigger AI Roadmap Generator simulation
+  const handleTriggerAIRoadmap = (goal: Goal) => {
+    const defaultMilestones = [
+      `Tahap 1: Analisis kebutuhan & riset dasar untuk pencapaian target "${goal.name}"`,
+      `Tahap 2: Sisihkan alokasi mingguan konstan & kurangi pengeluaran konsumtif non-esensial`,
+      `Tahap 3: Evaluasi berkala & pastikan review performa target tercapai tepat deadline`
+    ]
+    setAiOriginalMilestones(defaultMilestones)
+    setAiMilestone1(defaultMilestones[0])
+    setAiMilestone2(defaultMilestones[1])
+    setAiMilestone3(defaultMilestones[2])
+    setAiRevisionReason("")
+    setShowAIModal(goal)
+  }
+
+  // Save AI Roadmap
+  const handleSaveAIRoadmap = () => {
+    if (!showAIModal) return
+
+    const selectedMilestones = [aiMilestone1, aiMilestone2, aiMilestone3].filter(Boolean)
+    
+    selectedMilestones.forEach(m => {
+      addGoalMilestone(showAIModal.id, m)
+    })
+
+    logAIFeedback("goal_roadmap", aiOriginalMilestones, {
+      milestones: selectedMilestones,
+      revisionReason: aiRevisionReason || "Penyelarasan strategi roadmap personal pengguna"
+    })
+
+    alert("3 Milestone roadmap strategis berhasil disisipkan ke target Anda dan log feedback AI tersimpan!")
+    setShowAIModal(null)
+  }
+
   const getProgressDetails = (goal: Goal) => {
-    const isFinancial = !goal.category || goal.category === 'FINANCIAL'
+    const isFinancial = !goal.category || goal.category === "FINANCIAL"
     const progress = isFinancial
       ? goal.targetAmount > 0
         ? (goal.currentAmount / goal.targetAmount) * 100
@@ -173,7 +220,7 @@ export default function GoalsPage() {
 
   const itemVariants = {
     hidden: { y: 15, opacity: 0 },
-    show: { y: 0, opacity: 1, transition: { type: 'spring' as const, stiffness: 120 } }
+    show: { y: 0, opacity: 1, transition: { type: "spring" as const, stiffness: 120 } }
   }
 
   return (
@@ -190,13 +237,13 @@ export default function GoalsPage() {
             <Target className="w-7 h-7 text-violet-500" />
             Goals OS
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1 text-xs font-semibold">
+          <p className="text-zinc-550 dark:text-zinc-400 mt-1 text-xs font-semibold">
             Lacak sasaran keuangan, karier, akademis, dan pencapaian proyek Anda dengan milestones terintegrasi.
           </p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold shadow-lg shadow-violet-500/10 active:scale-95 transition-all w-fit"
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-650 hover:bg-violet-600 text-white text-xs font-extrabold shadow-lg shadow-violet-500/10 active:scale-95 transition-all w-fit"
         >
           <Plus className="w-4 h-4" />
           <span>Buat Goal</span>
@@ -206,22 +253,22 @@ export default function GoalsPage() {
       {/* TABS SELECTOR */}
       <motion.div
         variants={itemVariants}
-        className="flex bg-zinc-100 dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200/50 dark:border-zinc-800/80 w-full sm:w-auto self-start overflow-x-auto no-scrollbar"
+        className="flex bg-zinc-105 dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200/50 dark:border-zinc-800/80 w-full sm:w-auto self-start overflow-x-auto no-scrollbar"
       >
         {[
-          { id: 'ALL', label: `Semua (${totalGoalsCount})` },
-          { id: 'FINANCIAL', label: `Keuangan (${financialGoals.length})` },
-          { id: 'CAREER', label: `Karier (${goals.filter((g) => g.category === 'CAREER').length})` },
-          { id: 'EDUCATION', label: `Pendidikan (${goals.filter((g) => g.category === 'EDUCATION').length})` },
-          { id: 'PROJECT', label: `Proyek (${goals.filter((g) => g.category === 'PROJECT').length})` },
+          { id: "ALL", label: `Semua (${totalGoalsCount})` },
+          { id: "FINANCIAL", label: `Keuangan (${financialGoals.length})` },
+          { id: "CAREER", label: `Karier (${goals.filter((g) => g.category === "CAREER").length})` },
+          { id: "EDUCATION", label: `Pendidikan (${goals.filter((g) => g.category === "EDUCATION").length})` },
+          { id: "PROJECT", label: `Proyek (${goals.filter((g) => g.category === "PROJECT").length})` },
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`px-4.5 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === tab.id
-                ? 'bg-white dark:bg-zinc-800 text-violet-600 dark:text-violet-400 shadow-sm'
-                : 'text-zinc-500 dark:text-zinc-400'
+                ? "bg-white dark:bg-zinc-800 text-violet-600 dark:text-violet-400 shadow-sm"
+                : "text-zinc-500 dark:text-zinc-400"
             }`}
           >
             {tab.label}
@@ -231,41 +278,41 @@ export default function GoalsPage() {
 
       {/* SUMMARY OVERVIEW */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass-card rounded-3xl p-5 border border-zinc-200/50 dark:border-zinc-800/80 shadow-sm md:col-span-2">
+        <div className="bg-white dark:bg-zinc-900 rounded-3xl p-5 border border-zinc-200 dark:border-zinc-800 shadow-sm md:col-span-2">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-450 dark:text-zinc-550">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
                 Tabungan Keuangan Global
               </span>
               <p className="text-base font-black text-zinc-900 dark:text-white mt-0.5">
                 {formatCurrency(totalFinancialCurrent)} / {formatCurrency(totalFinancialTarget)}
               </p>
             </div>
-            <span className="text-lg font-black text-violet-600 dark:text-violet-400">
+            <span className="text-sm font-black text-violet-600 dark:text-violet-450">
               {overallFinancialProgress.toFixed(0)}%
             </span>
           </div>
-          <div className="w-full h-2.5 rounded-full bg-zinc-100 dark:bg-zinc-950/60 overflow-hidden border border-zinc-200/10">
+          <div className="w-full h-2.5 rounded-full bg-zinc-100 dark:bg-zinc-950 overflow-hidden border border-zinc-200/10">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${Math.min(overallFinancialProgress, 100)}%` }}
-              transition={{ duration: 1.2, ease: 'easeOut' }}
-              className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500"
+              transition={{ duration: 1.2, ease: "easeOut" }}
+              className="h-full rounded-full bg-gradient-to-r from-violet-600 to-indigo-500"
             />
           </div>
         </div>
 
-        <div className="glass-card rounded-3xl p-5 border border-zinc-200/50 dark:border-zinc-800/80 shadow-sm flex items-center justify-between">
+        <div className="bg-white dark:bg-zinc-900 rounded-3xl p-5 border border-zinc-200 dark:border-zinc-800 shadow-sm flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-450 dark:text-zinc-550">
+            <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-550">
               Sasaran Tercapai
             </span>
-            <h4 className="text-2xl font-black text-zinc-900 dark:text-white">
-              {completedGoalsCount} <span className="text-zinc-450 text-sm font-semibold">dari {totalGoalsCount}</span>
+            <h4 className="text-xl font-black text-zinc-900 dark:text-white">
+              {completedGoalsCount} <span className="text-zinc-450 text-xs font-semibold">dari {totalGoalsCount}</span>
             </h4>
           </div>
-          <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center border border-amber-100 dark:border-amber-900/30 shadow-inner">
-            <Sparkles className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-2xl bg-amber-500/10 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center border border-amber-100 dark:border-amber-900/30 shadow-inner">
+            <Sparkles className="w-5 h-5 animate-pulse" />
           </div>
         </div>
       </motion.div>
@@ -280,17 +327,17 @@ export default function GoalsPage() {
           const specificIcon = goal.icon ? iconMap[goal.icon] : Target
           const IconComponent = specificIcon || Target
 
-          // Filter workspace connections (mock simulation based on goals name keys or bindings)
+          // Related workspace connections
           const relatedProjList = projects.filter(p => goal.relatedProjects?.includes(p.id) || p.title.toLowerCase().includes(goal.name.toLowerCase().split(" ")[0]))
           const relatedTaskList = tasks.filter(t => goal.relatedTasks?.includes(t.id) || t.title.toLowerCase().includes(goal.name.toLowerCase().split(" ")[0]))
 
           return (
             <div
               key={goal.id}
-              className={`glass-card rounded-3xl p-5 shadow-sm border transition-all flex flex-col justify-between space-y-4 relative ${
+              className={`bg-white dark:bg-zinc-900 rounded-3xl p-5 shadow-sm border transition-all flex flex-col justify-between space-y-4 relative ${
                 isDone
-                  ? 'border-emerald-200 dark:border-emerald-950/60 bg-emerald-50/10 dark:bg-emerald-950/5'
-                  : 'border-zinc-200/50 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700'
+                  ? "border-emerald-200 dark:border-emerald-950/60 bg-emerald-50/10 dark:bg-emerald-950/5"
+                  : "border-zinc-200/50 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700"
               }`}
             >
               <div>
@@ -298,16 +345,16 @@ export default function GoalsPage() {
                   <div
                     className="w-9 h-9 rounded-xl flex items-center justify-center border shadow-inner"
                     style={{
-                      backgroundColor: `${goal.color || '#7c3aed'}15`,
-                      color: goal.color || '#7c3aed',
-                      borderColor: `${goal.color || '#7c3aed'}30`,
+                      backgroundColor: `${goal.color || "#7c3aed"}15`,
+                      color: goal.color || "#7c3aed",
+                      borderColor: `${goal.color || "#7c3aed"}30`,
                     }}
                   >
                     <IconComponent className="w-4 h-4" />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 text-zinc-500">
-                      {goal.category || 'FINANCIAL'}
+                    <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-zinc-105 dark:bg-zinc-950 border border-zinc-200 text-zinc-500">
+                      {goal.category || "FINANCIAL"}
                     </span>
                     <span className="text-xs font-black text-zinc-900 dark:text-white">
                       {progress.toFixed(0)}%
@@ -325,9 +372,9 @@ export default function GoalsPage() {
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${Math.min(progress, 100)}%` }}
-                  transition={{ duration: 1, ease: 'easeOut' }}
+                  transition={{ duration: 1, ease: "easeOut" }}
                   className="h-full rounded-full"
-                  style={{ backgroundColor: goal.color || '#7c3aed' }}
+                  style={{ backgroundColor: goal.color || "#7c3aed" }}
                 />
               </div>
 
@@ -355,8 +402,8 @@ export default function GoalsPage() {
                 )}
 
                 {goal.deadline && (
-                  <div className="flex items-center gap-1 text-[9px] text-zinc-405 mt-2.5 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/60 font-bold">
-                    <Calendar className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-1 text-[9px] text-zinc-400 mt-2.5 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/60 font-semibold">
+                    <Calendar className="w-3.5 h-3.5 text-zinc-400" />
                     <span>Target: {formatDate(goal.deadline)}</span>
                   </div>
                 )}
@@ -366,9 +413,9 @@ export default function GoalsPage() {
               <div className="pt-2 border-t border-zinc-100 dark:border-zinc-850 flex flex-col gap-2">
                 <button
                   onClick={() => setExpandedGoalId(isExpanded ? null : goal.id)}
-                  className="w-full py-1 text-[9px] font-black uppercase text-zinc-550 dark:text-zinc-400 hover:text-violet-500 flex items-center justify-center gap-1 transition-all"
+                  className="w-full py-1 text-[9px] font-black uppercase text-zinc-500 dark:text-zinc-400 hover:text-violet-500 flex items-center justify-center gap-1 transition-all"
                 >
-                  <span>Milestones & Hubungan ({ (goal.milestones || []).length })</span>
+                  <span>Milestones &amp; Hubungan ({ (goal.milestones || []).length })</span>
                   {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
 
@@ -383,10 +430,21 @@ export default function GoalsPage() {
                       className="overflow-hidden space-y-4 pt-2"
                     >
                       {/* 1. Milestones Checklist */}
-                      <div className="p-3 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-2">
-                        <span className="text-[8px] font-black uppercase text-zinc-400 tracking-wider flex items-center gap-1">
-                          <CheckSquare className="w-3 h-3 text-violet-500" /> Milestones Checklist
-                        </span>
+                      <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[8px] font-black uppercase text-zinc-400 tracking-wider flex items-center gap-1">
+                            <CheckSquare className="w-3 h-3 text-violet-500" /> Milestones Checklist
+                          </span>
+                          
+                          <button
+                            type="button"
+                            onClick={() => handleTriggerAIRoadmap(goal)}
+                            className="text-[9px] font-black text-violet-600 dark:text-violet-400 hover:text-violet-500 flex items-center gap-0.5"
+                          >
+                            <Sparkles className="w-2.5 h-2.5 text-violet-500" />
+                            <span>✨ Buat Roadmap AI</span>
+                          </button>
+                        </div>
                         
                         <div className="space-y-1.5">
                           {(goal.milestones || []).map((m) => (
@@ -424,7 +482,7 @@ export default function GoalsPage() {
                       </div>
 
                       {/* 2. Workspace Bindings */}
-                      <div className="p-3 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-2">
+                      <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-2">
                         <span className="text-[8px] font-black uppercase text-zinc-400 tracking-wider flex items-center gap-1">
                           <Link2 className="w-3 h-3 text-pink-500" /> Item Terkait Workspace
                         </span>
@@ -432,13 +490,13 @@ export default function GoalsPage() {
                         <div className="space-y-2">
                           {/* Related projects */}
                           <div className="space-y-1">
-                            <span className="text-[7px] uppercase font-bold text-zinc-405 block">Proyek</span>
+                            <span className="text-[7px] uppercase font-bold text-zinc-450 block">Proyek</span>
                             {relatedProjList.length === 0 ? (
                               <span className="text-[9px] text-zinc-400 italic">Tidak ada proyek terkait</span>
                             ) : (
                               relatedProjList.map(p => (
                                 <div key={p.id} className="flex items-center gap-1 text-[9px] font-bold text-zinc-600 dark:text-zinc-350">
-                                  <FolderKanban className="w-3 h-3 text-zinc-400" />
+                                  <FolderKanban className="w-3.5 h-3.5 text-zinc-400" />
                                   <span>{p.title}</span>
                                 </div>
                               ))
@@ -447,13 +505,13 @@ export default function GoalsPage() {
 
                           {/* Related tasks */}
                           <div className="space-y-1">
-                            <span className="text-[7px] uppercase font-bold text-zinc-405 block">Tugas</span>
+                            <span className="text-[7px] uppercase font-bold text-zinc-450 block">Tugas</span>
                             {relatedTaskList.length === 0 ? (
                               <span className="text-[9px] text-zinc-400 italic">Tidak ada tugas terkait</span>
                             ) : (
                               relatedTaskList.map(t => (
                                 <div key={t.id} className="flex items-center gap-1 text-[9px] font-bold text-zinc-600 dark:text-zinc-350">
-                                  <ListTodo className="w-3 h-3 text-zinc-400" />
+                                  <ListTodo className="w-3.5 h-3.5 text-zinc-400" />
                                   <span>{t.title}</span>
                                 </div>
                               ))
@@ -470,9 +528,9 @@ export default function GoalsPage() {
                 <button
                   onClick={() => {
                     setShowProgressModal(goal.id)
-                    setProgressAmount('')
+                    setProgressAmount("")
                   }}
-                  className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-850 border border-zinc-200/50 dark:border-zinc-800/80 text-zinc-650 dark:text-zinc-300 text-xs font-bold transition-all mt-2 active:scale-95 shadow-sm"
+                  className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 text-zinc-650 dark:text-zinc-300 text-xs font-bold transition-all mt-2 active:scale-95 shadow-sm"
                 >
                   <TrendingUp className="w-3.5 h-3.5 text-zinc-500" />
                   <span>Update Progress</span>
@@ -550,13 +608,13 @@ export default function GoalsPage() {
 
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">
-                    {newCategory === 'FINANCIAL' ? 'Target Nominal Rupiah' : 'Target Nominal Progress (%)'}
+                    {newCategory === "FINANCIAL" ? "Target Nominal Rupiah" : "Target Nominal Progress (%)"}
                   </label>
                   <input
                     type="number"
                     value={newTargetAmount}
                     onChange={(e) => setNewTargetAmount(e.target.value)}
-                    placeholder={newCategory === 'FINANCIAL' ? 'Contoh: 15000000' : '100'}
+                    placeholder={newCategory === "FINANCIAL" ? "Contoh: 15000000" : "100"}
                     className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-850 dark:text-white placeholder-zinc-400 outline-none"
                   />
                 </div>
@@ -583,7 +641,7 @@ export default function GoalsPage() {
                 <button
                   onClick={handleAddGoal}
                   disabled={!newName || !newTargetAmount}
-                  className="flex-1 bg-violet-600 hover:bg-violet-500 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
+                  className="flex-1 bg-violet-600 hover:bg-violet-505 disabled:bg-zinc-250 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
                 >
                   Simpan Goal
                 </button>
@@ -603,9 +661,9 @@ export default function GoalsPage() {
                 <button
                   onClick={() => {
                     setShowProgressModal(null)
-                    setProgressAmount('')
+                    setProgressAmount("")
                   }}
-                  className="text-xs font-bold text-zinc-450 hover:text-zinc-650"
+                  className="text-xs font-bold text-zinc-455 hover:text-zinc-650"
                 >
                   Tutup
                 </button>
@@ -618,9 +676,9 @@ export default function GoalsPage() {
                   value={progressAmount}
                   onChange={(e) => setProgressAmount(e.target.value)}
                   placeholder={
-                    goals.find((g) => g.id === showProgressModal)?.category === 'FINANCIAL'
-                      ? 'Masukkan jumlah Rupiah...'
-                      : 'Masukkan persentase %...'
+                    goals.find((g) => g.id === showProgressModal)?.category === "FINANCIAL"
+                      ? "Masukkan jumlah Rupiah..."
+                      : "Masukkan persentase %..."
                   }
                   className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-850 dark:text-white outline-none"
                 />
@@ -631,7 +689,7 @@ export default function GoalsPage() {
                   type="button"
                   onClick={() => {
                     setShowProgressModal(null)
-                    setProgressAmount('')
+                    setProgressAmount("")
                   }}
                   className="flex-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-850 dark:hover:bg-zinc-800 dark:text-white rounded-xl py-3 text-xs font-bold transition-all"
                 >
@@ -640,12 +698,107 @@ export default function GoalsPage() {
                 <button
                   onClick={() => handleAddProgress(showProgressModal)}
                   disabled={!progressAmount}
-                  className="flex-1 bg-violet-600 hover:bg-violet-500 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
+                  className="flex-1 bg-violet-600 hover:bg-violet-505 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
                 >
                   Simpan Progress
                 </button>
               </div>
             </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* AI ROADMAP GENERATOR MODAL */}
+      <AnimatePresence>
+        {showAIModal && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <motion.div
+              variants={backdrop}
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-lg rounded-3xl p-6 shadow-2xl z-10 space-y-4"
+            >
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-3">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="w-5 h-5 text-violet-500 animate-bounce" />
+                  <h3 className="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-wider">
+                    NEXAI Roadmap Milestones Target
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setShowAIModal(null)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-4 text-xs font-semibold">
+                <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Milestones AI Roadmap (Dapat Diedit):</span>
+                
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase font-bold text-zinc-400">Milestone 1</label>
+                    <input
+                      type="text"
+                      value={aiMilestone1}
+                      onChange={(e) => setAiMilestone1(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 text-xs font-bold text-zinc-900 dark:text-white"
+                    />
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase font-bold text-zinc-400">Milestone 2</label>
+                    <input
+                      type="text"
+                      value={aiMilestone2}
+                      onChange={(e) => setAiMilestone2(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-850 text-xs font-bold text-zinc-900 dark:text-white"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase font-bold text-zinc-400">Milestone 3</label>
+                    <input
+                      type="text"
+                      value={aiMilestone3}
+                      onChange={(e) => setAiMilestone3(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-850 text-xs font-bold text-zinc-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 pt-2">
+                  <label className="block text-[10px] uppercase font-black tracking-wider text-zinc-400 dark:text-zinc-500">
+                    Mengapa Anda Merevisi Rencana Roadmap Ini? (Untuk AI Learning)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Misal: Saya ingin menyesuaikan tenggat waktu pencapaian..."
+                    value={aiRevisionReason}
+                    onChange={(e) => setAiRevisionReason(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-205 dark:border-zinc-800 text-xs font-semibold placeholder-zinc-450 focus:outline-none dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-3 text-xs">
+                <button
+                  onClick={() => setShowAIModal(null)}
+                  className="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 dark:text-white rounded-xl font-bold transition-all"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={handleSaveAIRoadmap}
+                  className="flex-1 py-2.5 bg-violet-650 hover:bg-violet-600 text-white rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  Simpan Roadmap &amp; Umpan Balik AI
+                </button>
+              </div>
+            </motion.div>
           </div>
         )}
       </AnimatePresence>
