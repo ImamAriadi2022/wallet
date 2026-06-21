@@ -68,6 +68,8 @@ export interface Goal {
   milestones?: GoalMilestone[];
   relatedTasks?: string[];
   relatedProjects?: string[];
+  syncType?: "ACCOUNT" | "TRIP" | "WISHLIST";
+  syncId?: string;
 }
 
 export interface Holding {

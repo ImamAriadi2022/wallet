@@ -247,6 +247,7 @@ interface AppContextType {
   addGoalProgress: (goalId: string, amount: number) => void
   addGoalMilestone: (goalId: string, title: string) => void
   toggleGoalMilestone: (goalId: string, milestoneId: string) => void
+  updateGoal: (goalId: string, updatedGoal: Partial<Goal>) => void
 
   addHolding: (h: Holding) => void
 
@@ -434,6 +435,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
         return g
       })
+    )
+  }
+
+  const updateGoal = (goalId: string, updatedGoal: Partial<Goal>) => {
+    setGoals((prev) =>
+      prev.map((g) => (g.id === goalId ? { ...g, ...updatedGoal } : g))
     )
   }
 
@@ -782,6 +789,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addGoalProgress,
         addGoalMilestone,
         toggleGoalMilestone,
+        updateGoal,
         addHolding,
         addWeddingEvent,
         addTrip,

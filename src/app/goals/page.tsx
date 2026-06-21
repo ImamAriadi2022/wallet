@@ -8,9 +8,11 @@ import {
   Target, Heart, Monitor, Plane, Bike, Shield, Calendar, Plus, X, 
   TrendingUp, Briefcase, GraduationCap, Sparkles, CheckSquare, 
   ChevronDown, ChevronUp, Link2, ListTodo, FolderKanban, AlertCircle,
-  Send, Edit2
+  Send, Edit2, Trophy, Copy, CheckCircle2
 } from "lucide-react"
 import { Goal, GoalCategory } from "@/types"
+import GoalShareCard from "@/components/GoalShareCard"
+import { toPng } from "html-to-image"
 
 const iconMap: Record<string, React.ElementType> = {
   heart: Heart,
@@ -47,7 +49,8 @@ const colorOptions = [
 export default function GoalsPage() {
   const { 
     goals, addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone,
-    tasks, projects, addActivityLog, logAIFeedback 
+    updateGoal, trips, wishlist, accounts,
+    tasks, projects, addActivityLog, logAIFeedback, currentUser
   } = useApp()
 
   const [showAddModal, setShowAddModal] = useState(false)
@@ -71,43 +74,173 @@ export default function GoalsPage() {
   const [newCategory, setNewCategory] = useState<GoalCategory>("FINANCIAL")
   const [progressAmount, setProgressAmount] = useState("")
 
+  // Sync Form States
+  const [newSyncType, setNewSyncType] = useState<"MANUAL" | "ACCOUNT" | "TRIP" | "WISHLIST">("MANUAL")
+  const [newSyncId, setNewSyncId] = useState("")
+  const [newMilestones, setNewMilestones] = useState<string[]>([])
+  const [newFormMilestone, setNewFormMilestone] = useState("")
+
   // Milestone inline form state
   const [newMilestoneTitle, setNewMilestoneTitle] = useState("")
 
+  // Celebration & Sharing States
+  const [celebratedGoal, setCelebratedGoal] = useState<Goal | null>(null)
+  const [shareModalGoal, setShareModalGoal] = useState<Goal | null>(null)
+  const [copiedShareLink, setCopiedShareLink] = useState(false)
+  const [shareFormat, setShareFormat] = useState<"story" | "feed">("story")
+  const [isDownloading, setIsDownloading] = useState(false)
+
+  // Resolve Synced Goals Values
+  const resolvedGoals = goals.map(goal => {
+    let currentAmount = goal.currentAmount
+    let targetAmount = goal.targetAmount
+
+    if (goal.category === "FINANCIAL") {
+      if (goal.syncType === "ACCOUNT" && goal.syncId) {
+        const acc = accounts.find(a => a.id === goal.syncId)
+        if (acc) {
+          currentAmount = acc.balance
+        }
+      } else if (goal.syncType === "TRIP" && goal.syncId) {
+        const trip = trips.find(t => t.id === goal.syncId)
+        if (trip) {
+          currentAmount = trip.savings || 0
+        }
+      } else if (goal.syncType === "WISHLIST" && goal.syncId) {
+        const item = wishlist.find(w => w.id === goal.syncId)
+        if (item) {
+          targetAmount = item.estimatedPrice
+          currentAmount = item.isPurchased ? item.estimatedPrice : (goal.currentAmount || 0)
+        }
+      }
+    }
+
+    return {
+      ...goal,
+      currentAmount,
+      targetAmount
+    }
+  })
+
   // Filter logic
-  const filteredGoals = goals.filter((g) => {
+  const filteredGoals = resolvedGoals.filter((g) => {
     if (activeTab === "ALL") return true
     return g.category === activeTab
   })
 
   // Stats
-  const financialGoals = goals.filter((g) => !g.category || g.category === "FINANCIAL")
+  const financialGoals = resolvedGoals.filter((g) => !g.category || g.category === "FINANCIAL")
   const totalFinancialTarget = financialGoals.reduce((sum, g) => sum + g.targetAmount, 0)
   const totalFinancialCurrent = financialGoals.reduce((sum, g) => sum + g.currentAmount, 0)
   const overallFinancialProgress =
     totalFinancialTarget > 0 ? (totalFinancialCurrent / totalFinancialTarget) * 100 : 0
 
-  const totalGoalsCount = goals.length
-  const completedGoalsCount = goals.filter((g) => {
-    const isFin = !g.category || g.category === "FINANCIAL"
-    const pct = isFin ? (g.currentAmount / g.targetAmount) * 100 : g.currentAmount
-    return pct >= 100
+  const totalGoalsCount = resolvedGoals.length
+
+  // Progress calculations
+  const getProgressDetails = (goal: Goal) => {
+    const isFinancial = !goal.category || goal.category === "FINANCIAL"
+    
+    let progress = 0
+    if (goal.milestones && goal.milestones.length > 0) {
+      if (isFinancial && goal.syncType) {
+        progress = goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0
+      } else {
+        const completed = goal.milestones.filter(m => m.completed).length
+        progress = (completed / goal.milestones.length) * 100
+      }
+    } else {
+      if (isFinancial) {
+        progress = goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0
+      } else {
+        progress = 0
+      }
+    }
+
+    const remaining = Math.max(0, goal.targetAmount - goal.currentAmount)
+
+    return { isFinancial, progress, remaining }
+  }
+
+  const completedGoalsCount = resolvedGoals.filter((g) => {
+    const { progress } = getProgressDetails(g)
+    return progress >= 100
   }).length
 
-  const handleAddGoal = () => {
-    if (!newName || !newTargetAmount) return
+  const handleGenerateAIMilestones = () => {
+    const name = newName.trim() || "Goal Baru"
+    let recommended: string[] = []
 
+    if (newCategory === "FINANCIAL") {
+      recommended = [
+        `Riset estimasi biaya total untuk "${name}"`,
+        `Alokasikan tabungan mingguan & kurangi pengeluaran sekunder`,
+        `Singkronisasi kas & capai target dana terkumpul 100%`
+      ]
+    } else if (newCategory === "CAREER") {
+      recommended = [
+        `Identifikasi keahlian utama & sertifikasi yang dibutuhkan untuk "${name}"`,
+        `Perbarui CV, portofolio online, & profil LinkedIn`,
+        `Bangun networking & lamar posisi / diskusikan promosi dengan atasan`
+      ]
+    } else if (newCategory === "EDUCATION") {
+      recommended = [
+        `Beli materi belajar & buat jadwal review harian untuk "${name}"`,
+        `Latihan simulasi ujian / kerjakan tugas latihan berkala`,
+        `Lulus ujian akhir / selesaikan target sertifikat kelulusan`
+      ]
+    } else if (newCategory === "PROJECT") {
+      recommended = [
+        `Rancang wireframe, spesifikasi fitur, & arsitektur "${name}"`,
+        `Selesaikan coding fitur inti (MVP) & testing internal`,
+        `Rilis versi v1.0 ke production & kumpulkan feedback pengguna`
+      ]
+    } else {
+      recommended = [
+        `Riset & buat rencana langkah konkret pertama untuk "${name}"`,
+        `Evaluasi progres mingguan secara disiplin`,
+        `Selesaikan seluruh rangkaian detail kegiatan target`
+      ]
+    }
+
+    setNewMilestones(recommended)
+  }
+
+  const handleAddFormMilestone = () => {
+    if (!newFormMilestone.trim()) return
+    setNewMilestones([...newMilestones, newFormMilestone.trim()])
+    setNewFormMilestone("")
+  }
+
+  const handleAddGoal = () => {
+    if (!newName) return
     const selectedCategory = newCategory
+    
+    // Set target amount
+    let targetAmount = Number(newTargetAmount) || 0
+    if (selectedCategory === "FINANCIAL" && newSyncType === "WISHLIST" && newSyncId) {
+      const item = wishlist.find(w => w.id === newSyncId)
+      if (item) {
+        targetAmount = item.estimatedPrice
+      }
+    }
+
     const createdGoal: Goal = {
       id: `goal-${Date.now()}`,
       name: newName,
-      targetAmount: Number(newTargetAmount),
+      targetAmount,
       currentAmount: 0,
       deadline: newDeadline || undefined,
       icon: categoryIcons[selectedCategory] || "target",
       color: newColor,
       category: selectedCategory,
-      milestones: [],
+      milestones: newMilestones.map((title, idx) => ({
+        id: `m-${Date.now()}-${idx}`,
+        title,
+        completed: false
+      })),
+      syncType: selectedCategory === "FINANCIAL" && newSyncType !== "MANUAL" ? newSyncType : undefined,
+      syncId: selectedCategory === "FINANCIAL" && newSyncType !== "MANUAL" ? newSyncId : undefined,
       relatedTasks: [],
       relatedProjects: []
     }
@@ -127,15 +260,29 @@ export default function GoalsPage() {
     setNewDeadline("")
     setNewColor("#8b5cf6")
     setNewCategory("FINANCIAL")
+    setNewSyncType("MANUAL")
+    setNewSyncId("")
+    setNewMilestones([])
+    setNewFormMilestone("")
     setShowAddModal(false)
   }
 
   const handleAddProgress = (goalId: string) => {
     if (!progressAmount) return
-    addGoalProgress(goalId, Number(progressAmount))
+    const addVal = Number(progressAmount)
 
     const targetGoal = goals.find((g) => g.id === goalId)
     if (targetGoal) {
+      const { progress: oldProgress } = getProgressDetails(targetGoal)
+      addGoalProgress(goalId, addVal)
+
+      const newCurrent = (targetGoal.currentAmount || 0) + addVal
+      const newProgress = targetGoal.targetAmount > 0 ? (newCurrent / targetGoal.targetAmount) * 100 : 0
+
+      if (oldProgress < 100 && newProgress >= 100) {
+        setCelebratedGoal(targetGoal)
+      }
+
       addActivityLog({
         id: `act-${Date.now()}`,
         type: "FINANCE",
@@ -149,6 +296,110 @@ export default function GoalsPage() {
 
     setProgressAmount("")
     setShowProgressModal(null)
+  }
+
+  const handleToggleMilestone = (goalId: string, milestoneId: string) => {
+    const targetGoal = goals.find((g) => g.id === goalId)
+    if (!targetGoal) return
+
+    const { progress: oldProgress } = getProgressDetails(targetGoal)
+    toggleGoalMilestone(goalId, milestoneId)
+
+    const updatedMilestones = (targetGoal.milestones || []).map((m) =>
+      m.id === milestoneId ? { ...m, completed: !m.completed } : m
+    )
+    const completed = updatedMilestones.filter((m) => m.completed).length
+    const newProgress = updatedMilestones.length > 0 ? (completed / updatedMilestones.length) * 100 : 0
+
+    if (oldProgress < 100 && newProgress >= 100) {
+      setCelebratedGoal(targetGoal)
+    }
+  }
+
+  const handleShareGoal = (goal: Goal) => {
+    const sharePayload = {
+      id: goal.id,
+      name: goal.name,
+      targetAmount: goal.targetAmount,
+      currentAmount: goal.currentAmount,
+      category: goal.category,
+      color: goal.color,
+      deadline: goal.deadline,
+      milestones: goal.milestones || [],
+      username: currentUser?.username || "user_nexai",
+      completedAt: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      })
+    }
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem(`shared_goal_${goal.id}`, JSON.stringify(sharePayload))
+    }
+    setShareModalGoal(goal)
+  }
+
+  const getShareLink = (goal: Goal) => {
+    if (typeof window === "undefined") return ""
+    const origin = window.location.origin
+    const payload = {
+      id: goal.id,
+      name: goal.name,
+      targetAmount: goal.targetAmount,
+      currentAmount: goal.currentAmount,
+      category: goal.category,
+      color: goal.color,
+      deadline: goal.deadline,
+      milestones: goal.milestones || [],
+      username: currentUser?.username || "user_nexai"
+    }
+    const base64Data = btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
+    return `${origin}/goals/share?id=${goal.id}&by=${currentUser?.username || "user"}&data=${base64Data}`
+  }
+
+  const handleDownloadStory = async (goal: Goal) => {
+    const element = document.getElementById(`export-story-${goal.id}`)
+    if (!element) return
+
+    setIsDownloading(true)
+    try {
+      const dataUrl = await toPng(element, {
+        width: 1080,
+        height: 1920,
+        pixelRatio: 1
+      })
+      const link = document.createElement("a")
+      link.download = `Story_${goal.name.replace(/\s+/g, "_")}.png`
+      link.href = dataUrl
+      link.click()
+    } catch (error) {
+      console.error("Failed to export Story image", error)
+    } finally {
+      setIsDownloading(false)
+    }
+  }
+
+  const handleDownloadFeed = async (goal: Goal) => {
+    const element = document.getElementById(`export-feed-${goal.id}`)
+    if (!element) return
+
+    setIsDownloading(true)
+    try {
+      const dataUrl = await toPng(element, {
+        width: 1080,
+        height: 1350,
+        pixelRatio: 1
+      })
+      const link = document.createElement("a")
+      link.download = `Feed_${goal.name.replace(/\s+/g, "_")}.png`
+      link.href = dataUrl
+      link.click()
+    } catch (error) {
+      console.error("Failed to export Feed image", error)
+    } finally {
+      setIsDownloading(false)
+    }
   }
 
   const handleAddMilestone = (goalId: string) => {
@@ -200,18 +451,7 @@ export default function GoalsPage() {
     setShowAIModal(null)
   }
 
-  const getProgressDetails = (goal: Goal) => {
-    const isFinancial = !goal.category || goal.category === "FINANCIAL"
-    const progress = isFinancial
-      ? goal.targetAmount > 0
-        ? (goal.currentAmount / goal.targetAmount) * 100
-        : 0
-      : goal.currentAmount
 
-    const remaining = goal.targetAmount - goal.currentAmount
-
-    return { isFinancial, progress, remaining }
-  }
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -235,7 +475,7 @@ export default function GoalsPage() {
         <div>
           <h2 className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
             <Target className="w-7 h-7 text-violet-500" />
-            Goals OS
+            Goals
           </h2>
           <p className="text-zinc-550 dark:text-zinc-400 mt-1 text-xs font-semibold">
             Lacak sasaran keuangan, karier, akademis, dan pencapaian proyek Anda dengan milestones terintegrasi.
@@ -258,9 +498,9 @@ export default function GoalsPage() {
         {[
           { id: "ALL", label: `Semua (${totalGoalsCount})` },
           { id: "FINANCIAL", label: `Keuangan (${financialGoals.length})` },
-          { id: "CAREER", label: `Karier (${goals.filter((g) => g.category === "CAREER").length})` },
-          { id: "EDUCATION", label: `Pendidikan (${goals.filter((g) => g.category === "EDUCATION").length})` },
-          { id: "PROJECT", label: `Proyek (${goals.filter((g) => g.category === "PROJECT").length})` },
+          { id: "CAREER", label: `Karier (${resolvedGoals.filter((g) => g.category === "CAREER").length})` },
+          { id: "EDUCATION", label: `Pendidikan (${resolvedGoals.filter((g) => g.category === "EDUCATION").length})` },
+          { id: "PROJECT", label: `Proyek (${resolvedGoals.filter((g) => g.category === "PROJECT").length})` },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -411,13 +651,24 @@ export default function GoalsPage() {
 
               {/* Expand Details Trigger */}
               <div className="pt-2 border-t border-zinc-100 dark:border-zinc-850 flex flex-col gap-2">
-                <button
-                  onClick={() => setExpandedGoalId(isExpanded ? null : goal.id)}
-                  className="w-full py-1 text-[9px] font-black uppercase text-zinc-500 dark:text-zinc-400 hover:text-violet-500 flex items-center justify-center gap-1 transition-all"
-                >
-                  <span>Milestones &amp; Hubungan ({ (goal.milestones || []).length })</span>
-                  {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                </button>
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    onClick={() => setExpandedGoalId(isExpanded ? null : goal.id)}
+                    className="flex-1 py-1 text-[9px] font-black uppercase text-zinc-500 dark:text-zinc-400 hover:text-violet-500 flex items-center justify-center gap-1 transition-all"
+                  >
+                    <span>Milestones &amp; Hubungan ({ (goal.milestones || []).length })</span>
+                    {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </button>
+                  {isDone && (
+                    <button
+                      onClick={() => handleShareGoal(goal)}
+                      className="px-3 py-1 text-[9px] font-black uppercase bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-405 border border-emerald-500/20 rounded-xl transition-all flex items-center gap-1 cursor-pointer"
+                    >
+                      <Sparkles className="w-2.5 h-2.5 text-emerald-500 animate-pulse" />
+                      <span>Pamerkan</span>
+                    </button>
+                  )}
+                </div>
 
                 {/* Expanded Sections */}
                 <AnimatePresence>
@@ -448,18 +699,29 @@ export default function GoalsPage() {
                         
                         <div className="space-y-1.5">
                           {(goal.milestones || []).map((m) => (
-                            <label
-                              key={m.id}
-                              className="flex items-center gap-2 text-[10px] font-semibold text-zinc-650 dark:text-zinc-350 cursor-pointer"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={m.completed}
-                                onChange={() => toggleGoalMilestone(goal.id, m.id)}
-                                className="rounded text-violet-600 focus:ring-violet-500 w-3.5 h-3.5 border-zinc-300 dark:border-zinc-800"
-                              />
-                              <span className={m.completed ? "line-through text-zinc-450" : ""}>{m.title}</span>
-                            </label>
+                            <div key={m.id} className="flex items-center justify-between gap-2 group">
+                              <label
+                                className="flex items-center gap-2 text-[10px] font-semibold text-zinc-650 dark:text-zinc-350 cursor-pointer flex-1"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={m.completed}
+                                  onChange={() => handleToggleMilestone(goal.id, m.id)}
+                                  className="rounded text-violet-600 focus:ring-violet-500 w-3.5 h-3.5 border-zinc-300 dark:border-zinc-800"
+                                />
+                                <span className={m.completed ? "line-through text-zinc-450" : ""}>{m.title}</span>
+                              </label>
+                              <button
+                                onClick={() => {
+                                  const updatedM = (goal.milestones || []).filter(item => item.id !== m.id)
+                                  updateGoal(goal.id, { milestones: updatedM })
+                                }}
+                                className="text-zinc-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-0.5 cursor-pointer animate-fade-in"
+                                title="Hapus Milestone"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           ))}
                         </div>
 
@@ -480,6 +742,62 @@ export default function GoalsPage() {
                           </button>
                         </div>
                       </div>
+
+                      {/* 2. Sinkronisasi Sumber Dana (Khusus Financial) */}
+                      {isFinancial && (
+                        <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-2 text-[10px]">
+                          <span className="text-[8px] font-black uppercase text-zinc-400 tracking-wider flex items-center gap-1">
+                            <Link2 className="w-3 h-3 text-violet-500" /> Sinkronisasi Sumber Dana
+                          </span>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[7px] uppercase font-bold text-zinc-450 block mb-0.5">Tipe</label>
+                              <select
+                                value={goal.syncType || "MANUAL"}
+                                onChange={(e) => {
+                                  const sType = e.target.value as Goal["syncType"] | "MANUAL"
+                                  updateGoal(goal.id, { syncType: sType === "MANUAL" ? undefined : sType, syncId: undefined })
+                                }}
+                                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-850 rounded-lg px-2 py-1 text-[10px] font-medium outline-none text-zinc-800 dark:text-white"
+                              >
+                                <option value="MANUAL">Manual (Tidak Sinkron)</option>
+                                <option value="ACCOUNT">Tabungan (Rekening)</option>
+                                <option value="TRIP">Rencana Travel (Trip)</option>
+                                <option value="WISHLIST">Wishlist (Barang Impian)</option>
+                              </select>
+                            </div>
+                            {goal.syncType && (
+                              <div>
+                                <label className="text-[7px] uppercase font-bold text-zinc-450 block mb-0.5">Sumber</label>
+                                <select
+                                  value={goal.syncId || ""}
+                                  onChange={(e) => {
+                                    const sId = e.target.value
+                                    let targetAmount = goal.targetAmount
+                                    if (goal.syncType === "WISHLIST" && sId) {
+                                      const item = wishlist.find(w => w.id === sId)
+                                      if (item) targetAmount = item.estimatedPrice
+                                    }
+                                    updateGoal(goal.id, { syncId: sId, targetAmount })
+                                  }}
+                                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-850 rounded-lg px-2 py-1 text-[10px] font-medium outline-none text-zinc-800 dark:text-white"
+                                >
+                                  <option value="">Pilih Sumber...</option>
+                                  {goal.syncType === "ACCOUNT" && accounts.map(a => (
+                                    <option key={a.id} value={a.id}>{a.name} ({formatCurrency(a.balance)})</option>
+                                  ))}
+                                  {goal.syncType === "TRIP" && trips.map(t => (
+                                    <option key={t.id} value={t.id}>{t.name} ({formatCurrency(t.savings || 0)})</option>
+                                  ))}
+                                  {goal.syncType === "WISHLIST" && wishlist.map(w => (
+                                    <option key={w.id} value={w.id}>{w.name} ({formatCurrency(w.estimatedPrice)})</option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
                       {/* 2. Workspace Bindings */}
                       <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-2">
@@ -524,7 +842,7 @@ export default function GoalsPage() {
                 </AnimatePresence>
               </div>
 
-              {!isDone && (
+              {!isDone && isFinancial && (!goal.milestones || goal.milestones.length === 0) && !goal.syncType && (
                 <button
                   onClick={() => {
                     setShowProgressModal(goal.id)
@@ -561,15 +879,19 @@ export default function GoalsPage() {
                   Tutup
                 </button>
               </div>
-
-              <div className="space-y-4">
+              <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Kategori Goal</label>
                     <select
                       value={newCategory}
-                      onChange={(e) => setNewCategory(e.target.value as GoalCategory)}
-                      className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-850 dark:text-white outline-none"
+                      onChange={(e) => {
+                        const val = e.target.value as GoalCategory
+                        setNewCategory(val)
+                        setNewSyncType("MANUAL")
+                        setNewSyncId("")
+                      }}
+                      className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-855 dark:text-white outline-none"
                     >
                       <option value="FINANCIAL">Keuangan</option>
                       <option value="CAREER">Karier</option>
@@ -584,7 +906,7 @@ export default function GoalsPage() {
                     <select
                       value={newColor}
                       onChange={(e) => setNewColor(e.target.value)}
-                      className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-850 dark:text-white outline-none"
+                      className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-855 dark:text-white outline-none"
                     >
                       {colorOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -602,9 +924,65 @@ export default function GoalsPage() {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Contoh: Dana Laptop Baru, Lulus Sertifikasi"
-                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-850 dark:text-white placeholder-zinc-400 outline-none"
+                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-855 dark:text-white placeholder-zinc-400 outline-none"
                   />
                 </div>
+
+                {newCategory === "FINANCIAL" && (
+                  <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl space-y-3">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-zinc-450 block">Sinkronisasi Keuangan</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <span className="text-[9px] font-bold text-zinc-400">Tipe Sinkronisasi</span>
+                        <select
+                          value={newSyncType}
+                          onChange={(e) => {
+                            setNewSyncType(e.target.value as "MANUAL" | "ACCOUNT" | "TRIP" | "WISHLIST")
+                            setNewSyncId("")
+                          }}
+                          className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-855 dark:text-white outline-none"
+                        >
+                          <option value="MANUAL">Manual (Tidak Sinkron)</option>
+                          <option value="ACCOUNT">Tabungan (Rekening)</option>
+                          <option value="TRIP">Rencana Travel (Trip)</option>
+                          <option value="WISHLIST">Wishlist (Barang Impian)</option>
+                        </select>
+                      </div>
+
+                      {newSyncType !== "MANUAL" && (
+                        <div className="space-y-1.5">
+                          <span className="text-[9px] font-bold text-zinc-400">Pilih Sumber</span>
+                          <select
+                            value={newSyncId}
+                            onChange={(e) => {
+                              const val = e.target.value
+                              setNewSyncId(val)
+                              if (newSyncType === "WISHLIST") {
+                                const item = wishlist.find(w => w.id === val)
+                                if (item) {
+                                  setNewTargetAmount(String(item.estimatedPrice))
+                                  if (!newName) setNewName(item.name)
+                                }
+                              }
+                            }}
+                            className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-855 dark:text-white outline-none"
+                          >
+                            <option value="">Pilih...</option>
+                            {newSyncType === "ACCOUNT" && accounts.map(a => (
+                              <option key={a.id} value={a.id}>{a.name} ({formatCurrency(a.balance)})</option>
+                            ))}
+                            {newSyncType === "TRIP" && trips.map(t => (
+                              <option key={t.id} value={t.id}>{t.name} ({formatCurrency(t.savings || 0)})</option>
+                            ))}
+                            {newSyncType === "WISHLIST" && wishlist.map(w => (
+                              <option key={w.id} value={w.id}>{w.name} ({formatCurrency(w.estimatedPrice)})</option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">
@@ -614,8 +992,9 @@ export default function GoalsPage() {
                     type="number"
                     value={newTargetAmount}
                     onChange={(e) => setNewTargetAmount(e.target.value)}
+                    disabled={newCategory === "FINANCIAL" && newSyncType === "WISHLIST"}
                     placeholder={newCategory === "FINANCIAL" ? "Contoh: 15000000" : "100"}
-                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-850 dark:text-white placeholder-zinc-400 outline-none"
+                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-855 dark:text-white placeholder-zinc-400 outline-none disabled:opacity-50"
                   />
                 </div>
 
@@ -625,8 +1004,63 @@ export default function GoalsPage() {
                     type="date"
                     value={newDeadline}
                     onChange={(e) => setNewDeadline(e.target.value)}
-                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-850 dark:text-white outline-none"
+                    className="w-full bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-855 dark:text-white outline-none"
                   />
+                </div>
+
+                {/* Milestones / Details Section */}
+                <div className="p-3 bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 rounded-2xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-zinc-450">Detail Sasaran (Milestones)</label>
+                    <button
+                      type="button"
+                      onClick={handleGenerateAIMilestones}
+                      className="text-[9px] font-black text-violet-650 dark:text-violet-400 hover:text-violet-500 flex items-center gap-0.5 transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="w-2.5 h-2.5" />
+                      <span>Rekomendasi AI</span>
+                    </button>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newFormMilestone}
+                      onChange={(e) => setNewFormMilestone(e.target.value)}
+                      placeholder="Tambah detail target..."
+                      className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-800 dark:text-white outline-none"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault()
+                          handleAddFormMilestone()
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddFormMilestone}
+                      className="bg-violet-650 hover:bg-violet-600 text-white rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer"
+                    >
+                      Tambah
+                    </button>
+                  </div>
+
+                  {newMilestones.length > 0 && (
+                    <div className="space-y-1.5 pt-1.5 max-h-36 overflow-y-auto pr-1">
+                      {newMilestones.map((m, idx) => (
+                        <div key={idx} className="flex items-center justify-between gap-2 bg-white dark:bg-zinc-900 p-2 rounded-lg border border-zinc-200/50 dark:border-zinc-800/80">
+                          <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-305">{m}</span>
+                          <button
+                            type="button"
+                            onClick={() => setNewMilestones(newMilestones.filter((_, i) => i !== idx))}
+                            className="text-zinc-400 hover:text-red-500 transition-colors cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -640,8 +1074,8 @@ export default function GoalsPage() {
                 </button>
                 <button
                   onClick={handleAddGoal}
-                  disabled={!newName || !newTargetAmount}
-                  className="flex-1 bg-violet-600 hover:bg-violet-505 disabled:bg-zinc-250 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
+                  disabled={!newName || (newCategory === "FINANCIAL" && newSyncType !== "WISHLIST" && !newTargetAmount)}
+                  className="flex-1 bg-violet-650 hover:bg-violet-600 disabled:bg-zinc-250 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md cursor-pointer"
                 >
                   Simpan Goal
                 </button>
@@ -799,6 +1233,231 @@ export default function GoalsPage() {
                 </button>
               </div>
             </motion.div>
+          </div>
+        )}
+
+        {/* CELEBRATION MODAL */}
+        {celebratedGoal && (
+          <div className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              {/* Confetti Particles Simulation */}
+              {[...Array(20)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ 
+                    x: typeof window !== 'undefined' ? window.innerWidth / 2 : 200, 
+                    y: typeof window !== 'undefined' ? window.innerHeight + 50 : 600, 
+                    scale: Math.random() * 0.6 + 0.4,
+                    rotate: 0,
+                    opacity: 1 
+                  }}
+                  animate={{ 
+                    x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 400),
+                    y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight / 2 : 200) - 100,
+                    rotate: Math.random() * 360 * 3,
+                    opacity: [1, 1, 0]
+                  }}
+                  transition={{ 
+                    duration: Math.random() * 2 + 2, 
+                    ease: "easeOut",
+                    repeat: Infinity,
+                    repeatType: "loop"
+                  }}
+                  className="absolute w-3.5 h-3.5 rounded-full"
+                  style={{
+                    backgroundColor: ["#f43f5e", "#10b981", "#3b82f6", "#f59e0b", "#8b5cf6", "#ec4899"][i % 6]
+                  }}
+                />
+              ))}
+            </div>
+
+            <motion.div 
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.85, opacity: 0 }}
+              className="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden space-y-6"
+            >
+              <div 
+                className="absolute inset-x-0 top-0 h-40 opacity-20 blur-3xl pointer-events-none"
+                style={{
+                  background: `radial-gradient(circle, ${celebratedGoal.color || "#8b5cf6"} 0%, transparent 70%)`
+                }}
+              />
+              
+              <div className="relative z-10 flex flex-col items-center gap-3">
+                <div 
+                  className="w-16 h-16 rounded-2xl flex items-center justify-center border shadow-lg animate-bounce"
+                  style={{
+                    backgroundColor: `${celebratedGoal.color || "#7c3aed"}15`,
+                    color: celebratedGoal.color || "#7c3aed",
+                    borderColor: `${celebratedGoal.color || "#7c3aed"}30`,
+                  }}
+                >
+                  <Trophy className="w-8 h-8" />
+                </div>
+                
+                <h3 className="text-xl font-black text-white tracking-tight uppercase">Sasaran Tercapai! 🏆</h3>
+                <p className="text-xs text-zinc-450 font-bold max-w-xs">
+                  Selamat! Anda telah bekerja keras dan berhasil menyelesaikan seluruh target langkah untuk:
+                </p>
+                <div className="bg-zinc-950/60 border border-zinc-800 rounded-2xl py-3 px-4 font-black text-sm text-white w-full max-w-[280px]">
+                  {celebratedGoal.name}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 pt-2">
+                <button
+                  onClick={() => {
+                    const goalToShare = celebratedGoal
+                    setCelebratedGoal(null)
+                    handleShareGoal(goalToShare)
+                  }}
+                  className="w-full py-3 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transform hover:scale-[1.02] active:scale-[0.98] transition-all"
+                >
+                  <Sparkles className="w-4 h-4 animate-pulse" />
+                  <span>Pamerkan Keberhasilan</span>
+                </button>
+                <button
+                  onClick={() => setCelebratedGoal(null)}
+                  className="w-full py-3 bg-zinc-800 hover:bg-zinc-750 text-zinc-400 hover:text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Simpan & Tutup
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* SHARING MODAL */}
+        {shareModalGoal && (
+          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ y: 50, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 50, opacity: 0 }}
+              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-black uppercase text-zinc-400 dark:text-zinc-550 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-violet-550" /> Social Share Generator
+                </h3>
+                <button
+                  onClick={() => {
+                    setShareModalGoal(null)
+                    setCopiedShareLink(false)
+                  }}
+                  className="text-xs font-bold text-zinc-400 hover:text-zinc-600 dark:hover:text-white"
+                >
+                  Tutup
+                </button>
+              </div>
+
+              {/* Format Toggle Tabs */}
+              <div className="flex bg-zinc-100 dark:bg-zinc-950 p-1 rounded-2xl gap-1">
+                <button
+                  onClick={() => setShareFormat("story")}
+                  className={`flex-1 py-2 text-xs font-black uppercase rounded-xl transition-all cursor-pointer ${
+                    shareFormat === "story"
+                      ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                  }`}
+                >
+                  Format Story (9:16)
+                </button>
+                <button
+                  onClick={() => setShareFormat("feed")}
+                  className={`flex-1 py-2 text-xs font-black uppercase rounded-xl transition-all cursor-pointer ${
+                    shareFormat === "feed"
+                      ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                  }`}
+                >
+                  Format Feed (4:5)
+                </button>
+              </div>
+
+              {/* Story/Feed visual preview container */}
+              <div className="flex justify-center items-center py-4 bg-zinc-50 dark:bg-zinc-955/40 rounded-3xl border border-zinc-200/50 dark:border-zinc-800/40">
+                <div 
+                  className={`relative shadow-lg border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden transition-all duration-300 ${
+                    shareFormat === "story" ? "w-[220px] aspect-[9/16]" : "w-[220px] aspect-[4/5]"
+                  }`}
+                >
+                  <GoalShareCard
+                    goalName={shareModalGoal.name}
+                    category={shareModalGoal.category || "FINANCIAL"}
+                    targetAmount={shareModalGoal.targetAmount}
+                    currentAmount={shareModalGoal.currentAmount}
+                    percentage={getProgressDetails(shareModalGoal).progress}
+                    color={shareModalGoal.color}
+                    mode={shareFormat}
+                  />
+                </div>
+              </div>
+
+              {/* Instructions */}
+              <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl text-[10px] leading-relaxed text-zinc-500 dark:text-zinc-400 font-semibold">
+                💡 <span className="text-zinc-800 dark:text-white font-bold">Wallet AI Card:</span> Tekan tombol unduh di bawah untuk mengekspor gambar beresolusi tinggi (1080px) siap unggah langsung ke media sosial Anda tanpa screenshot manual!
+              </div>
+
+              {/* Actions Controls */}
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => shareFormat === "story" ? handleDownloadStory(shareModalGoal) : handleDownloadFeed(shareModalGoal)}
+                  disabled={isDownloading}
+                  className="py-3 bg-gradient-to-r from-violet-650 to-indigo-650 hover:from-violet-600 hover:to-indigo-600 disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transform hover:scale-[1.01] active:scale-[0.99] transition-all"
+                >
+                  {isDownloading ? (
+                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+                  )}
+                  <span>{isDownloading ? "Mengunduh..." : `Download ${shareFormat === "story" ? "Story" : "Feed"}`}</span>
+                </button>
+                
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(getShareLink(shareModalGoal))
+                    setCopiedShareLink(true)
+                    setTimeout(() => setCopiedShareLink(false), 2000)
+                  }}
+                  className="py-3 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-800 dark:text-white rounded-xl text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {copiedShareLink ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedShareLink ? "Link Disalin!" : "Salin Link"}</span>
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Off-screen Export Containers */}
+        {shareModalGoal && (
+          <div className="fixed top-[-9999px] left-[-9999px] overflow-hidden" style={{ width: "1080px", height: "1920px" }}>
+            <div id={`export-story-${shareModalGoal.id}`} style={{ width: "1080px", height: "1920px" }}>
+              <GoalShareCard
+                goalName={shareModalGoal.name}
+                category={shareModalGoal.category || "FINANCIAL"}
+                targetAmount={shareModalGoal.targetAmount}
+                currentAmount={shareModalGoal.currentAmount}
+                percentage={getProgressDetails(shareModalGoal).progress}
+                color={shareModalGoal.color}
+                mode="story"
+                isExport
+              />
+            </div>
+            <div id={`export-feed-${shareModalGoal.id}`} style={{ width: "1080px", height: "1350px" }}>
+              <GoalShareCard
+                goalName={shareModalGoal.name}
+                category={shareModalGoal.category || "FINANCIAL"}
+                targetAmount={shareModalGoal.targetAmount}
+                currentAmount={shareModalGoal.currentAmount}
+                percentage={getProgressDetails(shareModalGoal).progress}
+                color={shareModalGoal.color}
+                mode="feed"
+                isExport
+              />
+            </div>
           </div>
         )}
       </AnimatePresence>
