@@ -70,6 +70,8 @@ export interface Goal {
   relatedProjects?: string[];
   syncType?: "ACCOUNT" | "TRIP" | "WISHLIST";
   syncId?: string;
+  imageUrl?: string;
+  quote?: string;
 }
 
 export interface Holding {

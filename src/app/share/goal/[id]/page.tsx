@@ -152,6 +152,7 @@ function ShareGoalContent() {
             percentage={percentage}
             color={goalData.color}
             quote={goalData.quote}
+            imageUrl={goalData.imageUrl}
             daysSaving={goalData.daysSaving}
             averageSaving={goalData.averageSaving}
             mode="story"

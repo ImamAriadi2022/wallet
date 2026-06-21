@@ -8,7 +8,7 @@ import {
   Target, Heart, Monitor, Plane, Bike, Shield, Calendar, Plus, X, 
   TrendingUp, Briefcase, GraduationCap, Sparkles, CheckSquare, 
   ChevronDown, ChevronUp, Link2, ListTodo, FolderKanban, AlertCircle,
-  Send, Edit2, Trophy, Copy, CheckCircle2
+  Send, Edit2, Trophy, Copy, CheckCircle2, Upload
 } from "lucide-react"
 import { Goal, GoalCategory } from "@/types"
 import GoalShareCard from "@/components/GoalShareCard"
@@ -45,6 +45,43 @@ const colorOptions = [
   { label: "Orange", value: "#f97316" },
   { label: "Green", value: "#10b981" },
 ]
+
+const compressAndSetImage = (file: File, callback: (base64: string) => void) => {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new globalThis.Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const MAX_WIDTH = 400;
+      const MAX_HEIGHT = 400;
+      let width = img.width;
+      let height = img.height;
+
+      if (width > height) {
+        if (width > MAX_WIDTH) {
+          height *= MAX_WIDTH / width;
+          width = MAX_WIDTH;
+        }
+      } else {
+        if (height > MAX_HEIGHT) {
+          width *= MAX_HEIGHT / height;
+          height = MAX_HEIGHT;
+        }
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+        callback(dataUrl);
+      }
+    };
+    img.src = e.target?.result as string;
+  };
+  reader.readAsDataURL(file);
+};
 
 export default function GoalsPage() {
   const { 
@@ -89,6 +126,8 @@ export default function GoalsPage() {
   const [copiedShareLink, setCopiedShareLink] = useState(false)
   const [shareFormat, setShareFormat] = useState<"story" | "feed">("story")
   const [isDownloading, setIsDownloading] = useState(false)
+  const [newImageUrl, setNewImageUrl] = useState("")
+  const [newQuote, setNewQuote] = useState("")
 
   // Resolve Synced Goals Values
   const resolvedGoals = goals.map(goal => {
@@ -242,7 +281,9 @@ export default function GoalsPage() {
       syncType: selectedCategory === "FINANCIAL" && newSyncType !== "MANUAL" ? newSyncType : undefined,
       syncId: selectedCategory === "FINANCIAL" && newSyncType !== "MANUAL" ? newSyncId : undefined,
       relatedTasks: [],
-      relatedProjects: []
+      relatedProjects: [],
+      imageUrl: newImageUrl || undefined,
+      quote: newQuote || undefined
     }
 
     addGoal(createdGoal)
@@ -264,6 +305,8 @@ export default function GoalsPage() {
     setNewSyncId("")
     setNewMilestones([])
     setNewFormMilestone("")
+    setNewImageUrl("")
+    setNewQuote("")
     setShowAddModal(false)
   }
 
@@ -837,6 +880,69 @@ export default function GoalsPage() {
                           </div>
                         </div>
                       </div>
+
+                      {/* 3. Dokumentasi Perjuangan & Quote Editor */}
+                      <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-3">
+                        <span className="text-[8px] font-black uppercase text-zinc-400 tracking-wider flex items-center gap-1">
+                          <Edit2 className="w-3 h-3 text-amber-500" /> Edit Cerita &amp; Foto Perjuangan
+                        </span>
+                        
+                        <div className="space-y-2 text-[10px]">
+                          {/* Image Upload instead of URL input */}
+                          <div className="space-y-1">
+                            <label className="text-[7px] uppercase font-bold text-zinc-450 block">Foto Dokumentasi Perjuangan</label>
+                            <div className="flex items-center gap-2">
+                              {goal.imageUrl ? (
+                                <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950 flex-shrink-0">
+                                  <img src={goal.imageUrl} className="w-full h-full object-cover" alt="Preview" />
+                                  <button
+                                    type="button"
+                                    onClick={() => updateGoal(goal.id, { imageUrl: "" })}
+                                    className="absolute inset-0 bg-black/50 hover:bg-black/70 flex items-center justify-center text-white text-[8px] font-bold transition-colors cursor-pointer"
+                                  >
+                                    Hapus
+                                  </button>
+                                </div>
+                              ) : (
+                                <label className="w-10 h-10 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-violet-500 bg-zinc-50 dark:bg-zinc-955 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-550 cursor-pointer transition-colors flex-shrink-0">
+                                  <Upload className="w-3.5 h-3.5" />
+                                  <span className="text-[6px] font-bold mt-0.5">Upload</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0]
+                                      if (file) {
+                                        compressAndSetImage(file, (base64) => {
+                                          updateGoal(goal.id, { imageUrl: base64 })
+                                        })
+                                      }
+                                    }}
+                                    className="hidden"
+                                  />
+                                </label>
+                              )}
+
+                              <div className="flex-1">
+                                <div className="text-[8px] text-zinc-455 dark:text-zinc-500 font-semibold">
+                                  Upload dari perangkat Anda (format JPEG/PNG).
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          {/* Quote input */}
+                          <div className="space-y-1">
+                            <label className="text-[7px] uppercase font-bold text-zinc-450 block">Kata-kata Motivasi / Catatan</label>
+                            <textarea
+                              value={goal.quote || ""}
+                              onChange={(e) => updateGoal(goal.id, { quote: e.target.value })}
+                              placeholder="Tulis kutipan pembakar semangat Anda..."
+                              className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-850 rounded-lg px-2 py-1 text-[10px] font-medium outline-none text-zinc-800 dark:text-white min-h-[50px] resize-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -1005,6 +1111,57 @@ export default function GoalsPage() {
                     value={newDeadline}
                     onChange={(e) => setNewDeadline(e.target.value)}
                     className="w-full bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-855 dark:text-white outline-none"
+                  />
+                </div>
+
+                {/* 3. Image Upload & Motivational Quote fields */}
+                <div className="space-y-1.5 border-t border-zinc-100 dark:border-zinc-800 pt-3">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450 block">Foto Dokumentasi Perjuangan (Opsional)</label>
+                  
+                  <div className="flex items-center gap-3">
+                    {newImageUrl ? (
+                      <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-955 flex-shrink-0">
+                        <img src={newImageUrl} className="w-full h-full object-cover" alt="Preview" />
+                        <button
+                          type="button"
+                          onClick={() => setNewImageUrl("")}
+                          className="absolute inset-0 bg-black/50 hover:bg-black/70 flex items-center justify-center text-white text-[10px] font-bold transition-colors cursor-pointer"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="w-16 h-16 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-violet-500 bg-zinc-50 dark:bg-zinc-955 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-550 cursor-pointer transition-colors flex-shrink-0">
+                        <Upload className="w-4 h-4" />
+                        <span className="text-[8px] font-bold mt-1">Upload</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0]
+                            if (file) {
+                              compressAndSetImage(file, setNewImageUrl)
+                            }
+                          }}
+                          className="hidden"
+                        />
+                      </label>
+                    )}
+                                        <div className="flex-1">
+                      <div className="text-[9px] text-zinc-455 dark:text-zinc-500 font-semibold leading-relaxed">
+                        Upload foto perjuangan Anda (format JPEG/PNG, otomatis dikompres).
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450 block">Kata-kata Motivasi (Opsional)</label>
+                  <textarea
+                    value={newQuote}
+                    onChange={(e) => setNewQuote(e.target.value)}
+                    placeholder="Tulis kutipan pembakar semangat Anda..."
+                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-855 dark:text-white outline-none min-h-[60px] resize-none"
                   />
                 </div>
 
@@ -1327,17 +1484,16 @@ export default function GoalsPage() {
             </motion.div>
           </div>
         )}
-
         {/* SHARING MODAL */}
         {shareModalGoal && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
             <motion.div 
               initial={{ y: 50, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 50, opacity: 0 }}
-              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4"
+              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-3xl rounded-3xl p-6 shadow-2xl space-y-4"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between border-b border-zinc-150 dark:border-zinc-800 pb-3">
                 <h3 className="text-xs font-black uppercase text-zinc-400 dark:text-zinc-550 flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-violet-550" /> Social Share Generator
                 </h3>
@@ -1346,86 +1502,244 @@ export default function GoalsPage() {
                     setShareModalGoal(null)
                     setCopiedShareLink(false)
                   }}
-                  className="text-xs font-bold text-zinc-400 hover:text-zinc-600 dark:hover:text-white"
+                  className="text-xs font-bold text-zinc-450 hover:text-zinc-650 dark:hover:text-white"
                 >
                   Tutup
                 </button>
               </div>
 
-              {/* Format Toggle Tabs */}
-              <div className="flex bg-zinc-100 dark:bg-zinc-950 p-1 rounded-2xl gap-1">
-                <button
-                  onClick={() => setShareFormat("story")}
-                  className={`flex-1 py-2 text-xs font-black uppercase rounded-xl transition-all cursor-pointer ${
-                    shareFormat === "story"
-                      ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm"
-                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
-                  }`}
-                >
-                  Format Story (9:16)
-                </button>
-                <button
-                  onClick={() => setShareFormat("feed")}
-                  className={`flex-1 py-2 text-xs font-black uppercase rounded-xl transition-all cursor-pointer ${
-                    shareFormat === "feed"
-                      ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm"
-                      : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
-                  }`}
-                >
-                  Format Feed (4:5)
-                </button>
-              </div>
+              {/* Grid Layout for Preview on Left, Customizer on Right */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                {/* Left Column: Card Format & Preview */}
+                <div className="md:col-span-5 space-y-4 flex flex-col justify-between">
+                  <div className="space-y-4">
+                    {/* Format Toggle Tabs */}
+                    <div className="flex bg-zinc-100 dark:bg-zinc-950 p-1 rounded-2xl gap-1">
+                      <button
+                        onClick={() => setShareFormat("story")}
+                        className={`flex-1 py-1.5 text-[10px] font-black uppercase rounded-xl transition-all cursor-pointer ${
+                          shareFormat === "story"
+                            ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm"
+                            : "text-zinc-455 hover:text-zinc-655 dark:hover:text-zinc-350"
+                        }`}
+                      >
+                        Format Story (9:16)
+                      </button>
+                      <button
+                        onClick={() => setShareFormat("feed")}
+                        className={`flex-1 py-1.5 text-[10px] font-black uppercase rounded-xl transition-all cursor-pointer ${
+                          shareFormat === "feed"
+                            ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm"
+                            : "text-zinc-455 hover:text-zinc-655 dark:hover:text-zinc-350"
+                        }`}
+                      >
+                        Format Feed (4:5)
+                      </button>
+                    </div>
 
-              {/* Story/Feed visual preview container */}
-              <div className="flex justify-center items-center py-4 bg-zinc-50 dark:bg-zinc-955/40 rounded-3xl border border-zinc-200/50 dark:border-zinc-800/40">
-                <div 
-                  className={`relative shadow-lg border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden transition-all duration-300 ${
-                    shareFormat === "story" ? "w-[220px] aspect-[9/16]" : "w-[220px] aspect-[4/5]"
-                  }`}
-                >
-                  <GoalShareCard
-                    goalName={shareModalGoal.name}
-                    category={shareModalGoal.category || "FINANCIAL"}
-                    targetAmount={shareModalGoal.targetAmount}
-                    currentAmount={shareModalGoal.currentAmount}
-                    percentage={getProgressDetails(shareModalGoal).progress}
-                    color={shareModalGoal.color}
-                    mode={shareFormat}
-                  />
+                    {/* Preview Area */}
+                    <div className="flex justify-center items-center py-4 bg-zinc-50 dark:bg-zinc-955/40 rounded-3xl border border-zinc-200/50 dark:border-zinc-800/40">
+                      <div 
+                        className={`relative shadow-lg border border-zinc-200 dark:border-zinc-850 rounded-2xl overflow-hidden transition-all duration-300 ${
+                          shareFormat === "story" ? "w-[170px] aspect-[9/16]" : "w-[170px] aspect-[4/5]"
+                        }`}
+                      >
+                        <GoalShareCard
+                          goalName={shareModalGoal.name}
+                          category={shareModalGoal.category || "FINANCIAL"}
+                          targetAmount={shareModalGoal.targetAmount}
+                          currentAmount={shareModalGoal.currentAmount}
+                          percentage={getProgressDetails(shareModalGoal).progress}
+                          color={shareModalGoal.color}
+                          mode={shareFormat}
+                          imageUrl={shareModalGoal.imageUrl}
+                          quote={shareModalGoal.quote}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions buttons under preview */}
+                  <div className="grid grid-cols-1 gap-2 pt-2">
+                    <button
+                      onClick={() => shareFormat === "story" ? handleDownloadStory(shareModalGoal) : handleDownloadFeed(shareModalGoal)}
+                      disabled={isDownloading}
+                      className="w-full py-2.5 bg-gradient-to-r from-violet-650 to-indigo-650 hover:from-violet-600 hover:to-indigo-600 disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transform hover:scale-[1.01] active:scale-[0.99] transition-all"
+                    >
+                      {isDownloading ? (
+                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+                      )}
+                      <span>{isDownloading ? "Mengunduh..." : `Unduh Gambar`}</span>
+                    </button>
+                    
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(getShareLink(shareModalGoal))
+                        setCopiedShareLink(true)
+                        setTimeout(() => setCopiedShareLink(false), 2000)
+                      }}
+                      className="w-full py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-800 dark:text-white rounded-xl text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedShareLink ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedShareLink ? "Link Disalin!" : "Salin Link Target"}</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              {/* Instructions */}
-              <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl text-[10px] leading-relaxed text-zinc-500 dark:text-zinc-400 font-semibold">
-                💡 <span className="text-zinc-800 dark:text-white font-bold">Wallet AI Card:</span> Tekan tombol unduh di bawah untuk mengekspor gambar beresolusi tinggi (1080px) siap unggah langsung ke media sosial Anda tanpa screenshot manual!
-              </div>
+                {/* Right Column: Customizer Form */}
+                <div className="md:col-span-7 space-y-4 border-t md:border-t-0 md:border-l border-zinc-100 dark:border-zinc-800 pt-4 md:pt-0 md:pl-6 flex flex-col justify-between">
+                  <div className="space-y-4">
+                    <h4 className="text-[10px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                      Kustomisasi Tampilan Card
+                    </h4>
 
-              {/* Actions Controls */}
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => shareFormat === "story" ? handleDownloadStory(shareModalGoal) : handleDownloadFeed(shareModalGoal)}
-                  disabled={isDownloading}
-                  className="py-3 bg-gradient-to-r from-violet-650 to-indigo-650 hover:from-violet-600 hover:to-indigo-600 disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transform hover:scale-[1.01] active:scale-[0.99] transition-all"
-                >
-                  {isDownloading ? (
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-                  )}
-                  <span>{isDownloading ? "Mengunduh..." : `Download ${shareFormat === "story" ? "Story" : "Feed"}`}</span>
-                </button>
-                
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(getShareLink(shareModalGoal))
-                    setCopiedShareLink(true)
-                    setTimeout(() => setCopiedShareLink(false), 2000)
-                  }}
-                  className="py-3 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-800 dark:text-white rounded-xl text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  {copiedShareLink ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedShareLink ? "Link Disalin!" : "Salin Link"}</span>
-                </button>
+                    {/* Custom Quote field */}
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-450 dark:text-zinc-500 block">
+                        Kata-kata Motivasi
+                      </label>
+                      <textarea
+                        value={shareModalGoal.quote || ""}
+                        onChange={(e) => {
+                          const val = e.target.value
+                          const updatedGoal = { ...shareModalGoal, quote: val }
+                          setShareModalGoal(updatedGoal)
+                          updateGoal(shareModalGoal.id, { quote: val })
+                          
+                          // Also sync to localStorage
+                          const sharePayload = {
+                            id: updatedGoal.id,
+                            name: updatedGoal.name,
+                            targetAmount: updatedGoal.targetAmount,
+                            currentAmount: updatedGoal.currentAmount,
+                            category: updatedGoal.category,
+                            color: updatedGoal.color,
+                            deadline: updatedGoal.deadline,
+                            milestones: updatedGoal.milestones || [],
+                            username: currentUser?.username || "user_nexai",
+                            imageUrl: updatedGoal.imageUrl,
+                            quote: val,
+                            completedAt: new Date().toLocaleDateString("id-ID", {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric"
+                            })
+                          }
+                          if (typeof window !== "undefined") {
+                            localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
+                          }
+                        }}
+                        placeholder="Disiplin hari ini adalah kebebasan di masa depan..."
+                        className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-800 dark:text-white outline-none min-h-[90px] resize-none"
+                      />
+                    </div>
+
+                    {/* Image Upload Input */}
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-bold uppercase tracking-wider text-zinc-450 dark:text-zinc-500 block">
+                        Foto Perjuangan (Opsional)
+                      </label>
+                      
+                      <div className="flex items-center gap-3">
+                        {shareModalGoal.imageUrl ? (
+                          <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-955 flex-shrink-0">
+                            <img src={shareModalGoal.imageUrl} className="w-full h-full object-cover" alt="Preview" />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updatedGoal = { ...shareModalGoal, imageUrl: "" }
+                                setShareModalGoal(updatedGoal)
+                                updateGoal(shareModalGoal.id, { imageUrl: "" })
+
+                                // Also sync to localStorage
+                                const sharePayload = {
+                                  id: updatedGoal.id,
+                                  name: updatedGoal.name,
+                                  targetAmount: updatedGoal.targetAmount,
+                                  currentAmount: updatedGoal.currentAmount,
+                                  category: updatedGoal.category,
+                                  color: updatedGoal.color,
+                                  deadline: updatedGoal.deadline,
+                                  milestones: updatedGoal.milestones || [],
+                                  username: currentUser?.username || "user_nexai",
+                                  imageUrl: "",
+                                  quote: updatedGoal.quote,
+                                  completedAt: new Date().toLocaleDateString("id-ID", {
+                                    day: "numeric",
+                                    month: "long",
+                                    year: "numeric"
+                                  })
+                                }
+                                if (typeof window !== "undefined") {
+                                  localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
+                                }
+                              }}
+                              className="absolute inset-0 bg-black/50 hover:bg-black/70 flex items-center justify-center text-white text-[9px] font-bold transition-colors cursor-pointer"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        ) : (
+                          <label className="w-14 h-14 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-violet-500 bg-zinc-50 dark:bg-zinc-955 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-550 cursor-pointer transition-colors flex-shrink-0">
+                            <Upload className="w-4 h-4" />
+                            <span className="text-[7px] font-bold mt-0.5">Upload</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0]
+                                if (file) {
+                                  compressAndSetImage(file, (base64) => {
+                                    const updatedGoal = { ...shareModalGoal, imageUrl: base64 }
+                                    setShareModalGoal(updatedGoal)
+                                    updateGoal(shareModalGoal.id, { imageUrl: base64 })
+
+                                    // Also sync to localStorage
+                                    const sharePayload = {
+                                      id: updatedGoal.id,
+                                      name: updatedGoal.name,
+                                      targetAmount: updatedGoal.targetAmount,
+                                      currentAmount: updatedGoal.currentAmount,
+                                      category: updatedGoal.category,
+                                      color: updatedGoal.color,
+                                      deadline: updatedGoal.deadline,
+                                      milestones: updatedGoal.milestones || [],
+                                      username: currentUser?.username || "user_nexai",
+                                      imageUrl: base64,
+                                      quote: updatedGoal.quote,
+                                      completedAt: new Date().toLocaleDateString("id-ID", {
+                                        day: "numeric",
+                                        month: "long",
+                                        year: "numeric"
+                                      })
+                                    }
+                                    if (typeof window !== "undefined") {
+                                      localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
+                                    }
+                                  })
+                                }
+                              }}
+                              className="hidden"
+                            />
+                          </label>
+                        )}
+
+                        <div className="flex-1">
+                          <div className="text-[8px] text-zinc-455 dark:text-zinc-500 font-semibold leading-normal">
+                            Pilih file gambar dari penyimpanan perangkat Anda (JPEG/PNG).
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Information Instructions */}
+                  <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl text-[9px] leading-relaxed text-zinc-500 dark:text-zinc-400 font-semibold mt-4">
+                    💡 <span className="text-zinc-800 dark:text-white font-bold">Instan & Sinkron:</span> Setiap perubahan detail visual (quote / foto) akan disimpan ke database Anda dan secara instan memperbarui tampilan kartu serta link publik!
+                  </div>
+                </div>
               </div>
             </motion.div>
           </div>
@@ -1443,6 +1757,8 @@ export default function GoalsPage() {
                 percentage={getProgressDetails(shareModalGoal).progress}
                 color={shareModalGoal.color}
                 mode="story"
+                imageUrl={shareModalGoal.imageUrl}
+                quote={shareModalGoal.quote}
                 isExport
               />
             </div>
@@ -1455,6 +1771,8 @@ export default function GoalsPage() {
                 percentage={getProgressDetails(shareModalGoal).progress}
                 color={shareModalGoal.color}
                 mode="feed"
+                imageUrl={shareModalGoal.imageUrl}
+                quote={shareModalGoal.quote}
                 isExport
               />
             </div>

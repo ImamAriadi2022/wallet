@@ -6,7 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { 
   Trophy, ArrowLeft, Info, Sparkles, CheckSquare, 
-  Copy, CheckCircle2, ShieldCheck
+  Copy, CheckCircle2, ShieldCheck, Target
 } from "lucide-react"
 import { formatCurrency, formatDate } from "@/lib/formatter"
 
@@ -109,6 +109,8 @@ function GoalShareContent() {
   }
 
   const totalMilestonesCount = (goalData.milestones || []).length
+  const percentage = goalData.percentage !== undefined ? goalData.percentage : (goalData.targetAmount > 0 ? (goalData.currentAmount / goalData.targetAmount) * 100 : 0)
+  const isDone = percentage >= 100
 
   return (
     <motion.div
@@ -176,20 +178,53 @@ function GoalShareContent() {
 
           {/* Achievement Trophy Icon & Label */}
           <div className="relative z-10 flex flex-col items-center text-center space-y-3 py-4">
-            <div 
-              className="w-16 h-16 rounded-2xl flex items-center justify-center border shadow-xl animate-pulse"
-              style={{
-                backgroundColor: `${goalData.color || "#7c3aed"}15`,
-                color: goalData.color || "#7c3aed",
-                borderColor: `${goalData.color || "#7c3aed"}30`,
-              }}
-            >
-              <Trophy className="w-8 h-8" />
-            </div>
+            {goalData.imageUrl ? (
+              <div
+                className="bg-white text-zinc-900 shadow-xl relative transition-transform hover:scale-[1.02] transform rotate-[-2deg]"
+                style={{
+                  padding: "8px 8px 20px 8px",
+                  borderRadius: "6px",
+                  width: "120px",
+                  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.4)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                }}
+              >
+                <div className="overflow-hidden bg-zinc-100 aspect-square rounded-sm">
+                  <img 
+                    src={goalData.imageUrl} 
+                    alt={goalData.name} 
+                    crossOrigin="anonymous"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="text-center font-serif italic text-zinc-700 font-bold mt-2 text-[7px]">
+                  Dokumentasi Perjuangan
+                </div>
+              </div>
+            ) : (
+              <div 
+                className="w-16 h-16 rounded-2xl flex items-center justify-center border shadow-xl"
+                style={{
+                  backgroundColor: `${goalData.color || "#7c3aed"}15`,
+                  color: goalData.color || "#7c3aed",
+                  borderColor: `${goalData.color || "#7c3aed"}30`,
+                }}
+              >
+                {isDone ? (
+                  <Trophy className="w-8 h-8 animate-bounce" style={{ animationDuration: "3s" }} />
+                ) : (
+                  <Target className="w-8 h-8 animate-pulse" />
+                )}
+              </div>
+            )}
 
             <div className="space-y-1">
-              <span className="text-[8px] font-black tracking-widest bg-emerald-500/10 text-emerald-450 border border-emerald-500/20 px-2.5 py-1 rounded-full uppercase">
-                TARGET TERCAPAI 100%
+              <span className={`text-[8px] font-black tracking-widest border px-2.5 py-1 rounded-full uppercase ${
+                isDone 
+                  ? "bg-emerald-500/10 text-emerald-450 border-emerald-500/20" 
+                  : "bg-amber-500/10 text-amber-450 border-amber-500/20"
+              }`}>
+                {isDone ? "TARGET TERCAPAI 100%" : `PROGRESS TARGET ${percentage.toFixed(0)}%`}
               </span>
               <h1 className="text-lg font-black tracking-tight text-white leading-snug pt-1">
                 {goalData.name}
@@ -202,18 +237,35 @@ function GoalShareContent() {
 
           {/* Target Value Box */}
           <div className="relative z-10 bg-zinc-950/60 border border-zinc-800 rounded-2xl p-3 text-center space-y-0.5">
-            <span className="text-[7px] uppercase tracking-wider text-zinc-500 font-bold block">Nominal Sasaran Berhasil Dicapai</span>
-            <span className="text-base font-black text-emerald-400">
-              {goalData.category === "FINANCIAL" || !goalData.category
-                ? formatCurrency(goalData.targetAmount)
-                : `${goalData.targetAmount}%`}
+            <span className="text-[7px] uppercase tracking-wider text-zinc-500 font-bold block">
+              {isDone ? "Nominal Sasaran Berhasil Dicapai" : "Nominal Terkumpul / Sasaran"}
+            </span>
+            <span className="text-base font-black text-emerald-405">
+              {goalData.category === "FINANCIAL" || !goalData.category ? (
+                isDone 
+                  ? formatCurrency(goalData.targetAmount) 
+                  : `${formatCurrency(goalData.currentAmount)} / ${formatCurrency(goalData.targetAmount)}`
+              ) : (
+                isDone 
+                  ? `${goalData.targetAmount}%` 
+                  : `${goalData.currentAmount}% / ${goalData.targetAmount}%`
+              )}
             </span>
             {goalData.deadline && (
               <span className="text-[7px] text-zinc-650 block font-bold">
-                Tenggat Awal: {formatDate(goalData.deadline)}
+                Tenggat: {formatDate(goalData.deadline)}
               </span>
             )}
           </div>
+
+          {/* Custom Quote Box */}
+          {goalData.quote && (
+            <div className="relative z-10 bg-zinc-950/40 border border-zinc-850 p-2.5 rounded-2xl text-center">
+              <span className="text-[8px] font-semibold italic text-zinc-400 block leading-relaxed">
+                &ldquo;{goalData.quote}&rdquo;
+              </span>
+            </div>
+          )}
 
           {/* Milestones Checklist Box */}
           <div className="relative z-10 bg-zinc-950/30 border border-zinc-850 p-3 rounded-2xl space-y-2 flex-1 my-3 overflow-y-auto max-h-[140px] pr-1">

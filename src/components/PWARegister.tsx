@@ -80,9 +80,9 @@ export default function PWARegister() {
                 W
               </div>
               <div>
-                <h4 className="font-semibold text-sm text-zinc-100">Wallet AI</h4>
+                <h4 className="font-semibold text-sm text-zinc-100">Nexai</h4>
                 <p className="text-xs text-zinc-400">
-                  Kelola Uang, Bangun Masa Depan. Instal di layar utama ponsel atau desktop kamu.
+                  Kelola aktivitas anda dengan lebih mudah. Instal Nexai sebagai aplikasi untuk akses cepat dan pengalaman yang lebih lancar.
                 </p>
               </div>
             </div>

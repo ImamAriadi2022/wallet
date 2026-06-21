@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Wallet AI",
-    short_name: "Wallet AI",
-    description: "Personal Finance, Wealth Tracker & Budget Planner",
+    name: "Nexai",
+    short_name: "Nexai",
+    description: "Personal assistant",
     start_url: "/",
     display: "standalone",
     background_color: "#09090b",

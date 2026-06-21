@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "./global.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AppProvider } from "@/context/AppContext";
 import AppWrapper from "@/components/AppWrapper";
 import ErrorTelemetry from "@/components/ErrorTelemetry";
 
 export const metadata: Metadata = {
-  title: "Wallet AI | Kelola Uang, Bangun Masa Depan",
+  title: "Nexai | Kelola Aktivitas, Bangun Masa Depan",
   description:
-    "Personal Finance, Wealth Tracker & Budget Planner - Mencatat pemasukan, pengeluaran, investasi, dan merencanakan masa depan keuangan.",
+    "Personal Assistant - Mencatat tugas, pengingat, dan merencanakan masa depan keuangan.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Wallet AI",
+    title: "nexai",
   },
   formatDetection: {
     telephone: false,
