@@ -26,7 +26,9 @@ import {
   Server,
   Cpu,
   Activity,
-  MessageSquareText
+  MessageSquareText,
+  MessageSquareQuote,
+  Sparkles
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
@@ -157,6 +159,7 @@ export default function Navbar() {
 
               {[
                 { id: "feedback-center", label: "Feedback Overview", href: "/admin?tab=feedback-center", icon: MessageSquareText },
+                { id: "testimonial-center", label: "Testimonial Center", href: "/admin?tab=testimonial-center", icon: MessageSquareQuote },
               ].map((tab) => {
                 const active = pathname === "/admin" && activeAdminTab === tab.id;
                 const Icon = tab.icon;
@@ -511,6 +514,46 @@ export default function Navbar() {
                 <span>Activity Feed</span>
               </Link>
 
+              {/* CAMPAIGNS */}
+              <Link
+                href="/campaigns"
+                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  pathname === "/campaigns"
+                    ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
+                    : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
+                }`}
+              >
+                {pathname === "/campaigns" && (
+                  <motion.div
+                    layoutId="active-indicator-user"
+                    className="absolute left-0 w-1 h-6 rounded-r bg-violet-600 dark:bg-violet-500"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <Sparkles className="w-4 h-4 text-current" />
+                <span>Campaigns</span>
+              </Link>
+
+              {/* TESTIMONI */}
+              <Link
+                href="/testimoni"
+                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  pathname === "/testimoni"
+                    ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
+                    : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
+                }`}
+              >
+                {pathname === "/testimoni" && (
+                  <motion.div
+                    layoutId="active-indicator-user"
+                    className="absolute left-0 w-1 h-6 rounded-r bg-violet-600 dark:bg-violet-500"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <MessageSquareQuote className="w-4 h-4 text-current" />
+                <span>Testimoni</span>
+              </Link>
+
               {/* SETTINGS */}
               <Link
                 href="/pengaturan"
@@ -609,6 +652,7 @@ export default function Navbar() {
             /* ADMIN MOBILE BUTTONS */
             [
               { id: "dashboard", href: "/admin?tab=dashboard", label: "Dashboard", icon: LayoutDashboard },
+              { id: "campaigns", href: "/admin?tab=campaigns", label: "Campaigns", icon: Sparkles },
               { id: "users", href: "/admin?tab=users", label: "Users", icon: Users },
               { id: "subscriptions", href: "/admin?tab=subscriptions", label: "Subs", icon: Gift },
               { id: "feature-flags", href: "/admin?tab=feature-flags", label: "Flags", icon: Settings },
@@ -648,6 +692,8 @@ export default function Navbar() {
               { href: "/projects", label: "Projects", icon: FolderKanban },
               { href: "/travel", label: "Travel", icon: Plane },
               { href: "/teams", label: "Teams", icon: Users },
+              { href: "/campaigns", label: "Campaigns", icon: Sparkles },
+              { href: "/testimoni", label: "Testimoni", icon: MessageSquareQuote },
               { href: "/pengaturan", label: "Setting", icon: Settings },
             ].map((item) => {
               const active = pathname === item.href || (item.href === "/workspace" && pathname === "/");

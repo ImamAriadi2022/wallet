@@ -37,6 +37,20 @@ import type {
   SurveyAnswer,
   SurveySubmission,
   RoadmapFeature,
+  Testimonial,
+  TestimonialStatus,
+  TestimonialCategory,
+  SocialMediaProfile,
+  IdentityPreferences,
+  Campaign,
+  CampaignType,
+  CampaignStatus,
+  CampaignPriority,
+  CampaignAudience,
+  CampaignFrequency,
+  PopupDismissStatus,
+  CampaignAnalytics,
+  UserCampaignInteraction,
 } from "@/types"
 
 import initialTasks from "@/data/tasks.json"
@@ -339,6 +353,177 @@ const initialRoadmapFeatures: RoadmapFeature[] = [
   },
 ]
 
+const initialTestimonials: Testimonial[] = [
+  {
+    id: "test-1",
+    userId: "user-1",
+    displayName: "Imam Ariadi",
+    username: "imam_ariadi",
+    avatar: "IA",
+    title: "NEXAI Mengubah Cara Saya Mengelola Keuangan",
+    content: "Sebelum menggunakan NEXAI, keuangan saya berantakan. Sekarang saya bisa melacak setiap pengeluaran, menabung untuk tujuan, dan bahkan berinvestasi crypto. Goals OS benar-benar membantu saya mencapai target Rp 15 juta untuk laptop baru!",
+    rating: 5,
+    category: "Finance",
+    socialMedia: [
+      { platform: "GitHub", username: "imamariadi", url: "https://github.com/imamariadi" },
+      { platform: "LinkedIn", username: "Imam Ariadi", url: "https://linkedin.com/in/imamariadi" },
+    ],
+    identityPreferences: { showFullName: true, showUsernameOnly: false, hideSocialMedia: false, showProfilePhoto: true, allowPublicDisplay: true },
+    status: "PUBLISHED",
+    isFeatured: true,
+    isSuccessStory: true,
+    submittedAt: "2026-06-01T08:00:00.000Z",
+    updatedAt: "2026-06-02T10:00:00.000Z",
+    publishedAt: "2026-06-02T10:00:00.000Z",
+  },
+  {
+    id: "test-2",
+    userId: "user-2",
+    displayName: "Rian Saputra",
+    username: "rian",
+    avatar: "R",
+    title: "Travel Planning Jadi Lebih Mudah",
+    content: "Fitur Travel Budget NEXAI benar-benar membantu saya merencanakan perjalanan ke Bandung tanpa overbudget. Checklist dan agenda hariannya sangat detail. Saya jadi bisa menikmati liburan tanpa khawatir soal biaya!",
+    rating: 5,
+    category: "Travel",
+    socialMedia: [
+      { platform: "Instagram", username: "riansaputra", url: "https://instagram.com/riansaputra" },
+    ],
+    identityPreferences: { showFullName: true, showUsernameOnly: false, hideSocialMedia: false, showProfilePhoto: true, allowPublicDisplay: true },
+    status: "PUBLISHED",
+    isFeatured: true,
+    isSuccessStory: true,
+    submittedAt: "2026-06-05T14:00:00.000Z",
+    updatedAt: "2026-06-06T09:00:00.000Z",
+    publishedAt: "2026-06-06T09:00:00.000Z",
+  },
+  {
+    id: "test-3",
+    userId: "user-3",
+    displayName: "Chelsea",
+    username: "chelsea",
+    avatar: "C",
+    title: "AI Assistant Membantu Saya Menyusun Skripsi",
+    content: "Task breakdown dari AI NEXAI sangat membantu saya memecah skripsi menjadi tugas-tugas kecil yang mudah dikerjakan. Saya jadi lebih produktif dan tidak mudah kewalahan. Recommended banget buat mahasiswa!",
+    rating: 4,
+    category: "Tasks",
+    identityPreferences: { showFullName: true, showUsernameOnly: false, hideSocialMedia: true, showProfilePhoto: true, allowPublicDisplay: true },
+    status: "PUBLISHED",
+    isFeatured: false,
+    isSuccessStory: true,
+    submittedAt: "2026-06-10T11:00:00.000Z",
+    updatedAt: "2026-06-11T08:00:00.000Z",
+    publishedAt: "2026-06-11T08:00:00.000Z",
+  },
+  {
+    id: "test-4",
+    userId: "user-4",
+    displayName: "Ahmad Fauzi",
+    username: "ahmad",
+    avatar: "AF",
+    title: "Mantap untuk Investasi Crypto",
+    content: "Integrasi CoinGecko di NEXAI memudahkan saya pantau harga Bitcoin dan Ethereum. Fitur portofolio crypto-nya juga keren, bisa lihat profit loss real-time. Semoga ditambah fitur trading langsung!",
+    rating: 4,
+    category: "Finance",
+    identityPreferences: { showFullName: false, showUsernameOnly: true, hideSocialMedia: true, showProfilePhoto: true, allowPublicDisplay: true },
+    status: "UNDER_REVIEW",
+    isFeatured: false,
+    isSuccessStory: false,
+    submittedAt: "2026-06-15T16:00:00.000Z",
+    updatedAt: "2026-06-15T16:00:00.000Z",
+  },
+  {
+    id: "test-5",
+    userId: "user-5",
+    displayName: "Siti Rahmawati",
+    username: "siti",
+    avatar: "SR",
+    title: "Wishlist Planner yang Bikin Nabung Jadi Seru",
+    content: "Pack dulu pake NEXAI aku rajin nabung buat beli MacBook. Fitur wishlist planner-nya ngasih tau target mingguan, jadi termotivasi terus. Alhamdulillah sekarang udah ke beli!",
+    rating: 5,
+    category: "Wishlist",
+    identityPreferences: { showFullName: true, showUsernameOnly: false, hideSocialMedia: true, showProfilePhoto: true, allowPublicDisplay: true },
+    status: "PUBLISHED",
+    isFeatured: false,
+    isSuccessStory: true,
+    submittedAt: "2026-06-18T09:00:00.000Z",
+    updatedAt: "2026-06-19T10:00:00.000Z",
+    publishedAt: "2026-06-19T10:00:00.000Z",
+  },
+  {
+    id: "test-6",
+    userId: "user-6",
+    displayName: "Budi Hartono",
+    username: "budi",
+    avatar: "BH",
+    title: "Kurang Puas dengan Fitur Teams",
+    content: "Fitur Teams masih perlu banyak improvement. Kolaborasi real-time-nya lambat dan kadang tidak sinkron. Tapi overall NEXAI sudah cukup membantu untuk penggunaan pribadi.",
+    rating: 3,
+    category: "Teams",
+    identityPreferences: { showFullName: true, showUsernameOnly: false, hideSocialMedia: true, showProfilePhoto: true, allowPublicDisplay: true },
+    status: "PUBLISHED",
+    isFeatured: false,
+    isSuccessStory: false,
+    submittedAt: "2026-06-20T13:00:00.000Z",
+    updatedAt: "2026-06-21T08:00:00.000Z",
+    publishedAt: "2026-06-21T08:00:00.000Z",
+  },
+]
+
+const initialCampaigns: Campaign[] = [
+  {
+    id: "camp-fb-1",
+    type: "FEEDBACK",
+    title: "Survey Pengembangan NEXAI Q3 2026",
+    description: "Bantu kami mengembangkan NEXAI menjadi lebih baik. Masukan Anda sangat berarti untuk pengembangan fitur berikutnya.",
+    status: "ACTIVE",
+    priority: 1,
+    audience: "ALL_USERS",
+    frequency: "AFTER_3_DAYS",
+    startsAt: "2026-06-20T00:00:00.000Z",
+    endsAt: "2026-07-20T00:00:00.000Z",
+    link: "/pengaturan?tab=feedback",
+    createdAt: "2026-06-19T10:00:00.000Z",
+    updatedAt: "2026-06-19T10:00:00.000Z",
+  },
+  {
+    id: "camp-ts-1",
+    type: "TESTIMONIAL",
+    title: "Bagikan Pengalaman Anda dengan NEXAI",
+    description: "Apakah NEXAI membantu Anda mencapai target atau mengelola aktivitas sehari-hari? Bagikan pengalaman Anda dan bantu pengguna lain mengenal NEXAI.",
+    status: "ACTIVE",
+    priority: 2,
+    audience: "ALL_USERS",
+    frequency: "AFTER_7_DAYS",
+    startsAt: "2026-06-21T00:00:00.000Z",
+    endsAt: "2026-07-21T00:00:00.000Z",
+    link: "/testimoni",
+    createdAt: "2026-06-20T10:00:00.000Z",
+    updatedAt: "2026-06-20T10:00:00.000Z",
+  },
+  {
+    id: "camp-rv-1",
+    type: "ROADMAP_VOTING",
+    title: "Vote Fitur NEXAI Selanjutnya",
+    description: "Pilih fitur apa yang ingin Anda lihat di NEXAI selanjutnya. Suara Anda menentukan prioritas pengembangan kami.",
+    status: "SCHEDULED",
+    priority: 3,
+    audience: "ACTIVE_USERS",
+    frequency: "IMMEDIATELY",
+    startsAt: "2026-07-01T00:00:00.000Z",
+    endsAt: "2026-07-30T00:00:00.000Z",
+    link: "/pengaturan?tab=feedback",
+    createdAt: "2026-06-20T10:00:00.000Z",
+    updatedAt: "2026-06-20T10:00:00.000Z",
+  },
+]
+
+const initialCampaignAnalytics: CampaignAnalytics[] = [
+  { campaignId: "camp-fb-1", views: 120, started: 87, completed: 74, remindLater: 15, dismissed: 8 },
+  { campaignId: "camp-ts-1", views: 95, started: 52, completed: 31, remindLater: 12, dismissed: 6 },
+  { campaignId: "camp-rv-1", views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0 },
+]
+
 const initialModuleFlags: ModuleFlags = {
   goals: "ENABLED",
   travel: "ENABLED",
@@ -351,6 +536,7 @@ const initialModuleFlags: ModuleFlags = {
   activityFeed: "ENABLED",
   socialModule: "ENABLED",
   feedback: "ENABLED",
+  testimonials: "ENABLED",
 }
 
 const initialProductConfig: ProductConfig = {
@@ -646,6 +832,30 @@ interface AppContextType {
   updateRoadmapFeature: (featureId: string, updates: Partial<RoadmapFeature>) => void
   deleteRoadmapFeature: (featureId: string) => void
   castRoadmapVote: (featureId: string, userId: string, interest: "INTERESTED" | "NOT_INTERESTED") => void
+
+  // NEXAI v3.3 Testimonial System
+  testimonials: Testimonial[]
+  addTestimonial: (testimonial: Testimonial) => void
+  updateTestimonialStatus: (testimonialId: string, status: TestimonialStatus) => void
+  updateTestimonial: (testimonialId: string, updates: Partial<Testimonial>) => void
+  deleteTestimonial: (testimonialId: string) => void
+  getActiveTestimonial: (userId: string) => Testimonial | undefined
+
+  // NEXAI v3.4 Campaign Engagement System
+  campaigns: Campaign[]
+  campaignAnalytics: CampaignAnalytics[]
+  userCampaignInteractions: UserCampaignInteraction[]
+  addCampaign: (campaign: Campaign) => void
+  updateCampaign: (campaignId: string, updates: Partial<Campaign>) => void
+  deleteCampaign: (campaignId: string) => void
+  logCampaignView: (campaignId: string) => void
+  logCampaignStarted: (campaignId: string) => void
+  logCampaignCompleted: (campaignId: string) => void
+  setUserCampaignInteraction: (campaignId: string, userId: string, status: PopupDismissStatus) => void
+  getActiveCampaigns: () => Campaign[]
+  getNextCampaignForUser: (userId: string) => Campaign | null
+  hasUserSubmittedForCampaign: (campaign: Campaign, userId: string) => boolean
+  campaignTypePriority: Record<CampaignType, number>
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -828,12 +1038,45 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return initialSurveySubmissions
   })
 
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_testimonials")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialTestimonials
+  })
+
   const [roadmapFeatures, setRoadmapFeatures] = useState<RoadmapFeature[]>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("nexai_roadmap_features")
       if (saved) return JSON.parse(saved)
     }
     return initialRoadmapFeatures
+  })
+
+  // NEXAI v3.4 Campaign Engagement System States
+  const [campaigns, setCampaigns] = useState<Campaign[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_campaigns")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialCampaigns
+  })
+
+  const [campaignAnalytics, setCampaignAnalytics] = useState<CampaignAnalytics[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_campaign_analytics")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialCampaignAnalytics
+  })
+
+  const [userCampaignInteractions, setUserCampaignInteractions] = useState<UserCampaignInteraction[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_user_campaign_interactions")
+      if (saved) return JSON.parse(saved)
+    }
+    return []
   })
 
   // Synchronize to localStorage
@@ -888,6 +1131,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem("nexai_roadmap_features", JSON.stringify(roadmapFeatures))
   }, [roadmapFeatures])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_testimonials", JSON.stringify(testimonials))
+  }, [testimonials])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_campaigns", JSON.stringify(campaigns))
+  }, [campaigns])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_campaign_analytics", JSON.stringify(campaignAnalytics))
+  }, [campaignAnalytics])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_user_campaign_interactions", JSON.stringify(userCampaignInteractions))
+  }, [userCampaignInteractions])
 
   // Daily quota check on mount
   useEffect(() => {
@@ -1457,6 +1716,148 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  // NEXAI v3.3 Testimonial System Actions
+  const addTestimonial = (testimonial: Testimonial) => {
+    setTestimonials((prev) => [...prev, testimonial])
+    addAdminActivityLog("Testimonial Submitted", `Testimonial baru dari ${testimonial.displayName}.`)
+  }
+
+  const updateTestimonialStatus = (testimonialId: string, status: TestimonialStatus) => {
+    setTestimonials((prev) =>
+      prev.map((t) => t.id === testimonialId ? { ...t, status, updatedAt: new Date().toISOString(), ...(status === "PUBLISHED" ? { publishedAt: new Date().toISOString() } : {}) } : t)
+    )
+  }
+
+  const updateTestimonial = (testimonialId: string, updates: Partial<Testimonial>) => {
+    setTestimonials((prev) =>
+      prev.map((t) => t.id === testimonialId ? { ...t, ...updates, updatedAt: new Date().toISOString() } : t)
+    )
+  }
+
+  const deleteTestimonial = (testimonialId: string) => {
+    setTestimonials((prev) => prev.filter((t) => t.id !== testimonialId))
+    addAdminActivityLog("Testimonial Deleted", `Testimonial ${testimonialId} dihapus.`)
+  }
+
+  const getActiveTestimonial = (userId: string): Testimonial | undefined => {
+    return testimonials.find((t) => t.userId === userId && t.status !== "ARCHIVED")
+  }
+
+  // NEXAI v3.4 Campaign Engagement System Actions
+  const addCampaign = (campaign: Campaign) => {
+    setCampaigns((prev) => [...prev, campaign])
+    setCampaignAnalytics((prev) => [...prev, { campaignId: campaign.id, views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0 }])
+    addAdminActivityLog("Campaign Created", `Campaign baru dibuat: ${campaign.title} (${campaign.type}).`)
+  }
+
+  const updateCampaign = (campaignId: string, updates: Partial<Campaign>) => {
+    setCampaigns((prev) =>
+      prev.map((c) => c.id === campaignId ? { ...c, ...updates, updatedAt: new Date().toISOString() } : c)
+    )
+    const campaign = campaigns.find((c) => c.id === campaignId)
+    if (campaign) {
+      addAdminActivityLog("Campaign Updated", `Campaign ${campaign.title} diperbarui.`)
+    }
+  }
+
+  const deleteCampaign = (campaignId: string) => {
+    const campaign = campaigns.find((c) => c.id === campaignId)
+    setCampaigns((prev) => prev.filter((c) => c.id !== campaignId))
+    setCampaignAnalytics((prev) => prev.filter((a) => a.campaignId !== campaignId))
+    if (campaign) {
+      addAdminActivityLog("Campaign Deleted", `Campaign ${campaign.title} dihapus.`)
+    }
+  }
+
+  const logCampaignView = (campaignId: string) => {
+    setCampaignAnalytics((prev) =>
+      prev.map((a) => a.campaignId === campaignId ? { ...a, views: a.views + 1 } : a)
+    )
+  }
+
+  const logCampaignStarted = (campaignId: string) => {
+    setCampaignAnalytics((prev) =>
+      prev.map((a) => a.campaignId === campaignId ? { ...a, started: a.started + 1 } : a)
+    )
+  }
+
+  const logCampaignCompleted = (campaignId: string) => {
+    setCampaignAnalytics((prev) =>
+      prev.map((a) => a.campaignId === campaignId ? { ...a, completed: a.completed + 1 } : a)
+    )
+  }
+
+  const setUserCampaignInteraction = (campaignId: string, userId: string, status: PopupDismissStatus) => {
+    setUserCampaignInteractions((prev) => {
+      const existing = prev.find((i) => i.campaignId === campaignId && i.userId === userId)
+      const now = new Date().toISOString()
+      if (existing) {
+        return prev.map((i) =>
+          i.campaignId === campaignId && i.userId === userId
+            ? { ...i, status, ...(status === "REMIND_LATER" ? { remindedAt: now } : {}), ...(status === "COMPLETED" ? { completedAt: now } : {}), ...(status === "DISMISSED" ? { dismissedAt: now } : {}) }
+            : i
+        )
+      }
+      return [...prev, { campaignId, userId, status, ...(status === "REMIND_LATER" ? { remindedAt: now } : {}), ...(status === "COMPLETED" ? { completedAt: now } : {}), ...(status === "DISMISSED" ? { dismissedAt: now } : {}) }]
+    })
+    if (status === "REMIND_LATER") {
+      setCampaignAnalytics((prev) =>
+        prev.map((a) => a.campaignId === campaignId ? { ...a, remindLater: a.remindLater + 1 } : a)
+      )
+    }
+    if (status === "DISMISSED") {
+      setCampaignAnalytics((prev) =>
+        prev.map((a) => a.campaignId === campaignId ? { ...a, dismissed: a.dismissed + 1 } : a)
+      )
+    }
+  }
+
+  const getActiveCampaigns = (): Campaign[] => {
+    const now = new Date().toISOString()
+    return campaigns.filter((c) => c.status === "ACTIVE" && c.startsAt <= now && c.endsAt >= now)
+  }
+
+  const getNextCampaignForUser = (userId: string): Campaign | null => {
+    const active = getActiveCampaigns().sort((a, b) => a.priority - b.priority)
+    for (const campaign of active) {
+      const interaction = userCampaignInteractions.find((i) => i.campaignId === campaign.id && i.userId === userId)
+      if (!interaction) return campaign
+      if (interaction.status === "COMPLETED") continue
+      if (interaction.status === "REMIND_LATER" && interaction.remindedAt) {
+        const remindedDate = new Date(interaction.remindedAt)
+        const daysToWait = campaign.frequency === "AFTER_3_DAYS" ? 3 : campaign.frequency === "AFTER_7_DAYS" ? 7 : campaign.frequency === "AFTER_14_DAYS" ? 14 : campaign.customDays || 3
+        const nextShow = new Date(remindedDate)
+        nextShow.setDate(nextShow.getDate() + daysToWait)
+        if (new Date() >= nextShow) return campaign
+      }
+      if (interaction.status === "DISMISSED") {
+        const daysToWait = campaign.frequency === "AFTER_3_DAYS" ? 3 : campaign.frequency === "AFTER_7_DAYS" ? 7 : campaign.frequency === "AFTER_14_DAYS" ? 14 : campaign.customDays || 3
+        if (interaction.dismissedAt) {
+          const dismissedDate = new Date(interaction.dismissedAt)
+          const nextShow = new Date(dismissedDate)
+          nextShow.setDate(nextShow.getDate() + daysToWait)
+          if (new Date() >= nextShow) return campaign
+        }
+      }
+    }
+    return null
+  }
+
+  const campaignTypePriority: Record<CampaignType, number> = { FEEDBACK: 1, TESTIMONIAL: 2, ROADMAP_VOTING: 3, FUTURE: 4 }
+
+  const hasUserSubmittedForCampaign = (campaign: Campaign, userId: string): boolean => {
+    if (campaign.type === "FEEDBACK") {
+      return surveySubmissions.some((s) => s.userId === userId)
+    }
+    if (campaign.type === "TESTIMONIAL") {
+      return testimonials.some((t) => t.userId === userId && t.status !== "ARCHIVED")
+    }
+    if (campaign.type === "ROADMAP_VOTING") {
+      return roadmapFeatures.some((f) => f.votes.some((v) => v.userId === userId))
+    }
+    return false
+  }
+
   // NEXAI v3.2 Feedback System Actions
   const addSurveyCampaign = (campaign: SurveyCampaign) => {
     setSurveyCampaigns((prev) => [...prev, campaign])
@@ -1696,6 +2097,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
         updateRoadmapFeature,
         deleteRoadmapFeature,
         castRoadmapVote,
+        // NEXAI v3.3 Testimonial System
+        testimonials,
+        addTestimonial,
+        updateTestimonialStatus,
+        updateTestimonial,
+        deleteTestimonial,
+        getActiveTestimonial,
+        // NEXAI v3.4 Campaign Engagement System
+        campaigns,
+        campaignAnalytics,
+        userCampaignInteractions,
+        addCampaign,
+        updateCampaign,
+        deleteCampaign,
+        logCampaignView,
+        logCampaignStarted,
+        logCampaignCompleted,
+        setUserCampaignInteraction,
+        getActiveCampaigns,
+        getNextCampaignForUser,
+        hasUserSubmittedForCampaign,
+        campaignTypePriority,
       }}
     >
       {children}

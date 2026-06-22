@@ -85,6 +85,12 @@ export default function TopNavbar() {
         return "Admin Console Control"
       case "/feedback":
         return "Feedback & Saran"
+      case "/testimoni":
+        return "Berikan Testimoni"
+      case "/testimonials":
+        return "Testimonial Wall"
+      case "/campaigns":
+        return "Participation Center"
       default:
         if (pathname?.startsWith("/teams/")) {
           return "Tim Workspace / Detail"

@@ -1434,3 +1434,132 @@ Sistem wajib mematuhi standar WCAG AA Compliance:
 * Komponen yang menggunakan `useSearchParams()` wajib dibungkus dengan `<React.Suspense>` boundary untuk mencegah bailout statis Next.js.
 * Selalu uji tampilan tema dan accessibility melalui halaman QA Environment di `/dev/design-system`.
 
+# TESTIMONIAL & SOCIAL PROOF SYSTEM
+
+Testimonial berbeda dengan Feedback. Testimonial bersifat publik untuk social proof, Feedback internal untuk pengembangan produk.
+
+## Status Workflow
+
+DRAFT → SUBMITTED → UNDER_REVIEW → APPROVED → REJECTED → PUBLISHED → ARCHIVED
+
+## Testimonial Form (User)
+
+Form testimonial user di `/testimoni` mencakup:
+- Rating (1-5)
+- Kategori (Finance, Goals, Travel, Tasks, Projects, Wishlist, Teams, General Experience)
+- Judul Testimoni
+- Isi Testimoni
+- Social Media (Optional): Instagram, LinkedIn, GitHub, X, TikTok, Website, Portfolio
+- Privacy Settings: showFullName, showUsernameOnly, hideSocialMedia, showProfilePhoto, allowPublicDisplay
+
+Anti-spam: 1 testimonial per user.
+
+## Testimonial Center (Admin)
+
+Admin memiliki 6 sub-tab manajemen:
+1. **Overview** - Stat cards (Total, Published, Pending, Avg Rating, Rejected) + latest testimonials
+2. **Pending Review** - Approve/Reject, Moderate with note, Feature, Mark Success Story, Delete
+3. **Published** - Archive, Moderate, Feature, Success Story, Delete
+4. **Featured** - Unfeature, Moderate, Archive, Delete
+5. **Analytics** - Rating Distribution, Module Mentions, Sentiment Analysis (mock), Admin Insights
+6. **Success Stories** - Unmark, Moderate, Feature, Archive, Delete
+
+## Public Testimonial Wall
+
+Halaman publik di `/testimonials` menampilkan:
+- Success Stories highlight grid (top 3)
+- Featured Carousel with navigation
+- Category filter buttons
+- Testimonial card grid (responsive columns)
+
+## Module Flags
+
+Testimonial dikontrol via `moduleFlags.testimonials`:
+- **ENABLED**: Fitur aktif
+- **DISABLED**: User melihat pesan "Testimonial Tidak Aktif"
+
+Admin dapat menonaktifkan kapan saja via Admin Feature Flags.
+
+## Key Files
+
+- `src/types/index.ts` — Testimonial, TestimonialStatus, TestimonialCategory, SocialMediaProfile, IdentityPreferences
+- `src/context/AppContext.tsx` — testimonials state, seed data (6 testimonials), CRUD, localStorage sync
+- `src/components/admin/TestimonialCenter.tsx` — Admin 6-sub-tab management
+- `src/app/testimoni/page.tsx` — User testimonial submission (2-step form → preview → submit)
+- `src/app/testimonials/page.tsx` — Public testimonial wall
+
+## Seed Data
+
+- 6 testimonials: 1 SUBMITTED, 1 UNDER_REVIEW, 2 PUBLISHED, 1 REJECTED, 1 ARCHIVED
+- Includes featured, success story, and social media profiles
+- Ratings: 5, 4, 5, 3, 2, 5 (avg ~4.0)
+- Categories: Finance (2), Goals, Travel, General Experience, Tasks
+
+---
+
+# NEXAI OS v3.4 — Feedback & Testimonial Engagement Campaign System
+
+## Overview
+Sistem engagement campaign yang mengundang pengguna untuk berpartisipasi dalam feedback survey, testimonial, dan roadmap voting. Admin mengaktifkan campaign, sistem menampilkan popup undangan yang ramah dan tidak mengganggu, serta mengingat pilihan pengguna.
+
+## Architecture
+- **State**: All campaign data in AppContext (persisted to localStorage keys `nexai_campaigns`, `nexai_campaign_analytics`, `nexai_user_campaign_interactions`)
+- **Types**: `Campaign`, `CampaignType`, `CampaignStatus`, `CampaignPriority`, `CampaignAudience`, `CampaignFrequency`, `PopupDismissStatus`, `CampaignAnalytics`, `UserCampaignInteraction`
+- **Admin UI**: `src/components/admin/CampaignManager.tsx` rendered in `/admin?tab=campaigns`
+- **User Popup**: `src/components/EngagementPopup.tsx` — global overlay in AppWrapper
+- **User Banner**: `src/components/CampaignBanner.tsx` — top banner in workspace
+- **User Center**: `src/app/campaigns/page.tsx` — Participation Center
+
+## Campaign Model
+- Properties: id, type, title, description, status, priority (1-4), audience, frequency, customDays?, startsAt, endsAt, link, createdAt, updatedAt
+- Types: FEEDBACK, TESTIMONIAL, ROADMAP_VOTING, FUTURE
+- Statuses: DRAFT, ACTIVE, SCHEDULED, COMPLETED, ARCHIVED
+- Priority: 1 = Feedback, 2 = Testimonial, 3 = Roadmap Voting, 4 = Future
+
+## Smart Timing Rules
+- Popup tidak muncul saat login, unlock screen, PIN setup, atau biometric setup
+- Popup hanya muncul setelah workspace berhasil dimuat, dengan minimal delay 5 detik
+- Jika user memilih "Mungkin Nanti": simpan status REMIND_LATER, popup muncul kembali setelah frequency (3/7/14 hari, diatur Admin)
+- Jika user memilih "Jangan tampilkan lagi": simpan status DISMISSED
+- Jika user sudah submit feedback/testimonial/vote: popup tidak ditampilkan
+- Hanya satu popup dalam satu waktu (prioritas tertinggi yang ditampilkan)
+
+## Admin CampaignManager — 4 Sub-tabs
+1. **Active Campaigns** — List campaign aktif, actions: Complete, Archive, Delete. Tombol "New Campaign".
+2. **Scheduled Campaigns** — Campaign terjadwal, actions: Activate, Archive, Delete.
+3. **Completed Campaigns** — Campaign selesai/diarchived, actions: Reactivate, Unarchive, Delete.
+4. **Campaign Analytics** — Stat cards (Total Views/Started/Completed), per-campaign analytics dengan completion rate bar.
+
+## User Engagement Popup
+- Centered overlay modal dengan backdrop blur
+- Icon + emoji sesuai campaign type
+- Tombol: action (Isi Sekarang/Beri Testimoni/Vote Sekarang) + Mungkin Nanti + Dismiss
+- Muncul 5 detik setelah workspace termuat, tidak di halaman admin
+- Hanya satu popup dalam satu waktu berdasarkan prioritas
+
+## Campaign Status Banner
+- Top banner kecil di workspace (non-admin), warna sesuai campaign type
+- Link langsung ke campaign, tombol dismiss (X)
+- Tidak muncul jika campaign sudah dikerjakan atau didismiss
+
+## Participation Center (`/campaigns`)
+- 3 tabs: Aktif, Ditunda, Selesai
+- Each campaign: title, description, date range, link to action
+- Status indicator: submitted/not submitted
+
+## Key Files
+- `src/types/index.ts` — Campaign types
+- `src/context/AppContext.tsx` — campaigns state, seed data (3 campaigns), CRUD, user interactions, localStorage
+- `src/components/admin/CampaignManager.tsx` — Admin 4-sub-tab campaign management
+- `src/components/EngagementPopup.tsx` — Global campaign engagement popup
+- `src/components/CampaignBanner.tsx` — Workspace campaign status banner
+- `src/app/campaigns/page.tsx` — User Participation Center
+- `src/components/AppWrapper.tsx` — Popup + banner integration
+- `src/app/admin/page.tsx` — Admin sidebar Campaigns link
+- `src/components/Navbar.tsx` — User sidebar + mobile nav Campaigns link
+- `src/components/TopNavbar.tsx` — Route title
+
+## Seed Data
+- 3 campaigns: FEEDBACK (ACTIVE, Priority 1), TESTIMONIAL (ACTIVE, Priority 2), ROADMAP_VOTING (SCHEDULED, Priority 3)
+- Campaign analytics with mock view/started/completed/dismissed counts
+

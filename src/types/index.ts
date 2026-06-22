@@ -321,6 +321,7 @@ export interface ModuleFlags {
   activityFeed: FeatureStatus;
   socialModule: FeatureStatus;
   feedback: FeatureStatus;
+  testimonials: FeatureStatus;
 }
 
 export type FeedbackQuestionType = "rating" | "single_choice" | "multiple_choice" | "text" | "textarea" | "yes_no";
@@ -460,6 +461,87 @@ export interface Coupon {
   expiryDate: string;
   usageCount: number;
   status: "ACTIVE" | "EXPIRED";
+}
+
+export type TestimonialStatus = "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED";
+export type TestimonialCategory = "Finance" | "Goals" | "Travel" | "Tasks" | "Projects" | "Wishlist" | "Teams" | "General Experience";
+
+export interface SocialMediaProfile {
+  platform: "Instagram" | "LinkedIn" | "GitHub" | "X" | "TikTok" | "Website" | "Portfolio";
+  username: string;
+  url: string;
+}
+
+export interface IdentityPreferences {
+  showFullName: boolean;
+  showUsernameOnly: boolean;
+  hideSocialMedia: boolean;
+  showProfilePhoto: boolean;
+  allowPublicDisplay: boolean;
+}
+
+export interface Testimonial {
+  id: string;
+  userId: string;
+  displayName: string;
+  username: string;
+  avatar: string;
+  title: string;
+  content: string;
+  rating: number;
+  category: TestimonialCategory;
+  socialMedia?: SocialMediaProfile[];
+  identityPreferences: IdentityPreferences;
+  status: TestimonialStatus;
+  isFeatured: boolean;
+  isSuccessStory: boolean;
+  moderationNote?: string;
+  submittedAt: string;
+  updatedAt: string;
+  publishedAt?: string;
+}
+
+// NEXAI v3.4 Campaign Engagement System Types
+export type CampaignType = "FEEDBACK" | "TESTIMONIAL" | "ROADMAP_VOTING" | "FUTURE"
+export type CampaignStatus = "DRAFT" | "ACTIVE" | "SCHEDULED" | "COMPLETED" | "ARCHIVED"
+export type CampaignPriority = 1 | 2 | 3 | 4
+export type CampaignAudience = "ALL_USERS" | "NEW_USERS" | "ACTIVE_USERS" | "FREE_USERS" | "PRO_USERS" | "USERS_WITH_GOALS" | "USERS_WITH_TRAVEL" | "USERS_WITH_AI_USAGE"
+export type CampaignFrequency = "IMMEDIATELY" | "AFTER_3_DAYS" | "AFTER_7_DAYS" | "AFTER_14_DAYS" | "CUSTOM"
+export type PopupDismissStatus = "PENDING" | "REMIND_LATER" | "COMPLETED" | "DISMISSED"
+
+export interface Campaign {
+  id: string
+  type: CampaignType
+  title: string
+  description: string
+  status: CampaignStatus
+  priority: CampaignPriority
+  audience: CampaignAudience
+  frequency: CampaignFrequency
+  customDays?: number
+  startsAt: string
+  endsAt: string
+  link: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CampaignAnalytics {
+  campaignId: string
+  views: number
+  started: number
+  completed: number
+  remindLater: number
+  dismissed: number
+}
+
+export interface UserCampaignInteraction {
+  campaignId: string
+  userId: string
+  status: PopupDismissStatus
+  remindedAt?: string
+  completedAt?: string
+  dismissedAt?: string
 }
 
 

@@ -12,11 +12,13 @@ import {
   Clock, Check, Globe, HelpCircle, HardDrive, Edit, Plus, Trash2,
   Settings, Terminal, FileText, Share2, Compass, Wrench, Coins, Sparkles, Download,
   DollarSign, Calendar, Eye, AlertTriangle, ArrowLeftRight, LayoutDashboard, TrendingUp,
-  MessageSquareText, BarChart3, PieChart, Vote, ThumbsUp, Lightbulb, HeartPulse,
+   MessageSquareText, MessageSquareQuote, BarChart3, PieChart, Vote, ThumbsUp, Lightbulb, HeartPulse,
   LineChart, ArrowUpDown, GripVertical
 } from "lucide-react"
-import { FeatureStatus, ModuleFlags, ProductConfig, PromptRegistry, SharedContent, PaymentGatewayConfig, AdminUser, Coupon, SurveyCampaign, SurveyQuestion, SurveyAnswer, SurveySubmission, RoadmapFeature } from "@/types"
+import { FeatureStatus, ModuleFlags, ProductConfig, PromptRegistry, SharedContent, PaymentGatewayConfig, AdminUser, Coupon, SurveyCampaign, SurveyQuestion, SurveyAnswer, SurveySubmission, RoadmapFeature, Testimonial, TestimonialStatus, TestimonialCategory } from "@/types"
 import FeedbackCenter from "@/components/admin/FeedbackCenter"
+import TestimonialCenter from "@/components/admin/TestimonialCenter"
+import CampaignManager from "@/components/admin/CampaignManager"
 
 export default function AdminPage() {
   return (
@@ -263,8 +265,9 @@ function AdminPageContent() {
           <nav className="flex flex-col gap-1 mt-6">
             <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Feedback Center</span>
             {[
-              { id: "feedback-center", label: "Feedback Overview", icon: MessageSquareText },
-            ].map((tab) => {
+            { id: "feedback-center", label: "Feedback Overview", icon: MessageSquareText },
+            { id: "testimonial-center", label: "Testimonial Center", icon: MessageSquareQuote },
+          ].map((tab) => {
               const active = currentTab === tab.id
               const Icon = tab.icon
               return (
@@ -278,6 +281,30 @@ function AdminPageContent() {
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${active ? "text-amber-400" : "text-zinc-500"}`} />
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </nav>
+
+          <nav className="flex flex-col gap-1 mt-6">
+            <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Campaigns</span>
+            {[
+            { id: "campaigns", label: "Campaign Manager", icon: TrendingUp },
+          ].map((tab) => {
+              const active = currentTab === tab.id
+              const Icon = tab.icon
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => router.push(`/admin?tab=${tab.id}`)}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left outline-none ${
+                    active 
+                      ? "bg-sky-500/10 border border-sky-500/20 text-sky-400 shadow-md shadow-sky-500/5" 
+                      : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${active ? "text-sky-400" : "text-zinc-500"}`} />
                   <span>{tab.label}</span>
                 </button>
               )
@@ -1405,6 +1432,16 @@ function AdminPageContent() {
             {/* TAB: FEEDBACK CENTER */}
             {currentTab === "feedback-center" && (
               <FeedbackCenter />
+            )}
+
+            {/* TAB: TESTIMONIAL CENTER */}
+            {currentTab === "testimonial-center" && (
+              <TestimonialCenter />
+            )}
+
+            {/* TAB: CAMPAIGNS */}
+            {currentTab === "campaigns" && (
+              <CampaignManager />
             )}
 
             {/* TAB: AUDIT LOGS */}

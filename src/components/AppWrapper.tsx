@@ -8,6 +8,8 @@ import Image from "next/image"
 import Navbar from "@/components/Navbar"
 import TopNavbar from "@/components/TopNavbar"
 import PWARegister from "@/components/PWARegister"
+import EngagementPopup from "@/components/EngagementPopup"
+import CampaignBanner from "@/components/CampaignBanner"
 import { 
   Shield, Lock, Eye, EyeOff, User, Mail, UserCheck, 
   Key, Fingerprint, Sparkles, Plane, Layers, Smartphone, 
@@ -343,6 +345,20 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       color: "from-pink-600 to-rose-650"
     }
   ]
+
+  // Campaign popup visibility
+  const [showCampaignPopup, setShowCampaignPopup] = useState(false)
+
+  useEffect(() => {
+    if (isLoggedIn && isUnlocked && pathname !== "/admin") {
+      const timer = setTimeout(() => {
+        setShowCampaignPopup(true)
+      }, 5000)
+      return () => clearTimeout(timer)
+    } else {
+      setShowCampaignPopup(false)
+    }
+  }, [isLoggedIn, isUnlocked, pathname])
 
   // RENDER: Not Logged In (Onboarding -> Login -> PIN Setup -> Biometric Setup)
   const isPublicRoute = pathname?.startsWith("/travel/share")
@@ -936,6 +952,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       {/* Main Content Area */}
       <div className={`flex-1 flex flex-col min-h-screen ${pathname !== "/admin" ? "md:pl-64" : ""} transition-all duration-300`}>
         {pathname !== "/admin" && <TopNavbar />}
+        {pathname !== "/admin" && <CampaignBanner />}
         <main className="flex-1 pb-28 md:pb-8">
           <div className={pathname !== "/admin" ? "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10" : "w-full"}>
             {children}
@@ -944,6 +961,13 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       </div>
 
       <PWARegister />
+
+      {/* Campaign Engagement Popup */}
+      <AnimatePresence>
+        {showCampaignPopup && (
+          <EngagementPopup onClose={() => setShowCampaignPopup(false)} />
+        )}
+      </AnimatePresence>
     </div>
 
     {/* GLOBAL AI QUOTA EXHAUSTED MODAL */}
