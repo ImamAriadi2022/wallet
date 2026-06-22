@@ -4,13 +4,14 @@ import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
 import { useSearchParams, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
+import Image from "next/image"
 import { 
   Shield, ShieldAlert, Users, Server, Cpu, Database, 
   Activity, Lock, EyeOff, Search, ToggleLeft, ToggleRight, 
   CreditCard, CheckCircle2, AlertCircle, RefreshCw, Key, MapPin, 
   Clock, Check, Globe, HelpCircle, HardDrive, Edit, Plus, Trash2,
   Settings, Terminal, FileText, Share2, Compass, Wrench, Coins, Sparkles, Download,
-  DollarSign, Calendar, Eye, AlertTriangle, ArrowLeftRight, LayoutDashboard
+  DollarSign, Calendar, Eye, AlertTriangle, ArrowLeftRight, LayoutDashboard, TrendingUp
 } from "lucide-react"
 import { FeatureStatus, ModuleFlags, ProductConfig, PromptRegistry, SharedContent, PaymentGatewayConfig, AdminUser, Coupon } from "@/types"
 
@@ -213,8 +214,8 @@ function AdminPageContent() {
         <div className="space-y-8">
           {/* Logo Brand */}
           <div className="flex items-center gap-2.5">
-            <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-extrabold text-sm shadow-lg shadow-emerald-500/10">
-              A3
+            <div className="w-8.5 h-8.5 rounded-xl bg-zinc-900 flex items-center justify-center shadow-lg overflow-hidden">
+              <Image src="/assets/logonexai.webp" alt="Nexai" width={34} height={34} className="w-full h-full object-cover" />
             </div>
             <div>
               <h1 className="font-black text-sm tracking-tight text-white uppercase leading-none">NEXAI ADMIN</h1>
@@ -234,6 +235,7 @@ function AdminPageContent() {
               { id: "monetization", label: "Monetization Center", icon: Coins },
               { id: "moderation", label: "Public Share Moderation", icon: Share2 },
               { id: "product-settings", label: "Product Configuration", icon: Settings },
+              { id: "api-management", label: "API Management", icon: Key },
               { id: "audit-logs", label: "Admin Audit Logs", icon: Terminal },
             ].map((tab) => {
               const active = currentTab === tab.id
@@ -1210,6 +1212,165 @@ function AdminPageContent() {
                       Save AI Engines API Settings
                     </button>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: API MANAGEMENT */}
+            {currentTab === "api-management" && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-xl font-black text-white uppercase tracking-wider">API Integrations Management</h2>
+                  <p className="text-xs text-zinc-400 mt-1">Konfigurasi API key dan endpoint untuk layanan eksternal (harga crypto, saham, emas, dan kurs).</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* CoinGecko */}
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                        <Activity className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-white">CoinGecko API</h3>
+                        <p className="text-[9px] text-zinc-500 uppercase tracking-wider font-bold">Crypto Prices</p>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">API Key (opsional)</label>
+                        <input
+                          type="password"
+                          value={productConfig.apiCoinGeckoKey}
+                          onChange={(e) => updateProductConfig({ apiCoinGeckoKey: e.target.value })}
+                          className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                          placeholder="Pro API key (kosongkan untuk free tier)"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Base URL</label>
+                        <input
+                          type="text"
+                          value={productConfig.apiCoinGeckoEndpoint}
+                          onChange={(e) => updateProductConfig({ apiCoinGeckoEndpoint: e.target.value })}
+                          className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                          placeholder="https://api.coingecko.com/api/v3"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ExchangeRate-API */}
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
+                        <DollarSign className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-white">ExchangeRate-API</h3>
+                        <p className="text-[9px] text-zinc-500 uppercase tracking-wider font-bold">USD → IDR Conversion</p>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">API Key</label>
+                        <input
+                          type="password"
+                          value={productConfig.apiExchangeRateKey}
+                          onChange={(e) => updateProductConfig({ apiExchangeRateKey: e.target.value })}
+                          className="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                          placeholder="exchangerate-api key"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Base URL</label>
+                        <input
+                          type="text"
+                          value={productConfig.apiExchangeRateEndpoint}
+                          onChange={(e) => updateProductConfig({ apiExchangeRateEndpoint: e.target.value })}
+                          className="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                          placeholder="https://v6.exchangerate-api.com/v6"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Finnhub */}
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center shrink-0">
+                        <TrendingUp className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-white">Finnhub API</h3>
+                        <p className="text-[9px] text-zinc-500 uppercase tracking-wider font-bold">US Stock Prices</p>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">API Key</label>
+                        <input
+                          type="password"
+                          value={productConfig.apiFinnhubKey}
+                          onChange={(e) => updateProductConfig({ apiFinnhubKey: e.target.value })}
+                          className="w-full bg-zinc-950 border border-zinc-800 focus:border-violet-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                          placeholder="finnhub API key"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Base URL</label>
+                        <input
+                          type="text"
+                          value={productConfig.apiFinnhubEndpoint}
+                          onChange={(e) => updateProductConfig({ apiFinnhubEndpoint: e.target.value })}
+                          className="w-full bg-zinc-950 border border-zinc-800 focus:border-violet-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                          placeholder="https://finnhub.io/api/v1"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Metals API */}
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+                        <Sparkles className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-white">Metals API</h3>
+                        <p className="text-[9px] text-zinc-500 uppercase tracking-wider font-bold">Gold (XAU) Prices</p>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">API Key</label>
+                        <input
+                          type="password"
+                          value={productConfig.apiMetalsKey}
+                          onChange={(e) => updateProductConfig({ apiMetalsKey: e.target.value })}
+                          className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                          placeholder="metals-api access key"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Base URL</label>
+                        <input
+                          type="text"
+                          value={productConfig.apiMetalsEndpoint}
+                          onChange={(e) => updateProductConfig({ apiMetalsEndpoint: e.target.value })}
+                          className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                          placeholder="https://metals-api.com/api"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4">
+                  <p className="text-[10px] text-zinc-500 leading-relaxed">
+                    <span className="text-amber-400 font-bold">Peringatan:</span> API key akan disimpan di localStorage dan dikirim dari browser.
+                    Untuk production, gunakan backend proxy untuk melindungi API key dari eksposur publik.
+                  </p>
                 </div>
               </div>
             )}

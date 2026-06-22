@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useTheme } from "@/context/ThemeContext";
 import { useApp } from "@/context/AppContext";
+import Image from "next/image";
 import {
   LayoutDashboard,
   ListTodo,
@@ -15,8 +15,6 @@ import {
   Plane,
   FileText,
   Settings,
-  Sun,
-  Moon,
   ChevronDown,
   ChevronRight,
   Users,
@@ -34,7 +32,6 @@ import { useState, useRef, useEffect } from "react";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { theme, toggleTheme } = useTheme();
   const { currentUser, lockScreen, logout } = useApp();
 
   const isAdmin = currentUser.username === "admin";
@@ -85,19 +82,19 @@ export default function Navbar() {
         <div className="mb-6 select-none">
           {isAdmin ? (
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-600 to-teal-650 flex items-center justify-center text-white font-extrabold text-sm shadow-md">
-                A
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center shadow-md overflow-hidden">
+                <Image src="/assets/logonexai.webp" alt="Nexai" width={32} height={32} className="w-full h-full object-cover" />
               </div>
-              <h1 className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-zinc-900 to-zinc-600 dark:from-zinc-50 dark:to-zinc-400">
+              <h1 className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-zinc-50 to-zinc-400">
                 Admin Console
               </h1>
             </div>
           ) : (
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-650 flex items-center justify-center text-white font-extrabold text-sm shadow-md">
-                N
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center shadow-md overflow-hidden">
+                <Image src="/assets/logonexai.webp" alt="Nexai" width={32} height={32} className="w-full h-full object-cover" />
               </div>
-              <h1 className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-zinc-900 to-zinc-600 dark:from-zinc-50 dark:to-zinc-400">
+              <h1 className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-zinc-50 to-zinc-400">
                 NEXAI OS
               </h1>
             </div>
@@ -523,15 +520,6 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Theme switcher button */}
-          <button
-            onClick={toggleTheme}
-            className="w-8 h-8 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 flex items-center justify-center text-zinc-500 dark:text-zinc-405 transition-colors"
-            aria-label="Toggle Theme"
-          >
-            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
           {/* POPUP: Profile Action menu */}
           <AnimatePresence>
             {showProfileMenu && (
@@ -656,19 +644,6 @@ export default function Navbar() {
             })
           )}
 
-          {/* Mobile Theme Toggle */}
-          <button
-            onClick={toggleTheme}
-            className="flex flex-col items-center justify-center gap-1 min-w-[45px] py-1.5 text-zinc-500 dark:text-zinc-400"
-            aria-label="Toggle Theme"
-          >
-            {theme === "dark" ? (
-              <Sun className="w-3.5 h-3.5 text-zinc-400" />
-            ) : (
-              <Moon className="w-3.5 h-3.5 text-zinc-550" />
-            )}
-            <span className="text-[8px] font-bold tracking-tight whitespace-nowrap">Mode</span>
-          </button>
         </div>
       </div>
     </>

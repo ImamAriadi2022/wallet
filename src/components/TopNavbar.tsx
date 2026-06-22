@@ -2,11 +2,10 @@
 
 import React, { useState, useRef, useEffect } from "react"
 import { useApp } from "@/context/AppContext"
-import { useTheme } from "@/context/ThemeContext"
 import { usePathname, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
-  Bell, Lock, Sun, Moon, Check, Trash2, Shield, User, 
+  Bell, Lock, Check, Trash2, Shield, User, 
   ListTodo, Target, Users, AlertTriangle, Brain, Sparkles, FolderKanban
 } from "lucide-react"
 
@@ -15,7 +14,6 @@ export default function TopNavbar() {
     currentUser, lockScreen, notifications, unreadCount, 
     markAllNotificationsAsRead, toggleNotificationRead, deleteNotification 
   } = useApp()
-  const { theme, toggleTheme } = useTheme()
   const pathname = usePathname()
   const router = useRouter()
 
@@ -61,6 +59,12 @@ export default function TopNavbar() {
         return "Modul Finansial / Tabungan"
       case "/investasi":
         return "Modul Finansial / Investasi"
+      case "/investasi/crypto":
+        return "Modul Finansial / Investasi Crypto"
+      case "/investasi/saham-us":
+        return "Modul Finansial / Investasi Saham US"
+      case "/investasi/emas":
+        return "Modul Finansial / Investasi Emas"
       case "/travel":
         return "Workspace / Rencana Travel"
       case "/kondangan":
@@ -235,15 +239,6 @@ export default function TopNavbar() {
           title="Kunci Layar OS"
         >
           <Lock className="w-4.5 h-4.5" />
-        </button>
-
-        {/* Theme Toggle */}
-        <button
-          onClick={toggleTheme}
-          className="w-8.5 h-8.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-850 flex items-center justify-center text-zinc-650 dark:text-zinc-350 border border-zinc-200/20 outline-none focus:ring-2 focus:ring-violet-500/40"
-          title="Ubah Tema"
-        >
-          {theme === "dark" ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
         </button>
 
         {/* User profile Initials icon */}

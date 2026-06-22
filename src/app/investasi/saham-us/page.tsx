@@ -1,18 +1,14 @@
 "use client"
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useApp } from '@/context/AppContext'
 import { formatCurrency } from '@/lib/formatter'
-import { TrendingUp, Plus, X, ArrowUpRight, ArrowDownRight, ChevronRight } from 'lucide-react'
+import { TrendingUp, Plus, X, ArrowUpRight, ArrowDownRight, ChevronRight, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
+import { getStockQuote } from '@/lib/api/stock'
 
-const stockAssets = [
-  { symbol: 'AAPL', name: 'Apple Inc.', currentPrice: 198000000, change24h: 1.5 },
-  { symbol: 'NVDA', name: 'NVIDIA Corporation', currentPrice: 520000000, change24h: 3.2 },
-  { symbol: 'MSFT', name: 'Microsoft Corporation', currentPrice: 310000000, change24h: -0.5 },
-  { symbol: 'AMZN', name: 'Amazon.com Inc.', currentPrice: 165000000, change24h: 0.7 },
-]
+const STOCK_SYMBOLS = ['AAPL', 'NVDA', 'MSFT', 'AMZN']
 
 const stockBadge: Record<string, { bg: string; text: string; ring: string }> = {
   AAPL: { bg: 'bg-zinc-100 dark:bg-zinc-900', text: 'text-zinc-700 dark:text-zinc-300', ring: 'ring-zinc-300 dark:ring-zinc-700' },
@@ -21,22 +17,63 @@ const stockBadge: Record<string, { bg: string; text: string; ring: string }> = {
   AMZN: { bg: 'bg-amber-100 dark:bg-amber-950/40', text: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-300 dark:ring-amber-800' },
 }
 
+const STOCK_NAMES: Record<string, string> = {
+  AAPL: 'Apple Inc.', NVDA: 'NVIDIA Corporation', MSFT: 'Microsoft Corporation', AMZN: 'Amazon.com Inc.',
+}
+
 const SahamUsPage = () => {
-  const { holdings, addHolding, accounts, addTransaction, updateAccountBalance } = useApp()
+  const { holdings, addHolding, accounts, addTransaction, updateAccountBalance, productConfig } = useApp()
   const [showModal, setShowModal] = useState(false)
   const [selectedAsset, setSelectedAsset] = useState('AAPL')
   const [qty, setQty] = useState('')
   const [buyPrice, setBuyPrice] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [livePrices, setLivePrices] = useState<Record<string, { price: number; change: number; changePercent: number }>>({})
+
+  const fetchPrices = useCallback(async () => {
+    if (!productConfig.apiFinnhubKey) {
+      setLoading(false)
+      return
+    }
+    const newPrices: Record<string, { price: number; change: number; changePercent: number }> = {}
+    for (const sym of STOCK_SYMBOLS) {
+      const quote = await getStockQuote(sym, productConfig.apiFinnhubKey, productConfig.apiFinnhubEndpoint)
+      if (quote) {
+        newPrices[sym] = { price: quote.c, change: quote.d, changePercent: quote.dp }
+      }
+    }
+    setLivePrices(newPrices)
+    return newPrices
+  }, [productConfig.apiFinnhubKey, productConfig.apiFinnhubEndpoint])
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true)
+      await fetchPrices()
+      setLoading(false)
+    }
+    load()
+    const interval = setInterval(fetchPrices, 60000)
+    return () => clearInterval(interval)
+  }, [fetchPrices])
+
+  const getDisplayPrice = (symbol: string, fallback: number): number => {
+    return livePrices[symbol]?.price || fallback
+  }
+
+  const getLiveChange = (symbol: string): number | undefined => {
+    return livePrices[symbol]?.changePercent
+  }
 
   const uniqueHoldings = useMemo(() => {
     const map = new Map<string, (typeof holdings)[0]>()
     for (const h of holdings) {
       if (h.assetType === 'US_STOCK') {
-        map.set(h.symbol, h)
+        map.set(h.symbol, { ...h, currentPrice: getDisplayPrice(h.symbol, h.currentPrice), change24h: getLiveChange(h.symbol) ?? h.change24h })
       }
     }
     return Array.from(map.values())
-  }, [holdings])
+  }, [holdings, livePrices])
 
   const totalValue = useMemo(
     () => uniqueHoldings.reduce((sum, h) => sum + h.quantity * h.currentPrice, 0),
@@ -56,26 +93,27 @@ const SahamUsPage = () => {
     const priceNum = parseFloat(buyPrice)
     if (!qtyNum || !priceNum || qtyNum <= 0 || priceNum <= 0) return
 
-    const asset = stockAssets.find(a => a.symbol === selectedAsset)!
     const totalCostTxn = qtyNum * priceNum
     const txnId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+    const livePrice = getDisplayPrice(selectedAsset, priceNum)
+    const liveChange = getLiveChange(selectedAsset)
 
     const existing = uniqueHoldings.find(h => h.symbol === selectedAsset)
 
     if (existing) {
       const newQty = existing.quantity + qtyNum
       const newAvg = ((existing.quantity * existing.averageBuyPrice) + (qtyNum * priceNum)) / newQty
-      addHolding({ ...existing, quantity: newQty, averageBuyPrice: newAvg })
+      addHolding({ ...existing, quantity: newQty, averageBuyPrice: newAvg, currentPrice: livePrice, change24h: liveChange })
     } else {
       addHolding({
         id: txnId,
-        symbol: asset.symbol,
-        name: asset.name,
+        symbol: selectedAsset,
+        name: STOCK_NAMES[selectedAsset] || selectedAsset,
         assetType: 'US_STOCK',
         quantity: qtyNum,
         averageBuyPrice: priceNum,
-        currentPrice: asset.currentPrice,
-        change24h: asset.change24h,
+        currentPrice: livePrice,
+        change24h: liveChange,
       })
     }
 
@@ -114,7 +152,6 @@ const SahamUsPage = () => {
 
   return (
     <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6">
-      {/* HEADER */}
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
@@ -122,10 +159,17 @@ const SahamUsPage = () => {
             Saham US
           </h2>
           <p className="text-zinc-500 dark:text-zinc-400 mt-1 text-sm">
-            Portfolio saham Amerika
+            Portfolio saham Amerika {!loading && productConfig.apiFinnhubKey && <span className="text-emerald-400">• Live</span>}
           </p>
         </div>
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => { setLoading(true); fetchPrices().then(() => setLoading(false)) }}
+            className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+            title="Refresh Harga"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
           <Link
             href="/investasi"
             className="text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
@@ -143,7 +187,6 @@ const SahamUsPage = () => {
         </div>
       </motion.div>
 
-      {/* SUMMARY CARDS */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
           <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
@@ -178,8 +221,13 @@ const SahamUsPage = () => {
         </div>
       </motion.div>
 
-      {/* HOLDINGS LIST */}
       <motion.div variants={itemVariants} className="space-y-3">
+        {loading && uniqueHoldings.length === 0 && (
+          <div className="glass-card rounded-2xl p-8 text-center">
+            <RefreshCw className="w-8 h-8 animate-spin text-zinc-400 mx-auto mb-3" />
+            <p className="text-xs font-semibold text-zinc-400">Memuat harga terkini...</p>
+          </div>
+        )}
         {uniqueHoldings.map((holding) => {
           const badge = stockBadge[holding.symbol] || { bg: 'bg-zinc-100 dark:bg-zinc-900', text: 'text-zinc-600 dark:text-zinc-400', ring: 'ring-zinc-300 dark:ring-zinc-700' }
           const totalHoldingValue = holding.quantity * holding.currentPrice
@@ -206,7 +254,7 @@ const SahamUsPage = () => {
                     <p className="text-[10px] text-zinc-400">{holding.name}</p>
                   </div>
                 </div>
-                {isPositive != null && (
+                {isPositive != null ? (
                   <div className={`flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg ${
                     isPositive
                       ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
@@ -215,7 +263,7 @@ const SahamUsPage = () => {
                     {isPositive ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                     <span>{isPositive ? '+' : ''}{holding.change24h?.toFixed(1)}%</span>
                   </div>
-                )}
+                ) : null}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -229,7 +277,10 @@ const SahamUsPage = () => {
                 </div>
                 <div>
                   <span className="text-[10px] text-zinc-400">Current Price</span>
-                  <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{formatCurrency(holding.currentPrice)}</p>
+                  <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">
+                    {formatCurrency(holding.currentPrice)}
+                    {livePrices[holding.symbol] && <span className="text-[8px] text-emerald-500 ml-1">Live</span>}
+                  </p>
                 </div>
                 <div>
                   <span className="text-[10px] text-zinc-400">Total Value</span>
@@ -251,7 +302,6 @@ const SahamUsPage = () => {
         })}
       </motion.div>
 
-      {/* BUY MODAL */}
       <AnimatePresence>
         {showModal && (
           <motion.div
@@ -294,9 +344,9 @@ const SahamUsPage = () => {
                     onChange={(e) => setSelectedAsset(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-700 text-sm font-semibold text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 appearance-none"
                   >
-                    {stockAssets.map((a) => (
-                      <option key={a.symbol} value={a.symbol}>
-                        {a.symbol} - {a.name}
+                    {STOCK_SYMBOLS.map((sym) => (
+                      <option key={sym} value={sym}>
+                        {sym} - {STOCK_NAMES[sym]}
                       </option>
                     ))}
                   </select>
@@ -318,7 +368,7 @@ const SahamUsPage = () => {
 
                 <div>
                   <label className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500 mb-1.5 block">
-                    Harga Beli
+                    Harga Beli (Rp)
                   </label>
                   <input
                     type="number"

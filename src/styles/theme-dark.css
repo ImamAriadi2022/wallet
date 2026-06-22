@@ -1,20 +1,20 @@
 .dark, [data-theme="dark"] {
-  --background: #09090b;
-  --surface: #18181b;
-  --surface-elevated: #27272a;
-  --card: #18181b;
-  --card-hover: #27272a;
-  --foreground: #f4f4f5;
-  --foreground-muted: #a1a1aa; /* zinc-400 */
-  --border: #27272a; /* zinc-800 */
+  --background: #060812;
+  --surface: #0b0f1e;
+  --surface-elevated: #131a2e;
+  --card: #0b0f1e;
+  --card-hover: #151d34;
+  --foreground: #e2e6f0;
+  --foreground-muted: #7e89a3;
+  --border: #141c30;
   
-  --input-background: #18181b;
-  --input-border: #27272a;
-  --input-foreground: #f4f4f5;
+  --input-background: #0b0f1e;
+  --input-border: #1a2340;
+  --input-foreground: #e2e6f0;
   
-  --primary: #a78bfa; /* light violet-400 for dark mode contrast */
-  --primary-hover: #c4b5fd;
-  --primary-foreground: #09090b;
+  --primary: #818cf8;
+  --primary-hover: #a5b4fc;
+  --primary-foreground: #060812;
   
   --success: #22c55e;
   --success-foreground: #ffffff;
@@ -25,5 +25,5 @@
   --danger: #ef4444;
   --danger-foreground: #ffffff;
   
-  --focus-ring: #8b5cf6;
+  --focus-ring: #818cf8;
 }

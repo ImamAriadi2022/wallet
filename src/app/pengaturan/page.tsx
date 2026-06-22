@@ -2,7 +2,6 @@
 
 import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
-import { useTheme } from "@/context/ThemeContext"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
   Settings, User, Shield, Lock, Eye, EyeOff, Smartphone, ShieldCheck, 
@@ -16,8 +15,6 @@ export default function PengaturanPage() {
     trustedDevices, loginHistory, activeSessions, accounts, transactions,
     goals, tasks, projects, wishlist
   } = useApp()
-
-  const { theme, toggleTheme } = useTheme()
 
   // Tab State
   const [activeTab, setActiveTab] = useState<"umum" | "security" | "privacy" | "flags">("umum")
@@ -190,30 +187,6 @@ export default function PengaturanPage() {
                       </button>
                     </div>
                   </form>
-                </div>
-
-                {/* Appearance Theme */}
-                <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
-                  <h3 className="text-xs font-bold text-zinc-900 dark:text-white mb-2">Tema Aplikasi</h3>
-                  <p className="text-[10px] text-zinc-400 mb-4">Pilih gaya visual sistem antarmuka yang Anda inginkan.</p>
-                  
-                  <div className="flex items-center justify-between p-3.5 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-150 dark:border-zinc-850 rounded-2xl">
-                    <div>
-                      <span className="text-xs font-bold text-zinc-900 dark:text-white">Aktifkan Mode Gelap (Dark Mode)</span>
-                      <p className="text-[9px] text-zinc-400 mt-0.5">Membantu mengurangi kelelahan mata di malam hari.</p>
-                    </div>
-                    
-                    <button
-                      onClick={toggleTheme}
-                      className="text-violet-600 hover:text-violet-500 transition-colors"
-                    >
-                      {theme === "dark" ? (
-                        <ToggleRight className="w-10 h-10" />
-                      ) : (
-                        <ToggleLeft className="w-10 h-10 text-zinc-400" />
-                      )}
-                    </button>
-                  </div>
                 </div>
               </motion.div>
             )}

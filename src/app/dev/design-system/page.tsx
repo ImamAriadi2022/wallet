@@ -1,15 +1,13 @@
 "use client"
 
 import React, { useState } from "react"
-import { useTheme } from "@/context/ThemeContext"
 import { 
   Sparkles, Shield, User, Lock, Mail, Server, Cpu, Database, 
   Activity, Settings, Eye, HelpCircle, Check, AlertCircle, 
-  Trash2, Plus, Terminal, RefreshCw, Moon, Sun, Monitor
+  Trash2, Plus, Terminal, RefreshCw
 } from "lucide-react"
 
 export default function DesignSystemPage() {
-  const { theme, setTheme } = useTheme()
   const [showModal, setShowModal] = useState(false)
   const [showDropdown, setShowDropdown] = useState(false)
   const [progressVal, setProgressVal] = useState(65)
@@ -29,31 +27,6 @@ export default function DesignSystemPage() {
           </p>
         </div>
 
-        {/* Theme Controller in QA */}
-        <div className="flex items-center gap-2 p-1.5 bg-surface-elevated border border-border rounded-2xl">
-          {[
-            { id: "light" as const, label: "Light", icon: Sun },
-            { id: "dark" as const, label: "Dark", icon: Moon },
-            { id: "system" as const, label: "System", icon: Monitor },
-          ].map((t) => {
-            const Icon = t.icon
-            const active = theme === t.id
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTheme(t.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  active 
-                    ? "bg-primary text-primary-foreground shadow"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{t.label}</span>
-              </button>
-            )
-          })}
-        </div>
       </header>
 
       {/* Grid Layout of Components */}

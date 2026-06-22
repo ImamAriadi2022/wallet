@@ -10,7 +10,7 @@ export interface SocialEvent {
 
 export type TransactionType = "INCOME" | "EXPENSE" | "TRANSFER";
 export type AccountType = "PHYSICAL_CASH" | "DIGITAL_BALANCE" | "DIGITAL_SAVINGS" | "CRYPTO" | "US_STOCK";
-export type AssetType = "CRYPTO" | "US_STOCK";
+export type AssetType = "CRYPTO" | "US_STOCK" | "GOLD";
 
 export interface Account {
   id: string;
@@ -389,6 +389,14 @@ export interface ProductConfig {
   aiDeepseekKey: string;
   aiGrokEndpoint: string;
   aiGrokKey: string;
+  apiCoinGeckoKey: string;
+  apiCoinGeckoEndpoint: string;
+  apiExchangeRateKey: string;
+  apiExchangeRateEndpoint: string;
+  apiFinnhubKey: string;
+  apiFinnhubEndpoint: string;
+  apiMetalsKey: string;
+  apiMetalsEndpoint: string;
 }
 
 export interface AdminActivityLog {

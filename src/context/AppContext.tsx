@@ -248,6 +248,14 @@ const initialProductConfig: ProductConfig = {
   aiDeepseekKey: "sk-ds••••••••••••••••••••••••••••••••",
   aiGrokEndpoint: "https://api.x.ai/v1/chat/completions",
   aiGrokKey: "xai-••••••••••••••••••••••••••••••••",
+  apiCoinGeckoKey: "",
+  apiCoinGeckoEndpoint: "https://api.coingecko.com/api/v3",
+  apiExchangeRateKey: "",
+  apiExchangeRateEndpoint: "https://v6.exchangerate-api.com/v6",
+  apiFinnhubKey: "",
+  apiFinnhubEndpoint: "https://finnhub.io/api/v1",
+  apiMetalsKey: "",
+  apiMetalsEndpoint: "https://metals-api.com/api",
 }
 
 const initialPromptRegistry: PromptRegistry = {
@@ -456,7 +464,7 @@ interface AppContextType {
   setCustomPin: (pin: string) => void
 
   // NEXAI v2.2 Actions
-  login: (role: "admin" | "user") => void
+  login: (role: "admin" | "user", userDetails?: { name: string; email: string; username: string; plan: string }) => void
   logout: () => void
   lockScreen: () => void
   unlockScreen: () => void
@@ -490,6 +498,7 @@ interface AppContextType {
   setModuleFlag: (flag: keyof ModuleFlags, val: FeatureStatus) => void
   updateProductConfig: (updates: Partial<ProductConfig>) => void
   updateAdminUser: (userId: string, updates: Partial<AdminUser>) => void
+  addAdminUser: (user: AdminUser) => void
   updatePrompt: (key: keyof PromptRegistry, val: string) => void
   updateSharedContentStatus: (id: string, status: SharedContent["status"]) => void
   updatePaymentGatewayConfig: (gateway: keyof PaymentGatewayConfig, status: PaymentGatewayConfig[keyof PaymentGatewayConfig]) => void
@@ -726,6 +735,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const displayVal = (key === "aiGeminiKey" || key === "aiDeepseekKey" || key === "aiGrokKey") ? "••••••••••••••••" : val
       addAdminActivityLog("Product Configuration Update", `${key} diubah menjadi ${displayVal}.`)
     })
+  }
+
+  const addAdminUser = (user: AdminUser) => {
+    setAdminUsers((prev) => [...prev, user])
   }
 
   const updateAdminUser = (userId: string, updates: Partial<AdminUser>) => {
@@ -1171,13 +1184,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   // NEXAI v2.2 Action handlers
-  const login = (role: "admin" | "user") => {
+  const login = (role: "admin" | "user", userDetails?: { name: string; email: string; username: string; plan: string }) => {
     setIsLoggedIn(true)
     setIsUnlocked(true)
-    if (role === "admin") {
-      setCurrentUser((prev) => ({ ...prev, name: "Admin NEXAI", email: "admin@nexai.com", username: "admin", plan: "AI Premium" }))
+    if (userDetails) {
+      let planVal: "Free" | "Pro" | "Team" | "AI Premium" = "Free"
+      if (userDetails.plan === "AI Premium" || userDetails.plan === "LIFETIME") planVal = "AI Premium"
+      else if (userDetails.plan === "Team" || userDetails.plan === "ENTERPRISE") planVal = "Team"
+      else if (userDetails.plan === "Pro" || userDetails.plan === "PRO") planVal = "Pro"
+
+      setCurrentUser({
+        name: userDetails.name,
+        email: userDetails.email,
+        username: userDetails.username,
+        bio: "Tech Enthusiast & Software Engineer. Misi hidup saya adalah menyederhanakan pelacakan keuangan dan produktivitas.",
+        avatar: userDetails.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase() || "UX",
+        plan: planVal
+      })
     } else {
-      setCurrentUser((prev) => ({ ...prev, name: "Imam Ariadi", email: "imam@example.com", username: "imam_ariadi", plan: "Pro" }))
+      if (role === "admin") {
+        setCurrentUser((prev) => ({ ...prev, name: "Imam Ariadi (Admin)", email: "imamariadi77@gmail.com", username: "imam_admin", plan: "AI Premium" }))
+      } else {
+        setCurrentUser((prev) => ({ ...prev, name: "Imam Ariadi", email: "gamerapin139@gmail.com", username: "gamerapin139", plan: "Pro" }))
+      }
     }
   }
 
@@ -1338,6 +1367,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setModuleFlag,
         updateProductConfig,
         updateAdminUser,
+        addAdminUser,
         updatePrompt,
         updateSharedContentStatus,
         updatePaymentGatewayConfig,

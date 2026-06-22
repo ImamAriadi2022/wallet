@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
+import Image from "next/image"
 import Navbar from "@/components/Navbar"
 import TopNavbar from "@/components/TopNavbar"
 import PWARegister from "@/components/PWARegister"
@@ -13,11 +14,21 @@ import {
   CheckCircle, ArrowRight, ShieldCheck, ShieldAlert
 } from "lucide-react"
 
+interface RegisteredUser {
+  id?: string;
+  name: string;
+  email: string;
+  username: string;
+  password?: string;
+  plan: string;
+  role?: "user" | "admin";
+}
+
 export default function AppWrapper({ children }: { children: React.ReactNode }) {
   const { 
     isLoggedIn, isUnlocked, login, unlockScreen, 
     currentUser, customPin, setCustomPin,
-    aiQuotaModal, setAIQuotaModal
+    aiQuotaModal, setAIQuotaModal, addAdminUser
   } = useApp()
   const pathname = usePathname()
   const router = useRouter()
@@ -31,6 +42,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
   // Auth Views
   const [authView, setAuthView] = useState<"login" | "register" | "forgot">("login")
+  const [authenticatedUser, setAuthenticatedUser] = useState<RegisteredUser | null>(null)
 
   // Form states
   const [email, setEmail] = useState("")
@@ -95,18 +107,57 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       setAuthError("Email dan password harus diisi!")
       return
     }
-    // Simple mock authentication
-    if (email.includes("admin")) {
-      setRole("admin")
-    } else {
-      setRole("user")
-    }
-    setStep("pin_setup")
-  }
+    
+    const staticAdminEmail = "imamariadi77@gmail.com"
+    const staticUserEmail = "gamerapin139@gmail.com"
+    const correctPassword = "persib1933"
 
-  const handleQuickLogin = (selectedRole: "user" | "admin") => {
-    setRole(selectedRole)
-    setStep("pin_setup")
+    // Check static credentials
+    if (email === staticAdminEmail && password === correctPassword) {
+      setRole("admin")
+      setAuthenticatedUser({
+        name: "Imam Ariadi (Admin)",
+        email: staticAdminEmail,
+        username: "imam_admin",
+        plan: "AI Premium"
+      })
+      setStep("pin_setup")
+      return
+    }
+
+    if (email === staticUserEmail && password === correctPassword) {
+      setRole("user")
+      setAuthenticatedUser({
+        name: "Imam Ariadi",
+        email: staticUserEmail,
+        username: "gamerapin139",
+        plan: "Pro"
+      })
+      setStep("pin_setup")
+      return
+    }
+
+    // Check registered users in localStorage
+    let savedUsers: RegisteredUser[] = []
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_registered_users")
+      if (saved) savedUsers = JSON.parse(saved)
+    }
+
+    const matchedUser = savedUsers.find(u => u.email === email && u.password === password)
+    if (matchedUser) {
+      setRole(matchedUser.role || "user")
+      setAuthenticatedUser({
+        name: matchedUser.name,
+        email: matchedUser.email,
+        username: matchedUser.username,
+        plan: matchedUser.plan || "FREE"
+      })
+      setStep("pin_setup")
+      return
+    }
+
+    setAuthError("Email atau password salah!")
   }
 
   const handleRegisterSubmit = (e: React.FormEvent) => {
@@ -115,6 +166,58 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       setAuthError("Semua field wajib diisi!")
       return
     }
+
+    const staticAdminEmail = "imamariadi77@gmail.com"
+    const staticUserEmail = "gamerapin139@gmail.com"
+
+    // Check if email already exists
+    let savedUsers: RegisteredUser[] = []
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_registered_users")
+      if (saved) savedUsers = JSON.parse(saved)
+    }
+
+    if (email === staticAdminEmail || email === staticUserEmail || savedUsers.some(u => u.email === email)) {
+      setAuthError("Email sudah terdaftar!")
+      return
+    }
+
+    // Save new user
+    const newUser: RegisteredUser = {
+      id: `u-${Date.now()}`,
+      name,
+      email,
+      username,
+      password,
+      plan: "FREE",
+      role: "user"
+    }
+    savedUsers.push(newUser)
+    localStorage.setItem("nexai_registered_users", JSON.stringify(savedUsers))
+
+    // Add to adminUsers context
+    addAdminUser({
+      id: newUser.id || `u-${Date.now()}`,
+      name: newUser.name,
+      email: newUser.email,
+      username: newUser.username,
+      joined: new Date().toISOString().split("T")[0],
+      plan: "FREE",
+      status: "ACTIVE",
+      startedAt: new Date().toISOString().split("T")[0],
+      expiredAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      dailyAiQuota: 3,
+      storageLimit: "50 MB"
+    })
+
+    // Authenticate
+    setRole("user")
+    setAuthenticatedUser({
+      name: newUser.name,
+      email: newUser.email,
+      username: newUser.username,
+      plan: "FREE"
+    })
     setStep("pin_setup")
   }
 
@@ -173,7 +276,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
   // Biometrics setup completion
   const handleCompleteBiometric = (enabled: boolean) => {
-    login(role)
+    login(role, authenticatedUser || undefined)
     if (role === "admin") {
       router.push("/admin")
     } else {
@@ -323,8 +426,8 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
               >
                 {/* Branding */}
                 <div className="flex flex-col items-center mb-6">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-605 flex items-center justify-center text-white font-extrabold text-lg shadow-md mb-2">
-                    N
+                  <div className="w-10 h-10 rounded-2xl bg-zinc-900 flex items-center justify-center shadow-md mb-2 overflow-hidden">
+                    <Image src="/assets/logonexai.webp" alt="Nexai" width={40} height={40} className="w-full h-full object-cover" />
                   </div>
                   <h2 className="text-lg font-black tracking-tight text-white">NEXAI OS</h2>
                   <p className="text-[10px] text-zinc-500 mt-0.5">Personal Intelligent Operating System</p>
@@ -391,28 +494,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                       Verifikasi Akun
                     </button>
 
-                    {/* Quick logins */}
-                    <div className="mt-6 pt-5 border-t border-zinc-800/80">
-                      <p className="text-[9px] text-center font-black text-zinc-500 uppercase tracking-widest mb-3">Akses Cepat Penguji</p>
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          onClick={() => handleQuickLogin("user")}
-                          className="flex items-center justify-center gap-2 bg-zinc-850 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-200 rounded-xl py-3 text-xs font-black transition-all"
-                        >
-                          <User className="w-3.5 h-3.5 text-violet-400" />
-                          <span>Mode User</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleQuickLogin("admin")}
-                          className="flex items-center justify-center gap-2 bg-zinc-850 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-zinc-200 rounded-xl py-3 text-xs font-black transition-all"
-                        >
-                          <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>Mode Admin</span>
-                        </button>
-                      </div>
-                    </div>
+
 
                     <div className="text-center mt-5">
                       <p className="text-xs text-zinc-405 font-semibold">

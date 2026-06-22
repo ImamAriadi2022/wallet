@@ -3,7 +3,7 @@
 import { motion } from "framer-motion"
 import { useApp } from "@/context/AppContext"
 import { formatCurrency } from "@/lib/formatter"
-import { BarChart3, Bitcoin, TrendingUp, ArrowUpRight, ArrowDownRight, ArrowRight } from "lucide-react"
+import { BarChart3, Bitcoin, TrendingUp, Sparkles, ArrowUpRight, ArrowDownRight, ArrowRight } from "lucide-react"
 import Link from "next/link"
 
 const InvestasiPage = () => {
@@ -17,7 +17,11 @@ const InvestasiPage = () => {
     .filter(h => h.assetType === "US_STOCK")
     .reduce((sum, h) => sum + h.quantity * h.currentPrice, 0)
 
-  const totalValue = cryptoTotal + stockTotal
+  const goldTotal = holdings
+    .filter(h => h.assetType === "GOLD")
+    .reduce((sum, h) => sum + h.quantity * h.currentPrice, 0)
+
+  const totalValue = cryptoTotal + stockTotal + goldTotal
   const totalCost = holdings.reduce((sum, h) => sum + h.quantity * h.averageBuyPrice, 0)
   const totalPL = totalValue - totalCost
 
@@ -48,7 +52,7 @@ const InvestasiPage = () => {
           Investasi
         </h2>
         <p className="text-zinc-500 dark:text-zinc-400 mt-1 text-sm">
-          Kelola portfolio investasi crypto dan saham US
+          Kelola portfolio investasi crypto, saham US, dan emas
         </p>
       </motion.div>
 
@@ -81,7 +85,7 @@ const InvestasiPage = () => {
       </motion.div>
 
       {/* NAVIGATION CARDS */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link href="/investasi/crypto">
           <div className="glass-card rounded-2xl p-6 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80 hover:border-orange-300 dark:hover:border-orange-700 transition-all group cursor-pointer">
             <div className="flex items-center justify-between mb-4">
@@ -90,19 +94,11 @@ const InvestasiPage = () => {
               </div>
               <ArrowRight className="w-5 h-5 text-zinc-300 dark:text-zinc-600 group-hover:text-orange-500 transition-colors" />
             </div>
-            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">
-              Crypto
-            </h3>
-            <p className="text-xs text-zinc-400 mb-3">
-              Bitcoin, Ethereum, Solana, dan lainnya
-            </p>
+            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">Crypto</h3>
+            <p className="text-xs text-zinc-400 mb-3">Bitcoin, Ethereum, Solana, dan lainnya</p>
             <div className="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800/60">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
-                Total Nilai
-              </span>
-              <span className="text-sm font-extrabold text-zinc-900 dark:text-white">
-                {formatCurrency(cryptoTotal)}
-              </span>
+              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">Total Nilai</span>
+              <span className="text-sm font-extrabold text-zinc-900 dark:text-white">{formatCurrency(cryptoTotal)}</span>
             </div>
           </div>
         </Link>
@@ -115,19 +111,28 @@ const InvestasiPage = () => {
               </div>
               <ArrowRight className="w-5 h-5 text-zinc-300 dark:text-zinc-600 group-hover:text-blue-500 transition-colors" />
             </div>
-            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">
-              Saham US
-            </h3>
-            <p className="text-xs text-zinc-400 mb-3">
-              Apple, NVIDIA, Microsoft, Amazon, dan lainnya
-            </p>
+            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">Saham US</h3>
+            <p className="text-xs text-zinc-400 mb-3">Apple, NVIDIA, Microsoft, Amazon, dan lainnya</p>
             <div className="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800/60">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
-                Total Nilai
-              </span>
-              <span className="text-sm font-extrabold text-zinc-900 dark:text-white">
-                {formatCurrency(stockTotal)}
-              </span>
+              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">Total Nilai</span>
+              <span className="text-sm font-extrabold text-zinc-900 dark:text-white">{formatCurrency(stockTotal)}</span>
+            </div>
+          </div>
+        </Link>
+
+        <Link href="/investasi/emas">
+          <div className="glass-card rounded-2xl p-6 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80 hover:border-amber-300 dark:hover:border-amber-700 transition-all group cursor-pointer">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <ArrowRight className="w-5 h-5 text-zinc-300 dark:text-zinc-600 group-hover:text-amber-500 transition-colors" />
+            </div>
+            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">Emas</h3>
+            <p className="text-xs text-zinc-400 mb-3">Investasi emas (XAU) harga live</p>
+            <div className="flex items-center justify-between pt-3 border-t border-zinc-100 dark:border-zinc-800/60">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">Total Nilai</span>
+              <span className="text-sm font-extrabold text-zinc-900 dark:text-white">{formatCurrency(goldTotal)}</span>
             </div>
           </div>
         </Link>
@@ -163,6 +168,18 @@ const InvestasiPage = () => {
               <span className="text-xs font-bold text-zinc-900 dark:text-white">{formatCurrency(stockTotal)}</span>
             </div>
           </div>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-amber-500" />
+              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Emas</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-zinc-400">
+                {totalValue > 0 ? ((goldTotal / totalValue) * 100).toFixed(1) : 0}%
+              </span>
+              <span className="text-xs font-bold text-zinc-900 dark:text-white">{formatCurrency(goldTotal)}</span>
+            </div>
+          </div>
           <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden flex">
             {totalValue > 0 && (
               <>
@@ -170,13 +187,19 @@ const InvestasiPage = () => {
                   initial={{ width: 0 }}
                   animate={{ width: `${(cryptoTotal / totalValue) * 100}%` }}
                   transition={{ duration: 1, ease: "easeOut" }}
-                  className="h-full bg-orange-500 rounded-l-full"
+                  className="h-full bg-orange-500"
                 />
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${(stockTotal / totalValue) * 100}%` }}
                   transition={{ duration: 1, ease: "easeOut" }}
-                  className="h-full bg-blue-500 rounded-r-full"
+                  className="h-full bg-blue-500"
+                />
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(goldTotal / totalValue) * 100}%` }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                  className="h-full bg-amber-500"
                 />
               </>
             )}

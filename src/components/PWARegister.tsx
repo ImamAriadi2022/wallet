@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Download, WifiOff, X } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -76,8 +77,8 @@ export default function PWARegister() {
         <div className="fixed bottom-24 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-50 bg-zinc-950/95 backdrop-blur-md border border-zinc-800 text-white p-4 rounded-2xl shadow-2xl flex flex-col gap-3 transition-all duration-300">
           <div className="flex justify-between items-start">
             <div className="flex gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white font-extrabold shadow-md">
-                W
+              <div className="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center shadow-md overflow-hidden">
+                <Image src="/assets/logonexai.webp" alt="Nexai" width={40} height={40} className="w-full h-full object-cover" />
               </div>
               <div>
                 <h4 className="font-semibold text-sm text-zinc-100">Nexai</h4>
