@@ -320,6 +320,54 @@ export interface ModuleFlags {
   publicSharing: FeatureStatus;
   activityFeed: FeatureStatus;
   socialModule: FeatureStatus;
+  feedback: FeatureStatus;
+}
+
+export type FeedbackQuestionType = "rating" | "single_choice" | "multiple_choice" | "text" | "textarea" | "yes_no";
+
+export interface SurveyQuestion {
+  id: string;
+  question: string;
+  type: FeedbackQuestionType;
+  options?: string[];
+  order: number;
+}
+
+export interface SurveyCampaign {
+  id: string;
+  title: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  status: "DRAFT" | "ACTIVE" | "CLOSED" | "ARCHIVED";
+  questions: SurveyQuestion[];
+  createdAt: string;
+}
+
+export interface SurveyAnswer {
+  questionId: string;
+  question: string;
+  type: FeedbackQuestionType;
+  answer: string | string[];
+}
+
+export interface SurveySubmission {
+  id: string;
+  campaignId: string;
+  userId: string;
+  userName: string;
+  answers: SurveyAnswer[];
+  submittedAt: string;
+  appVersion: string;
+}
+
+export interface RoadmapFeature {
+  id: string;
+  title: string;
+  description: string;
+  status: "PROPOSED" | "IN_DEVELOPMENT" | "COMPLETED";
+  votes: { userId: string; interest: "INTERESTED" | "NOT_INTERESTED" }[];
+  createdAt: string;
 }
 
 export interface SubscriptionPlan {

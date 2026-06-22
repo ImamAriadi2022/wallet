@@ -32,6 +32,11 @@ import type {
   ProductConfig,
   AdminActivityLog,
   Coupon,
+  SurveyCampaign,
+  SurveyQuestion,
+  SurveyAnswer,
+  SurveySubmission,
+  RoadmapFeature,
 } from "@/types"
 
 import initialTasks from "@/data/tasks.json"
@@ -220,6 +225,120 @@ const initialAdminUsers: AdminUser[] = [
   { id: "u-6", name: "Budi", email: "budi@example.com", username: "budi", plan: "FREE", status: "SUSPENDED", joined: "2026-06-18", startedAt: "2026-06-18", expiredAt: "2026-07-18", dailyAiQuota: 3, storageLimit: "50 MB" },
 ]
 
+const initialSurveyCampaigns: SurveyCampaign[] = [
+  {
+    id: "camp-1",
+    title: "Q3 2026 Product Feedback",
+    description: "Bantu kami meningkatkan NEXAI OS dengan memberikan penilaian dan saran Anda.",
+    startDate: "2026-06-01",
+    endDate: "2026-09-30",
+    status: "ACTIVE",
+    createdAt: "2026-06-01T00:00:00.000Z",
+    questions: [
+      { id: "q-1", question: "Seberapa puas Anda dengan fitur Finance?", type: "rating", options: [], order: 1 },
+      { id: "q-2", question: "Seberapa puas Anda dengan fitur Travel?", type: "rating", options: [], order: 2 },
+      { id: "q-3", question: "Seberapa puas Anda dengan fitur Goals?", type: "rating", options: [], order: 3 },
+      { id: "q-4", question: "Fitur apa yang paling sering Anda gunakan?", type: "single_choice", options: ["Finance", "Travel", "Goals", "Tasks", "Wishlist"], order: 4 },
+      { id: "q-5", question: "Fitur apa yang ingin Anda tingkatkan?", type: "multiple_choice", options: ["Travel", "Goals", "Finance", "AI", "Projects"], order: 5 },
+      { id: "q-6", question: "Apakah Anda akan merekomendasikan NEXAI kepada teman?", type: "yes_no", options: [], order: 6 },
+      { id: "q-7", question: "Apa saran Anda untuk NEXAI?", type: "text", options: [], order: 7 },
+    ],
+  },
+  {
+    id: "camp-2",
+    title: "Travel Module Experience Survey",
+    description: "Bagaimana pengalaman Anda menggunakan fitur Travel Planning?",
+    startDate: "2026-07-01",
+    endDate: "2026-08-31",
+    status: "DRAFT",
+    createdAt: "2026-06-15T00:00:00.000Z",
+    questions: [
+      { id: "q-8", question: "Seberapa mudah menggunakan fitur Travel Budget?", type: "rating", options: [], order: 1 },
+      { id: "q-9", question: "Fitur Travel apa yang paling berguna?", type: "single_choice", options: ["Budget Tracker", "Checklist", "Research", "Agenda", "Review"], order: 2 },
+      { id: "q-10", question: "Apa kendala utama Anda saat merencanakan perjalanan?", type: "text", options: [], order: 3 },
+    ],
+  },
+  {
+    id: "camp-3",
+    title: "AI Assistant Review",
+    description: "Evaluasi kinerja asisten AI NEXAI dalam membantu produktivitas Anda.",
+    startDate: "2026-06-01",
+    endDate: "2026-07-31",
+    status: "ACTIVE",
+    createdAt: "2026-05-20T00:00:00.000Z",
+    questions: [
+      { id: "q-11", question: "Seberapa puas Anda dengan AI Assistant?", type: "rating", options: [], order: 1 },
+      { id: "q-12", question: "Fitur AI apa yang paling sering Anda gunakan?", type: "single_choice", options: ["Task Breakdown", "Goal Roadmap", "Travel Planner", "Wishlist Planner", "Project Milestone"], order: 2 },
+      { id: "q-13", question: "Apakah saran AI membantu Anda?", type: "yes_no", options: [], order: 3 },
+    ],
+  },
+]
+
+const initialSurveySubmissions: SurveySubmission[] = [
+  {
+    id: "sub-1",
+    campaignId: "camp-1",
+    userId: "user-1",
+    userName: "Imam Ariadi",
+    answers: [
+      { questionId: "q-1", question: "Seberapa puas Anda dengan fitur Finance?", type: "rating", answer: "5" },
+      { questionId: "q-2", question: "Seberapa puas Anda dengan fitur Travel?", type: "rating", answer: "4" },
+      { questionId: "q-3", question: "Seberapa puas Anda dengan fitur Goals?", type: "rating", answer: "4" },
+      { questionId: "q-4", question: "Fitur apa yang paling sering Anda gunakan?", type: "single_choice", answer: "Finance" },
+      { questionId: "q-5", question: "Fitur apa yang ingin Anda tingkatkan?", type: "multiple_choice", answer: ["Travel", "AI"] },
+      { questionId: "q-6", question: "Apakah Anda akan merekomendasikan NEXAI kepada teman?", type: "yes_no", answer: "yes" },
+      { questionId: "q-7", question: "Apa saran Anda untuk NEXAI?", type: "text", answer: "Tambahkan fitur integrasi dengan bank lokal untuk auto-sync transaksi." },
+    ],
+    submittedAt: "2026-06-15T10:30:00.000Z",
+    appVersion: "3.0.0",
+  },
+  {
+    id: "sub-2",
+    campaignId: "camp-3",
+    userId: "user-1",
+    userName: "Imam Ariadi",
+    answers: [
+      { questionId: "q-11", question: "Seberapa puas Anda dengan AI Assistant?", type: "rating", answer: "5" },
+      { questionId: "q-12", question: "Fitur AI apa yang paling sering Anda gunakan?", type: "single_choice", answer: "Task Breakdown" },
+      { questionId: "q-13", question: "Apakah saran AI membantu Anda?", type: "yes_no", answer: "yes" },
+    ],
+    submittedAt: "2026-06-20T14:00:00.000Z",
+    appVersion: "3.0.0",
+  },
+]
+
+const initialRoadmapFeatures: RoadmapFeature[] = [
+  {
+    id: "rf-1",
+    title: "AI Chat Assistant",
+    description: "Asisten obrolan AI real-time untuk menjawab pertanyaan tentang keuangan dan produktivitas.",
+    status: "PROPOSED",
+    votes: [
+      { userId: "user-1", interest: "INTERESTED" },
+      { userId: "user-2", interest: "INTERESTED" },
+    ],
+    createdAt: "2026-06-01T00:00:00.000Z",
+  },
+  {
+    id: "rf-2",
+    title: "Recurring Transactions",
+    description: "Dukungan transaksi berulang otomatis untuk tagihan bulanan dan langganan.",
+    status: "PROPOSED",
+    votes: [
+      { userId: "user-1", interest: "INTERESTED" },
+    ],
+    createdAt: "2026-06-05T00:00:00.000Z",
+  },
+  {
+    id: "rf-3",
+    title: "Trip Collaboration",
+    description: "Fitur kolaborasi perencanaan perjalanan dengan teman atau keluarga secara real-time.",
+    status: "PROPOSED",
+    votes: [],
+    createdAt: "2026-06-10T00:00:00.000Z",
+  },
+]
+
 const initialModuleFlags: ModuleFlags = {
   goals: "ENABLED",
   travel: "ENABLED",
@@ -231,6 +350,7 @@ const initialModuleFlags: ModuleFlags = {
   publicSharing: "ENABLED",
   activityFeed: "ENABLED",
   socialModule: "ENABLED",
+  feedback: "ENABLED",
 }
 
 const initialProductConfig: ProductConfig = {
@@ -508,6 +628,24 @@ interface AppContextType {
   setAIQuotaModal: (val: { show: boolean; used: number; limit: number; plan: string } | null) => void
   addCoupon: (coupon: Coupon) => void
   deleteCoupon: (code: string) => void
+
+  // NEXAI v3.2 Feedback System
+  surveyCampaigns: SurveyCampaign[]
+  surveySubmissions: SurveySubmission[]
+  roadmapFeatures: RoadmapFeature[]
+  addSurveyCampaign: (campaign: SurveyCampaign) => void
+  updateSurveyCampaign: (campaignId: string, updates: Partial<SurveyCampaign>) => void
+  deleteSurveyCampaign: (campaignId: string) => void
+  addSurveyQuestion: (campaignId: string, question: SurveyQuestion) => void
+  updateSurveyQuestion: (campaignId: string, questionId: string, updates: Partial<SurveyQuestion>) => void
+  deleteSurveyQuestion: (campaignId: string, questionId: string) => void
+  reorderSurveyQuestions: (campaignId: string, questions: SurveyQuestion[]) => void
+  submitSurvey: (campaignId: string, userId: string, userName: string, answers: SurveyAnswer[]) => SurveySubmission
+  deleteSurveySubmission: (submissionId: string) => void
+  addRoadmapFeature: (feature: RoadmapFeature) => void
+  updateRoadmapFeature: (featureId: string, updates: Partial<RoadmapFeature>) => void
+  deleteRoadmapFeature: (featureId: string) => void
+  castRoadmapVote: (featureId: string, userId: string, interest: "INTERESTED" | "NOT_INTERESTED") => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -673,6 +811,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ]
   })
 
+  // NEXAI v3.2 Feedback System States
+  const [surveyCampaigns, setSurveyCampaigns] = useState<SurveyCampaign[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_survey_campaigns")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialSurveyCampaigns
+  })
+
+  const [surveySubmissions, setSurveySubmissions] = useState<SurveySubmission[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_survey_submissions")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialSurveySubmissions
+  })
+
+  const [roadmapFeatures, setRoadmapFeatures] = useState<RoadmapFeature[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_roadmap_features")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialRoadmapFeatures
+  })
+
   // Synchronize to localStorage
   useEffect(() => {
     localStorage.setItem("nexai_admin_users", JSON.stringify(adminUsers))
@@ -713,6 +876,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem("nexai_ai_feedback_logs", JSON.stringify(aiFeedbackLogs))
   }, [aiFeedbackLogs])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_survey_campaigns", JSON.stringify(surveyCampaigns))
+  }, [surveyCampaigns])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_survey_submissions", JSON.stringify(surveySubmissions))
+  }, [surveySubmissions])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_roadmap_features", JSON.stringify(roadmapFeatures))
+  }, [roadmapFeatures])
 
   // Daily quota check on mount
   useEffect(() => {
@@ -1282,6 +1457,133 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  // NEXAI v3.2 Feedback System Actions
+  const addSurveyCampaign = (campaign: SurveyCampaign) => {
+    setSurveyCampaigns((prev) => [...prev, campaign])
+    addAdminActivityLog("Survey Campaign Created", `Survey baru dibuat: ${campaign.title}.`)
+  }
+
+  const updateSurveyCampaign = (campaignId: string, updates: Partial<SurveyCampaign>) => {
+    setSurveyCampaigns((prev) =>
+      prev.map((c) => (c.id === campaignId ? { ...c, ...updates } : c))
+    )
+    const campaign = surveyCampaigns.find((c) => c.id === campaignId)
+    if (campaign) {
+      addAdminActivityLog("Survey Campaign Updated", `Survey ${campaign.title} diperbarui.`)
+    }
+  }
+
+  const deleteSurveyCampaign = (campaignId: string) => {
+    const campaign = surveyCampaigns.find((c) => c.id === campaignId)
+    setSurveyCampaigns((prev) => prev.filter((c) => c.id !== campaignId))
+    if (campaign) {
+      addAdminActivityLog("Survey Campaign Deleted", `Survey ${campaign.title} dihapus.`)
+    }
+  }
+
+  const addSurveyQuestion = (campaignId: string, question: SurveyQuestion) => {
+    setSurveyCampaigns((prev) =>
+      prev.map((c) =>
+        c.id === campaignId
+          ? { ...c, questions: [...c.questions, question] }
+          : c
+      )
+    )
+  }
+
+  const updateSurveyQuestion = (campaignId: string, questionId: string, updates: Partial<SurveyQuestion>) => {
+    setSurveyCampaigns((prev) =>
+      prev.map((c) =>
+        c.id === campaignId
+          ? {
+              ...c,
+              questions: c.questions.map((q) =>
+                q.id === questionId ? { ...q, ...updates } : q
+              ),
+            }
+          : c
+      )
+    )
+  }
+
+  const deleteSurveyQuestion = (campaignId: string, questionId: string) => {
+    setSurveyCampaigns((prev) =>
+      prev.map((c) =>
+        c.id === campaignId
+          ? { ...c, questions: c.questions.filter((q) => q.id !== questionId) }
+          : c
+      )
+    )
+  }
+
+  const reorderSurveyQuestions = (campaignId: string, questions: SurveyQuestion[]) => {
+    setSurveyCampaigns((prev) =>
+      prev.map((c) =>
+        c.id === campaignId ? { ...c, questions: questions.map((q, i) => ({ ...q, order: i + 1 })) } : c
+      )
+    )
+  }
+
+  const submitSurvey = (campaignId: string, userId: string, userName: string, answers: SurveyAnswer[]) => {
+    const newSubmission: SurveySubmission = {
+      id: `sub-${Date.now()}`,
+      campaignId,
+      userId,
+      userName,
+      answers,
+      submittedAt: new Date().toISOString(),
+      appVersion: "3.2.0",
+    }
+    setSurveySubmissions((prev) => [...prev, newSubmission])
+    const now = new Date().toISOString().replace("T", " ").slice(0, 16)
+    addActivityLog({
+      id: `act-fb-${Date.now()}`,
+      type: "TASK",
+      title: "Survey Completed",
+      description: `Anda telah menyelesaikan survey feedback.`,
+      timestamp: now,
+    })
+    return newSubmission
+  }
+
+  const deleteSurveySubmission = (submissionId: string) => {
+    setSurveySubmissions((prev) => prev.filter((s) => s.id !== submissionId))
+  }
+
+  // Roadmap Voting Actions
+  const addRoadmapFeature = (feature: RoadmapFeature) => {
+    setRoadmapFeatures((prev) => [...prev, feature])
+    addAdminActivityLog("Roadmap Feature Created", `Fitur baru ditambahkan ke roadmap: ${feature.title}.`)
+  }
+
+  const updateRoadmapFeature = (featureId: string, updates: Partial<RoadmapFeature>) => {
+    setRoadmapFeatures((prev) =>
+      prev.map((f) => (f.id === featureId ? { ...f, ...updates } : f))
+    )
+  }
+
+  const deleteRoadmapFeature = (featureId: string) => {
+    setRoadmapFeatures((prev) => prev.filter((f) => f.id !== featureId))
+  }
+
+  const castRoadmapVote = (featureId: string, userId: string, interest: "INTERESTED" | "NOT_INTERESTED") => {
+    setRoadmapFeatures((prev) =>
+      prev.map((f) => {
+        if (f.id !== featureId) return f
+        const existing = f.votes.find((v) => v.userId === userId)
+        if (existing) {
+          return {
+            ...f,
+            votes: f.votes.map((v) =>
+              v.userId === userId ? { ...v, interest } : v
+            ),
+          }
+        }
+        return { ...f, votes: [...f.votes, { userId, interest }] }
+      })
+    )
+  }
+
   return (
     <AppContext.Provider
       value={{
@@ -1377,6 +1679,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAIQuotaModal,
         addCoupon,
         deleteCoupon,
+        // NEXAI v3.2 Feedback System
+        surveyCampaigns,
+        surveySubmissions,
+        roadmapFeatures,
+        addSurveyCampaign,
+        updateSurveyCampaign,
+        deleteSurveyCampaign,
+        addSurveyQuestion,
+        updateSurveyQuestion,
+        deleteSurveyQuestion,
+        reorderSurveyQuestions,
+        submitSurvey,
+        deleteSurveySubmission,
+        addRoadmapFeature,
+        updateRoadmapFeature,
+        deleteRoadmapFeature,
+        castRoadmapVote,
       }}
     >
       {children}

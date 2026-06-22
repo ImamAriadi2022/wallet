@@ -83,6 +83,8 @@ export default function TopNavbar() {
         return "User Profile"
       case "/admin":
         return "Admin Console Control"
+      case "/feedback":
+        return "Feedback & Saran"
       default:
         if (pathname?.startsWith("/teams/")) {
           return "Tim Workspace / Detail"
