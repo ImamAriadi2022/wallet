@@ -211,38 +211,110 @@ Administrator tidak dapat melihat recovery code.
 
 # ADMIN MODULE
 
-Admin Dashboard terpisah dari User Workspace.
+Admin Dashboard terpisah secara penuh dari User Workspace. Admin tidak menggunakan fitur user sehari-hari. Admin fokus pada pengelolaan produk, konfigurasi sistem, audit, serta manajemen subscription.
 
-Admin tidak menggunakan fitur user sehari-hari.
+## Admin Console Architecture
 
-Admin fokus pada:
-
-- User Management
-- Subscription Management
-- Billing
-- Payment Gateway
-- AI Usage
-- Analytics
-- System Health
+Admin Console v3.0 didesain sebagai **Product Operating Center** (Pusat Pengendali Produk) yang terisolasi dari area kerja pengguna. Konsol ini terbagi menjadi 8 komponen operasi utama:
+1. Dashboard Hub
+2. Feature Flags Manager
+3. Subscription Directory
+4. AI Cost & Registry
+5. Monetization Center
+6. Public Share Moderation
+7. Product Configuration
+8. Admin Audit Logs
 
 ---
 
-Admin tidak boleh memiliki akses langsung ke data terenkripsi pengguna.
+## Feature Flags
 
-Admin hanya dapat melihat:
+Feature Flags digunakan untuk mengontrol perilisan fitur global secara real-time. Modul yang diatur meliputi: Goals, Travel, Wishlist, Teams, AI Features, Billing, Notifications, Public Sharing, Activity Feed, dan Social Module. Setiap modul dapat diatur ke salah satu status berikut:
+* **ENABLED**: Fitur aktif penuh untuk seluruh pengguna.
+* **BETA**: Fitur aktif untuk fase pengujian awal.
+* **DEPRECATED**: Fitur berstatus usang dan direncanakan dihapus.
+* **DISABLED**: Fitur mati total di tingkat sistem.
 
-- User Count
-- Subscription Status
-- Storage Usage
-- Activity Statistics
+---
 
-Admin tidak dapat membaca:
+## Subscription Architecture
 
-- Tasks
-- Notes
-- Goals
-- Financial Records
-- Memories
+Subscription merupakan fondasi monetisasi platform. Platform ini menyediakan 4 tier rencana berlangganan:
+* **FREE**: Akses basic, daily AI quota: 3 req/day, storage limit: 50 MB, team limit: 2 members, share limit: 5.
+* **PRO**: Akses menengah, daily AI quota: 50 req/day, storage limit: 2 GB, team limit: 10 members, share limit: 20.
+* **LIFETIME**: Akses penuh seumur hidup, daily AI quota: 100 req/day, storage limit: 20 GB, team limit: 50 members, share limit: 100.
+* **ENTERPRISE**: Akses tanpa batas, daily AI quota: Unlimited, storage limit: 100 GB, team limit: Unlimited, share limit: Unlimited.
+
+---
+
+## Plan Management
+
+Melalui **Subscription Directory**, administrator dapat:
+* Menyetel paket plan user secara manual (Assign Plan).
+* Melakukan tindakan Upgrade/Downgrade tier user.
+* Memperpanjang masa aktif keanggotaan (Extend Subscription).
+* Mengaktifkan paket seumur hidup (Activate Lifetime).
+* Menghentikan langganan sementara (Suspend Subscription) atau memulihkannya (Restore Subscription).
+
+---
+
+## AI Quota System & AI Cost Center
+
+* **Daily Quota Verification**: Setiap pemicu asisten AI (seperti Task Breakdown, Goal Roadmap, Travel Planner, Wishlist Planner, dan Project Milestone Generator) diwajibkan melewati filter kuota.
+* **Daily Quota Reset**: Setiap kali aplikasi diinisialisasi pada hari baru, used quota disetel ulang ke 0 secara client-side tanpa scheduler backend.
+* **AI Cost Center**: Melacak metrik total request harian/bulanan, distribusi engine model (Gemini, Claude, OpenAI), estimated cost komputasi, dan log feedback umpan balik perbaikan dari user (AI Learning logs).
+
+---
+
+## Prompt Registry
+
+Prompt Registry mengumpulkan seluruh instruksi pemicu model AI ke dalam satu konfigurasi terpusat. Admin dapat mengubah instruksi utama untuk:
+* Goal Roadmap Prompt
+* Task Breakdown Prompt
+* Travel Planner Prompt
+* Wishlist Planner Prompt
+* Project Milestone Prompt
+tanpa melakukan hardcoding pada berkas source code.
+
+---
+
+## Monetization Center & Payment Gateway Roadmap
+
+* **Revenue Dashboard**: Visualisasi pendapatan bulanan (MRR), tahunan (ARR), conversion rate paid subscribers, dan bagan persebaran tier.
+* **Coupon Manager**: Menambah dan menghapus kupon diskon promosi (e.g. discount %, expiry date).
+* **Invoices Log**: Rekaman detail transaksi pembayaran tier user.
+* **Payment Gateway Roadmap**: Pengaturan status integrasi API Sandbox Stripe, Midtrans, dan Xendit (`OFF`, `COMING_SOON`, `PLANNED`, `ACTIVE`) untuk persiapan integrasi backend.
+
+---
+
+## Product Configuration
+
+Menyediakan sakelar global di tingkat sistem untuk:
+* **Maintenance Mode**: Mengunci workspace user dari aktivitas jika ada rilis pemeliharaan.
+* **Registration Enabled**: Mengatur izin pendaftaran user baru.
+* **Billing Enabled**: Mengaktifkan menu pembayaran billing.
+* **AI Enabled**: Mengatur izin pemanggilan asisten AI.
+* **Public Sharing Enabled**: Mengatur izin publikasi data.
+* **Teams, Travel, Goals Enabled**: Mengatur hak modul global.
+
+---
+
+## Admin Audit Logs
+
+Seluruh tindakan operasi administrator (Feature Flag Update, User Subscription Upgrade, Prompt Updated, Payment Gateway Configured, Coupon Created) secara otomatis dicatat ke dalam **Audit Logs Timeline** demi kepatuhan kepatuhan compliance dan transparansi perubahan konfigurasi sistem.
+
+---
+
+## User Journey Analytics
+
+Analisis produk NEXAI OS yang memetakan aktivitas total platform secara dinamis:
+* Goals Created & Completed
+* Trips Created & Completed
+* Wishlist Items Created & Purchased
+* Projects Created
+* Tasks Completed
+* AI Total Request Logs
+* Public Share Count
 
 ## Workspace
 

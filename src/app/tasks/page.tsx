@@ -79,7 +79,8 @@ interface TaskShareItem {
 export default function TasksPage() {
   const { 
     tasks, projects, addTask, updateTask, updateTaskStatus, 
-    deleteTask, duplicateTask, convertTaskToProject, logAIFeedback, addActivityLog
+    deleteTask, duplicateTask, convertTaskToProject, logAIFeedback, addActivityLog,
+    verifyAIQuota, incrementAIUsage
   } = useApp()
 
   const [viewMode, setViewMode] = useState<"board" | "list">("board")
@@ -456,6 +457,10 @@ export default function TasksPage() {
 
   // Trigger AI Breakdown Simulation
   const triggerAIBreakdown = (task: Task) => {
+    if (!verifyAIQuota("task_breakdown")) return
+
+    incrementAIUsage("task_breakdown")
+
     const rawBreakdown = 
 `=== RENCANA AKSI SUB-TUGAS (AI) ===
 - Uraian 1: Identifikasi requirement inti dan batasan spesifikasi teknis dari tugas "${task.title}".

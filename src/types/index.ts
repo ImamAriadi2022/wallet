@@ -306,3 +306,104 @@ export interface NotificationItem {
   time: string;
   unread: boolean;
 }
+
+export type FeatureStatus = "ENABLED" | "DISABLED" | "BETA" | "DEPRECATED";
+
+export interface ModuleFlags {
+  goals: FeatureStatus;
+  travel: FeatureStatus;
+  wishlist: FeatureStatus;
+  teams: FeatureStatus;
+  aiFeatures: FeatureStatus;
+  billing: FeatureStatus;
+  notifications: FeatureStatus;
+  publicSharing: FeatureStatus;
+  activityFeed: FeatureStatus;
+  socialModule: FeatureStatus;
+}
+
+export interface SubscriptionPlan {
+  id: "FREE" | "PRO" | "LIFETIME" | "ENTERPRISE";
+  name: string;
+  description: string;
+  dailyAiQuota: number;
+  storageLimit: string;
+  teamLimit: number;
+  shareLimit: number;
+  enabledFeatures: string[];
+  priceMonthly: number;
+  priceYearly: number;
+  badgeColor: string;
+}
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  username: string;
+  joined: string;
+  plan: "FREE" | "PRO" | "LIFETIME" | "ENTERPRISE";
+  status: "ACTIVE" | "EXPIRED" | "TRIAL" | "LIFETIME" | "SUSPENDED";
+  startedAt: string;
+  expiredAt: string;
+  dailyAiQuota: number;
+  storageLimit: string;
+}
+
+export interface PromptRegistry {
+  goalRoadmap: string;
+  taskBreakdown: string;
+  travelPlanner: string;
+  wishlistPlanner: string;
+  projectMilestone: string;
+}
+
+export interface PaymentGatewayConfig {
+  stripe: "OFF" | "COMING_SOON" | "PLANNED" | "ACTIVE";
+  midtrans: "OFF" | "COMING_SOON" | "PLANNED" | "ACTIVE";
+  xendit: "OFF" | "COMING_SOON" | "PLANNED" | "ACTIVE";
+}
+
+export interface SharedContent {
+  id: string;
+  type: "GOAL" | "TRIP";
+  title: string;
+  owner: string;
+  sharedAt: string;
+  views: number;
+  status: "VISIBLE" | "HIDDEN" | "ARCHIVED";
+}
+
+export interface ProductConfig {
+  maintenanceMode: boolean;
+  registrationEnabled: boolean;
+  billingEnabled: boolean;
+  aiEnabled: boolean;
+  publicSharingEnabled: boolean;
+  teamsEnabled: boolean;
+  travelEnabled: boolean;
+  goalsEnabled: boolean;
+  aiGeminiEndpoint: string;
+  aiGeminiKey: string;
+  aiDeepseekEndpoint: string;
+  aiDeepseekKey: string;
+  aiGrokEndpoint: string;
+  aiGrokKey: string;
+}
+
+export interface AdminActivityLog {
+  id: string;
+  action: string;
+  details: string;
+  timestamp: string;
+}
+
+export interface Coupon {
+  code: string;
+  discountPercent: number;
+  expiryDate: string;
+  usageCount: number;
+  status: "ACTIVE" | "EXPIRED";
+}
+
+

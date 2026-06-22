@@ -24,7 +24,8 @@ const modalVariants = {
 export default function WishlistPage() {
   const { 
     wishlist, addWishlist, toggleWishlistPurchased, deleteWishlist, 
-    addActivityLog, logAIFeedback 
+    addActivityLog, logAIFeedback,
+    verifyAIQuota, incrementAIUsage
   } = useApp()
 
   const [showAddModal, setShowAddModal] = useState(false)
@@ -155,6 +156,10 @@ export default function WishlistPage() {
 
   // Trigger AI Saving Plan simulation
   const handleTriggerAISavingPlan = (item: WishlistItem) => {
+    if (!verifyAIQuota("wishlist_saving_plan")) return
+
+    incrementAIUsage("wishlist_saving_plan")
+
     // Basic calculation: save target within 10 weeks
     const price = item.currentPrice || item.estimatedPrice
     const weeklyTarget = Math.round(price / 10)

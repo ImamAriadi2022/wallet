@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode } from "react"
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react"
 import type {
   Account,
   Transaction,
@@ -22,6 +22,16 @@ import type {
   FeatureFlags,
   AIConsents,
   NotificationItem,
+  FeatureStatus,
+  ModuleFlags,
+  SubscriptionPlan,
+  AdminUser,
+  PromptRegistry,
+  PaymentGatewayConfig,
+  SharedContent,
+  ProductConfig,
+  AdminActivityLog,
+  Coupon,
 } from "@/types"
 
 import initialTasks from "@/data/tasks.json"
@@ -201,6 +211,169 @@ const initialNotifications: NotificationItem[] = [
   { id: "n-5", category: "FINANCE", title: "Tagihan Bulanan Terbayar", description: "Pengeluaran Rp 320.000 untuk 'IndiHome' berhasil didebit dari akun DANA.", time: "2 hari yang lalu", unread: false },
 ]
 
+const initialAdminUsers: AdminUser[] = [
+  { id: "u-1", name: "Imam Ariadi", email: "imam@example.com", username: "imam_ariadi", plan: "PRO", status: "ACTIVE", joined: "2026-06-01", startedAt: "2026-06-01", expiredAt: "2026-12-31", dailyAiQuota: 50, storageLimit: "2 GB" },
+  { id: "u-2", name: "Rian", email: "rian@example.com", username: "rian", plan: "ENTERPRISE", status: "ACTIVE", joined: "2026-06-05", startedAt: "2026-06-05", expiredAt: "2029-12-31", dailyAiQuota: 9999, storageLimit: "100 GB" },
+  { id: "u-3", name: "Chelsea", email: "chelsea@example.com", username: "chelsea", plan: "PRO", status: "ACTIVE", joined: "2026-06-10", startedAt: "2026-06-10", expiredAt: "2026-12-31", dailyAiQuota: 50, storageLimit: "2 GB" },
+  { id: "u-4", name: "Ahmad", email: "ahmad@example.com", username: "ahmad", plan: "FREE", status: "ACTIVE", joined: "2026-06-12", startedAt: "2026-06-12", expiredAt: "2026-07-12", dailyAiQuota: 3, storageLimit: "50 MB" },
+  { id: "u-5", name: "Siti", email: "siti@example.com", username: "siti", plan: "LIFETIME", status: "LIFETIME", joined: "2026-06-15", startedAt: "2026-06-15", expiredAt: "2099-12-31", dailyAiQuota: 100, storageLimit: "20 GB" },
+  { id: "u-6", name: "Budi", email: "budi@example.com", username: "budi", plan: "FREE", status: "SUSPENDED", joined: "2026-06-18", startedAt: "2026-06-18", expiredAt: "2026-07-18", dailyAiQuota: 3, storageLimit: "50 MB" },
+]
+
+const initialModuleFlags: ModuleFlags = {
+  goals: "ENABLED",
+  travel: "ENABLED",
+  wishlist: "ENABLED",
+  teams: "ENABLED",
+  aiFeatures: "ENABLED",
+  billing: "ENABLED",
+  notifications: "ENABLED",
+  publicSharing: "ENABLED",
+  activityFeed: "ENABLED",
+  socialModule: "ENABLED",
+}
+
+const initialProductConfig: ProductConfig = {
+  maintenanceMode: false,
+  registrationEnabled: true,
+  billingEnabled: true,
+  aiEnabled: true,
+  publicSharingEnabled: true,
+  teamsEnabled: true,
+  travelEnabled: true,
+  goalsEnabled: true,
+  aiGeminiEndpoint: "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash",
+  aiGeminiKey: "AIzaSy••••••••••••••••••••••••••••••••••••",
+  aiDeepseekEndpoint: "https://api.deepseek.com/v1/chat/completions",
+  aiDeepseekKey: "sk-ds••••••••••••••••••••••••••••••••",
+  aiGrokEndpoint: "https://api.x.ai/v1/chat/completions",
+  aiGrokKey: "xai-••••••••••••••••••••••••••••••••",
+}
+
+const initialPromptRegistry: PromptRegistry = {
+  goalRoadmap: "Analisis tujuan [GOAL_NAME] dalam kategori [CATEGORY]. Buatlah rencana jalan raya (roadmap) taktis yang mencakup fase-fase realistis beserta daftar tonggak pencapaian (milestone) dan tugas-tugas konkret untuk setiap fase.",
+  taskBreakdown: "Pecahlah tugas utama \"[TASK_TITLE]\" dengan deskripsi \"[TASK_DESC]\" menjadi daftar sub-tugas yang terperinci, terstruktur, dan siap dikerjakan oleh tim pengembang. Berikan prioritas pada setiap sub-tugas.",
+  travelPlanner: "Rancang rencana perjalanan komprehensif ke [DESTINATION] dari tanggal [START_DATE] hingga [END_DATE]. Hasilkan daftar barang bawaan wajib berdasarkan kategori, alokasi anggaran, dan agenda harian yang detail.",
+  wishlistPlanner: "Buat analisis keuangan untuk item impian \"[ITEM_NAME]\" seharga [ITEM_PRICE]. Hitung rencana menabung mingguan yang direkomendasikan dan durasi minggu yang dibutuhkan agar target dana tercapai secara efisien.",
+  projectMilestone: "Rancang fase-fase siklus hidup proyek (project lifecycle) untuk \"[PROJECT_NAME]\". Berikan prioritas, status default, serta estimasi tenggat waktu untuk milestone di setiap fasenya."
+}
+
+const initialSharedContents: SharedContent[] = [
+  { id: "s-1", type: "GOAL", title: "Dana Nikah Rian & Susi", owner: "Rian", sharedAt: "2026-06-10", views: 242, status: "VISIBLE" },
+  { id: "s-2", type: "TRIP", title: "Rencana Liburan Bandung 2026", owner: "Imam Ariadi", sharedAt: "2026-06-12", views: 589, status: "VISIBLE" },
+  { id: "s-3", type: "GOAL", title: "Launch ParkFinder v1.0 MVP", owner: "Dev Team", sharedAt: "2026-06-15", views: 1205, status: "VISIBLE" },
+]
+
+const initialPaymentGatewayConfig: PaymentGatewayConfig = {
+  stripe: "OFF",
+  midtrans: "ACTIVE",
+  xendit: "OFF",
+}
+
+const initialAdminActivityLogs: AdminActivityLog[] = [
+  { id: "alog-1", action: "System Initialization", details: "NEXAI OS Admin Console v3.0 initialized.", timestamp: "2026-06-21 08:00" },
+  { id: "alog-2", action: "Feature Flag Update", details: "Modul Teams diatur ke status ENABLED.", timestamp: "2026-06-21 08:05" },
+]
+
+const initialAIFeedbackLogs: AIFeedbackLog[] = [
+  {
+    id: "fb-seed-1",
+    timestamp: "2026-06-21T08:15:00.000Z",
+    promptType: "taskBreakdown",
+    originalOutput: {
+      subtasks: [
+        { title: "Setup Next.js project structure", priority: "HIGH" },
+        { title: "Design database schemas using Prisma", priority: "HIGH" },
+        { title: "Implement Auth routes", priority: "MEDIUM" },
+        { title: "Create front-end components for login/register", priority: "MEDIUM" }
+      ]
+    },
+    revisedOutput: {
+      subtasks: [
+        { title: "Setup Next.js project structure with TypeScript and ESLint", priority: "HIGH" },
+        { title: "Design database schemas using Prisma and migrate to PostgreSQL", priority: "HIGH" },
+        { title: "Implement Auth routes using NextAuth.js JWT token", priority: "HIGH" },
+        { title: "Create front-end components for login/register with validation", priority: "MEDIUM" },
+        { title: "Write unit tests for Auth service and middleware", priority: "MEDIUM" },
+        { title: "Configure Docker container for local testing environment", priority: "LOW" }
+      ]
+    }
+  },
+  {
+    id: "fb-seed-2",
+    timestamp: "2026-06-21T10:30:00.000Z",
+    promptType: "goalRoadmap",
+    originalOutput: {
+      milestones: [
+        { phase: "Fase 1: Perencanaan Keuangan", targetAmount: 20000000 },
+        { phase: "Fase 2: Pembukaan Rekening Reksa Dana", targetAmount: 50000000 },
+        { phase: "Fase 3: Investasi Saham Blue Chip", targetAmount: 100000000 }
+      ]
+    },
+    revisedOutput: {
+      milestones: [
+        { phase: "Fase 1: Emergency Fund Setup (6x Pengeluaran Bulanan)", targetAmount: 30000000 },
+        { phase: "Fase 2: Diversifikasi Portofolio SBN & Reksa Dana Pasar Uang", targetAmount: 60000000 },
+        { phase: "Fase 3: Akumulasi Saham Dividen Blue Chip (Konsisten DCA)", targetAmount: 120000000 },
+        { phase: "Fase 4: Review Portofolio Kuartalan & Rebalancing Aset", targetAmount: 150000000 }
+      ]
+    }
+  },
+  {
+    id: "fb-seed-3",
+    timestamp: "2026-06-21T14:45:00.000Z",
+    promptType: "travelPlanner",
+    originalOutput: {
+      destination: "Jepang (Tokyo & Kyoto)",
+      duration: "7 Hari",
+      budgetAllocation: { accomodation: "50%", transport: "30%", culinary: "20%" },
+      packingList: ["Paspor", "Baju Hangat", "Kamera", "Adapter Listrik"]
+    },
+    revisedOutput: {
+      destination: "Jepang (Tokyo, Kyoto, Osaka)",
+      duration: "10 Hari",
+      budgetAllocation: { accomodation: "40%", transport: "25%", culinary: "25%", souvenir: "10%" },
+      packingList: ["Paspor & JR Pass Ticket", "Baju Hangat Layering", "Universal Adapter Plug", "SIM Card Jepang / Pocket Wi-Fi", "Aplikasi Navigasi HyperDia"]
+    }
+  },
+  {
+    id: "fb-seed-4",
+    timestamp: "2026-06-22T02:00:00.000Z",
+    promptType: "wishlistPlanner",
+    originalOutput: {
+      itemName: "MacBook Pro M4 Max",
+      price: 45000000,
+      savingStrategy: "Simpan Rp1.500.000/minggu selama 30 minggu."
+    },
+    revisedOutput: {
+      itemName: "MacBook Pro M4 Max",
+      price: 45000000,
+      savingStrategy: "Simpan Rp1.500.000/minggu secara konsisten. Gunakan cashback kartu kredit, jual MacBook lama seharga Rp12.000.000 sebagai tambahan dana awal. Mengurangi durasi menabung menjadi 22 minggu."
+    }
+  },
+  {
+    id: "fb-seed-5",
+    timestamp: "2026-06-22T05:10:00.000Z",
+    promptType: "projectMilestone",
+    originalOutput: {
+      milestones: [
+        { name: "Finalisasi Requirements", priority: "HIGH" },
+        { name: "Coding Feature Core", priority: "HIGH" },
+        { name: "QA & Deployment", priority: "MEDIUM" }
+      ]
+    },
+    revisedOutput: {
+      milestones: [
+        { name: "Finalisasi Requirements & UX Mockup", priority: "HIGH" },
+        { name: "Coding Feature Core (Sprint 1-3)", priority: "HIGH" },
+        { name: "Internal Alpha Testing & Bugfixing", priority: "HIGH" },
+        { name: "Public Beta Release (Limiter Access)", priority: "MEDIUM" },
+        { name: "QA Sign-off & Production Deployment", priority: "HIGH" }
+      ]
+    }
+  }
+]
+
 export interface AIFeedbackLog {
   id: string;
   timestamp: string;
@@ -300,6 +473,32 @@ interface AppContextType {
   
   // v2.2 AI Dataset action
   logAIFeedback: (promptType: string, originalOutput: unknown, revisedOutput: unknown) => void
+
+  // NEXAI Admin v3.0 States
+  adminUsers: AdminUser[]
+  moduleFlags: ModuleFlags
+  productConfig: ProductConfig
+  promptRegistry: PromptRegistry
+  sharedContents: SharedContent[]
+  paymentGatewayConfig: PaymentGatewayConfig
+  adminActivityLogs: AdminActivityLog[]
+  aiUsage: { date: string; used: number; limit: number }
+  aiQuotaModal: { show: boolean; used: number; limit: number; plan: string } | null
+  coupons: Coupon[]
+
+  // NEXAI Admin v3.0 Actions
+  setModuleFlag: (flag: keyof ModuleFlags, val: FeatureStatus) => void
+  updateProductConfig: (updates: Partial<ProductConfig>) => void
+  updateAdminUser: (userId: string, updates: Partial<AdminUser>) => void
+  updatePrompt: (key: keyof PromptRegistry, val: string) => void
+  updateSharedContentStatus: (id: string, status: SharedContent["status"]) => void
+  updatePaymentGatewayConfig: (gateway: keyof PaymentGatewayConfig, status: PaymentGatewayConfig[keyof PaymentGatewayConfig]) => void
+  addAdminActivityLog: (action: string, details: string) => void
+  verifyAIQuota: (featureName: string) => boolean
+  incrementAIUsage: (featureName: string) => void
+  setAIQuotaModal: (val: { show: boolean; used: number; limit: number; plan: string } | null) => void
+  addCoupon: (coupon: Coupon) => void
+  deleteCoupon: (code: string) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -368,14 +567,316 @@ export function AppProvider({ children }: { children: ReactNode }) {
     { id: "sess-1", device: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", ipAddress: "192.168.1.50", startedAt: "2026-06-21 08:30" },
     { id: "sess-2", device: "iPhone 15 Pro", location: "Jakarta, Indonesia", ipAddress: "114.124.180.20", startedAt: "2026-06-21 09:15" },
   ])
-  const [aiAccessHistory] = useState<AIAccessHistoryEntry[]>([
+  const [aiAccessHistory, setAiAccessHistory] = useState<AIAccessHistoryEntry[]>([
     { id: "ai-1", timestamp: "2026-06-21 10:45", action: "Financial Goal Analysis", accessedData: ["Goals", "Financial Records"] },
     { id: "ai-2", timestamp: "2026-06-20 14:20", action: "Task Breakdown generation", accessedData: ["Tasks", "Projects"] },
   ])
   
   // v2.2 states
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications)
-  const [aiFeedbackLogs, setAiFeedbackLogs] = useState<AIFeedbackLog[]>([])
+  const [aiFeedbackLogs, setAiFeedbackLogs] = useState<AIFeedbackLog[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_ai_feedback_logs")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialAIFeedbackLogs
+  })
+
+  // NEXAI Admin v3.0 States
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_admin_users")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialAdminUsers
+  })
+  
+  const [moduleFlags, setModuleFlags] = useState<ModuleFlags>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_module_flags")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialModuleFlags
+  })
+
+  const [productConfig, setProductConfig] = useState<ProductConfig>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_product_config")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialProductConfig
+  })
+
+  const [promptRegistry, setPromptRegistry] = useState<PromptRegistry>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_prompt_registry")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialPromptRegistry
+  })
+
+  const [sharedContents, setSharedContents] = useState<SharedContent[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_shared_contents")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialSharedContents
+  })
+
+  const [paymentGatewayConfig, setPaymentGatewayConfig] = useState<PaymentGatewayConfig>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_payment_gateway_config")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialPaymentGatewayConfig
+  })
+
+  const [adminActivityLogs, setAdminActivityLogs] = useState<AdminActivityLog[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_admin_activity_logs")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialAdminActivityLogs
+  })
+
+  const [aiUsage, setAiUsage] = useState<{ date: string; used: number; limit: number }>(() => {
+    const today = new Date().toISOString().split("T")[0]
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_ai_usage")
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (parsed.date === today) return parsed
+      }
+    }
+    return { date: today, used: 0, limit: 3 }
+  })
+
+  const [aiQuotaModal, setAIQuotaModal] = useState<{ show: boolean; used: number; limit: number; plan: string } | null>(null)
+
+  const [coupons, setCoupons] = useState<Coupon[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_coupons")
+      if (saved) return JSON.parse(saved)
+    }
+    return [
+      { code: "NEXAI50", discountPercent: 50, expiryDate: "2026-12-31", usageCount: 24, status: "ACTIVE" },
+      { code: "FREEBETA", discountPercent: 100, expiryDate: "2026-08-31", usageCount: 156, status: "ACTIVE" },
+    ]
+  })
+
+  // Synchronize to localStorage
+  useEffect(() => {
+    localStorage.setItem("nexai_admin_users", JSON.stringify(adminUsers))
+  }, [adminUsers])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_module_flags", JSON.stringify(moduleFlags))
+  }, [moduleFlags])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_product_config", JSON.stringify(productConfig))
+  }, [productConfig])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_prompt_registry", JSON.stringify(promptRegistry))
+  }, [promptRegistry])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_shared_contents", JSON.stringify(sharedContents))
+  }, [sharedContents])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_payment_gateway_config", JSON.stringify(paymentGatewayConfig))
+  }, [paymentGatewayConfig])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_admin_activity_logs", JSON.stringify(adminActivityLogs))
+  }, [adminActivityLogs])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_ai_usage", JSON.stringify(aiUsage))
+  }, [aiUsage])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_coupons", JSON.stringify(coupons))
+  }, [coupons])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_ai_feedback_logs", JSON.stringify(aiFeedbackLogs))
+  }, [aiFeedbackLogs])
+
+  // Daily quota check on mount
+  useEffect(() => {
+    const today = new Date().toISOString().split("T")[0]
+    if (aiUsage.date !== today) {
+      const { limit } = getActiveUserPlanDetails()
+      setAiUsage({ date: today, used: 0, limit })
+    }
+  }, [])
+
+  // Admin Actions
+  const setModuleFlag = (flag: keyof ModuleFlags, val: FeatureStatus) => {
+    setModuleFlags((prev) => ({ ...prev, [flag]: val }))
+    addAdminActivityLog("Feature Flag Update", `Modul ${flag} diatur ke status ${val}.`)
+  }
+
+  const updateProductConfig = (updates: Partial<ProductConfig>) => {
+    setProductConfig((prev) => ({ ...prev, ...updates }))
+    Object.entries(updates).forEach(([key, val]) => {
+      const displayVal = (key === "aiGeminiKey" || key === "aiDeepseekKey" || key === "aiGrokKey") ? "••••••••••••••••" : val
+      addAdminActivityLog("Product Configuration Update", `${key} diubah menjadi ${displayVal}.`)
+    })
+  }
+
+  const updateAdminUser = (userId: string, updates: Partial<AdminUser>) => {
+    setAdminUsers((prev) =>
+      prev.map((u) => {
+        if (u.id === userId) {
+          const updated = { ...u, ...updates }
+          if (u.username === currentUser.username && updates.plan) {
+            let planStr: "Free" | "Pro" | "Team" | "AI Premium" = "Free"
+            if (updates.plan === "PRO") planStr = "Pro"
+            else if (updates.plan === "ENTERPRISE") planStr = "Team"
+            else if (updates.plan === "LIFETIME") planStr = "AI Premium"
+            setCurrentUser((c) => ({ ...c, plan: planStr }))
+          }
+          return updated
+        }
+        return u
+      })
+    )
+    const user = adminUsers.find((u) => u.id === userId)
+    if (user) {
+      const details = Object.entries(updates).map(([k, v]) => `${k} -> ${v}`).join(", ")
+      addAdminActivityLog("User Subscription Updated", `User ${user.name} (${user.username}) diperbarui: ${details}.`)
+    }
+  }
+
+  const updatePrompt = (key: keyof PromptRegistry, val: string) => {
+    setPromptRegistry((prev) => ({ ...prev, [key]: val }))
+    addAdminActivityLog("Prompt Registry Updated", `Prompt untuk ${key} diperbarui.`)
+  }
+
+  const updateSharedContentStatus = (id: string, status: SharedContent["status"]) => {
+    setSharedContents((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status } : item))
+    )
+    const content = sharedContents.find((c) => c.id === id)
+    if (content) {
+      addAdminActivityLog("Shared Content Moderated", `Konten "${content.title}" diatur ke status ${status}.`)
+    }
+  }
+
+  const updatePaymentGatewayConfig = (gateway: keyof PaymentGatewayConfig, status: PaymentGatewayConfig[keyof PaymentGatewayConfig]) => {
+    setPaymentGatewayConfig((prev) => ({ ...prev, [gateway]: status }))
+    addAdminActivityLog("Payment Gateway Configured", `Gateway ${gateway} diubah statusnya menjadi ${status}.`)
+  }
+
+  const addAdminActivityLog = (action: string, details: string) => {
+    const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16)
+    setAdminActivityLogs((prev) => [
+      { id: `alog-${Date.now()}`, action, details, timestamp },
+      ...prev,
+    ])
+  }
+
+  const addCoupon = (coupon: Coupon) => {
+    setCoupons((prev) => [coupon, ...prev])
+    addAdminActivityLog("Coupon Created", `Kupon baru dibuat: ${coupon.code} (${coupon.discountPercent}% diskon).`)
+  }
+
+  const deleteCoupon = (code: string) => {
+    setCoupons((prev) => prev.filter((c) => c.code !== code))
+    addAdminActivityLog("Coupon Deleted", `Kupon ${code} dihapus.`)
+  }
+
+  const getActiveUserPlanDetails = () => {
+    const matched = adminUsers.find(u => u.username === currentUser.username)
+    if (matched) {
+      return {
+        plan: matched.plan,
+        limit: matched.plan === "FREE" ? 3 : matched.plan === "PRO" ? 50 : matched.plan === "LIFETIME" ? 100 : 999999
+      }
+    }
+    const planMap = {
+      "Free": 3,
+      "Pro": 50,
+      "Team": 999999,
+      "AI Premium": 100
+    }
+    const currentPlan = currentUser.plan || "Free"
+    const limit = planMap[currentPlan] || 3
+    const planName: "FREE" | "PRO" | "LIFETIME" | "ENTERPRISE" = currentPlan === "Free" ? "FREE" : currentPlan === "Pro" ? "PRO" : currentPlan === "Team" ? "ENTERPRISE" : "LIFETIME"
+    return { plan: planName, limit }
+  }
+
+  const verifyAIQuota = (featureName: string): boolean => {
+    if (productConfig.aiEnabled === false || moduleFlags.aiFeatures === "DISABLED") {
+      alert("Fitur AI saat ini sedang dinonaktifkan oleh administrator.")
+      return false
+    }
+
+    const { plan, limit } = getActiveUserPlanDetails()
+    const today = new Date().toISOString().split("T")[0]
+    
+    let currentUsage = aiUsage
+    if (aiUsage.date !== today) {
+      currentUsage = { date: today, used: 0, limit }
+      setAiUsage(currentUsage)
+    } else if (aiUsage.limit !== limit) {
+      currentUsage = { ...aiUsage, limit }
+      setAiUsage(currentUsage)
+    }
+
+    if (plan === "ENTERPRISE") {
+      return true
+    }
+
+    if (currentUsage.used >= currentUsage.limit) {
+      setAIQuotaModal({
+        show: true,
+        used: currentUsage.used,
+        limit: currentUsage.limit,
+        plan: plan
+      })
+      return false
+    }
+
+    return true
+  }
+
+  const incrementAIUsage = (featureName: string) => {
+    const today = new Date().toISOString().split("T")[0]
+    const { plan, limit } = getActiveUserPlanDetails()
+    
+    setAiUsage((prev) => {
+      const nextUsed = prev.date === today ? prev.used + 1 : 1
+      return { date: today, used: nextUsed, limit }
+    })
+
+    const dataScopeMap: Record<string, string[]> = {
+      "task_breakdown": ["Tasks", "Projects"],
+      "goal_roadmap": ["Goals", "Milestones"],
+      "travel_planner": ["Trips", "Checklists", "Budgets"],
+      "wishlist_saving_plan": ["Wishlist", "Financial Accounts"],
+      "project_milestone": ["Projects", "Tasks"],
+      "travel_checklist": ["Trips", "Checklists"],
+      "travel_budget": ["Trips", "Budgets"],
+      "travel_itinerary": ["Trips", "Agenda"]
+    }
+    const accessedData = dataScopeMap[featureName] || ["General Data"]
+    const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16)
+    
+    setAiAccessHistory((prev) => [
+      {
+        id: `ai-${Date.now()}`,
+        timestamp,
+        action: featureName.replace(/_/g, " ").toUpperCase(),
+        accessedData,
+      },
+      ...prev,
+    ])
+  }
   
   const unreadCount = notifications.filter((n) => n.unread).length
 
@@ -823,6 +1324,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
         deleteNotification,
         addNotification,
         logAIFeedback,
+        // NEXAI Admin v3.0 states & actions
+        adminUsers,
+        moduleFlags,
+        productConfig,
+        promptRegistry,
+        sharedContents,
+        paymentGatewayConfig,
+        adminActivityLogs,
+        aiUsage,
+        aiQuotaModal,
+        coupons,
+        setModuleFlag,
+        updateProductConfig,
+        updateAdminUser,
+        updatePrompt,
+        updateSharedContentStatus,
+        updatePaymentGatewayConfig,
+        addAdminActivityLog,
+        verifyAIQuota,
+        incrementAIUsage,
+        setAIQuotaModal,
+        addCoupon,
+        deleteCoupon,
       }}
     >
       {children}

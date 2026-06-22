@@ -29,7 +29,7 @@ const TravelPage = () => {
   const { 
     trips, addTrip, addTripExpense, addTripSaving, 
     updateTrip, accounts, logAIFeedback, addActivityLog, addNotification,
-    currentUser
+    currentUser, verifyAIQuota, incrementAIUsage
   } = useApp()
 
   // Selected Trip state
@@ -657,6 +657,8 @@ const TravelPage = () => {
   // AI Feature triggers
   const triggerAIChecklist = () => {
     if (!selectedTrip) return
+    if (!verifyAIQuota("travel_checklist")) return
+    incrementAIUsage("travel_checklist")
     setShowAIRequestModal({
       type: "checklist",
       purpose: "Rekomendasi kebutuhan perjalanan (checklist) berdasarkan destinasi.",
@@ -680,6 +682,8 @@ const TravelPage = () => {
 
   const triggerAIBudgetBreakdown = () => {
     if (!selectedTrip) return
+    if (!verifyAIQuota("travel_budget")) return
+    incrementAIUsage("travel_budget")
     setShowAIRequestModal({
       type: "budget",
       purpose: "Rencana simulasi & alokasi optimal anggaran perjalanan.",
@@ -703,6 +707,8 @@ const TravelPage = () => {
 
   const triggerAIItinerary = () => {
     if (!selectedTrip) return
+    if (!verifyAIQuota("travel_itinerary")) return
+    incrementAIUsage("travel_itinerary")
     setShowAIRequestModal({
       type: "itinerary",
       purpose: "Rencana perjalanan (itinerary) hari demi hari.",

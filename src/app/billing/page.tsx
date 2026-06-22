@@ -77,7 +77,7 @@ export default function BillingPage() {
         id: `act-bill-${Date.now()}`,
         type: "FINANCE",
         title: `Plan diupgrade ke ${selectedPlan}`,
-        description: `Upgrade lisensi akun berhasil diproses secara otomatis via Stripe Sandboxed Gateway.`,
+        description: `Upgrade lisensi akun berhasil diproses secara otomatis via Midtrans Sandboxed Gateway.`,
         timestamp: new Date().toISOString().replace("T", " ").slice(0, 16)
       })
 

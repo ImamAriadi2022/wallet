@@ -87,7 +87,8 @@ export default function GoalsPage() {
   const { 
     goals, addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone,
     updateGoal, trips, wishlist, accounts,
-    tasks, projects, addActivityLog, logAIFeedback, currentUser
+    tasks, projects, addActivityLog, logAIFeedback, currentUser,
+    verifyAIQuota, incrementAIUsage
   } = useApp()
 
   const [showAddModal, setShowAddModal] = useState(false)
@@ -207,6 +208,10 @@ export default function GoalsPage() {
   }).length
 
   const handleGenerateAIMilestones = () => {
+    if (!verifyAIQuota("goal_roadmap")) return
+
+    incrementAIUsage("goal_roadmap")
+
     const name = newName.trim() || "Goal Baru"
     let recommended: string[] = []
 
@@ -462,6 +467,10 @@ export default function GoalsPage() {
 
   // Trigger AI Roadmap Generator simulation
   const handleTriggerAIRoadmap = (goal: Goal) => {
+    if (!verifyAIQuota("goal_roadmap")) return
+
+    incrementAIUsage("goal_roadmap")
+
     const defaultMilestones = [
       `Tahap 1: Analisis kebutuhan & riset dasar untuk pencapaian target "${goal.name}"`,
       `Tahap 2: Sisihkan alokasi mingguan konstan & kurangi pengeluaran konsumtif non-esensial`,

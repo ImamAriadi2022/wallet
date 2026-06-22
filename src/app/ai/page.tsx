@@ -12,7 +12,10 @@ interface RoadmapPhase {
 }
 
 export default function AICenterPage() {
-  const { aiConsents, setAIConsent, addProject, addTask, accounts, transactions, goals } = useApp()
+  const { 
+    aiConsents, setAIConsent, addProject, addTask, accounts, transactions, goals,
+    verifyAIQuota, incrementAIUsage
+  } = useApp()
   
   // AI Planner States
   const [prompt, setPrompt] = useState("")
@@ -28,6 +31,10 @@ export default function AICenterPage() {
   const handleGenerateRoadmap = (e: React.FormEvent) => {
     e.preventDefault()
     if (!prompt.trim()) return
+
+    if (!verifyAIQuota("project_milestone")) return
+
+    incrementAIUsage("project_milestone")
 
     setIsGenerating(true)
     setImportSuccess(false)

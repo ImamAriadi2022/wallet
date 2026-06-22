@@ -10,13 +10,14 @@ import PWARegister from "@/components/PWARegister"
 import { 
   Shield, Lock, Eye, EyeOff, User, Mail, UserCheck, 
   Key, Fingerprint, Sparkles, Plane, Layers, Smartphone, 
-  CheckCircle, ArrowRight, ShieldCheck
+  CheckCircle, ArrowRight, ShieldCheck, ShieldAlert
 } from "lucide-react"
 
 export default function AppWrapper({ children }: { children: React.ReactNode }) {
   const { 
     isLoggedIn, isUnlocked, login, unlockScreen, 
-    currentUser, customPin, setCustomPin 
+    currentUser, customPin, setCustomPin,
+    aiQuotaModal, setAIQuotaModal
   } = useApp()
   const pathname = usePathname()
   const router = useRouter()
@@ -844,15 +845,17 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300"
       style={{ display: (isLoggedIn && isUnlocked) ? "flex" : "none" }}
     >
-      <React.Suspense fallback={null}>
-        <Navbar />
-      </React.Suspense>
+      {pathname !== "/admin" && (
+        <React.Suspense fallback={null}>
+          <Navbar />
+        </React.Suspense>
+      )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-h-screen md:pl-64 transition-all duration-300">
-        <TopNavbar />
+      <div className={`flex-1 flex flex-col min-h-screen ${pathname !== "/admin" ? "md:pl-64" : ""} transition-all duration-300`}>
+        {pathname !== "/admin" && <TopNavbar />}
         <main className="flex-1 pb-28 md:pb-8">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10">
+          <div className={pathname !== "/admin" ? "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10" : "w-full"}>
             {children}
           </div>
         </main>
@@ -860,6 +863,74 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
       <PWARegister />
     </div>
+
+    {/* GLOBAL AI QUOTA EXHAUSTED MODAL */}
+    <AnimatePresence>
+      {aiQuotaModal && aiQuotaModal.show && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                <ShieldAlert className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-zinc-900 dark:text-white">
+                  ⚠ Kuota AI Hari Ini Habis
+                </h3>
+                <p className="text-[10px] text-zinc-450 dark:text-zinc-500 font-bold uppercase tracking-wider mt-0.5">
+                  Paket Anda: {aiQuotaModal.plan}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-xs text-zinc-650 dark:text-zinc-450 leading-relaxed font-semibold">
+                Anda telah menggunakan seluruh kuota AI hari ini. Kuota akan diperbarui otomatis besok. Tetap produktif dengan NEXAI!
+              </p>
+
+              {/* Progress visual */}
+              <div className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-850 rounded-2xl p-4 space-y-2">
+                <div className="flex justify-between items-center text-[10px] font-black uppercase text-zinc-400 tracking-wider">
+                  <span>Penggunaan Hari Ini</span>
+                  <span className="text-zinc-900 dark:text-white">
+                    {aiQuotaModal.used} / {aiQuotaModal.limit} Requests
+                  </span>
+                </div>
+                <div className="w-full bg-zinc-150 dark:bg-zinc-800 h-2.5 rounded-full overflow-hidden">
+                  <div className="bg-gradient-to-r from-amber-500 to-orange-500 h-full rounded-full" style={{ width: `${Math.min(100, (aiQuotaModal.used / aiQuotaModal.limit) * 100)}%` }} />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              {aiQuotaModal.plan === "FREE" && (
+                <button
+                  onClick={() => {
+                    setAIQuotaModal(null)
+                    router.push("/billing")
+                  }}
+                  className="flex-1 bg-gradient-to-r from-violet-650 to-indigo-650 hover:from-violet-600 hover:to-indigo-600 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Upgrade ke Pro
+                </button>
+              )}
+              <button
+                onClick={() => setAIQuotaModal(null)}
+                className="flex-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-700 dark:text-zinc-300 rounded-xl py-3 text-xs font-bold transition-all"
+              >
+                Tutup
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
     </>
   )
 }
