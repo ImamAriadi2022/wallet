@@ -1,6 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react"
+import { storageService } from "@/lib/storageService"
 import type {
   Account,
   Transaction,
@@ -958,7 +959,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications)
   const [aiFeedbackLogs, setAiFeedbackLogs] = useState<AIFeedbackLog[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_ai_feedback_logs")
+      const saved = storageService.getItem("nexai_ai_feedback_logs")
       if (saved) return JSON.parse(saved)
     }
     return initialAIFeedbackLogs
@@ -967,7 +968,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // NEXAI Admin v3.0 States
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_admin_users")
+      const saved = storageService.getItem("nexai_admin_users")
       if (saved) return JSON.parse(saved)
     }
     return initialAdminUsers
@@ -975,7 +976,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   
   const [moduleFlags, setModuleFlags] = useState<ModuleFlags>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_module_flags")
+      const saved = storageService.getItem("nexai_module_flags")
       if (saved) return JSON.parse(saved)
     }
     return initialModuleFlags
@@ -983,7 +984,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [productConfig, setProductConfig] = useState<ProductConfig>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_product_config")
+      const saved = storageService.getItem("nexai_product_config")
       if (saved) return JSON.parse(saved)
     }
     return initialProductConfig
@@ -991,7 +992,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [promptRegistry, setPromptRegistry] = useState<PromptRegistry>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_prompt_registry")
+      const saved = storageService.getItem("nexai_prompt_registry")
       if (saved) return JSON.parse(saved)
     }
     return initialPromptRegistry
@@ -999,7 +1000,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [sharedContents, setSharedContents] = useState<SharedContent[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_shared_contents")
+      const saved = storageService.getItem("nexai_shared_contents")
       if (saved) return JSON.parse(saved)
     }
     return initialSharedContents
@@ -1007,7 +1008,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [paymentGatewayConfig, setPaymentGatewayConfig] = useState<PaymentGatewayConfig>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_payment_gateway_config")
+      const saved = storageService.getItem("nexai_payment_gateway_config")
       if (saved) return JSON.parse(saved)
     }
     return initialPaymentGatewayConfig
@@ -1015,7 +1016,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [adminActivityLogs, setAdminActivityLogs] = useState<AdminActivityLog[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_admin_activity_logs")
+      const saved = storageService.getItem("nexai_admin_activity_logs")
       if (saved) return JSON.parse(saved)
     }
     return initialAdminActivityLogs
@@ -1024,7 +1025,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [aiUsage, setAiUsage] = useState<{ date: string; used: number; limit: number }>(() => {
     const today = new Date().toISOString().split("T")[0]
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_ai_usage")
+      const saved = storageService.getItem("nexai_ai_usage")
       if (saved) {
         const parsed = JSON.parse(saved)
         if (parsed.date === today) return parsed
@@ -1037,7 +1038,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [coupons, setCoupons] = useState<Coupon[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_coupons")
+      const saved = storageService.getItem("nexai_coupons")
       if (saved) return JSON.parse(saved)
     }
     return [
@@ -1049,7 +1050,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // NEXAI v3.2 Feedback System States
   const [surveyCampaigns, setSurveyCampaigns] = useState<SurveyCampaign[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_survey_campaigns")
+      const saved = storageService.getItem("nexai_survey_campaigns")
       if (saved) return JSON.parse(saved)
     }
     return initialSurveyCampaigns
@@ -1057,7 +1058,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [surveySubmissions, setSurveySubmissions] = useState<SurveySubmission[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_survey_submissions")
+      const saved = storageService.getItem("nexai_survey_submissions")
       if (saved) return JSON.parse(saved)
     }
     return initialSurveySubmissions
@@ -1065,7 +1066,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [testimonials, setTestimonials] = useState<Testimonial[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_testimonials")
+      const saved = storageService.getItem("nexai_testimonials")
       if (saved) return JSON.parse(saved)
     }
     return initialTestimonials
@@ -1073,7 +1074,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [roadmapFeatures, setRoadmapFeatures] = useState<RoadmapFeature[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_roadmap_features")
+      const saved = storageService.getItem("nexai_roadmap_features")
       if (saved) return JSON.parse(saved)
     }
     return initialRoadmapFeatures
@@ -1082,7 +1083,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // NEXAI v3.4 Campaign Engagement System States
   const [campaigns, setCampaigns] = useState<Campaign[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_campaigns")
+      const saved = storageService.getItem("nexai_campaigns")
       if (saved) return JSON.parse(saved)
     }
     return initialCampaigns
@@ -1090,7 +1091,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [campaignAnalytics, setCampaignAnalytics] = useState<CampaignAnalytics[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_campaign_analytics")
+      const saved = storageService.getItem("nexai_campaign_analytics")
       if (saved) return JSON.parse(saved)
     }
     return initialCampaignAnalytics
@@ -1098,7 +1099,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [userCampaignInteractions, setUserCampaignInteractions] = useState<UserCampaignInteraction[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_user_campaign_interactions")
+      const saved = storageService.getItem("nexai_user_campaign_interactions")
       if (saved) return JSON.parse(saved)
     }
     return []
@@ -1107,7 +1108,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // NEXAI v3.4.1 Testimonial Participation Tracking
   const [userTestimonialStatuses, setUserTestimonialStatuses] = useState<UserTestimonialStatus[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_user_testimonial_statuses")
+      const saved = storageService.getItem("nexai_user_testimonial_statuses")
       if (saved) return JSON.parse(saved)
     }
     return []
@@ -1116,7 +1117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // NEXAI v3.4.2 Reminder Logs
   const [reminderLogs, setReminderLogs] = useState<ReminderLog[]>(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_reminder_logs")
+      const saved = storageService.getItem("nexai_reminder_logs")
       if (saved) return JSON.parse(saved)
     }
     return []
@@ -1124,80 +1125,85 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Synchronize to localStorage
   useEffect(() => {
-    localStorage.setItem("nexai_admin_users", JSON.stringify(adminUsers))
+    storageService.setItem("nexai_admin_users", JSON.stringify(adminUsers))
   }, [adminUsers])
 
   useEffect(() => {
-    localStorage.setItem("nexai_module_flags", JSON.stringify(moduleFlags))
+    storageService.setItem("nexai_module_flags", JSON.stringify(moduleFlags))
   }, [moduleFlags])
 
   useEffect(() => {
-    localStorage.setItem("nexai_product_config", JSON.stringify(productConfig))
+    storageService.setItem("nexai_product_config", JSON.stringify(productConfig))
   }, [productConfig])
 
   useEffect(() => {
-    localStorage.setItem("nexai_prompt_registry", JSON.stringify(promptRegistry))
+    storageService.setItem("nexai_prompt_registry", JSON.stringify(promptRegistry))
   }, [promptRegistry])
 
   useEffect(() => {
-    localStorage.setItem("nexai_shared_contents", JSON.stringify(sharedContents))
+    storageService.setItem("nexai_shared_contents", JSON.stringify(sharedContents))
   }, [sharedContents])
 
   useEffect(() => {
-    localStorage.setItem("nexai_payment_gateway_config", JSON.stringify(paymentGatewayConfig))
+    storageService.setItem("nexai_payment_gateway_config", JSON.stringify(paymentGatewayConfig))
   }, [paymentGatewayConfig])
 
   useEffect(() => {
-    localStorage.setItem("nexai_admin_activity_logs", JSON.stringify(adminActivityLogs))
+    storageService.setItem("nexai_admin_activity_logs", JSON.stringify(adminActivityLogs))
   }, [adminActivityLogs])
 
   useEffect(() => {
-    localStorage.setItem("nexai_ai_usage", JSON.stringify(aiUsage))
+    storageService.setItem("nexai_ai_usage", JSON.stringify(aiUsage))
   }, [aiUsage])
 
   useEffect(() => {
-    localStorage.setItem("nexai_coupons", JSON.stringify(coupons))
+    storageService.setItem("nexai_coupons", JSON.stringify(coupons))
   }, [coupons])
 
   useEffect(() => {
-    localStorage.setItem("nexai_ai_feedback_logs", JSON.stringify(aiFeedbackLogs))
+    storageService.setItem("nexai_ai_feedback_logs", JSON.stringify(aiFeedbackLogs))
   }, [aiFeedbackLogs])
 
   useEffect(() => {
-    localStorage.setItem("nexai_survey_campaigns", JSON.stringify(surveyCampaigns))
+    storageService.setItem("nexai_survey_campaigns", JSON.stringify(surveyCampaigns))
   }, [surveyCampaigns])
 
   useEffect(() => {
-    localStorage.setItem("nexai_survey_submissions", JSON.stringify(surveySubmissions))
+    storageService.setItem("nexai_survey_submissions", JSON.stringify(surveySubmissions))
   }, [surveySubmissions])
 
   useEffect(() => {
-    localStorage.setItem("nexai_roadmap_features", JSON.stringify(roadmapFeatures))
+    storageService.setItem("nexai_roadmap_features", JSON.stringify(roadmapFeatures))
   }, [roadmapFeatures])
 
   useEffect(() => {
-    localStorage.setItem("nexai_testimonials", JSON.stringify(testimonials))
+    storageService.setItem("nexai_testimonials", JSON.stringify(testimonials))
   }, [testimonials])
 
   useEffect(() => {
-    localStorage.setItem("nexai_campaigns", JSON.stringify(campaigns))
+    storageService.setItem("nexai_campaigns", JSON.stringify(campaigns))
   }, [campaigns])
 
   useEffect(() => {
-    localStorage.setItem("nexai_campaign_analytics", JSON.stringify(campaignAnalytics))
+    storageService.setItem("nexai_campaign_analytics", JSON.stringify(campaignAnalytics))
   }, [campaignAnalytics])
 
   useEffect(() => {
-    localStorage.setItem("nexai_user_campaign_interactions", JSON.stringify(userCampaignInteractions))
+    storageService.setItem("nexai_user_campaign_interactions", JSON.stringify(userCampaignInteractions))
   }, [userCampaignInteractions])
 
   useEffect(() => {
-    localStorage.setItem("nexai_user_testimonial_statuses", JSON.stringify(userTestimonialStatuses))
+    storageService.setItem("nexai_user_testimonial_statuses", JSON.stringify(userTestimonialStatuses))
   }, [userTestimonialStatuses])
 
   useEffect(() => {
-    localStorage.setItem("nexai_reminder_logs", JSON.stringify(reminderLogs))
+    storageService.setItem("nexai_reminder_logs", JSON.stringify(reminderLogs))
   }, [reminderLogs])
+
+  // Initialize StorageService (migrate localStorage → IndexedDB)
+  useEffect(() => {
+    storageService.init()
+  }, [])
 
   // Daily quota check on mount
   useEffect(() => {

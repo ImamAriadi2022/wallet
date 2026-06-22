@@ -1,3 +1,10 @@
+export type SyncStatus = "SYNCED" | "PENDING" | "CONFLICT"
+
+export interface BaseEntity {
+  version?: number
+  syncStatus?: SyncStatus
+}
+
 export interface SocialEvent {
   id: number;
   date: string;

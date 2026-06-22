@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
+import { storageService } from "@/lib/storageService"
 import { motion, AnimatePresence } from "framer-motion"
 import Image from "next/image"
 import Navbar from "@/components/Navbar"
@@ -154,7 +155,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     // Check registered users in localStorage
     let savedUsers: RegisteredUser[] = []
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_registered_users")
+      const saved = storageService.getItem("nexai_registered_users")
       if (saved) savedUsers = JSON.parse(saved)
     }
 
@@ -187,7 +188,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     // Check if email already exists
     let savedUsers: RegisteredUser[] = []
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("nexai_registered_users")
+      const saved = storageService.getItem("nexai_registered_users")
       if (saved) savedUsers = JSON.parse(saved)
     }
 
@@ -207,7 +208,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       role: "user"
     }
     savedUsers.push(newUser)
-    localStorage.setItem("nexai_registered_users", JSON.stringify(savedUsers))
+    storageService.setItem("nexai_registered_users", JSON.stringify(savedUsers))
 
     // Add to adminUsers context
     addAdminUser({
