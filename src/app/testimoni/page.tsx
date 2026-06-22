@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
 import { motion } from "framer-motion"
 import { 
-  Star, Send, MessageSquareQuote, Shield, Check, Eye, 
+  Star, Send, MessageSquareQuote, Shield, Check, Eye, Edit3,
   Camera, Link, Code, Globe, AtSign 
 } from "lucide-react"
 import type { Testimonial, TestimonialCategory, SocialMediaProfile, IdentityPreferences } from "@/types"
@@ -24,11 +24,12 @@ const socialPlatforms = [
 ]
 
 export default function TestimoniPage() {
-  const { currentUser, testimonials, addTestimonial, moduleFlags } = useApp()
+  const { currentUser, testimonials, addTestimonial, resubmitTestimonial, moduleFlags } = useApp()
 
   const existing = testimonials.find(t => t.userId === currentUser.username && t.status !== "ARCHIVED")
 
   const [step, setStep] = useState<"form" | "preview" | "done">(existing ? "done" : "form")
+  const [editMode, setEditMode] = useState(false)
   const [title, setTitle] = useState(existing?.title || "")
   const [content, setContent] = useState(existing?.content || "")
   const [rating, setRating] = useState(existing?.rating || 5)
@@ -58,15 +59,25 @@ export default function TestimoniPage() {
     return (
       <div className="max-w-2xl mx-auto p-6 space-y-8">
         <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 text-center space-y-4">
-          <Check className="w-12 h-12 text-emerald-500 mx-auto" />
-          <h2 className="text-lg font-bold text-white">
-            {existing ? "Testimoni Anda Sedang Diproses" : "Testimoni Terkirim!"}
-          </h2>
-          <p className="text-sm text-zinc-400">
-            {existing
-              ? `Status: ${existing.status === "PUBLISHED" ? "Telah dipublikasikan" : "Menunggu review admin"}.`
-              : "Terima kasih! Testimoni Anda akan direview oleh admin sebelum dipublikasikan."}
-          </p>
+          {editMode ? (
+            <>
+              <Check className="w-12 h-12 text-emerald-500 mx-auto" />
+              <h2 className="text-lg font-bold text-white">Testimoni Diperbarui!</h2>
+              <p className="text-sm text-zinc-400">Testimoni Anda telah diperbarui dan akan direview kembali oleh admin.</p>
+            </>
+          ) : (
+            <>
+              <Check className="w-12 h-12 text-emerald-500 mx-auto" />
+              <h2 className="text-lg font-bold text-white">
+                {existing ? "Testimoni Anda" : "Testimoni Terkirim!"}
+              </h2>
+              <p className="text-sm text-zinc-400">
+                {existing
+                  ? `Status: ${existing.status === "PUBLISHED" ? "Telah dipublikasikan" : existing.status === "REJECTED" ? "Ditolak" : "Menunggu review admin"}.`
+                  : "Terima kasih! Testimoni Anda akan direview oleh admin sebelum dipublikasikan."}
+              </p>
+            </>
+          )}
           {existing?.status === "PUBLISHED" && (
             <div className="p-4 bg-zinc-800/50 rounded-2xl text-left space-y-2">
               <div className="flex items-center gap-2">
@@ -80,6 +91,15 @@ export default function TestimoniPage() {
               <h4 className="text-sm font-bold text-white">{existing.title}</h4>
               <p className="text-xs text-zinc-400">{existing.content}</p>
             </div>
+          )}
+          {existing && !editMode && (
+            <button onClick={() => {
+              setEditMode(true)
+              setStep("form")
+            }} className="flex items-center gap-2 justify-center mx-auto text-xs font-bold text-sky-400 hover:text-sky-300 transition-colors">
+              <Edit3 className="w-3.5 h-3.5" />
+              Edit Testimoni
+            </button>
           )}
         </div>
       </div>
@@ -106,7 +126,18 @@ export default function TestimoniPage() {
   }
 
   const handleSubmit = () => {
-    addTestimonial({ ...preview, id: `test-${Date.now()}` })
+    if (existing && editMode) {
+      resubmitTestimonial(existing.id, {
+        title,
+        content,
+        rating,
+        category,
+        socialMedia: hideSocialMedia ? [] : socialProfiles,
+        identityPreferences: { showFullName, showUsernameOnly, hideSocialMedia, showProfilePhoto, allowPublicDisplay },
+      })
+    } else {
+      addTestimonial({ ...preview, id: `test-${Date.now()}` })
+    }
     setStep("done")
   }
 

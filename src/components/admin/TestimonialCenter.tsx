@@ -29,6 +29,12 @@ export default function TestimonialCenter() {
   const ratingDistribution = [0, 0, 0, 0, 0]
   testimonials.forEach(t => { if (t.rating >= 1 && t.rating <= 5) ratingDistribution[t.rating - 1]++ })
 
+  const uniqueUserIds = new Set(testimonials.map(t => t.userId))
+  const usersAlreadySubmitted = testimonials.filter(t => t.status !== "ARCHIVED").length > 0 ? uniqueUserIds.size : 0
+  const mockTotalUsers = 8
+  const eligibleUsers = mockTotalUsers - usersAlreadySubmitted
+  const participationRate = mockTotalUsers > 0 ? Math.round((usersAlreadySubmitted / mockTotalUsers) * 100) : 0
+
   const categoryCounts: Record<string, number> = {}
   testimonials.forEach(t => { categoryCounts[t.category] = (categoryCounts[t.category] || 0) + 1 })
 
@@ -178,6 +184,28 @@ export default function TestimonialCenter() {
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
             <h3 className="text-xs font-black text-white uppercase tracking-wider">Latest Testimonials</h3>
             {testimonials.slice(0, 3).map(t => renderTestimonialCard(t))}
+          </div>
+
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+            <h3 className="text-xs font-black text-white uppercase tracking-wider">Participation Overview</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-5">
+                <Users className="w-5 h-5 text-sky-400" />
+                <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Total User</span><h3 className="text-2xl font-black text-white mt-1">{mockTotalUsers}</h3></div>
+              </div>
+              <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-5">
+                <Check className="w-5 h-5 text-emerald-400" />
+                <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Sudah Testimoni</span><h3 className="text-2xl font-black text-white mt-1">{usersAlreadySubmitted}</h3></div>
+              </div>
+              <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-5">
+                <Target className="w-5 h-5 text-amber-400" />
+                <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Eligible</span><h3 className="text-2xl font-black text-white mt-1">{eligibleUsers}</h3></div>
+              </div>
+              <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-5">
+                <TrendingUp className="w-5 h-5 text-violet-400" />
+                <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Partisipasi</span><h3 className="text-2xl font-black text-white mt-1">{participationRate}%</h3></div>
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -51,6 +51,9 @@ import type {
   PopupDismissStatus,
   CampaignAnalytics,
   UserCampaignInteraction,
+  TestimonialParticipationStatus,
+  UserTestimonialStatus,
+  ReminderLog,
 } from "@/types"
 
 import initialTasks from "@/data/tasks.json"
@@ -483,6 +486,10 @@ const initialCampaigns: Campaign[] = [
     startsAt: "2026-06-20T00:00:00.000Z",
     endsAt: "2026-07-20T00:00:00.000Z",
     link: "/pengaturan?tab=feedback",
+    resubmissionPolicy: undefined,
+    reminderEnabled: true,
+    reminderTime1: "12:00",
+    reminderTime2: "21:00",
     createdAt: "2026-06-19T10:00:00.000Z",
     updatedAt: "2026-06-19T10:00:00.000Z",
   },
@@ -498,6 +505,10 @@ const initialCampaigns: Campaign[] = [
     startsAt: "2026-06-21T00:00:00.000Z",
     endsAt: "2026-07-21T00:00:00.000Z",
     link: "/testimoni",
+    resubmissionPolicy: undefined,
+    reminderEnabled: true,
+    reminderTime1: "12:00",
+    reminderTime2: "21:00",
     createdAt: "2026-06-20T10:00:00.000Z",
     updatedAt: "2026-06-20T10:00:00.000Z",
   },
@@ -513,15 +524,19 @@ const initialCampaigns: Campaign[] = [
     startsAt: "2026-07-01T00:00:00.000Z",
     endsAt: "2026-07-30T00:00:00.000Z",
     link: "/pengaturan?tab=feedback",
+    resubmissionPolicy: undefined,
+    reminderEnabled: false,
+    reminderTime1: "12:00",
+    reminderTime2: "21:00",
     createdAt: "2026-06-20T10:00:00.000Z",
     updatedAt: "2026-06-20T10:00:00.000Z",
   },
 ]
 
 const initialCampaignAnalytics: CampaignAnalytics[] = [
-  { campaignId: "camp-fb-1", views: 120, started: 87, completed: 74, remindLater: 15, dismissed: 8 },
-  { campaignId: "camp-ts-1", views: 95, started: 52, completed: 31, remindLater: 12, dismissed: 6 },
-  { campaignId: "camp-rv-1", views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0 },
+  { campaignId: "camp-fb-1", views: 120, started: 87, completed: 74, remindLater: 15, dismissed: 8, reminderSent: 45, reminderViewed: 30, reminderClicked: 18 },
+  { campaignId: "camp-ts-1", views: 95, started: 52, completed: 31, remindLater: 12, dismissed: 6, reminderSent: 28, reminderViewed: 20, reminderClicked: 12 },
+  { campaignId: "camp-rv-1", views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0, reminderSent: 0, reminderViewed: 0, reminderClicked: 0 },
 ]
 
 const initialModuleFlags: ModuleFlags = {
@@ -856,6 +871,16 @@ interface AppContextType {
   getNextCampaignForUser: (userId: string) => Campaign | null
   hasUserSubmittedForCampaign: (campaign: Campaign, userId: string) => boolean
   campaignTypePriority: Record<CampaignType, number>
+
+  // NEXAI v3.4.1 Testimonial Participation Tracking
+  userTestimonialStatuses: UserTestimonialStatus[]
+  getUserTestimonialStatus: (userId: string) => TestimonialParticipationStatus
+  resubmitTestimonial: (testimonialId: string, updates: Partial<Testimonial>) => void
+  isUserEligibleForCampaign: (campaign: Campaign, userId: string) => boolean
+
+  // NEXAI v3.4.2 Scheduled Reminder
+  reminderLogs: ReminderLog[]
+  logReminderAction: (campaignId: string, userId: string, action: ReminderLog["action"]) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -1079,6 +1104,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return []
   })
 
+  // NEXAI v3.4.1 Testimonial Participation Tracking
+  const [userTestimonialStatuses, setUserTestimonialStatuses] = useState<UserTestimonialStatus[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_user_testimonial_statuses")
+      if (saved) return JSON.parse(saved)
+    }
+    return []
+  })
+
+  // NEXAI v3.4.2 Reminder Logs
+  const [reminderLogs, setReminderLogs] = useState<ReminderLog[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("nexai_reminder_logs")
+      if (saved) return JSON.parse(saved)
+    }
+    return []
+  })
+
   // Synchronize to localStorage
   useEffect(() => {
     localStorage.setItem("nexai_admin_users", JSON.stringify(adminUsers))
@@ -1147,6 +1190,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem("nexai_user_campaign_interactions", JSON.stringify(userCampaignInteractions))
   }, [userCampaignInteractions])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_user_testimonial_statuses", JSON.stringify(userTestimonialStatuses))
+  }, [userTestimonialStatuses])
+
+  useEffect(() => {
+    localStorage.setItem("nexai_reminder_logs", JSON.stringify(reminderLogs))
+  }, [reminderLogs])
 
   // Daily quota check on mount
   useEffect(() => {
@@ -1719,12 +1770,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // NEXAI v3.3 Testimonial System Actions
   const addTestimonial = (testimonial: Testimonial) => {
     setTestimonials((prev) => [...prev, testimonial])
+    setUserTestimonialStatuses((prev) => {
+      const existing = prev.find((s) => s.userId === testimonial.userId)
+      const newStatus = { userId: testimonial.userId, testimonialId: testimonial.id, status: "SUBMITTED" as TestimonialParticipationStatus, updatedAt: new Date().toISOString() }
+      if (existing) {
+        return prev.map((s) => s.userId === testimonial.userId ? newStatus : s)
+      }
+      return [...prev, newStatus]
+    })
     addAdminActivityLog("Testimonial Submitted", `Testimonial baru dari ${testimonial.displayName}.`)
+  }
+
+  const getUserTestimonialStatus = (userId: string): TestimonialParticipationStatus => {
+    const recorded = userTestimonialStatuses.find((s) => s.userId === userId)
+    if (recorded) return recorded.status
+    const hasTestimonial = testimonials.some((t) => t.userId === userId && t.status !== "ARCHIVED")
+    if (hasTestimonial) return "SUBMITTED"
+    return "NEVER_SUBMITTED"
   }
 
   const updateTestimonialStatus = (testimonialId: string, status: TestimonialStatus) => {
     setTestimonials((prev) =>
       prev.map((t) => t.id === testimonialId ? { ...t, status, updatedAt: new Date().toISOString(), ...(status === "PUBLISHED" ? { publishedAt: new Date().toISOString() } : {}) } : t)
+    )
+    setUserTestimonialStatuses((prev) =>
+      prev.map((s) => {
+        if (s.testimonialId !== testimonialId) return s
+        let mapped: TestimonialParticipationStatus
+        if (status === "REJECTED") mapped = "REJECTED"
+        else if (status === "PUBLISHED") mapped = "PUBLISHED"
+        else if (status === "ARCHIVED") mapped = "ARCHIVED"
+        else mapped = "SUBMITTED"
+        return { ...s, status: mapped, updatedAt: new Date().toISOString() }
+      })
     )
   }
 
@@ -1736,7 +1814,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const deleteTestimonial = (testimonialId: string) => {
     setTestimonials((prev) => prev.filter((t) => t.id !== testimonialId))
+    setUserTestimonialStatuses((prev) => prev.filter((s) => s.testimonialId !== testimonialId))
     addAdminActivityLog("Testimonial Deleted", `Testimonial ${testimonialId} dihapus.`)
+  }
+
+  const resubmitTestimonial = (testimonialId: string, updates: Partial<Testimonial>) => {
+    setTestimonials((prev) =>
+      prev.map((t) => t.id === testimonialId ? { ...t, ...updates, status: "SUBMITTED" as TestimonialStatus, updatedAt: new Date().toISOString() } : t)
+    )
+    setUserTestimonialStatuses((prev) =>
+      prev.map((s) => s.testimonialId === testimonialId ? { ...s, status: "SUBMITTED" as TestimonialParticipationStatus, updatedAt: new Date().toISOString() } : s)
+    )
+    addAdminActivityLog("Testimonial Resubmitted", `Testimonial ${testimonialId} diperbarui.`)
   }
 
   const getActiveTestimonial = (userId: string): Testimonial | undefined => {
@@ -1746,8 +1835,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // NEXAI v3.4 Campaign Engagement System Actions
   const addCampaign = (campaign: Campaign) => {
     setCampaigns((prev) => [...prev, campaign])
-    setCampaignAnalytics((prev) => [...prev, { campaignId: campaign.id, views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0 }])
+    setCampaignAnalytics((prev) => [...prev, { campaignId: campaign.id, views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0, reminderSent: 0, reminderViewed: 0, reminderClicked: 0 }])
     addAdminActivityLog("Campaign Created", `Campaign baru dibuat: ${campaign.title} (${campaign.type}).`)
+  }
+
+  const logReminderAction = (campaignId: string, userId: string, action: ReminderLog["action"]) => {
+    const log: ReminderLog = { id: `rem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, campaignId, userId, action, timestamp: new Date().toISOString() }
+    setReminderLogs((prev) => [...prev, log])
+    if (action === "SENT") {
+      setCampaignAnalytics((prev) => prev.map((a) => a.campaignId === campaignId ? { ...a, reminderSent: a.reminderSent + 1 } : a))
+    } else if (action === "VIEWED") {
+      setCampaignAnalytics((prev) => prev.map((a) => a.campaignId === campaignId ? { ...a, reminderViewed: a.reminderViewed + 1 } : a))
+    } else if (action === "CLICKED") {
+      setCampaignAnalytics((prev) => prev.map((a) => a.campaignId === campaignId ? { ...a, reminderClicked: a.reminderClicked + 1 } : a))
+    }
   }
 
   const updateCampaign = (campaignId: string, updates: Partial<Campaign>) => {
@@ -1817,9 +1918,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return campaigns.filter((c) => c.status === "ACTIVE" && c.startsAt <= now && c.endsAt >= now)
   }
 
+  const isUserEligibleForCampaign = (campaign: Campaign, userId: string): boolean => {
+    switch (campaign.audience) {
+      case "ALL_USERS":
+        return true
+      case "NEW_USERS":
+        return true
+      case "ACTIVE_USERS":
+        return true
+      case "FREE_USERS":
+        return currentUser.plan === "Free"
+      case "PRO_USERS":
+        return currentUser.plan === "Pro" || currentUser.plan === "AI Premium"
+      case "USERS_WITH_GOALS":
+        return goals.length > 0
+      case "USERS_WITH_TRAVEL":
+        return trips.length > 0
+      case "USERS_WITH_AI_USAGE":
+        return aiUsage.used > 0
+      case "USERS_WITHOUT_TESTIMONIAL":
+        return getUserTestimonialStatus(userId) === "NEVER_SUBMITTED"
+      default:
+        return true
+    }
+  }
+
   const getNextCampaignForUser = (userId: string): Campaign | null => {
     const active = getActiveCampaigns().sort((a, b) => a.priority - b.priority)
     for (const campaign of active) {
+      if (!isUserEligibleForCampaign(campaign, userId)) continue
+      if (hasUserSubmittedForCampaign(campaign, userId)) continue
       const interaction = userCampaignInteractions.find((i) => i.campaignId === campaign.id && i.userId === userId)
       if (!interaction) return campaign
       if (interaction.status === "COMPLETED") continue
@@ -1850,7 +1978,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return surveySubmissions.some((s) => s.userId === userId)
     }
     if (campaign.type === "TESTIMONIAL") {
-      return testimonials.some((t) => t.userId === userId && t.status !== "ARCHIVED")
+      const status = getUserTestimonialStatus(userId)
+      return status !== "NEVER_SUBMITTED"
     }
     if (campaign.type === "ROADMAP_VOTING") {
       return roadmapFeatures.some((f) => f.votes.some((v) => v.userId === userId))
@@ -2119,6 +2248,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         getNextCampaignForUser,
         hasUserSubmittedForCampaign,
         campaignTypePriority,
+
+        // NEXAI v3.4.1 Testimonial Participation Tracking
+        userTestimonialStatuses,
+        getUserTestimonialStatus,
+        resubmitTestimonial,
+        isUserEligibleForCampaign,
+
+        // NEXAI v3.4.2 Scheduled Reminder
+        reminderLogs,
+        logReminderAction,
       }}
     >
       {children}

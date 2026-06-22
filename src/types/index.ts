@@ -505,7 +505,9 @@ export interface Testimonial {
 export type CampaignType = "FEEDBACK" | "TESTIMONIAL" | "ROADMAP_VOTING" | "FUTURE"
 export type CampaignStatus = "DRAFT" | "ACTIVE" | "SCHEDULED" | "COMPLETED" | "ARCHIVED"
 export type CampaignPriority = 1 | 2 | 3 | 4
-export type CampaignAudience = "ALL_USERS" | "NEW_USERS" | "ACTIVE_USERS" | "FREE_USERS" | "PRO_USERS" | "USERS_WITH_GOALS" | "USERS_WITH_TRAVEL" | "USERS_WITH_AI_USAGE"
+export type CampaignAudience = "ALL_USERS" | "NEW_USERS" | "ACTIVE_USERS" | "FREE_USERS" | "PRO_USERS" | "USERS_WITH_GOALS" | "USERS_WITH_TRAVEL" | "USERS_WITH_AI_USAGE" | "USERS_WITHOUT_TESTIMONIAL"
+export type ResubmissionPolicy = "DISABLED" | "ALLOWED" | "FORCED"
+export type TestimonialParticipationStatus = "NEVER_SUBMITTED" | "SUBMITTED" | "PUBLISHED" | "ARCHIVED" | "REJECTED"
 export type CampaignFrequency = "IMMEDIATELY" | "AFTER_3_DAYS" | "AFTER_7_DAYS" | "AFTER_14_DAYS" | "CUSTOM"
 export type PopupDismissStatus = "PENDING" | "REMIND_LATER" | "COMPLETED" | "DISMISSED"
 
@@ -522,7 +524,18 @@ export interface Campaign {
   startsAt: string
   endsAt: string
   link: string
+  resubmissionPolicy?: ResubmissionPolicy
+  reminderEnabled?: boolean
+  reminderTime1?: string
+  reminderTime2?: string
   createdAt: string
+  updatedAt: string
+}
+
+export interface UserTestimonialStatus {
+  userId: string
+  testimonialId: string
+  status: TestimonialParticipationStatus
   updatedAt: string
 }
 
@@ -533,6 +546,17 @@ export interface CampaignAnalytics {
   completed: number
   remindLater: number
   dismissed: number
+  reminderSent: number
+  reminderViewed: number
+  reminderClicked: number
+}
+
+export interface ReminderLog {
+  id: string
+  campaignId: string
+  userId: string
+  action: "SENT" | "VIEWED" | "CLICKED" | "DISMISSED"
+  timestamp: string
 }
 
 export interface UserCampaignInteraction {

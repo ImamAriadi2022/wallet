@@ -3,10 +3,12 @@
 import React from "react"
 import { useApp } from "@/context/AppContext"
 import { motion } from "framer-motion"
-import { User, Mail, Shield, ShieldCheck, HardDrive, Smartphone, MapPin, Clock, Calendar, CheckCircle2, Target, PiggyBank, Edit3 } from "lucide-react"
+import { User, Mail, Shield, ShieldCheck, HardDrive, Smartphone, MapPin, Clock, Calendar, CheckCircle2, Target, PiggyBank, Edit3, Star, MessageSquareQuote } from "lucide-react"
 
 export default function ProfilePage() {
-  const { currentUser, trustedDevices, tasks, goals, accounts } = useApp()
+  const { currentUser, trustedDevices, tasks, goals, accounts, getUserTestimonialStatus } = useApp()
+
+  const testimonialStatus = getUserTestimonialStatus(currentUser.username)
 
   // Calculate statistics from mock global state
   const completedTasksCount = tasks.filter((t) => t.status === "Done").length
@@ -56,6 +58,19 @@ export default function ProfilePage() {
           <span className="text-xs bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 font-bold px-3 py-1 rounded-full mt-1.5 border border-violet-100 dark:border-violet-900/50">
             Plan: {currentUser.plan}
           </span>
+
+          {testimonialStatus !== "NEVER_SUBMITTED" && (
+            <span className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full mt-1.5 border ${
+              testimonialStatus === "PUBLISHED"
+                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/50"
+                : testimonialStatus === "REJECTED"
+                ? "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-100 dark:border-red-900/50"
+                : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/50"
+            }`}>
+              {testimonialStatus === "PUBLISHED" ? <Star className="w-3.5 h-3.5 fill-current" /> : <MessageSquareQuote className="w-3.5 h-3.5" />}
+              {testimonialStatus === "PUBLISHED" ? "⭐ Kontributor NEXAI" : testimonialStatus === "REJECTED" ? "Testimoni Ditolak" : "📝 Testimoni Terkirim"}
+            </span>
+          )}
 
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-4 leading-relaxed font-medium">
             &quot;{currentUser.bio}&quot;

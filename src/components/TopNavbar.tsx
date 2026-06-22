@@ -6,19 +6,23 @@ import { usePathname, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
   Bell, Lock, Check, Trash2, Shield, User, 
-  ListTodo, Target, Users, AlertTriangle, Brain, Sparkles, FolderKanban
+  ListTodo, Target, Users, AlertTriangle, Brain, Sparkles, FolderKanban,
+  LogOut
 } from "lucide-react"
 
 export default function TopNavbar() {
   const { 
     currentUser, lockScreen, notifications, unreadCount, 
-    markAllNotificationsAsRead, toggleNotificationRead, deleteNotification 
+    markAllNotificationsAsRead, toggleNotificationRead, deleteNotification, logout
   } = useApp()
   const pathname = usePathname()
   const router = useRouter()
 
   const [showNotifMenu, setShowNotifMenu] = useState(false)
+  const [showLogoutModal, setShowLogoutModal] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+
+  const isAdmin = currentUser.username === "admin"
 
   // Click outside listener for notifications menu
   useEffect(() => {
@@ -91,6 +95,8 @@ export default function TopNavbar() {
         return "Testimonial Wall"
       case "/campaigns":
         return "Participation Center"
+      case "/trust":
+        return "Trust Center"
       default:
         if (pathname?.startsWith("/teams/")) {
           return "Tim Workspace / Detail"
@@ -249,6 +255,17 @@ export default function TopNavbar() {
           <Lock className="w-4.5 h-4.5" />
         </button>
 
+        {/* Admin Logout */}
+        {isAdmin && (
+          <button
+            onClick={() => setShowLogoutModal(true)}
+            className="w-8.5 h-8.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 flex items-center justify-center text-red-400 border border-red-500/20 outline-none focus:ring-2 focus:ring-red-500/40"
+            title="Logout Admin"
+          >
+            <LogOut className="w-4.5 h-4.5" />
+          </button>
+        )}
+
         {/* User profile Initials icon */}
         <button
           onClick={() => router.push("/profile")}
@@ -259,6 +276,44 @@ export default function TopNavbar() {
         </button>
 
       </div>
+
+      {/* Logout Confirmation Modal */}
+      <AnimatePresence>
+        {showLogoutModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6"
+            >
+              <div className="text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-red-500/10 text-red-400 flex items-center justify-center mx-auto">
+                  <LogOut className="w-6 h-6" />
+                </div>
+                <h3 className="text-sm font-black text-zinc-900 dark:text-white">Konfirmasi Logout</h3>
+                <p className="text-xs text-zinc-500 leading-relaxed">
+                  Apakah Anda yakin ingin keluar? Anda akan diarahkan ke halaman login.
+                </p>
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={() => setShowLogoutModal(false)}
+                  className="flex-1 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl py-3 text-xs font-bold transition-all"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={() => { setShowLogoutModal(false); logout() }} 
+                  className="flex-1 bg-red-600 hover:bg-red-500 text-white rounded-xl py-3 text-xs font-bold transition-all"
+                >
+                  Logout
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

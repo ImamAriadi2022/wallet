@@ -7,7 +7,7 @@ import {
   BarChart3, TrendingUp, Target, MessageSquareQuote, Vote, Sparkles,
   Plus, Trash2, Check, X, Eye, EyeOff, Users, Calendar, Clock,
 } from "lucide-react"
-import type { Campaign, CampaignType, CampaignStatus, CampaignPriority, CampaignAudience, CampaignFrequency } from "@/types"
+import type { Campaign, CampaignType, CampaignStatus, CampaignPriority, CampaignAudience, CampaignFrequency, ResubmissionPolicy } from "@/types"
 
 type CmTab = "active" | "scheduled" | "completed" | "analytics"
 
@@ -43,6 +43,10 @@ export default function CampaignManager() {
     startsAt: "",
     endsAt: "",
     link: "",
+    resubmissionPolicy: "DISABLED" as ResubmissionPolicy,
+    reminderEnabled: false,
+    reminderTime1: "12:00",
+    reminderTime2: "21:00",
   })
 
   const now = new Date().toISOString()
@@ -53,6 +57,9 @@ export default function CampaignManager() {
   const totalViews = campaignAnalytics.reduce((s, a) => s + a.views, 0)
   const totalStarted = campaignAnalytics.reduce((s, a) => s + a.started, 0)
   const totalCompleted = campaignAnalytics.reduce((s, a) => s + a.completed, 0)
+  const totalReminderSent = campaignAnalytics.reduce((s, a) => s + a.reminderSent, 0)
+  const totalReminderViewed = campaignAnalytics.reduce((s, a) => s + a.reminderViewed, 0)
+  const totalReminderClicked = campaignAnalytics.reduce((s, a) => s + a.reminderClicked, 0)
 
   const subTabs: { id: CmTab; label: string; icon: React.ElementType; badge?: number }[] = [
     { id: "active", label: "Active Campaigns", icon: TrendingUp, badge: active.length },
@@ -77,10 +84,14 @@ export default function CampaignManager() {
       startsAt: new Date(newCampaign.startsAt).toISOString(),
       endsAt: new Date(newCampaign.endsAt).toISOString(),
       link: newCampaign.link || (newCampaign.type === "FEEDBACK" ? "/pengaturan?tab=feedback" : newCampaign.type === "TESTIMONIAL" ? "/testimoni" : newCampaign.type === "ROADMAP_VOTING" ? "/pengaturan?tab=feedback" : "/"),
+      resubmissionPolicy: newCampaign.type === "TESTIMONIAL" ? newCampaign.resubmissionPolicy : undefined,
+      reminderEnabled: newCampaign.reminderEnabled,
+      reminderTime1: newCampaign.reminderTime1,
+      reminderTime2: newCampaign.reminderTime2,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     })
-    setNewCampaign({ type: "FEEDBACK", title: "", description: "", audience: "ALL_USERS", frequency: "AFTER_3_DAYS", startsAt: "", endsAt: "", link: "" })
+    setNewCampaign({ type: "FEEDBACK", title: "", description: "", audience: "ALL_USERS", frequency: "AFTER_3_DAYS", startsAt: "", endsAt: "", link: "", resubmissionPolicy: "DISABLED", reminderEnabled: false, reminderTime1: "12:00", reminderTime2: "21:00" })
     setShowCreate(false)
   }
 
@@ -204,6 +215,21 @@ export default function CampaignManager() {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+              <Clock className="w-5 h-5 text-amber-400" />
+              <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Reminder Sent</span><h3 className="text-2xl font-black text-white mt-1">{totalReminderSent}</h3></div>
+            </div>
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+              <Eye className="w-5 h-5 text-sky-400" />
+              <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Reminder Viewed</span><h3 className="text-2xl font-black text-white mt-1">{totalReminderViewed}</h3></div>
+            </div>
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
+              <Target className="w-5 h-5 text-emerald-400" />
+              <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Reminder Clicked</span><h3 className="text-2xl font-black text-white mt-1">{totalReminderClicked}</h3></div>
+            </div>
+          </div>
+
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
             <h3 className="text-xs font-black text-white uppercase tracking-wider">Per-Campaign Analytics</h3>
             <div className="space-y-4">
@@ -231,6 +257,11 @@ export default function CampaignManager() {
                     <div className="flex justify-between text-[9px] text-zinc-500">
                       <span>Remind Later: {a.remindLater}</span>
                       <span>Dismiss: {a.dismissed}</span>
+                    </div>
+                    <div className="pt-2 border-t border-zinc-800 grid grid-cols-3 gap-2 text-center">
+                      <div><span className="text-[8px] text-zinc-500 block">Reminder Sent</span><span className="text-xs font-black text-amber-400">{a.reminderSent}</span></div>
+                      <div><span className="text-[8px] text-zinc-500 block">Viewed</span><span className="text-xs font-black text-sky-400">{a.reminderViewed}</span></div>
+                      <div><span className="text-[8px] text-zinc-500 block">Clicked</span><span className="text-xs font-black text-emerald-400">{a.reminderClicked}</span></div>
                     </div>
                   </div>
                 )
@@ -288,6 +319,7 @@ export default function CampaignManager() {
                     <option value="USERS_WITH_GOALS">Users With Goals</option>
                     <option value="USERS_WITH_TRAVEL">Users With Travel Records</option>
                     <option value="USERS_WITH_AI_USAGE">Users With AI Usage</option>
+                    <option value="USERS_WITHOUT_TESTIMONIAL">Only Users Without Testimonial</option>
                   </select>
                 </div>
                 <div className="space-y-1">
@@ -304,6 +336,38 @@ export default function CampaignManager() {
                 <label className="text-[9px] font-black uppercase text-zinc-500">Link (optional)</label>
                 <input type="text" value={newCampaign.link} onChange={e => setNewCampaign({ ...newCampaign, link: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-sky-500" placeholder="/testimoni" />
               </div>
+
+              <div className="space-y-3 p-4 bg-zinc-950 border border-zinc-800 rounded-xl">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-black uppercase text-zinc-500">Enable Scheduled Reminder</span>
+                  <button onClick={() => setNewCampaign({ ...newCampaign, reminderEnabled: !newCampaign.reminderEnabled })} className={`w-9 h-5 rounded-full transition-colors ${newCampaign.reminderEnabled ? "bg-sky-500" : "bg-zinc-700"}`}>
+                    <div className={`w-3.5 h-3.5 bg-white rounded-full shadow transition-transform ${newCampaign.reminderEnabled ? "translate-x-4.5" : "translate-x-1"}`} />
+                  </button>
+                </div>
+                {newCampaign.reminderEnabled && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-[8px] font-black uppercase text-zinc-500">Reminder Time 1</label>
+                      <input type="time" value={newCampaign.reminderTime1} onChange={e => setNewCampaign({ ...newCampaign, reminderTime1: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-[10px] font-bold text-white outline-none" />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[8px] font-black uppercase text-zinc-500">Reminder Time 2</label>
+                      <input type="time" value={newCampaign.reminderTime2} onChange={e => setNewCampaign({ ...newCampaign, reminderTime2: e.target.value })} className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-[10px] font-bold text-white outline-none" />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {newCampaign.type === "TESTIMONIAL" && (
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black uppercase text-zinc-500">Resubmission Policy</label>
+                  <select value={newCampaign.resubmissionPolicy} onChange={e => setNewCampaign({ ...newCampaign, resubmissionPolicy: e.target.value as ResubmissionPolicy })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none">
+                    <option value="DISABLED">Disable Re-Request (Default)</option>
+                    <option value="ALLOWED">Allow Re-Submission</option>
+                    <option value="FORCED">Force Re-Request</option>
+                  </select>
+                </div>
+              )}
               <div className="flex gap-2 pt-2">
                 <button type="submit" className="flex-1 bg-sky-600 hover:bg-sky-500 text-white py-2.5 rounded-xl text-xs font-bold">Create Campaign</button>
                 <button type="button" onClick={() => setShowCreate(false)} className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 py-2.5 rounded-xl text-xs font-bold">Cancel</button>

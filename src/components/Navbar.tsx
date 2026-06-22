@@ -21,6 +21,7 @@ import {
   History,
   CreditCard,
   Shield,
+  ShieldCheck,
   Lock,
   LogOut,
   Server,
@@ -28,7 +29,8 @@ import {
   Activity,
   MessageSquareText,
   MessageSquareQuote,
-  Sparkles
+  Sparkles,
+  User
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
@@ -178,6 +180,39 @@ export default function Navbar() {
                       <motion.div
                         layoutId="active-indicator-admin"
                         className="absolute left-0 w-1 h-6 rounded-r bg-amber-600 dark:bg-amber-500"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                    <Icon className="w-4 h-4 text-current" />
+                    <span>{tab.label}</span>
+                  </Link>
+                );
+              })}
+
+              <span className="text-[9px] font-black uppercase text-zinc-450 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-4 mb-1 block">
+                Profile & Security
+              </span>
+
+              {[
+                { id: "profile", label: "Admin Profile", href: "/admin?tab=profile", icon: User },
+              ].map((tab) => {
+                const active = pathname === "/admin" && activeAdminTab === tab.id;
+                const Icon = tab.icon;
+
+                return (
+                  <Link
+                    key={tab.id}
+                    href={tab.href}
+                    className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      active
+                        ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
+                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
+                    }`}
+                  >
+                    {active && (
+                      <motion.div
+                        layoutId="active-indicator-admin"
+                        className="absolute left-0 w-1 h-6 rounded-r bg-violet-600 dark:bg-violet-500"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                       />
                     )}
@@ -554,6 +589,26 @@ export default function Navbar() {
                 <span>Testimoni</span>
               </Link>
 
+              {/* TRUST CENTER */}
+              <Link
+                href="/trust"
+                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  pathname === "/trust"
+                    ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
+                    : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
+                }`}
+              >
+                {pathname === "/trust" && (
+                  <motion.div
+                    layoutId="active-indicator-user"
+                    className="absolute left-0 w-1 h-6 rounded-r bg-violet-600 dark:bg-violet-500"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <ShieldCheck className="w-4 h-4 text-current" />
+                <span>Trust Center</span>
+              </Link>
+
               {/* SETTINGS */}
               <Link
                 href="/pengaturan"
@@ -694,6 +749,7 @@ export default function Navbar() {
               { href: "/teams", label: "Teams", icon: Users },
               { href: "/campaigns", label: "Campaigns", icon: Sparkles },
               { href: "/testimoni", label: "Testimoni", icon: MessageSquareQuote },
+              { href: "/trust", label: "Trust", icon: ShieldCheck },
               { href: "/pengaturan", label: "Setting", icon: Settings },
             ].map((item) => {
               const active = pathname === item.href || (item.href === "/workspace" && pathname === "/");

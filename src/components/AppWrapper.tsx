@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
@@ -10,6 +10,7 @@ import TopNavbar from "@/components/TopNavbar"
 import PWARegister from "@/components/PWARegister"
 import EngagementPopup from "@/components/EngagementPopup"
 import CampaignBanner from "@/components/CampaignBanner"
+import Footer from "@/components/Footer"
 import { 
   Shield, Lock, Eye, EyeOff, User, Mail, UserCheck, 
   Key, Fingerprint, Sparkles, Plane, Layers, Smartphone, 
@@ -30,7 +31,8 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   const { 
     isLoggedIn, isUnlocked, login, unlockScreen, 
     currentUser, customPin, setCustomPin,
-    aiQuotaModal, setAIQuotaModal, addAdminUser
+    aiQuotaModal, setAIQuotaModal, addAdminUser,
+    getNextCampaignForUser, logCampaignView, logReminderAction
   } = useApp()
   const pathname = usePathname()
   const router = useRouter()
@@ -93,6 +95,16 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     setConfirmPinVal("")
     setPinSetupStep("enter")
   }, [step, authView])
+
+  // Reset onboarding flow when logged out (any source: admin, user, or auto-logout)
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setStep("onboarding")
+      setAuthView("login")
+      setOnboardingSlide(0)
+      setAuthenticatedUser(null)
+    }
+  }, [isLoggedIn])
 
   // Handlers
   const handleNextSlide = () => {
@@ -348,11 +360,15 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
   // Campaign popup visibility
   const [showCampaignPopup, setShowCampaignPopup] = useState(false)
+  const hasShownPopupThisSession = useRef(false)
 
   useEffect(() => {
     if (isLoggedIn && isUnlocked && pathname !== "/admin") {
       const timer = setTimeout(() => {
-        setShowCampaignPopup(true)
+        if (!hasShownPopupThisSession.current) {
+          hasShownPopupThisSession.current = true
+          setShowCampaignPopup(true)
+        }
       }, 5000)
       return () => clearTimeout(timer)
     } else {
@@ -360,13 +376,36 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     }
   }, [isLoggedIn, isUnlocked, pathname])
 
+  useEffect(() => {
+    if (!isLoggedIn || !isUnlocked || pathname === "/admin") return
+    const checkSchedule = () => {
+      const now = new Date()
+      const h = now.getHours().toString().padStart(2, "0")
+      const m = now.getMinutes().toString().padStart(2, "0")
+      const time = `${h}:${m}`
+      const reminderTimes = ["12:00", "21:00"]
+      if (reminderTimes.includes(time) && !hasShownPopupThisSession.current) {
+        const campaign = getNextCampaignForUser(currentUser.username)
+        if (campaign) {
+          hasShownPopupThisSession.current = true
+          logCampaignView(campaign.id)
+          logReminderAction(campaign.id, currentUser.username, "SENT")
+          setShowCampaignPopup(true)
+        }
+      }
+    }
+    const interval = setInterval(checkSchedule, 60000)
+    return () => clearInterval(interval)
+  }, [isLoggedIn, isUnlocked, pathname, currentUser.username, getNextCampaignForUser, logCampaignView, logReminderAction])
+
   // RENDER: Not Logged In (Onboarding -> Login -> PIN Setup -> Biometric Setup)
-  const isPublicRoute = pathname?.startsWith("/travel/share")
+  const isPublicRoute = pathname?.startsWith("/travel/share") || pathname?.startsWith("/trust")
 
   if (isPublicRoute) {
     return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
+      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300 flex flex-col">
         {children}
+        <Footer />
       </div>
     )
   }
@@ -958,6 +997,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
             {children}
           </div>
         </main>
+        {pathname !== "/admin" && <Footer />}
       </div>
 
       <PWARegister />

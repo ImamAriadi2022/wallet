@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useRef } from "react"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
 import { useRouter } from "next/navigation"
@@ -17,9 +17,10 @@ const campaignIcons: Record<CampaignType, { icon: React.ElementType; emoji: stri
 export default function EngagementPopup({ onClose }: { onClose: () => void }) {
   const {
     currentUser, getNextCampaignForUser, hasUserSubmittedForCampaign,
-    setUserCampaignInteraction, logCampaignStarted
+    setUserCampaignInteraction, logCampaignStarted, logReminderAction
   } = useApp()
   const router = useRouter()
+  const logged = useRef(false)
 
   const campaign = getNextCampaignForUser(currentUser.username)
   if (!campaign) return null
@@ -27,11 +28,17 @@ export default function EngagementPopup({ onClose }: { onClose: () => void }) {
   const submitted = hasUserSubmittedForCampaign(campaign, currentUser.username)
   if (submitted) return null
 
+  if (!logged.current) {
+    logged.current = true
+    logReminderAction(campaign.id, currentUser.username, "VIEWED")
+  }
+
   const info = campaignIcons[campaign.type]
   const Icon = info.icon
 
   const handleNow = () => {
     logCampaignStarted(campaign.id)
+    logReminderAction(campaign.id, currentUser.username, "CLICKED")
     setUserCampaignInteraction(campaign.id, currentUser.username, "COMPLETED")
     onClose()
     router.push(campaign.link)

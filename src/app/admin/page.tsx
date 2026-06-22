@@ -13,12 +13,13 @@ import {
   Settings, Terminal, FileText, Share2, Compass, Wrench, Coins, Sparkles, Download,
   DollarSign, Calendar, Eye, AlertTriangle, ArrowLeftRight, LayoutDashboard, TrendingUp,
    MessageSquareText, MessageSquareQuote, BarChart3, PieChart, Vote, ThumbsUp, Lightbulb, HeartPulse,
-  LineChart, ArrowUpDown, GripVertical
+  LineChart, ArrowUpDown, GripVertical, User
 } from "lucide-react"
 import { FeatureStatus, ModuleFlags, ProductConfig, PromptRegistry, SharedContent, PaymentGatewayConfig, AdminUser, Coupon, SurveyCampaign, SurveyQuestion, SurveyAnswer, SurveySubmission, RoadmapFeature, Testimonial, TestimonialStatus, TestimonialCategory } from "@/types"
 import FeedbackCenter from "@/components/admin/FeedbackCenter"
 import TestimonialCenter from "@/components/admin/TestimonialCenter"
 import CampaignManager from "@/components/admin/CampaignManager"
+import AdminProfile from "@/components/admin/AdminProfile"
 
 export default function AdminPage() {
   return (
@@ -310,18 +311,32 @@ function AdminPageContent() {
               )
             })}
           </nav>
+
+          <nav className="flex flex-col gap-1 mt-6">
+            <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Profile & Security</span>
+            {[
+            { id: "profile", label: "Admin Profile", icon: User },
+          ].map((tab) => {
+              const active = currentTab === tab.id
+              const Icon = tab.icon
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => router.push(`/admin?tab=${tab.id}`)}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left outline-none ${
+                    active 
+                      ? "bg-violet-500/10 border border-violet-500/20 text-violet-400 shadow-md shadow-violet-500/5" 
+                      : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${active ? "text-violet-400" : "text-zinc-500"}`} />
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </nav>
         </div>
 
-        {/* Back Link & Logout */}
-        <div className="pt-6 border-t border-zinc-800 mt-8 space-y-2">
-          <button
-            onClick={() => router.push("/workspace")}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-all text-left outline-none"
-          >
-            <Compass className="w-4 h-4 text-zinc-500" />
-            <span>Workspace Area &rarr;</span>
-          </button>
-        </div>
       </aside>
 
       {/* 2. MAIN ADMIN CONTENT CONTAINER */}
@@ -1442,6 +1457,11 @@ function AdminPageContent() {
             {/* TAB: CAMPAIGNS */}
             {currentTab === "campaigns" && (
               <CampaignManager />
+            )}
+
+            {/* TAB: ADMIN PROFILE */}
+            {currentTab === "profile" && (
+              <AdminProfile />
             )}
 
             {/* TAB: AUDIT LOGS */}

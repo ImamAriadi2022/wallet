@@ -1563,3 +1563,138 @@ Sistem engagement campaign yang mengundang pengguna untuk berpartisipasi dalam f
 - 3 campaigns: FEEDBACK (ACTIVE, Priority 1), TESTIMONIAL (ACTIVE, Priority 2), ROADMAP_VOTING (SCHEDULED, Priority 3)
 - Campaign analytics with mock view/started/completed/dismissed counts
 
+---
+
+# NEXAI OS v3.4.1 — Smart Testimonial Campaign Eligibility System
+
+## Overview
+Menambahkan sistem eligibility dan participation tracking untuk testimonial campaign. User yang sudah memberikan testimonial tidak akan menerima popup testimonial lagi. Setiap user hanya memiliki satu testimonial, dapat mengeditnya, dan admin memiliki kontrol penuh.
+
+## Module 1: Testimonial Participation Tracking
+- **Status**: NEVER_SUBMITTED, SUBMITTED, PUBLISHED, ARCHIVED, REJECTED
+- Tracked via `userTestimonialStatuses` state in AppContext (persisted to `nexai_user_testimonial_statuses`)
+- Updated automatically when testimonial is added or status changes
+
+## Module 2-3: Eligibility Rules & Engine
+- Before showing popup: validate `Campaign Active AND User Eligible AND Never Submitted`
+- `getNextCampaignForUser()` now checks:
+  1. Audience eligibility (`isUserEligibleForCampaign`)
+  2. Whether user already submitted (`hasUserSubmittedForCampaign`)
+  3. Interaction history (dismissal/remind later timing)
+- `hasUserSubmittedForCampaign()` for TESTIMONIAL type uses `getUserTestimonialStatus()` instead of raw testimonials array
+
+## Module 4: Participation Badge
+- Profile page shows badge based on testimonial status:
+  - `PUBLISHED` → "⭐ Kontributor NEXAI" with star icon
+  - `SUBMITTED`/`ARCHIVED` → "📝 Testimoni Terkirim"
+  - `REJECTED` → "Testimoni Ditolak"
+
+## Module 5: Admin Analytics Update
+- Testimonial Center Overview now includes "Participation Overview" section:
+  - Total User (mock: 8)
+  - Sudah Testimoni (unique users with non-archived testimonials)
+  - Eligible (never submitted)
+  - Partisipasi (percentage)
+
+## Module 6: Testimonial Resubmission Policy
+- Default: 1 User = 1 Testimonial
+- User sees "My Testimonial" view with existing testimonial card
+- "Edit Testimoni" button switches to form pre-filled with existing data
+- Edit flow uses `resubmitTestimonial()` which updates existing testimonial and sets status back to SUBMITTED
+- After resubmit, testimonial re-enters review queue
+
+## Module 7: Admin Override
+- Campaign `resubmissionPolicy` field: `DISABLED` | `ALLOWED` | `FORCED`
+- Shown in create campaign form only for TESTIMONIAL type
+- Default: `DISABLED`
+
+## Module 8: Future Campaign Support
+- `isUserEligibleForCampaign()` is a general-purpose function reusable for any campaign type
+- Each campaign type defines its own participation/completion check via `hasUserSubmittedForCampaign()`
+- Architecture designed for Feedback, Roadmap Voting, Beta Testing, Feature Validation
+
+## Module 9: Campaign Targeting Improvement
+- New audience: `USERS_WITHOUT_TESTIMONIAL`
+- `isUserEligibleForCampaign()` checks all audience types:
+  - FREE_USERS/PRO_USERS: based on `currentUser.plan`
+  - USERS_WITH_GOALS: `goals.length > 0`
+  - USERS_WITH_TRAVEL: `trips.length > 0`
+  - USERS_WITH_AI_USAGE: `aiUsage.used > 0`
+  - USERS_WITHOUT_TESTIMONIAL: `getUserTestimonialStatus() === NEVER_SUBMITTED`
+
+## Key Files Changed
+- `src/types/index.ts` — New types: `TestimonialParticipationStatus`, `UserTestimonialStatus`, `ResubmissionPolicy`, `CampaignAudience` expanded
+- `src/context/AppContext.tsx` — `userTestimonialStatuses` state, `getUserTestimonialStatus`, `resubmitTestimonial`, `isUserEligibleForCampaign`, eligibility logic in `getNextCampaignForUser`
+- `src/app/testimoni/page.tsx` — Edit flow with `resubmitTestimonial`, Edit Testimoni button, `Edit3` icon
+- `src/components/admin/TestimonialCenter.tsx` — Participation Overview stats in Overview tab
+- `src/components/admin/CampaignManager.tsx` — USERS_WITHOUT_TESTIMONIAL audience option, resubmission policy selector
+- `src/app/profile/page.tsx` — Participation badge in profile card
+
+## Success Criteria
+- ✔ User yang belum pernah memberikan testimonial menerima popup
+- ✔ User yang sudah pernah memberikan testimonial tidak menerima popup lagi
+- ✔ User dapat mengedit testimonial yang sudah ada (resubmit)
+- ✔ Admin dapat melihat statistik partisipasi
+- ✔ Admin dapat memilih audience "Only Users Without Testimonial"
+- ✔ Sistem siap digunakan kembali untuk campaign lain di masa depan
+
+---
+
+# NEXAI OS v3.4.2 — Scheduled Feedback & Testimonial Reminder Engine
+
+## Overview
+Menambahkan sistem reminder terjadwal agar pengguna yang belum berpartisipasi dalam feedback atau testimonial campaign mendapatkan pengingat otomatis pada jam 12:00 dan 21:00 waktu lokal. Reminder hanya muncul kepada pengguna eligible yang belum menyelesaikan campaign.
+
+## Reminder Schedule
+- **Default schedule**: 12:00 Siang dan 21:00 Malam (waktu lokal pengguna)
+- Admin dapat mengubah jam reminder dan menonaktifkan/mengaktifkan reminder
+- Cek jadwal dilakukan setiap 1 menit via `setInterval`
+
+## Eligibility Check
+Reminder hanya muncul jika semua kondisi terpenuhi:
+1. Campaign Active (masih dalam periode startsAt-endsAt)
+2. User Eligible (audience matching, termasuk USERS_WITHOUT_TESTIMONIAL)
+3. User Not Completed (belum pernah submit)
+4. Popup belum ditampilkan di sesi ini (session protection)
+
+## Session Protection
+- Dalam satu sesi aplikasi, maksimal 1 campaign popup ditampilkan
+- Jika user sudah melihat popup (termasuk initial 5s popup), jangan tampilkan reminder terjadwal
+- Jika user klik "Mungkin Nanti", popup tidak muncul lagi di sesi yang sama
+- Tunggu sesi berikutnya (buka ulang aplikasi) pada jadwal reminder
+
+## Missed Reminder Handling
+- Jika aplikasi tidak dibuka pada jam 12:00 atau 21:00, reminder yang terlewat tidak ditampilkan
+- Tunggu jadwal berikutnya
+
+## Priority System
+- Feedback (Priority 1) > Testimonial (Priority 2) > Future (Priority 3)
+- Hanya satu campaign dengan prioritas tertinggi yang ditampilkan
+
+## Admin Settings
+- **Enable Scheduled Reminder**: toggle on/off per campaign
+- **Reminder Time 1**: default 12:00 (bisa diubah)
+- **Reminder Time 2**: default 21:00 (bisa diubah)
+
+## Reminder Analytics
+- **Reminder Sent**: total reminder yang dikirim
+- **Reminder Viewed**: popup yang dilihat user
+- **Reminder Clicked**: user mengklik tombol aksi
+- Tracked via `reminderLogs` (persisted to `nexai_reminder_logs`)
+
+## Key Files Changed
+- `src/types/index.ts` — `reminderEnabled`, `reminderTime1`, `reminderTime2` on Campaign; `ReminderLog` type; `CampaignAnalytics` extended
+- `src/context/AppContext.tsx` — `reminderLogs` state, `logReminderAction`, default reminder analytics in `addCampaign`
+- `src/components/AppWrapper.tsx` — schedule checker (setInterval 60s), session protection (useRef), initial 5s popup with session guard
+- `src/components/EngagementPopup.tsx` — `logReminderAction("VIEWED")` on mount, `logReminderAction("CLICKED")` on action click
+- `src/components/admin/CampaignManager.tsx` — reminder settings toggle + time pickers in create form, reminder stat cards + per-campaign breakdown
+
+## Success Criteria
+- ✔ Feedback dan Testimonial Campaign memiliki reminder otomatis pada 12:00 Siang dan 21:00 Malam
+- ✔ Reminder hanya muncul kepada pengguna yang masih memenuhi syarat dan belum berpartisipasi
+- ✔ Sistem menghentikan reminder otomatis setelah pengguna menyelesaikan feedback/testimonial
+- ✔ Session protection: maksimal 1 popup per sesi aplikasi
+- ✔ Missed reminder handling: tidak menampilkan reminder yang terlewat
+- ✔ Admin dapat mengatur jadwal reminder dan menonaktifkannya
+- ✔ Reminder analytics: Sent, Viewed, Clicked per campaign
+
