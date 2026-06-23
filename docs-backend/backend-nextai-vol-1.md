@@ -416,3 +416,97 @@ Finance Domain mengelola data keuangan: Account, Transaction, Holding, dan Debt.
 **Repository**: AccountRepository, TransactionRepository, HoldingRepository, DebtRepository
 **Service**: AccountService, TransactionService (atomic), HoldingService, DebtService, FinanceSummaryService (aggregate)
 
+---
+
+## 14. Productivity Domain
+
+Productivity Domain mengelola Tasks, Projects, Goals, dan Milestones — fondasi untuk Workspace Dashboard dan AI Planner.
+
+### 14.1 Task Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User) | - |
+| projectId | UUID (FK → Project, nullable) | null |
+| title | String | required |
+| description | String? | null |
+| status | Enum (TODO/IN_PROGRESS/REVIEW/DONE/CANCELLED) | "TODO" |
+| priority | Enum (LOW/MEDIUM/HIGH/URGENT) | "MEDIUM" |
+| dueDate | DateTime? | null |
+| completedAt | DateTime? | null |
+
+**Relasi**: User 1:N Task, Project 1:N Task (nullable), Task N:M TaskLabel
+
+### 14.2 TaskLabel Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User) | - |
+| name | String | required |
+| color | String | "#6366f1" |
+
+**Many-to-Many** dengan Task via junction table `_TaskLabelRelation`.
+
+### 14.3 Project Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User) | - |
+| name | String | required |
+| description | String? | null |
+| status | Enum (PLANNING/ACTIVE/ON_HOLD/COMPLETED/CANCELLED) | "PLANNING" |
+| startDate | DateTime? | null |
+| endDate | DateTime? | null |
+| completedAt | DateTime? | null |
+
+### 14.4 Goal Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User) | - |
+| title | String | required |
+| description | String? | null |
+| category | Enum (FINANCE/CAREER/EDUCATION/TRAVEL/HEALTH/PROJECT/PERSONAL/OTHER) | "OTHER" |
+| targetValue | Float | 0 |
+| currentValue | Float | 0 |
+| targetDate | DateTime? | null |
+| status | Enum (ACTIVE/COMPLETED/CANCELLED/PAUSED) | "ACTIVE" |
+
+### 14.5 GoalMilestone Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| goalId | UUID (FK → Goal) | - |
+| title | String | required |
+| description | String? | null |
+| isCompleted | Boolean | false |
+| completedAt | DateTime? | null |
+| order | Int | 0 |
+
+### 14.6 API Endpoints
+
+**Tasks**: `GET/POST /api/tasks` (dengan filter/pagination/search), `GET/PUT/DELETE /api/tasks/:id`
+**Task Labels**: `GET/POST /api/tasks/labels`, `PUT/DELETE /api/tasks/labels/:id`
+**Projects**: `GET/POST /api/projects`, `GET/PUT/DELETE /api/projects/:id`, `GET /api/projects/:id/tasks`
+**Goals**: `GET/POST /api/goals`, `GET/PUT/DELETE /api/goals/:id`
+**Goal Milestones**: `GET/POST /api/goals/:id/milestones`, `PUT/DELETE /api/goals/milestones/:id?goalId=`
+**Productivity Summary**: `GET /api/workspace/productivity-summary`
+
+### 14.7 Productivity Summary
+
+| Metric | Formula |
+|--------|---------|
+| totalTasks | COUNT(Task) |
+| completedTasks | COUNT(Task WHERE status=DONE) |
+| pendingTasks | COUNT(Task WHERE status=TODO or IN_PROGRESS) |
+| overdueTasks | COUNT(Task WHERE dueDate < now AND status != DONE/CANCELLED) |
+| completionRate | (completedTasks / totalTasks) * 100 |
+
+**Repository**: TaskRepository, TaskLabelRepository, ProjectRepository, GoalRepository, GoalMilestoneRepository
+**Service**: TaskService (with labels), TaskLabelService, ProjectService, GoalService, GoalMilestoneService (auto-order), ProductivitySummaryService (aggregate)
+
