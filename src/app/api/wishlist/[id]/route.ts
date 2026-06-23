@@ -1,0 +1,47 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { authGuard } from '@/server/guards/auth.guard';
+import { WishlistService } from '@/server/services/wishlist.service';
+import { successResponse } from '@/server/utils/response';
+import { handleError } from '@/server/utils/error-handler';
+import { WishlistUpdateSchema } from '@/server/validators/travel-wishlist.validator';
+
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await authGuard(req);
+    const { id } = await params;
+    const service = new WishlistService();
+    const item = await service.getById(id, user.id);
+    if (!item) return NextResponse.json({ success: false, message: 'Wishlist item not found' }, { status: 404 });
+    return NextResponse.json(successResponse(item, 'Wishlist item retrieved successfully'));
+  } catch (error) {
+    return handleError(error);
+  }
+}
+
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await authGuard(req);
+    const { id } = await params;
+    const body = await req.json();
+    const data = WishlistUpdateSchema.parse(body);
+    const service = new WishlistService();
+    const item = await service.update(id, user.id, data);
+    if (!item) return NextResponse.json({ success: false, message: 'Wishlist item not found' }, { status: 404 });
+    return NextResponse.json(successResponse(item, 'Wishlist item updated successfully'));
+  } catch (error) {
+    return handleError(error);
+  }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await authGuard(req);
+    const { id } = await params;
+    const service = new WishlistService();
+    const item = await service.delete(id, user.id);
+    if (!item) return NextResponse.json({ success: false, message: 'Wishlist item not found' }, { status: 404 });
+    return NextResponse.json(successResponse(item, 'Wishlist item deleted successfully'));
+  } catch (error) {
+    return handleError(error);
+  }
+}

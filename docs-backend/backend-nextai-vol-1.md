@@ -510,3 +510,49 @@ Productivity Domain mengelola Tasks, Projects, Goals, dan Milestones — fondasi
 **Repository**: TaskRepository, TaskLabelRepository, ProjectRepository, GoalRepository, GoalMilestoneRepository
 **Service**: TaskService (with labels), TaskLabelService, ProjectService, GoalService, GoalMilestoneService (auto-order), ProductivitySummaryService (aggregate)
 
+---
+
+## 15. Travel & Wishlist Domain
+
+Travel dan Wishlist adalah fitur pembeda utama NEXAI dengan lifecycle planning → saving → ready → active → completed, serta integrasi penuh dengan Finance.
+
+### 15.1 Entity Architecture
+
+**Trip**: title, destination, status (PLANNING/SAVING/READY/ACTIVE/COMPLETED/CANCELLED), budget, savedAmount, actualExpense
+**TripChecklist**: title, category (DOCUMENT/CLOTHING/ELECTRONIC/HEALTH/TRANSPORT/OTHER), isCompleted
+**TripResearch**: title, type (TRAIN/BUS/FLIGHT/HOTEL/RENTAL/ATTRACTION/FOOD/OTHER), provider, price
+**TripAgenda**: title, location, agendaDate, startTime, endTime
+**TripReview**: rating (1-5), review, totalSpent, lessonsLearned (1:1 per Trip)
+**Wishlist**: title, targetPrice, currentPrice, savedAmount, priority (LOW/MEDIUM/HIGH/URGENT), status (PLANNING/SAVING/READY_TO_BUY/PURCHASED/CANCELLED)
+**WishlistLink**: platform (TOKOPEDIA/SHOPEE/LAZADA/BLIBLI/TIKTOKSHOP/OFFLINE_STORE/OTHER), url
+
+### 15.2 API Endpoints
+
+**Trips**: `GET/POST /api/trips`, `GET/PUT/DELETE /api/trips/:id`, `POST /api/trips/:id/save`
+**Checklist**: `GET/POST /api/trips/:id/checklist`, `PUT/DELETE /api/trips/checklist/:id?tripId=`
+**Research**: `GET/POST /api/trips/:id/research`, `PUT/DELETE /api/trips/research/:id?tripId=`
+**Agenda**: `GET/POST /api/trips/:id/agenda`, `PUT/DELETE /api/trips/agenda/:id?tripId=`
+**Review**: `GET/POST /api/trips/:id/review`, `PUT/DELETE /api/trips/review/:id?tripId=`
+**Summary**: `GET /api/trips/summary`
+**Budget Analysis**: `GET /api/trips/:id/budget-analysis`
+**Wishlist**: `GET/POST /api/wishlist`, `GET/PUT/DELETE /api/wishlist/:id`, `POST /api/wishlist/:id/save`
+**Wishlist Links**: `GET/POST /api/wishlist/:id/links`, `PUT/DELETE /api/wishlist/links/:id?wishlistId=`
+**Wishlist Summary**: `GET /api/wishlist/summary`
+
+### 15.3 Saving Flow (Finance Integration)
+
+```
+POST /api/trips/:id/save → Prisma $transaction:
+  1. Kurangi Account.balance
+  2. Tambah Trip.savedAmount
+  3. Create Transaction (category: TRAVEL_SAVING)
+
+POST /api/wishlist/:id/save → Prisma $transaction:
+  1. Kurangi Account.balance
+  2. Tambah Wishlist.savedAmount
+  3. Create Transaction (category: WISHLIST_SAVING)
+```
+
+**Repository**: TripRepository, TripChecklistRepository, TripResearchRepository, TripAgendaRepository, TripReviewRepository, WishlistRepository, WishlistLinkRepository
+**Service**: TripService (with atomic save), TripChecklistService, TripResearchService, TripAgendaService, TripReviewService, WishlistService (with atomic save), WishlistLinkService, TravelSummaryService, BudgetAnalysisService
+

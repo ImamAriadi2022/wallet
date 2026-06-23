@@ -29,14 +29,14 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 | System | Phase | Completion % | Status |
 |---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 5 — Productivity | 65% | Auth + User + Finance + Productivity Ready |
+| **Backend** | Phase 6 — Travel & Wishlist | 80% | Auth + User + Finance + Productivity + Travel + Wishlist Ready |
 
 ---
 
 ### Backend Status Details
 
-- **Backend Progress**: `65% — Foundation + User + Finance + Productivity Ready`
-- **Current Backend Phase**: `Phase 5 — Productivity Domain`
+- **Backend Progress**: `80% — Foundation + User + Finance + Productivity + Travel + Wishlist Ready`
+- **Current Backend Phase**: `Phase 6 — Travel & Wishlist Domain`
 - **Authentication Status**: `Completed`
   - JWT rotation with token rotation security.
   - Active sessions auditing and remote session logout.
@@ -54,6 +54,9 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Database schema synchronized and verified via Prisma v7.
   - Default roles, permissions, and test users seeded successfully.
   - 5 tabel baru: Profile, UserSettings, AIConsent, NotificationPreference, PrivacyPreference.
+  - Phase 4: 4 tabel baru (Account, Transaction, Holding, Debt).
+  - Phase 5: 5 tabel baru + 1 junction (Project, TaskLabel, Task, Goal, GoalMilestone, _TaskLabelRelation).
+  - Phase 6: 7 tabel baru (Trip, TripChecklist, TripResearch, TripAgenda, TripReview, Wishlist, WishlistLink).
 - **Finance Domain Status**: `Completed`
   - Account, Transaction, Holding, Debt entities with full CRUD.
   - Atomic transfer with balance consistency via Prisma $transaction.
@@ -66,7 +69,14 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Goal milestones with auto-order and auto-completedAt.
   - Productivity Summary (completion rate, overdue, counts).
   - Refer to [Productivity Domain Documentation](./docs-backend/backend-productivity-domain-v1.md).
-- **Next Planned Phase**: `Phase 6 — Travel Domain`
+- **Travel & Wishlist Domain Status**: `Completed`
+  - Trip, TripChecklist, TripResearch, TripAgenda, TripReview with full CRUD.
+  - Wishlist, WishlistLink with marketplace platform support.
+  - Travel & Wishlist atomic saving via Prisma $transaction (decrement Account, increment savedAmount, auto Transaction).
+  - Budget Analysis (usage %, savings progress, over-budget detection).
+  - Travel Summary & Wishlist Summary endpoints.
+  - Refer to [Travel & Wishlist Domain Documentation](./docs-backend/backend-travel-wishlist-domain-v1.md).
+- **Next Planned Phase**: `Audit & Integration Testing`
 
 ---
 
@@ -86,8 +96,10 @@ Next.js Route Handlers → Guards (Auth/Admin/RBAC) → Validators (Zod) → Con
 - **[Finance Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-finance-domain-v1.md)**: Finance domain architecture and API specs.
 - **[Phase 3 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0003.md)**: Phase 3 completion report.
 - **[Productivity Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-productivity-domain-v1.md)**: Productivity domain architecture and API specs.
+- **[Travel & Wishlist Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-travel-wishlist-domain-v1.md)**: Travel and wishlist architecture and API specs.
 - **[Phase 4 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0004.md)**: Phase 4 completion report.
 - **[Phase 5 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0005.md)**: Phase 5 completion report.
+- **[Phase 6 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0006.md)**: Phase 6 completion report.
 - **[Authentication Audit Report](file:///c:/programming/wallet/docs-backend/backend-audit-auth-v1.md)**: Test suite execution outputs, security policies, and schema check audits.
 
 ---

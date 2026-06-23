@@ -54,7 +54,7 @@ export class TaskRepository extends BaseRepository<Task, Prisma.TaskUncheckedCre
         skip,
         take: limit,
         include: {
-          project: { select: { id: true, name: true, color: true } },
+          project: { select: { id: true, name: true } },
           labels: { select: { id: true, name: true, color: true } },
         },
       }),
@@ -71,7 +71,7 @@ export class TaskRepository extends BaseRepository<Task, Prisma.TaskUncheckedCre
     return this.prisma.task.findFirst({
       where: { id, userId },
       include: {
-        project: { select: { id: true, name: true, color: true } },
+        project: { select: { id: true, name: true } },
         labels: { select: { id: true, name: true, color: true } },
       },
     });

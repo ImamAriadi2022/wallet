@@ -1,0 +1,71 @@
+import { WishlistRepository } from '../repositories/wishlist.repository';
+import { AppError } from '../errors/app-error';
+import prisma from '../lib/prisma';
+
+export class WishlistService {
+  private repository: WishlistRepository;
+
+  constructor() {
+    this.repository = new WishlistRepository();
+  }
+
+  async getAll(userId: string) {
+    return this.repository.findAllByUserId(userId);
+  }
+
+  async getById(id: string, userId: string) {
+    return this.repository.findByIdAndUser(id, userId);
+  }
+
+  async create(userId: string, data: any) {
+    return this.repository.create({ userId, ...data });
+  }
+
+  async update(id: string, userId: string, data: any) {
+    const existing = await this.repository.findByIdAndUser(id, userId);
+    if (!existing) return null;
+
+    if (data.status === 'READY_TO_BUY') {
+      data.currentPrice = data.currentPrice || existing.currentPrice;
+    }
+
+    return this.repository.update(id, data);
+  }
+
+  async delete(id: string, userId: string) {
+    const existing = await this.repository.findByIdAndUser(id, userId);
+    if (!existing) return null;
+    return this.repository.delete(id);
+  }
+
+  async save(id: string, userId: string, amount: number, accountId: string) {
+    const wishlist = await this.repository.findByIdAndUser(id, userId);
+    if (!wishlist) throw new AppError(404, 'Wishlist not found');
+
+    const account = await prisma.account.findFirst({ where: { id: accountId, userId } });
+    if (!account) throw new AppError(404, 'Account not found');
+    if (account.balance < amount) throw new AppError(400, 'Insufficient account balance');
+
+    return prisma.$transaction(async (tx) => {
+      await tx.account.update({ where: { id: accountId }, data: { balance: { decrement: amount } } });
+
+      const updatedWishlist = await tx.wishlist.update({
+        where: { id },
+        data: { savedAmount: { increment: amount } },
+      });
+
+      await tx.transaction.create({
+        data: {
+          userId,
+          accountId,
+          type: 'EXPENSE',
+          amount,
+          description: `Wishlist saving: ${wishlist.title}`,
+          category: 'WISHLIST_SAVING',
+        },
+      });
+
+      return updatedWishlist;
+    });
+  }
+}
