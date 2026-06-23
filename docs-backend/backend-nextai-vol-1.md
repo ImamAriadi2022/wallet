@@ -19,6 +19,12 @@
 9. [Prisma Setup](#9-prisma-setup)
 10. [Future Migration Strategy](#10-future-migration-strategy)
 11. [Security Foundation](#11-security-foundation)
+12. [User Core Data Domain](#12-user-core-data-domain)
+13. [Finance Domain](#13-finance-domain)
+14. [Productivity Domain](#14-productivity-domain)
+15. [Travel & Wishlist Domain](#15-travel--wishlist-domain)
+16. [Collaboration & Social Domain](#16-collaboration--social-domain)
+17. [AI & Subscription Domain](#17-ai--subscription-domain)
 
 ---
 
@@ -609,4 +615,63 @@ Collaboration dan Social adalah fitur engagement NEXAI dengan team management, f
 
 **Repository**: TeamRepository, TeamMemberRepository, FeedbackRepository, SurveyRepository, SurveyQuestionRepository, SurveyResponseRepository, TestimonialRepository, CampaignRepository
 **Service**: TeamService (with join/leave/member management), FeedbackService (with admin moderation), SurveyService (with questions and responses), TestimonialService (with status moderation), CampaignService, AdminAnalyticsService (aggregate)
+
+---
+
+## 17. AI & Subscription Domain
+
+AI & Subscription Domain mengelola subscription plans, user subscriptions, discount coupons, invoicing, AI quota management, AI feedback, prompt registry, feature access control, dan mock AI execution.
+
+### 17.1 Entity Architecture
+
+**Plan**: name (unique), slug (unique), price, quotas (maxTeams, maxProjects, maxGoals, maxTrips, maxWishlist, dailyAIQuota), isActive
+**Subscription**: userId (unique), planId, status (ACTIVE/EXPIRED/CANCELLED), expiresAt, isLifetime
+**Coupon**: code (unique), type (PERCENTAGE/FIXED), amount, maxUsage, usedCount, isActive, startDate, endDate
+**Invoice**: invoiceNumber (unique auto-generated), userId, subscriptionId, amount, status (PENDING/PAID/FAILED/CANCELLED), paymentMethod
+**AIQuota**: userId (unique), dailyLimit, usedToday, lastResetDate
+**AIUsage**: userId, feature, promptType, inputLength, outputLength, tokens
+**AIFeedback**: aiUsageId, originalPrompt, originalResponse, editedResponse, rating
+**PromptRegistry**: name (unique), prompt, feature, version, isActive
+
+### 17.2 API Endpoints
+
+**Plans**: `GET /api/subscription/plans`
+**Subscription**: `GET /api/subscription`, `POST /api/subscription/upgrade`
+**Invoices**: `GET /api/subscription/invoices`
+**Checkout**: `POST /api/subscription/checkout`
+**Coupon**: `POST /api/subscription/coupon/validate`
+**AI**: `POST /api/ai/execute`, `POST /api/ai/feedback`
+
+**Admin — Plans**: `GET/POST /api/admin/plans`, `GET/PUT/DELETE /api/admin/plans/:id`
+**Admin — Coupons**: `GET/POST /api/admin/coupons`, `GET/PUT/DELETE /api/admin/coupons/:id`
+**Admin — Subscriptions**: `GET /api/admin/subscriptions`
+**Admin — AI Usage**: `GET /api/admin/ai-usage`
+**Admin — Prompt Registry**: `GET/POST /api/admin/prompt-registry`, `GET/PUT/DELETE /api/admin/prompt-registry/:id`
+**Admin — Analytics**: `GET /api/admin/ai-analytics`
+
+### 17.3 Key Business Rules
+
+- Subscription upgrade uses $transaction for atomic plan switch, coupon validation, and Invoice creation
+- AIQuota auto-creates default (dailyLimit=3) for new users; checkQuota validates before execution
+- AI execution is fully mock (no real AI provider)
+- Coupon validation checks isActive, date range, and maxUsage
+- Invoice.invoiceNumber auto-generated with format `INV-YYYYMMDD-XXXXX`
+- FeatureAccessService reads plan quotas for feature gating (teams, projects, trips, AI)
+- All admin routes require authGuard + adminGuard
+
+### 17.4 Unique Constraints
+
+| Model | Constraint |
+|-------|-----------|
+| Plan | name (unique), slug (unique) |
+| Subscription | userId (unique) |
+| Coupon | code (unique) |
+| Invoice | invoiceNumber (unique) |
+| AIQuota | userId (unique) |
+| PromptRegistry | name (unique) |
+
+### 17.5 Repositories & Services
+
+**Repository**: PlanRepository, SubscriptionRepository, CouponRepository, InvoiceRepository, AIQuotaRepository, AIUsageRepository, AIFeedbackRepository, PromptRegistryRepository
+**Service**: PlanService, SubscriptionService (with coupon + invoice $transaction), CouponService, InvoiceService, AIQuotaService (getOrCreateQuota, checkQuota, consumeQuota, resetQuotaIfNeeded), AIUsageService, AIFeedbackService, PromptRegistryService, FeatureAccessService (plan-based gating), AIExecutionService (mock execution, quota check, usage tracking), AdminAnalyticsService (getAnalytics for AI + getSocialAnalytics from Phase 7)
 

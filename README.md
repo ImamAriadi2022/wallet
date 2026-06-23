@@ -29,14 +29,14 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 | System | Phase | Completion % | Status |
 |---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 7 — Collaboration & Social | 90% | Auth + User + Finance + Productivity + Travel + Wishlist + Collaboration Ready |
+| **Backend** | Phase 8 — AI & Subscription | 95% | Auth + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription Ready |
 
 ---
 
 ### Backend Status Details
 
-- **Backend Progress**: `90% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration Ready`
-- **Current Backend Phase**: `Phase 7 — Collaboration & Social Domain`
+- **Backend Progress**: `95% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription Ready`
+- **Current Backend Phase**: `Phase 8 — AI & Subscription Domain`
 - **Authentication Status**: `Completed`
   - JWT rotation with token rotation security.
   - Active sessions auditing and remote session logout.
@@ -58,6 +58,7 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Phase 5: 5 tabel baru + 1 junction (Project, TaskLabel, Task, Goal, GoalMilestone, _TaskLabelRelation).
   - Phase 6: 7 tabel baru (Trip, TripChecklist, TripResearch, TripAgenda, TripReview, Wishlist, WishlistLink).
   - Phase 7: 8 tabel baru (Team, TeamMember, Feedback, Survey, SurveyQuestion, SurveyResponse, Testimonial, Campaign).
+  - Phase 8: 8 tabel baru (Plan, Subscription, Coupon, Invoice, AIQuota, AIUsage, AIFeedback, PromptRegistry).
 - **Finance Domain Status**: `Completed`
   - Account, Transaction, Holding, Debt entities with full CRUD.
   - Atomic transfer with balance consistency via Prisma $transaction.
@@ -85,6 +86,16 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Campaigns with active/inactive scheduling.
   - Admin social analytics dashboard (aggregate stats across all collaboration entities).
   - Refer to [Collaboration & Social Domain Documentation](./docs-backend/backend-collaboration-social-domain-v1.md).
+- **AI & Subscription Domain Status**: `Completed`
+  - Subscription plans with quota limits (maxTeams, maxProjects, maxGoals, maxTrips, maxWishlist, dailyAIQuota).
+  - User subscriptions with upgrade/downgrade and coupon validation (PERCENTAGE/FIXED).
+  - Invoice auto-generation with unique invoice number format.
+  - Mock AI execution with daily quota management and usage tracking.
+  - AI feedback collection for improvement loop.
+  - Admin-managed prompt registry with versioning.
+  - Feature access control based on plan limits.
+  - Admin AI + subscription analytics dashboard.
+  - Refer to [AI & Subscription Domain Documentation](./docs-backend/backend-ai-subscription-domain-v1.md).
 - **Next Planned Phase**: `Audit & Integration Testing`
 
 ---
@@ -110,6 +121,8 @@ Next.js Route Handlers → Guards (Auth/Admin/RBAC) → Validators (Zod) → Con
 - **[Phase 5 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0005.md)**: Phase 5 completion report.
 - **[Phase 6 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0006.md)**: Phase 6 completion report.
 - **[Phase 7 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0007.md)**: Phase 7 completion report.
+- **[Phase 8 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0008.md)**: Phase 8 completion report.
+- **[AI & Subscription Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-ai-subscription-domain-v1.md)**: AI and subscription architecture and API specs.
 - **[Authentication Audit Report](file:///c:/programming/wallet/docs-backend/backend-audit-auth-v1.md)**: Test suite execution outputs, security policies, and schema check audits.
 
 ---
