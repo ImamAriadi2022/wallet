@@ -1,6 +1,5 @@
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -8,9 +7,77 @@ generator client {
 }
 
 model User {
+  id                   String          @id @default(uuid())
+  email                String          @unique
+  username             String          @unique
+  passwordHash         String
+  name                 String?
+  avatar               String?
+  status               String          @default("ACTIVE") // e.g. ACTIVE, SUSPENDED
+  pinHash              String?
+  biometricEnabled     Boolean         @default(false)
+  webauthnCredentialId String?
+  webauthnPublicKey    String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  roles                Role[]          @relation("UserRoles")
+  sessions             Session[]
+  refreshTokens        RefreshToken[]
+  trustedDevices       TrustedDevice[]
+}
+
+model Role {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  description String?
+  users       User[]       @relation("UserRoles")
+  permissions Permission[] @relation("RolePermissions")
+}
+
+model Permission {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  description String?
+  roles       Role[]  @relation("RolePermissions")
+}
+
+model Session {
+  id             String   @id @default(uuid())
+  userId         String
+  deviceName     String
+  ipAddress      String
+  userAgent      String
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+  lastActivityAt DateTime @default(now())
+  isActive       Boolean  @default(true)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TrustedDevice {
+  id                String   @id @default(uuid())
+  userId            String
+  deviceFingerprint String   @unique
+  deviceName        String
+  trustedAt         DateTime @default(now())
+  lastUsedAt        DateTime @default(now())
+  isTrusted         Boolean  @default(true)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
   id        String   @id @default(uuid())
-  email     String   @unique
-  name      String?
+  tokenHash String   @unique
+  email     String
+  expiresAt DateTime
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }

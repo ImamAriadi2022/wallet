@@ -211,8 +211,20 @@ When moving from Phase 1 (Foundation) to Phase 2 (Business features), follow the
 
 ## 11. Security Foundation
 
-Access control uses placeholder **Security Guards** that throw custom validation exceptions:
-- `authGuard`: Decodes Authorization headers/cookies (validates user status).
-- `adminGuard`: Asserts request user matches administrative roles.
-- `permissionGuard`: Validates fine-grained RBAC parameters.
-- `featureGuard`: Validates feature switches from global admin flags.
+Access control and session security are fully implemented in Phase 2:
+- **authGuard**: Decodes standard `Authorization: Bearer <token>` headers, verifies JWT signature using `JWT_SECRET`, checks token expiration, and returns `AuthenticatedUser` payload (id, email, roles, permissions).
+- **adminGuard**: Asserts that `roles` list inside verified token payload contains `ADMIN`.
+- **permissionGuard**: Validates fine-grained permissions array against required keys (e.g. `MANAGE_USERS`, `MANAGE_FEATURE_FLAGS`).
+- **featureGuard**: Validates feature modules from global configurations.
+
+### JWT Flow
+- **Access Token**: Short-lived (15 minutes) signed JWT containing role and permission lists.
+- **Refresh Token**: Long-lived (30 days) random bytes string. Its SHA-256 hash is recorded in the database supporting token rotations.
+
+### Session Auditing
+- Active sessions are recorded in the database (`Session` entity) detailing device names, IP addresses, user agents, activity timestamps, and status toggles. Sessions can be audited or invalidated via `/api/profile/sessions`.
+
+### PIN & Biometrics
+- **PIN**: Stored as a bcrypt hash inside `User.pinHash` for secure client-side screen unlocking.
+- **Biometrics**: Setup fields (biometricEnabled, credentialId, publicKey) are prepared on the `User` schema for future WebAuthn integration.
+

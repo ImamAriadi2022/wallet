@@ -28,7 +28,7 @@ services:
       - nexai-network
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.0.36
     container_name: nexai-mysql
     restart: unless-stopped
     ports:

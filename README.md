@@ -20,7 +20,61 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
+## NEXAI OS Development Center
+
+NEXAI is an AI-powered Personal Operating System. This workspace is currently in full-stack transition.
+
+### Project Progress Summary
+
+| System | Phase | Completion % | Status |
+|---|---|---|---|
+| **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
+| **Backend** | Phase 2 — Authentication | 25% | Core Auth API Ready |
+
+---
+
+### Backend Status Details
+
+- **Current Backend Phase**: `Phase 2 — Authentication & Security Domain`
+- **Authentication Status**: `Completed`
+  - JWT rotation with token rotation security.
+  - Active sessions auditing and remote session logout.
+  - Hashed credentials storage (bcrypt for passwords/PIN, SHA-256 for tokens).
+  - WebAuthn biometric structure prepared.
+  - RBAC permission checking.
+- **Database Status**: `Active & Seeded`
+  - MySQL 8.0.36 container successfully running and listening on port 3306.
+  - Database schema synchronized and verified via Prisma v7.
+  - Default roles, permissions, and test users seeded successfully.
+- **Next Planned Phase**: `Phase 3 — Productivity Domain (Tasks & Projects API)`
+
+---
+
+### Architecture Summary
+
+Next.js Route Handlers map calls through clean, decoupled logical layers:
+```
+Next.js Route Handlers → Guards (Auth/Admin/RBAC) → Validators (Zod) → Controllers → Services → Repositories → Prisma → MySQL
+```
+
+- **[Developer Onboarding Guide](file:///c:/programming/wallet/docs-backend/backend-nextai-vol-1.md)**: Onboarding instructions for full-stack backend development.
+- **[Authentication Specifications](file:///c:/programming/wallet/docs-backend/backend-auth-v1.md)**: Specifications mapping out the JWT flows and entity structures.
+- **[System Concept ERD](file:///c:/programming/wallet/docs-backend/backend-erd-v1.md)**: Relational design mapping across all data domains.
+- **[API Endpoint Blueprint](file:///c:/programming/wallet/docs-backend/backend-api-planning-v1.md)**: Planned REST API endpoints.
+- **[Phase 2 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0002.md)**: Verification results and file audits.
+- **[Authentication Audit Report](file:///c:/programming/wallet/docs-backend/backend-audit-auth-v1.md)**: Test suite execution outputs, security policies, and schema check audits.
+
+---
+
+### Known Issues & Troubleshooting
+
+No critical known issues. The local containerd daemon lock has been successfully resolved, and all container services are fully operational.
+
+---
+
+## Getting Started
+
+First, run the development server:
 
 To learn more about Next.js, take a look at the following resources:
 

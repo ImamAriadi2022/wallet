@@ -1,15 +1,19 @@
 import { NextRequest } from 'next/server';
 import { UnauthorizedError } from '../errors/app-error';
+import jwt from 'jsonwebtoken';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'default-jwt-secret-key-12345';
 
 export interface AuthenticatedUser {
   id: string;
   email: string;
-  role: string;
+  roles: string[];
+  permissions: string[];
 }
 
 /**
- * Placeholder guard to authenticate requests.
- * In a full implementation, this decodes JWT/session credentials.
+ * Validates request authorization header with JWT access tokens.
+ * Throws UnauthorizedError on failure or expiry.
  */
 export async function authGuard(req: NextRequest): Promise<AuthenticatedUser> {
   const authHeader = req.headers.get('Authorization');
@@ -18,14 +22,18 @@ export async function authGuard(req: NextRequest): Promise<AuthenticatedUser> {
   }
 
   const token = authHeader.split(' ')[1];
-  if (token === 'mock-expired-token') {
-    throw new UnauthorizedError('Token has expired');
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    return {
+      id: decoded.userId,
+      email: decoded.email,
+      roles: decoded.roles || [],
+      permissions: decoded.permissions || [],
+    };
+  } catch (error) {
+    if (error instanceof jwt.TokenExpiredError) {
+      throw new UnauthorizedError('Token has expired');
+    }
+    throw new UnauthorizedError('Invalid authorization token');
   }
-
-  // Returning mock authenticated user details
-  return {
-    id: 'mock-user-id-12345',
-    email: 'user@nexai.os',
-    role: 'USER',
-  };
 }

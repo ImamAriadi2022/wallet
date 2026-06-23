@@ -1,10 +1,10 @@
 import { ForbiddenError } from '../errors/app-error';
 
 /**
- * Placeholder guard to assert that user has administrative permissions.
+ * Asserts that the authenticated user possesses administrative roles.
  */
-export function adminGuard(user: { role: string }) {
-  if (user.role !== 'ADMIN') {
+export function adminGuard(user: { roles: string[] }) {
+  if (!user.roles.includes('ADMIN')) {
     throw new ForbiddenError('Admin privileges required');
   }
 }
