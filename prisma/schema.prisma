@@ -49,6 +49,11 @@ model User {
   aiUsages            AIUsage[]
   aiFeedbacks         AIFeedback[]
   invoices            Invoice[]
+  auditLogs           AuditLog[]
+
+  @@index([status])
+  @@index([email])
+  @@index([username])
 }
 
 model Role {
@@ -77,6 +82,9 @@ model Session {
   lastActivityAt DateTime @default(now())
   isActive       Boolean  @default(true)
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isActive])
 }
 
 model RefreshToken {
@@ -86,6 +94,8 @@ model RefreshToken {
   expiresAt DateTime
   revokedAt DateTime?
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model TrustedDevice {
@@ -97,6 +107,8 @@ model TrustedDevice {
   lastUsedAt        DateTime @default(now())
   isTrusted         Boolean  @default(true)
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model PasswordResetToken {
@@ -105,6 +117,9 @@ model PasswordResetToken {
   email     String
   expiresAt DateTime
   createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([expiresAt])
 }
 
 model Profile {
@@ -193,6 +208,9 @@ model Account {
   updatedAt  DateTime      @updatedAt
   user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
+
+  @@index([userId])
+  @@index([type])
 }
 
 model Transaction {
@@ -210,6 +228,12 @@ model Transaction {
   updatedAt       DateTime @updatedAt
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([accountId])
+  @@index([type])
+  @@index([category])
+  @@index([transactionDate])
 }
 
 model Holding {
@@ -224,6 +248,9 @@ model Holding {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
 }
 
 model Debt {
@@ -239,6 +266,9 @@ model Debt {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
 }
 
 model Project {
@@ -254,6 +284,9 @@ model Project {
   updatedAt   DateTime  @updatedAt
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   tasks       Task[]
+
+  @@index([userId])
+  @@index([status])
 }
 
 model TaskLabel {
@@ -282,6 +315,12 @@ model Task {
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   project     Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
   labels      TaskLabel[] @relation("TaskLabelRelation")
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([status])
+  @@index([priority])
+  @@index([dueDate])
 }
 
 model Goal {
@@ -298,6 +337,10 @@ model Goal {
   updatedAt    DateTime       @updatedAt
   user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   milestones   GoalMilestone[]
+
+  @@index([userId])
+  @@index([category])
+  @@index([status])
 }
 
 model GoalMilestone {
@@ -311,6 +354,8 @@ model GoalMilestone {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   goal        Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId])
 }
 
 model Trip {
@@ -333,6 +378,9 @@ model Trip {
   research      TripResearch[]
   agendas       TripAgenda[]
   review        TripReview?
+
+  @@index([userId])
+  @@index([status])
 }
 
 model TripChecklist {
@@ -345,6 +393,8 @@ model TripChecklist {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   trip        Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
 }
 
 model TripResearch {
@@ -359,6 +409,8 @@ model TripResearch {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
 }
 
 model TripAgenda {
@@ -374,6 +426,8 @@ model TripAgenda {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   trip        Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
 }
 
 model TripReview {
@@ -407,6 +461,9 @@ model Wishlist {
   updatedAt          DateTime       @updatedAt
   user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   links              WishlistLink[]
+
+  @@index([userId])
+  @@index([status])
 }
 
 model WishlistLink {
@@ -417,6 +474,8 @@ model WishlistLink {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+
+  @@index([wishlistId])
 }
 
 model Team {
@@ -430,6 +489,8 @@ model Team {
   updatedAt   DateTime     @updatedAt
   owner       User         @relation("TeamOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   members     TeamMember[]
+
+  @@index([ownerId])
 }
 
 model TeamMember {
@@ -444,6 +505,7 @@ model TeamMember {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([teamId, userId])
+  @@index([userId])
 }
 
 model Feedback {
@@ -457,6 +519,10 @@ model Feedback {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([category])
+  @@index([status])
 }
 
 model Survey {
@@ -482,6 +548,8 @@ model SurveyQuestion {
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
   survey    Survey           @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  @@index([surveyId])
 }
 
 model SurveyResponse {
@@ -496,6 +564,8 @@ model SurveyResponse {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([surveyId, questionId, userId])
+  @@index([userId])
+  @@index([surveyId])
 }
 
 model Testimonial {
@@ -558,17 +628,18 @@ model Subscription {
 }
 
 model Coupon {
-  id          String   @id @default(uuid())
-  code        String   @unique
+  id          String         @id @default(uuid())
+  code        String         @unique
   description String?
-  type        String   @default("PERCENTAGE")
-  value       Float    @default(0)
-  maxUsage    Int      @default(1)
-  usedCount   Int      @default(0)
+  type        String         @default("PERCENTAGE")
+  value       Float          @default(0)
+  maxUsage    Int            @default(1)
+  usedCount   Int            @default(0)
+  allowedPlans String?       @default("")
   expiresAt   DateTime?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 }
 
 model Invoice {
@@ -586,6 +657,9 @@ model Invoice {
   updatedAt        DateTime @updatedAt
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   subscription     Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([status])
 }
 
 model AIQuota {
@@ -597,6 +671,8 @@ model AIQuota {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model AIUsage {
@@ -609,6 +685,10 @@ model AIUsage {
   tokens       Int      @default(0)
   createdAt    DateTime @default(now())
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([feature])
+  @@index([createdAt])
 }
 
 model AIFeedback {
@@ -623,6 +703,9 @@ model AIFeedback {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([feature])
 }
 
 model PromptRegistry {
@@ -634,4 +717,32 @@ model PromptRegistry {
   isActive        Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+model FeatureFlag {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  name        String
+  description String?
+  isEnabled   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  action     String
+  resource   String
+  resourceId String?
+  metadata   String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([resource])
+  @@index([createdAt])
 }

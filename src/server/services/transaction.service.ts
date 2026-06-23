@@ -1,6 +1,6 @@
 import { TransactionRepository, TransactionFilter } from '../repositories/transaction.repository';
 import { AccountRepository } from '../repositories/account.repository';
-import { Transaction, Account } from '@prisma/client';
+import { Transaction } from '@prisma/client';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 

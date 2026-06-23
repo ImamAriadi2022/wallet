@@ -1,5 +1,4 @@
 import { AIUsageRepository } from '../repositories/ai-usage.repository';
-import { AppError } from '../errors/app-error';
 
 export class AIUsageService {
   private repository: AIUsageRepository;

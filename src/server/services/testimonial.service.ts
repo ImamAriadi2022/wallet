@@ -1,11 +1,14 @@
 import { TestimonialRepository } from '../repositories/testimonial.repository';
+import { AuditLogService } from './audit-log.service';
 import { AppError } from '../errors/app-error';
 
 export class TestimonialService {
   private repository: TestimonialRepository;
+  private auditLog: AuditLogService;
 
   constructor() {
     this.repository = new TestimonialRepository();
+    this.auditLog = new AuditLogService();
   }
 
   async getMyTestimonial(userId: string) {
@@ -19,7 +22,9 @@ export class TestimonialService {
   async create(userId: string, data: any) {
     const existing = await this.repository.findByUserId(userId);
     if (existing) throw new AppError(409, 'You already have a testimonial');
-    return this.repository.create({ userId, ...data });
+    const testimonial = await this.repository.create({ userId, ...data });
+    await this.auditLog.log({ userId, action: 'TESTIMONIAL_CREATED', resource: 'Testimonial', resourceId: testimonial.id, metadata: { status: testimonial.status } });
+    return testimonial;
   }
 
   async update(id: string, userId: string, data: any) {

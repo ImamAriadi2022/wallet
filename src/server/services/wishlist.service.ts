@@ -1,12 +1,15 @@
 import { WishlistRepository } from '../repositories/wishlist.repository';
+import { FeatureAccessService } from './feature-access.service';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
 export class WishlistService {
   private repository: WishlistRepository;
+  private featureAccess: FeatureAccessService;
 
   constructor() {
     this.repository = new WishlistRepository();
+    this.featureAccess = new FeatureAccessService();
   }
 
   async getAll(userId: string) {
@@ -18,6 +21,7 @@ export class WishlistService {
   }
 
   async create(userId: string, data: any) {
+    await this.featureAccess.enforceWishlistLimit(userId);
     return this.repository.create({ userId, ...data });
   }
 

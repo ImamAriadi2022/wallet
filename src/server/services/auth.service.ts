@@ -6,11 +6,11 @@ import { SessionRepository } from '../repositories/session.repository';
 import { RefreshTokenRepository } from '../repositories/refresh-token.repository';
 import { TrustedDeviceRepository } from '../repositories/trusted-device.repository';
 import { PasswordResetTokenRepository } from '../repositories/password-reset-token.repository';
-import { AppError, ConflictError, UnauthorizedError, ValidationError, NotFoundError } from '../errors/app-error';
+import { AuditLogService } from './audit-log.service';
+import { AppError, ConflictError, UnauthorizedError, NotFoundError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default-jwt-secret-key-12345';
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'default-jwt-refresh-secret-key-12345';
 
 interface JWTPayload {
   userId: string;
@@ -25,6 +25,7 @@ export class AuthService {
   private tokenRepo = new RefreshTokenRepository();
   private deviceRepo = new TrustedDeviceRepository();
   private resetTokenRepo = new PasswordResetTokenRepository();
+  private auditLog = new AuditLogService();
 
   /**
    * Hashes plain-text string using SHA-256 for token storage.
@@ -81,6 +82,8 @@ export class AuthService {
         },
       },
     });
+
+    await this.auditLog.log({ userId: newUser.id, action: 'USER_REGISTERED', resource: 'User', resourceId: newUser.id, metadata: { email: newUser.email, username: newUser.username } });
 
     return {
       id: newUser.id,
@@ -174,6 +177,8 @@ export class AuthService {
         expiresAt: refreshExpiresAt,
       },
     });
+
+    await this.auditLog.log({ userId: user.id, action: 'USER_LOGIN', resource: 'Session', resourceId: session.id, metadata: { deviceName: data.deviceName, ip } });
 
     return {
       accessToken,
@@ -275,6 +280,8 @@ export class AuthService {
       });
     }
 
+    await this.auditLog.log({ userId: storedToken?.userId || 'unknown', action: 'USER_LOGOUT', resource: 'Session', resourceId: sessionId || 'unknown', metadata: { sessionId } });
+
     return { success: true };
   }
 
@@ -302,6 +309,8 @@ export class AuthService {
     });
 
     console.log(`[SMTP Mock]: Send email to ${email} with token: ${resetToken}`);
+
+    await this.auditLog.log({ userId: user.id, action: 'PASSWORD_RESET_REQUESTED', resource: 'User', resourceId: user.id, metadata: { email } });
 
     return { success: true, message: 'If email exists, reset token was sent.', mockToken: resetToken };
   }
@@ -334,6 +343,8 @@ export class AuthService {
         where: { id: storedToken.id },
       }),
     ]);
+
+    await this.auditLog.log({ userId: user.id, action: 'PASSWORD_RESET_COMPLETED', resource: 'User', resourceId: user.id, metadata: {} });
 
     return { success: true };
   }

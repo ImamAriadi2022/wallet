@@ -1,5 +1,4 @@
 import { InvoiceRepository } from '../repositories/invoice.repository';
-import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
 export class InvoiceService {

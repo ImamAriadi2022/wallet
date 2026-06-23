@@ -1,6 +1,7 @@
 import { AIQuotaRepository } from '../repositories/ai-quota.repository';
 import { SubscriptionRepository } from '../repositories/subscription.repository';
 import { AppError } from '../errors/app-error';
+import prisma from '../lib/prisma';
 
 export class AIQuotaService {
   private repository: AIQuotaRepository;
@@ -31,7 +32,16 @@ export class AIQuotaService {
     if (quota.usedToday >= quota.dailyLimit) {
       throw new AppError(429, 'Daily AI quota exhausted');
     }
-    return this.repository.update(quota.id, { usedToday: quota.usedToday + 1 } as any);
+    return prisma.$transaction(async (tx) => {
+      const current = await tx.aIQuota.findUnique({ where: { userId } });
+      if (!current || current.usedToday >= current.dailyLimit) {
+        throw new AppError(429, 'Daily AI quota exhausted');
+      }
+      return tx.aIQuota.update({
+        where: { userId },
+        data: { usedToday: current.usedToday + 1 },
+      });
+    });
   }
 
   async resetQuotaIfNeeded(quota: any) {

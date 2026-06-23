@@ -1,10 +1,13 @@
 import { GoalRepository } from '../repositories/goal.repository';
+import { FeatureAccessService } from './feature-access.service';
 
 export class GoalService {
   private repository: GoalRepository;
+  private featureAccess: FeatureAccessService;
 
   constructor() {
     this.repository = new GoalRepository();
+    this.featureAccess = new FeatureAccessService();
   }
 
   async getAll(userId: string) {
@@ -16,6 +19,7 @@ export class GoalService {
   }
 
   async create(userId: string, data: any) {
+    await this.featureAccess.enforceGoalLimit(userId);
     return this.repository.create({ userId, ...data });
   }
 

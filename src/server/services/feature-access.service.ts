@@ -1,5 +1,6 @@
 import { SubscriptionRepository } from '../repositories/subscription.repository';
 import { AIQuotaService } from './ai-quota.service';
+import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
 export class FeatureAccessService {
@@ -46,5 +47,56 @@ export class FeatureAccessService {
   async canCreateProject(userId: string) {
     const { maxProjects } = await this.getUserPlanLimits(userId);
     return maxProjects > 0;
+  }
+
+  async canCreateGoal(userId: string) {
+    const { maxGoals } = await this.getUserPlanLimits(userId);
+    return maxGoals > 0;
+  }
+
+  async canCreateWishlist(userId: string) {
+    const { maxWishlist } = await this.getUserPlanLimits(userId);
+    return maxWishlist > 0;
+  }
+
+  // Enforcement methods (throw on limit reached)
+  async enforceProjectLimit(userId: string) {
+    const { maxProjects } = await this.getUserPlanLimits(userId);
+    const count = await prisma.project.count({ where: { userId } });
+    if (count >= maxProjects) {
+      throw new AppError(403, `Project limit reached (${maxProjects}). Upgrade your plan to create more projects.`);
+    }
+  }
+
+  async enforceGoalLimit(userId: string) {
+    const { maxGoals } = await this.getUserPlanLimits(userId);
+    const count = await prisma.goal.count({ where: { userId, status: { not: 'COMPLETED' } } });
+    if (count >= maxGoals) {
+      throw new AppError(403, `Active goal limit reached (${maxGoals}). Complete some goals or upgrade your plan.`);
+    }
+  }
+
+  async enforceTripLimit(userId: string) {
+    const { maxTrips } = await this.getUserPlanLimits(userId);
+    const count = await prisma.trip.count({ where: { userId, status: { notIn: ['COMPLETED', 'ARCHIVED'] } } });
+    if (count >= maxTrips) {
+      throw new AppError(403, `Active trip limit reached (${maxTrips}). Complete some trips or upgrade your plan.`);
+    }
+  }
+
+  async enforceWishlistLimit(userId: string) {
+    const { maxWishlist } = await this.getUserPlanLimits(userId);
+    const count = await prisma.wishlist.count({ where: { userId, status: { notIn: ['PURCHASED', 'ARCHIVED'] } } });
+    if (count >= maxWishlist) {
+      throw new AppError(403, `Wishlist item limit reached (${maxWishlist}). Purchase some items or upgrade your plan.`);
+    }
+  }
+
+  async enforceTeamLimit(userId: string) {
+    const { maxTeams } = await this.getUserPlanLimits(userId);
+    const count = await prisma.team.count({ where: { ownerId: userId, isActive: true } });
+    if (count >= maxTeams) {
+      throw new AppError(403, `Team limit reached (${maxTeams}). Deactivate some teams or upgrade your plan.`);
+    }
   }
 }

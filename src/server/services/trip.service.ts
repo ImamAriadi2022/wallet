@@ -1,12 +1,15 @@
 import { TripRepository } from '../repositories/trip.repository';
+import { FeatureAccessService } from './feature-access.service';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
 export class TripService {
   private repository: TripRepository;
+  private featureAccess: FeatureAccessService;
 
   constructor() {
     this.repository = new TripRepository();
+    this.featureAccess = new FeatureAccessService();
   }
 
   async getAll(userId: string) {
@@ -18,6 +21,7 @@ export class TripService {
   }
 
   async create(userId: string, data: any) {
+    await this.featureAccess.enforceTripLimit(userId);
     return this.repository.create({ userId, ...data });
   }
 

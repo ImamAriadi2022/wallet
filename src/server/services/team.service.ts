@@ -1,15 +1,21 @@
 import { TeamRepository } from '../repositories/team.repository';
 import { TeamMemberRepository } from '../repositories/team-member.repository';
+import { FeatureAccessService } from './feature-access.service';
+import { AuditLogService } from './audit-log.service';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
 export class TeamService {
   private repository: TeamRepository;
   private memberRepo: TeamMemberRepository;
+  private featureAccess: FeatureAccessService;
+  private auditLog: AuditLogService;
 
   constructor() {
     this.repository = new TeamRepository();
     this.memberRepo = new TeamMemberRepository();
+    this.featureAccess = new FeatureAccessService();
+    this.auditLog = new AuditLogService();
   }
 
   async getAll(userId: string) {
@@ -29,10 +35,12 @@ export class TeamService {
   }
 
   async create(userId: string, data: any) {
+    await this.featureAccess.enforceTeamLimit(userId);
     const inviteCode = this.repository.generateInviteCode();
     return prisma.$transaction(async (tx) => {
       const team = await tx.team.create({ data: { ownerId: userId, ...data, inviteCode } });
       await tx.teamMember.create({ data: { teamId: team.id, userId, role: 'OWNER' } });
+      await this.auditLog.log({ userId, action: 'TEAM_CREATED', resource: 'Team', resourceId: team.id, metadata: { name: team.name } });
       return team;
     });
   }
@@ -57,7 +65,9 @@ export class TeamService {
     if (!team.isActive) throw new AppError(400, 'Team is not active');
     const existing = await this.memberRepo.findMembership(team.id, userId);
     if (existing) throw new AppError(409, 'Already a member');
-    return prisma.teamMember.create({ data: { teamId: team.id, userId, role: 'MEMBER' } });
+    const membership = await prisma.teamMember.create({ data: { teamId: team.id, userId, role: 'MEMBER' } });
+    await this.auditLog.log({ userId, action: 'TEAM_JOINED', resource: 'Team', resourceId: team.id, metadata: { teamName: team.name } });
+    return membership;
   }
 
   async leave(id: string, userId: string) {
@@ -65,6 +75,7 @@ export class TeamService {
     if (!membership) throw new AppError(404, 'Not a member');
     const team = await this.repository.findUnique({ where: { id } });
     if (team?.ownerId === userId) throw new AppError(400, 'Owner cannot leave. Transfer ownership first.');
+    await this.auditLog.log({ userId, action: 'TEAM_LEFT', resource: 'Team', resourceId: id, metadata: { teamName: team?.name } });
     return this.memberRepo.delete(membership.id);
   }
 
