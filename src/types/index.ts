@@ -575,4 +575,150 @@ export interface UserCampaignInteraction {
   dismissedAt?: string
 }
 
+// NEXAI v4.1 Marketing Landing Types
+export interface LandingHero {
+  headline: string
+  subheadline: string
+  ctaPrimary: string
+  ctaSecondary: string
+}
+
+export interface LandingFeature {
+  id: string
+  category: "Productivity" | "Finance" | "Collaboration" | "Privacy" | "AI Assistance"
+  title: string
+  description: string
+  imageUrl: string
+  benefits: string[]
+}
+
+export interface LandingPhilosophy {
+  id: string
+  title: string
+  description: string
+  icon: string
+  order: number
+}
+
+export interface DeveloperSocialLinks {
+  github: string
+  linkedin: string
+  instagram: string
+  twitter: string
+  website: string
+  youtube: string
+}
+
+export interface LandingDeveloper {
+  name: string
+  photo: string
+  bio: string
+  vision: string
+  story: string
+  roadmap: string
+  socialLinks: DeveloperSocialLinks
+}
+
+export type InstallEventType =
+  | "INSTALL_PAGE_VISITED"
+  | "INSTALL_SUPPORTED"
+  | "INSTALL_UNSUPPORTED"
+  | "INSTALL_STARTED"
+  | "INSTALL_COMPLETED"
+  | "INSTALL_CANCELLED"
+  | "GUIDE_OPENED"
+  | "GUIDE_COMPLETED"
+
+export interface InstallEvent {
+  id: string
+  type: InstallEventType
+  platform: string
+  browser: string
+  timestamp: string
+}
+
+export interface DeviceInfo {
+  platform: "Android" | "iOS" | "iPadOS" | "Windows" | "macOS" | "Linux"
+  browser: string
+  browserVersion: string
+  isPwaSupported: boolean
+  isStandalone: boolean
+  deviceType: "mobile" | "tablet" | "desktop"
+  osVersion: string
+  isInstallSupported: boolean
+}
+
+export interface DownloadFAQ {
+  id: string
+  question: string
+  answer: string
+  order: number
+}
+
+export interface DownloadWizardStep {
+  id: string
+  platform: "Android" | "iOS" | "Windows"
+  stepNumber: number
+  title: string
+  description: string
+  imageUrl?: string
+}
+
+export interface LandingDownload {
+  androidGuide: string
+  iosGuide: string
+  windowsGuide: string
+  macGuide: string
+  linuxGuide: string
+  headline?: string
+  subheadline?: string
+  ctaText?: string
+  trustMessage?: string
+  faqs?: DownloadFAQ[]
+  wizardSteps?: DownloadWizardStep[]
+}
+
+export interface LandingContact {
+  email: string
+  github: string
+  linkedin: string
+  instagram: string
+  whatsapp: string
+  businessEmail: string
+}
+
+export interface LandingFAQ {
+  id: string
+  question: string
+  answer: string
+  order: number
+}
+
+export interface LandingSEO {
+  title: string
+  description: string
+  keywords: string[]
+}
+
+export type LandingTestimonialHighlight = {
+  id: string
+  quote: string
+  name: string
+  role: string
+  avatar: string
+  rating: number
+}
+
+export interface LandingContent {
+  hero: LandingHero
+  features: LandingFeature[]
+  philosophies: LandingPhilosophy[]
+  developer: LandingDeveloper
+  download: LandingDownload
+  contact: LandingContact
+  faqs: LandingFAQ[]
+  seo: LandingSEO
+  testimonialHighlights: LandingTestimonialHighlight[]
+}
+
 

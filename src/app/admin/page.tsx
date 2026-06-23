@@ -20,6 +20,7 @@ import FeedbackCenter from "@/components/admin/FeedbackCenter"
 import TestimonialCenter from "@/components/admin/TestimonialCenter"
 import CampaignManager from "@/components/admin/CampaignManager"
 import AdminProfile from "@/components/admin/AdminProfile"
+import CMSPage from "@/components/admin/CMSPage"
 
 export default function AdminPage() {
   return (
@@ -306,6 +307,30 @@ function AdminPageContent() {
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${active ? "text-sky-400" : "text-zinc-500"}`} />
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </nav>
+
+          <nav className="flex flex-col gap-1 mt-6">
+            <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Marketing</span>
+            {[
+            { id: "cms", label: "Landing Page CMS", icon: Globe },
+          ].map((tab) => {
+              const active = currentTab === tab.id
+              const Icon = tab.icon
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => router.push(`/admin?tab=${tab.id}`)}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left outline-none ${
+                    active 
+                      ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shadow-md shadow-emerald-500/5" 
+                      : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${active ? "text-emerald-400" : "text-zinc-500"}`} />
                   <span>{tab.label}</span>
                 </button>
               )
@@ -1457,6 +1482,11 @@ function AdminPageContent() {
             {/* TAB: CAMPAIGNS */}
             {currentTab === "campaigns" && (
               <CampaignManager />
+            )}
+
+            {/* TAB: LANDING PAGE CMS */}
+            {currentTab === "cms" && (
+              <CMSPage />
             )}
 
             {/* TAB: ADMIN PROFILE */}

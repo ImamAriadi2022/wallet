@@ -399,8 +399,19 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     return () => clearInterval(interval)
   }, [isLoggedIn, isUnlocked, pathname, currentUser.username, getNextCampaignForUser, logCampaignView, logReminderAction])
 
+  // PWA redirect: if running as installed PWA, landing pages redirect to /login
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const nav = window.navigator as Navigator & { standalone?: boolean }
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true
+      if (isStandalone && pathname?.startsWith("/landing")) {
+        router.push("/login")
+      }
+    }
+  }, [pathname, router])
+
   // RENDER: Not Logged In (Onboarding -> Login -> PIN Setup -> Biometric Setup)
-  const isPublicRoute = pathname?.startsWith("/travel/share") || pathname?.startsWith("/trust")
+  const isPublicRoute = pathname?.startsWith("/travel/share") || pathname?.startsWith("/trust") || pathname?.startsWith("/landing")
 
   if (isPublicRoute) {
     return (

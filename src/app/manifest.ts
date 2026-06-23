@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Nexai",
     short_name: "Nexai",
     description: "Personal assistant",
-    start_url: "/",
+    start_url: "/login",
     display: "standalone",
     background_color: "#09090b",
     theme_color: "#7c3aed",

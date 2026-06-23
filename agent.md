@@ -1698,3 +1698,115 @@ Reminder hanya muncul jika semua kondisi terpenuhi:
 - ✔ Admin dapat mengatur jadwal reminder dan menonaktifkannya
 - ✔ Reminder analytics: Sent, Viewed, Clicked per campaign
 
+---
+
+# v4.0 — Product Stabilization & Persistence Layer
+
+## Dexie.js + StorageService
+
+### Installed
+- `dexie@4.4.4` — IndexedDB wrapper
+
+### New Files
+- `src/lib/db.ts` — Dexie database (`NEXAIDatabase` with `store` table)
+- `src/lib/storageService.ts` — StorageService abstraction (dual-write localStorage + Dexie)
+
+### Modified Files
+- `src/context/AppContext.tsx` — All 38 localStorage calls → storageService; added `storageService.init()` on mount
+- `src/components/AppWrapper.tsx` — `nexai_registered_users` via storageService
+- `src/types/index.ts` — Added `BaseEntity`, `SyncStatus`
+
+### Architecture
+- **Dual-write**: Writes go to localStorage (sync) + Dexie/IndexedDB (async)
+- **Init**: `storageService.init()` migrates all `nexai_*` keys → Dexie on first load
+- **Cache**: In-memory Map for fast synchronous reads
+- **Key principle**: Dexie tidak pernah diakses langsung dari UI — selalu via StorageService
+
+---
+
+## Docker Infrastructure
+
+### New Files
+- `Dockerfile` — Multi-stage Node.js 20 Alpine build
+- `nginx.conf` — Reverse proxy with gzip, WebSocket support
+- `docker-compose.yml` — `nextjs` + `nginx` services
+- `.dockerignore` — node_modules, .git, .next, etc.
+- `scripts/docker-helper.ps1` — PowerShell helper (build, start, stop, clean, rebuild)
+
+### Modified Files
+- `next.config.ts` — Added `output: "standalone"` for self-contained Docker build
+
+---
+
+## Build Status (v4.0)
+- ✅ Build sukses (0 errors, only pre-existing warnings)
+- ✅ Standalone output compatible with Dexie, next-pwa, all components
+
+---
+
+# v4.1 — Marketing Website & Landing Experience
+
+## Overview
+Membangun 6 landing pages yang menjelaskan NEXAI kepada pengunjung baru. Seluruh konten dikelola via Admin CMS.
+
+## New Types (`src/types/index.ts`)
+- `LandingHero`, `LandingFeature`, `LandingPhilosophy`, `LandingDeveloper`
+- `LandingDownload`, `LandingContact`, `LandingFAQ`, `LandingSEO`
+- `LandingTestimonialHighlight`, `LandingContent`
+
+## Seed Data (`src/data/landing.ts`)
+Full marketing content: hero, 14 features (5 categories), 5 philosophies, developer profile, 5 download guides, 6 FAQs, 3 testimonial highlights.
+
+## New Components
+
+### `src/components/landing/LandingNavbar.tsx`
+Fixed navbar with links to all 6 pages, CTA Install & Masuk, mobile hamburger menu.
+
+### `src/components/admin/CMSPage.tsx`
+Admin CMS panel with 8 tabs: Hero, Features, Philosophy, Developer, Download, Contact, FAQ, Testimonials. CRUD for Features & FAQ. Editable fields for all sections.
+
+## Landing Pages (6)
+| Route | Content |
+|-------|---------|
+| `/landing` | Hero, 6 benefits, testimonials, trust section, final CTA |
+| `/landing/features` | 14 features in 5 categories with benefits lists |
+| `/landing/philosophy` | 5 principles with icons + detailed descriptions |
+| `/landing/developer` | Founder profile, vision, story, roadmap |
+| `/landing/download` | Auto-detect device, platform tabs, PWA install guides |
+| `/landing/contact` | 5 contact channels, mock contact form |
+
+## Modified Files
+- `src/components/AppWrapper.tsx` — Added `/landing` to `isPublicRoute`
+- `src/app/admin/page.tsx` — Added "Marketing" → "Landing Page CMS" sidebar tab
+- `src/context/AppContext.tsx` — Added `landingContent` state + 12 CRUD functions
+- `src/types/index.ts` — Added all landing content interfaces
+
+## Design
+- Dark mode first, premium SaaS
+- Glassmorphism, violet/indigo gradients
+- Mobile-first responsive
+- Framer Motion scroll animations
+
+## Routing Fix (After Initial Implementation)
+- **`/`** → redirect ke `/landing` (bukan `/workspace` lagi)
+- **"Masuk"** di LandingNavbar → `/login` (bukan `/`)
+- **After login success** → `router.push("/workspace")` atau `"/admin"`
+- **`/workspace`** hanya dapat diakses setelah login (dashboard PWA)
+- Landing pages tetap public (`/landing`, `/landing/features`, dll)
+
+## Routes
+| Route | Auth | Type |
+| `/landing` | No | Marketing Home |
+| `/landing/features` | No | Features |
+| `/landing/philosophy` | No | Philosophy |
+| `/landing/developer` | No | Developer |
+| `/landing/download` | No | Download |
+| `/landing/contact` | No | Contact |
+| `/admin?tab=cms` | Admin | CMS Management |
+
+## Build Status (v4.1)
+- ✅ 53 pages (was 47, +6 new)
+- ✅ 0 errors
+- ✅ All content editable from Admin CMS
+- ✅ Public access without login
+

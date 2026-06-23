@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react"
 import { storageService } from "@/lib/storageService"
+import { initialLandingContent } from "@/data/landing"
 import type {
   Account,
   Transaction,
@@ -55,6 +56,7 @@ import type {
   TestimonialParticipationStatus,
   UserTestimonialStatus,
   ReminderLog,
+  LandingContent,
 } from "@/types"
 
 import initialTasks from "@/data/tasks.json"
@@ -882,6 +884,21 @@ interface AppContextType {
   // NEXAI v3.4.2 Scheduled Reminder
   reminderLogs: ReminderLog[]
   logReminderAction: (campaignId: string, userId: string, action: ReminderLog["action"]) => void
+
+  // NEXAI v4.1 Landing Content
+  landingContent: LandingContent
+  updateLandingContent: (updates: Partial<LandingContent>) => void
+  updateLandingHero: (hero: LandingContent["hero"]) => void
+  updateLandingFeature: (featureId: string, updates: Partial<LandingContent["features"][0]>) => void
+  addLandingFeature: (feature: LandingContent["features"][0]) => void
+  deleteLandingFeature: (featureId: string) => void
+  updateLandingPhilosophy: (philosophyId: string, updates: Partial<LandingContent["philosophies"][0]>) => void
+  updateLandingDeveloper: (developer: LandingContent["developer"]) => void
+  updateLandingDownload: (download: LandingContent["download"]) => void
+  updateLandingContact: (contact: LandingContent["contact"]) => void
+  updateLandingFAQ: (faqId: string, updates: Partial<LandingContent["faqs"][0]>) => void
+  addLandingFAQ: (faq: LandingContent["faqs"][0]) => void
+  deleteLandingFAQ: (faqId: string) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -1123,6 +1140,78 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return []
   })
 
+  // NEXAI v4.1 Landing Content
+  const [landingContent, setLandingContent] = useState<LandingContent>(() => {
+    if (typeof window !== "undefined") {
+      const saved = storageService.getItem("nexai_landing_content")
+      if (saved) return JSON.parse(saved)
+    }
+    return initialLandingContent
+  })
+
+  const updateLandingContent = (updates: Partial<LandingContent>) => {
+    setLandingContent((prev) => ({ ...prev, ...updates }))
+  }
+
+  const updateLandingHero = (hero: LandingContent["hero"]) => {
+    setLandingContent((prev) => ({ ...prev, hero }))
+  }
+
+  const updateLandingFeature = (featureId: string, updates: Partial<LandingContent["features"][0]>) => {
+    setLandingContent((prev) => ({
+      ...prev,
+      features: prev.features.map((f) => (f.id === featureId ? { ...f, ...updates } : f)),
+    }))
+  }
+
+  const addLandingFeature = (feature: LandingContent["features"][0]) => {
+    setLandingContent((prev) => ({ ...prev, features: [...prev.features, feature] }))
+  }
+
+  const deleteLandingFeature = (featureId: string) => {
+    setLandingContent((prev) => ({
+      ...prev,
+      features: prev.features.filter((f) => f.id !== featureId),
+    }))
+  }
+
+  const updateLandingPhilosophy = (philosophyId: string, updates: Partial<LandingContent["philosophies"][0]>) => {
+    setLandingContent((prev) => ({
+      ...prev,
+      philosophies: prev.philosophies.map((p) => (p.id === philosophyId ? { ...p, ...updates } : p)),
+    }))
+  }
+
+  const updateLandingDeveloper = (developer: LandingContent["developer"]) => {
+    setLandingContent((prev) => ({ ...prev, developer }))
+  }
+
+  const updateLandingDownload = (download: LandingContent["download"]) => {
+    setLandingContent((prev) => ({ ...prev, download }))
+  }
+
+  const updateLandingContact = (contact: LandingContent["contact"]) => {
+    setLandingContent((prev) => ({ ...prev, contact }))
+  }
+
+  const updateLandingFAQ = (faqId: string, updates: Partial<LandingContent["faqs"][0]>) => {
+    setLandingContent((prev) => ({
+      ...prev,
+      faqs: prev.faqs.map((q) => (q.id === faqId ? { ...q, ...updates } : q)),
+    }))
+  }
+
+  const addLandingFAQ = (faq: LandingContent["faqs"][0]) => {
+    setLandingContent((prev) => ({ ...prev, faqs: [...prev.faqs, faq] }))
+  }
+
+  const deleteLandingFAQ = (faqId: string) => {
+    setLandingContent((prev) => ({
+      ...prev,
+      faqs: prev.faqs.filter((q) => q.id !== faqId),
+    }))
+  }
+
   // Synchronize to localStorage
   useEffect(() => {
     storageService.setItem("nexai_admin_users", JSON.stringify(adminUsers))
@@ -1199,6 +1288,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     storageService.setItem("nexai_reminder_logs", JSON.stringify(reminderLogs))
   }, [reminderLogs])
+
+  useEffect(() => {
+    storageService.setItem("nexai_landing_content", JSON.stringify(landingContent))
+  }, [landingContent])
 
   // Initialize StorageService (migrate localStorage → IndexedDB)
   useEffect(() => {
@@ -2264,6 +2357,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // NEXAI v3.4.2 Scheduled Reminder
         reminderLogs,
         logReminderAction,
+
+        // NEXAI v4.1 Landing Content
+        landingContent,
+        updateLandingContent,
+        updateLandingHero,
+        updateLandingFeature,
+        addLandingFeature,
+        deleteLandingFeature,
+        updateLandingPhilosophy,
+        updateLandingDeveloper,
+        updateLandingDownload,
+        updateLandingContact,
+        updateLandingFAQ,
+        addLandingFAQ,
+        deleteLandingFAQ,
       }}
     >
       {children}
