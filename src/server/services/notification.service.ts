@@ -1,0 +1,63 @@
+import { NotificationRepository, NotificationFilter } from '../repositories/notification.repository';
+import { AppError } from '../errors/app-error';
+import prisma from '../lib/prisma';
+
+export class NotificationService {
+  private repository: NotificationRepository;
+
+  constructor() {
+    this.repository = new NotificationRepository();
+  }
+
+  async getAll(userId: string, filters?: NotificationFilter & { unreadOnly?: boolean }) {
+    const repoFilters: NotificationFilter = { ...filters };
+    if (filters?.unreadOnly) {
+      repoFilters.isRead = false;
+      delete (repoFilters as any).unreadOnly;
+    }
+    return this.repository.findByUserId(userId, repoFilters);
+  }
+
+  async getUnread(userId: string) {
+    return this.repository.findUnreadByUserId(userId);
+  }
+
+  async getById(id: string, userId: string) {
+    const notification = await this.repository.findUnique({ where: { id } });
+    if (!notification || notification.userId !== userId) throw new AppError(404, 'Notification not found');
+    return notification;
+  }
+
+  async create(data: any) {
+    return prisma.$transaction(async (tx) => {
+      const notification = await tx.notification.create({ data });
+      await tx.notificationDelivery.create({
+        data: {
+          notificationId: notification.id,
+          channel: 'IN_APP',
+          status: 'SENT',
+          sentAt: new Date(),
+        },
+      });
+      return notification;
+    });
+  }
+
+  async markAsRead(id: string, userId: string) {
+    await this.getById(id, userId);
+    return this.repository.markAsRead(id);
+  }
+
+  async markAllAsRead(userId: string) {
+    return this.repository.markAllAsRead(userId);
+  }
+
+  async delete(id: string, userId: string) {
+    await this.getById(id, userId);
+    return this.repository.delete(id);
+  }
+
+  async countUnread(userId: string) {
+    return this.repository.countUnread(userId);
+  }
+}
