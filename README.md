@@ -27,16 +27,16 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 ### Project Progress Summary
 
 | System | Phase | Completion % | Status |
-|---|---|---|---|
+|---|---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 8 — AI & Subscription | 95% | Auth + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription Ready |
+| **Backend** | Phase 9 — Admin System Finalization | 98% | All domains + Admin Operating Center + Hardening Layer Ready |
 
 ---
 
 ### Backend Status Details
 
-- **Backend Progress**: `95% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription Ready`
-- **Current Backend Phase**: `Phase 8 — AI & Subscription Domain`
+- **Backend Progress**: `98% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription + Admin Operating Center + Hardening Layer`
+- **Current Backend Phase**: `Phase 9 — Admin System Finalization`
 - **Authentication Status**: `Completed`
   - JWT rotation with token rotation security.
   - Active sessions auditing and remote session logout.
@@ -96,7 +96,17 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Feature access control based on plan limits.
   - Admin AI + subscription analytics dashboard.
   - Refer to [AI & Subscription Domain Documentation](./docs-backend/backend-ai-subscription-domain-v1.md).
-- **Next Planned Phase**: `Audit & Integration Testing`
+- **Admin Domain Status**: `Completed`
+  - Admin Dashboard with system-wide aggregates.
+  - User Management with pagination, search, and moderation (suspend/activate/reset quota/reset subscription).
+  - Plan, Subscription, Coupon, Feature Flag, AI, Prompt Registry full CRUD.
+  - Feedback, Testimonial, Survey, Campaign admin management.
+  - Audit Center with pagination, filters, date range, and detail view.
+  - System Health monitoring and Extended Analytics (user growth, subscription growth, revenue, feedback, AI usage trends).
+  - Admin Permission System (ADMIN + SUPER_ADMIN roles).
+  - Trust Center compliance — admin cannot read user private data.
+  - Refer to [Admin Domain Documentation](./docs-backend/backend-admin-domain-v1.md).
+- **Next Planned Phase**: `Audit Admin Domain`
 
 ---
 
@@ -122,7 +132,12 @@ Next.js Route Handlers → Guards (Auth/Admin/RBAC) → Validators (Zod) → Con
 - **[Phase 6 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0006.md)**: Phase 6 completion report.
 - **[Phase 7 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0007.md)**: Phase 7 completion report.
 - **[Phase 8 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0008.md)**: Phase 8 completion report.
+- **[Phase 8.5 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0008-5.md)**: Phase 8.5 hardening completion report.
+- **[Phase 9 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0009.md)**: Phase 9 admin domain completion report.
 - **[AI & Subscription Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-ai-subscription-domain-v1.md)**: AI and subscription architecture and API specs.
+- **[Hardening Layer Documentation](file:///c:/programming/wallet/docs-backend/backend-hardening-v1.md)**: Hardening modules, audit actions, rate limit presets.
+- **[Admin Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-admin-domain-v1.md)**: Admin architecture, permission model, trust center rules.
+- **[Trust Center Audit Report](file:///c:/programming/wallet/docs-backend/trust-center-audit-v1.md)**: Trust center compliance verification.
 - **[Authentication Audit Report](file:///c:/programming/wallet/docs-backend/backend-audit-auth-v1.md)**: Test suite execution outputs, security policies, and schema check audits.
 
 ---
