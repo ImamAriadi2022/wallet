@@ -39,6 +39,16 @@ model User {
   goals                Goal[]
   trips                Trip[]
   wishlists            Wishlist[]
+  teams                Team[]           @relation("TeamOwner")
+  teamMembers          TeamMember[]
+  feedbacks            Feedback[]
+  surveyResponses      SurveyResponse[]
+  testimonials         Testimonial[]
+  subscription        Subscription?
+  aiQuota             AIQuota?
+  aiUsages            AIUsage[]
+  aiFeedbacks         AIFeedback[]
+  invoices            Invoice[]
 }
 
 model Role {
@@ -407,4 +417,221 @@ model WishlistLink {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+}
+
+model Team {
+  id          String       @id @default(uuid())
+  ownerId     String
+  name        String
+  description String?
+  inviteCode  String       @unique
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  owner       User         @relation("TeamOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members     TeamMember[]
+}
+
+model TeamMember {
+  id        String   @id @default(uuid())
+  teamId    String
+  userId    String
+  role      String   @default("MEMBER")
+  joinedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+}
+
+model Feedback {
+  id            String   @id @default(uuid())
+  userId        String
+  category      String   @default("GENERAL")
+  title         String
+  message       String
+  status        String   @default("OPEN")
+  adminResponse String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Survey {
+  id          String           @id @default(uuid())
+  title       String
+  description String?
+  isActive    Boolean          @default(true)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  questions   SurveyQuestion[]
+  responses   SurveyResponse[]
+}
+
+model SurveyQuestion {
+  id        String           @id @default(uuid())
+  surveyId   String
+  question  String
+  type      String           @default("TEXT")
+  required  Boolean          @default(true)
+  sortOrder Int              @default(0)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  survey    Survey           @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+}
+
+model SurveyResponse {
+  id         String   @id @default(uuid())
+  surveyId   String
+  questionId String
+  userId     String
+  answer     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  survey     Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([surveyId, questionId, userId])
+}
+
+model Testimonial {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  message    String
+  rating     Int      @default(5)
+  socialLink String?
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Campaign {
+  id             String   @id @default(uuid())
+  name           String
+  type           String   @default("FEEDBACK")
+  isActive       Boolean  @default(true)
+  startDate      DateTime?
+  endDate        DateTime?
+  targetAudience String   @default("ALL_USERS")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Plan {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  slug          String   @unique
+  description   String?
+  price         Float    @default(0)
+  durationDays  Int      @default(0)
+  dailyAIQuota  Int      @default(3)
+  maxTeams      Int      @default(2)
+  maxProjects   Int      @default(5)
+  maxGoals      Int      @default(10)
+  maxTrips      Int      @default(5)
+  maxWishlist   Int      @default(10)
+  isLifetime    Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  planId     String
+  status     String   @default("ACTIVE")
+  startedAt  DateTime @default(now())
+  expiresAt  DateTime?
+  isLifetime Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan       Plan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+  invoices   Invoice[]
+}
+
+model Coupon {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  description String?
+  type        String   @default("PERCENTAGE")
+  value       Float    @default(0)
+  maxUsage    Int      @default(1)
+  usedCount   Int      @default(0)
+  expiresAt   DateTime?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Invoice {
+  id               String   @id @default(uuid())
+  userId           String
+  subscriptionId   String
+  invoiceNumber    String   @unique
+  amount           Float    @default(0)
+  status           String   @default("PENDING")
+  paymentMethod    String   @default("MANUAL")
+  paymentReference String?
+  issuedAt         DateTime @default(now())
+  paidAt           DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription     Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+}
+
+model AIQuota {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  dailyLimit    Int      @default(3)
+  usedToday     Int      @default(0)
+  lastResetDate DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AIUsage {
+  id           String   @id @default(uuid())
+  userId       String
+  feature      String   @default("OTHER")
+  promptType   String?
+  inputLength  Int      @default(0)
+  outputLength Int      @default(0)
+  tokens       Int      @default(0)
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AIFeedback {
+  id               String   @id @default(uuid())
+  userId           String
+  feature          String   @default("OTHER")
+  originalPrompt   String?
+  originalResponse String?
+  editedResponse   String?
+  feedback         String?
+  rating           Int      @default(5)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PromptRegistry {
+  id              String   @id @default(uuid())
+  name            String   @unique
+  feature         String   @default("OTHER")
+  promptTemplate  String
+  version         Int      @default(1)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }

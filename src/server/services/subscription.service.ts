@@ -1,0 +1,84 @@
+import { SubscriptionRepository } from '../repositories/subscription.repository';
+import { PlanRepository } from '../repositories/plan.repository';
+import { CouponRepository } from '../repositories/coupon.repository';
+import { AppError } from '../errors/app-error';
+import prisma from '../lib/prisma';
+
+export class SubscriptionService {
+  private repository: SubscriptionRepository;
+  private planRepo: PlanRepository;
+  private couponRepo: CouponRepository;
+
+  constructor() {
+    this.repository = new SubscriptionRepository();
+    this.planRepo = new PlanRepository();
+    this.couponRepo = new CouponRepository();
+  }
+
+  async getByUserId(userId: string) {
+    return this.repository.findByUserId(userId);
+  }
+
+  async getAll() {
+    return this.repository.findAllWithUserAndPlan();
+  }
+
+  async createDefaultSubscription(userId: string) {
+    const existing = await this.repository.findByUserId(userId);
+    if (existing) return existing;
+    const freePlan = await this.planRepo.findUnique({ where: { slug: 'free' } });
+    if (!freePlan) throw new AppError(500, 'Free plan not found');
+    return this.repository.create({
+      userId,
+      planId: freePlan.id,
+      status: 'ACTIVE',
+      isLifetime: freePlan.isLifetime,
+    });
+  }
+
+  async upgrade(userId: string, data: { planId: string; couponCode?: string }) {
+    const plan = await this.planRepo.findUnique({ where: { id: data.planId } });
+    if (!plan) throw new AppError(404, 'Plan not found');
+    let amount = plan.price;
+    if (data.couponCode) {
+      const coupon = await this.couponRepo.findByCode(data.couponCode);
+      if (!coupon || !coupon.isActive) throw new AppError(400, 'Invalid or expired coupon');
+      if (coupon.expiresAt && new Date() > coupon.expiresAt) throw new AppError(400, 'Coupon has expired');
+      if (coupon.maxUsage > 0 && coupon.usedCount >= coupon.maxUsage) throw new AppError(400, 'Coupon usage limit reached');
+      if (coupon.type === 'PERCENTAGE') amount -= (amount * coupon.value) / 100;
+      else if (coupon.type === 'FIXED') amount = Math.max(0, amount - coupon.value);
+      await this.couponRepo.update(coupon.id, { usedCount: coupon.usedCount + 1 } as any);
+    }
+    return prisma.$transaction(async (tx) => {
+      const sub = await tx.subscription.upsert({
+        where: { userId },
+        update: {
+          planId: plan.id,
+          status: 'ACTIVE',
+          isLifetime: plan.isLifetime,
+          expiresAt: plan.isLifetime ? null : new Date(Date.now() + plan.durationDays * 86400000),
+        },
+        create: {
+          userId,
+          planId: plan.id,
+          status: 'ACTIVE',
+          isLifetime: plan.isLifetime,
+          expiresAt: plan.isLifetime ? null : new Date(Date.now() + plan.durationDays * 86400000),
+        },
+      });
+      if (amount > 0) {
+        const count = await tx.invoice.count();
+        await tx.invoice.create({
+          data: {
+            userId,
+            subscriptionId: sub.id,
+            invoiceNumber: `INV-${String(count + 1).padStart(6, '0')}`,
+            amount,
+            status: 'PENDING',
+          },
+        });
+      }
+      return sub;
+    });
+  }
+}

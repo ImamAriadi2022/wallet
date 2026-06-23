@@ -556,3 +556,57 @@ POST /api/wishlist/:id/save → Prisma $transaction:
 **Repository**: TripRepository, TripChecklistRepository, TripResearchRepository, TripAgendaRepository, TripReviewRepository, WishlistRepository, WishlistLinkRepository
 **Service**: TripService (with atomic save), TripChecklistService, TripResearchService, TripAgendaService, TripReviewService, WishlistService (with atomic save), WishlistLinkService, TravelSummaryService, BudgetAnalysisService
 
+---
+
+## 16. Collaboration & Social Domain
+
+Collaboration dan Social adalah fitur engagement NEXAI dengan team management, feedback collection, survey/respond, testimonial approval, dan campaign management.
+
+### 16.1 Entity Architecture
+
+**Team**: name, description, inviteCode (unique auto-generated)
+**TeamMember**: role (OWNER/ADMIN/MEMBER), unique per [teamId, userId]
+**Feedback**: category (FEATURE_REQUEST/BUG/IMPROVEMENT/QUESTION/COMPLIMENT/OTHER), title, message, status (OPEN/IN_REVIEW/PLANNED/IN_PROGRESS/DONE/CLOSED), adminResponse
+**Survey**: title, description, isActive, startDate, endDate
+**SurveyQuestion**: question, type (TEXT/RATING/MULTIPLE_CHOICE/BOOLEAN/SINGLE_CHOICE), required, sortOrder
+**SurveyResponse**: answer, unique per [surveyId, questionId, userId]
+**Testimonial**: message, rating (1-5), status (PENDING/APPROVED/REJECTED), unique per userId
+**Campaign**: name, type (FEEDBACK/ANNOUNCEMENT/SURVEY/PROMOTION), isActive, startDate, endDate
+
+### 16.2 API Endpoints
+
+**Teams**: `GET/POST /api/teams`, `POST /api/teams/join`, `GET/PUT/DELETE /api/teams/:id`, `POST /api/teams/:id/leave`
+**Team Members**: `GET/POST /api/teams/:id/members`, `PUT/DELETE /api/teams/:id/members/:memberId`
+**Feedback**: `GET/POST /api/feedback`, `GET/PUT/DELETE /api/feedback/:id`
+**Surveys**: `GET/POST /api/surveys`, `GET /api/surveys/active`, `GET/PUT/DELETE /api/surveys/:id`
+**Survey Questions**: `GET/POST /api/surveys/:id/questions`, `PUT/DELETE /api/surveys/questions/:id?surveyId=`
+**Survey Response**: `POST /api/surveys/:id/respond`
+**Testimonials**: `GET/POST /api/testimonials`, `GET /api/testimonials/public`, `GET/PUT/DELETE /api/testimonials/:id`
+**Campaigns**: `GET/POST /api/campaigns`, `GET /api/campaigns/active`, `GET/PUT/DELETE /api/campaigns/:id`
+**Admin**: `GET /api/admin/social-analytics`
+
+### 16.3 Key Business Rules
+
+- Team creation auto-adds creator as OWNER via `$transaction`
+- Team join via invite code; duplicate join rejected by unique constraint
+- Only OWNER can update/delete team
+- Feedback: admin sees all feedback (via role check in service), user sees own feedback
+- Survey creation is admin-only; listing and responding is user-accessible
+- Survey respond prevents duplicate via `@@unique([surveyId, questionId, userId])`
+- Testimonial: one per user via `@unique` on userId; status update requires ADMIN
+- Static routes (`/active`, `/public`, `/join`) take priority over dynamic `[id]` in Next.js App Router
+
+### 16.4 Unique Constraints
+
+| Model | Constraint |
+|-------|-----------|
+| Team | inviteCode (unique) |
+| TeamMember | @@unique([teamId, userId]) |
+| SurveyResponse | @@unique([surveyId, questionId, userId]) |
+| Testimonial | @unique(userId) |
+
+### 16.5 Repositories & Services
+
+**Repository**: TeamRepository, TeamMemberRepository, FeedbackRepository, SurveyRepository, SurveyQuestionRepository, SurveyResponseRepository, TestimonialRepository, CampaignRepository
+**Service**: TeamService (with join/leave/member management), FeedbackService (with admin moderation), SurveyService (with questions and responses), TestimonialService (with status moderation), CampaignService, AdminAnalyticsService (aggregate)
+

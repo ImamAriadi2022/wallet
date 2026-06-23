@@ -29,14 +29,14 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 | System | Phase | Completion % | Status |
 |---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 6 — Travel & Wishlist | 80% | Auth + User + Finance + Productivity + Travel + Wishlist Ready |
+| **Backend** | Phase 7 — Collaboration & Social | 90% | Auth + User + Finance + Productivity + Travel + Wishlist + Collaboration Ready |
 
 ---
 
 ### Backend Status Details
 
-- **Backend Progress**: `80% — Foundation + User + Finance + Productivity + Travel + Wishlist Ready`
-- **Current Backend Phase**: `Phase 6 — Travel & Wishlist Domain`
+- **Backend Progress**: `90% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration Ready`
+- **Current Backend Phase**: `Phase 7 — Collaboration & Social Domain`
 - **Authentication Status**: `Completed`
   - JWT rotation with token rotation security.
   - Active sessions auditing and remote session logout.
@@ -57,6 +57,7 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Phase 4: 4 tabel baru (Account, Transaction, Holding, Debt).
   - Phase 5: 5 tabel baru + 1 junction (Project, TaskLabel, Task, Goal, GoalMilestone, _TaskLabelRelation).
   - Phase 6: 7 tabel baru (Trip, TripChecklist, TripResearch, TripAgenda, TripReview, Wishlist, WishlistLink).
+  - Phase 7: 8 tabel baru (Team, TeamMember, Feedback, Survey, SurveyQuestion, SurveyResponse, Testimonial, Campaign).
 - **Finance Domain Status**: `Completed`
   - Account, Transaction, Holding, Debt entities with full CRUD.
   - Atomic transfer with balance consistency via Prisma $transaction.
@@ -76,6 +77,14 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Budget Analysis (usage %, savings progress, over-budget detection).
   - Travel Summary & Wishlist Summary endpoints.
   - Refer to [Travel & Wishlist Domain Documentation](./docs-backend/backend-travel-wishlist-domain-v1.md).
+- **Collaboration & Social Domain Status**: `Completed`
+  - Teams with invite code join/leave and role-based membership management.
+  - Feedback with admin moderation (status, admin response).
+  - Surveys with questions and per-user response tracking (duplicate prevention).
+  - Testimonials with public listing and admin approval workflow.
+  - Campaigns with active/inactive scheduling.
+  - Admin social analytics dashboard (aggregate stats across all collaboration entities).
+  - Refer to [Collaboration & Social Domain Documentation](./docs-backend/backend-collaboration-social-domain-v1.md).
 - **Next Planned Phase**: `Audit & Integration Testing`
 
 ---
@@ -97,9 +106,10 @@ Next.js Route Handlers → Guards (Auth/Admin/RBAC) → Validators (Zod) → Con
 - **[Phase 3 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0003.md)**: Phase 3 completion report.
 - **[Productivity Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-productivity-domain-v1.md)**: Productivity domain architecture and API specs.
 - **[Travel & Wishlist Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-travel-wishlist-domain-v1.md)**: Travel and wishlist architecture and API specs.
-- **[Phase 4 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0004.md)**: Phase 4 completion report.
+- **[Collaboration & Social Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-collaboration-social-domain-v1.md)**: Collaboration and social architecture and API specs.
 - **[Phase 5 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0005.md)**: Phase 5 completion report.
 - **[Phase 6 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0006.md)**: Phase 6 completion report.
+- **[Phase 7 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0007.md)**: Phase 7 completion report.
 - **[Authentication Audit Report](file:///c:/programming/wallet/docs-backend/backend-audit-auth-v1.md)**: Test suite execution outputs, security policies, and schema check audits.
 
 ---
