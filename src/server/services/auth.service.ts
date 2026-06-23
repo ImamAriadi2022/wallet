@@ -59,6 +59,21 @@ export class AuthService {
         roles: {
           connect: { name: 'USER' },
         },
+        profile: {
+          create: { fullName: data.name || null },
+        },
+        settings: {
+          create: {},
+        },
+        aiConsent: {
+          create: {},
+        },
+        notificationPreference: {
+          create: {},
+        },
+        privacyPreference: {
+          create: {},
+        },
       },
       include: {
         roles: {

@@ -228,3 +228,191 @@ Access control and session security are fully implemented in Phase 2:
 - **PIN**: Stored as a bcrypt hash inside `User.pinHash` for secure client-side screen unlocking.
 - **Biometrics**: Setup fields (biometricEnabled, credentialId, publicKey) are prepared on the `User` schema for future WebAuthn integration.
 
+---
+
+## 12. User Core Data Domain
+
+User Core Data Domain mengelola data inti pengguna yang sebelumnya hanya di local storage. Seluruh data kini tersimpan di MySQL dengan relasi One-to-One ke User.
+
+### 12.1 Profile Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User, unique) | - |
+| fullName | String? | null |
+| bio | String? | null |
+| avatar | String? | null |
+| phone | String? | null |
+| dateOfBirth | DateTime? | null |
+| timezone | String | "UTC" |
+| language | String | "en" |
+| country | String? | null |
+
+**Repository**: `ProfileRepository` (findByUserId, upsert)
+**Service**: `ProfileService` (getProfile, updateProfile)
+**Endpoint**: `GET/PUT /api/me`
+
+### 12.2 Settings Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User, unique) | - |
+| theme | Enum (LIGHT/DARK/SYSTEM) | "SYSTEM" |
+| language | String | "en" |
+| currency | String | "USD" |
+| timezone | String | "UTC" |
+| dateFormat | String | "DD/MM/YYYY" |
+| firstDayOfWeek | Enum (MONDAY/SUNDAY/SATURDAY) | "MONDAY" |
+
+**Repository**: `SettingsRepository` (findByUserId, upsert)
+**Service**: `SettingsService` (getSettings, updateSettings)
+**Endpoint**: `PUT /api/settings`
+
+### 12.3 AI Consent Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User, unique) | - |
+| allowAI | Boolean | false |
+| allowFinanceAnalysis | Boolean | false |
+| allowTaskAnalysis | Boolean | false |
+| allowGoalAnalysis | Boolean | false |
+| allowTravelAnalysis | Boolean | false |
+| allowWishlistAnalysis | Boolean | false |
+
+Semua default FALSE — AI tidak boleh membaca data tanpa izin eksplisit.
+
+**Repository**: `PrivacyRepository` (findAIConsentByUserId, upsertAIConsent)
+**Service**: `PrivacyService` (getAIConsent, updateAIConsent)
+**Endpoint**: `PUT /api/privacy` (bagian dari privacy update)
+
+### 12.4 Notification Preference Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User, unique) | - |
+| emailNotification | Boolean | true |
+| pushNotification | Boolean | true |
+| taskReminder | Boolean | true |
+| goalReminder | Boolean | true |
+| travelReminder | Boolean | true |
+| wishlistReminder | Boolean | true |
+| marketingNotification | Boolean | false |
+
+**Repository**: `PrivacyRepository` (findNotificationPreferenceByUserId, upsertNotificationPreference)
+**Service**: `PrivacyService` (getNotificationPreference, updateNotificationPreference)
+**Endpoint**: `PUT /api/privacy`
+
+### 12.5 Privacy Preference Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User, unique) | - |
+| hideProfile | Boolean | false |
+| allowPublicTestimonial | Boolean | true |
+| allowTeamInvitations | Boolean | true |
+| allowActivityTracking | Boolean | true |
+| allowAnalytics | Boolean | true |
+
+Mendukung Trust Center — memberikan kontrol penuh kepada User atas data pribadi.
+
+**Repository**: `PrivacyRepository` (findPrivacyPreferenceByUserId, upsertPrivacyPreference)
+**Service**: `PrivacyService` (getPrivacyPreference, updatePrivacyPreference)
+**Endpoint**: `PUT /api/privacy`
+
+---
+
+## 13. Finance Domain
+
+Finance Domain mengelola data keuangan: Account, Transaction, Holding, dan Debt. Domain ini menjadi fondasi untuk modul Travel, Wishlist, Goals, Dashboard, dan AI Advisor.
+
+### 13.1 Account Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User) | - |
+| name | String | required |
+| type | Enum (CASH/BANK/EWALLET/INVESTMENT/CRYPTO/OTHER) | "CASH" |
+| balance | Float | 0 (cached, calculated from transactions) |
+| currency | String | "USD" |
+| color | String | "#6366f1" |
+| icon | String | "wallet" |
+| isArchived | Boolean | false |
+
+**Balance Rule**: JANGAN simpan balance manual. Balance dihitung dari transaksi. Cached balance untuk optimasi.
+
+### 13.2 Transaction Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User) | - |
+| accountId | UUID (FK → Account) | - |
+| type | Enum (INCOME/EXPENSE/TRANSFER) | "EXPENSE" |
+| amount | Float | 0 |
+| description | String? | null |
+| category | String | "Other" |
+| transactionDate | DateTime | now() |
+| toAccountId | String? | null |
+| notes | String? | null |
+
+**Balance Effect**: INCOME → +balance, EXPENSE → -balance, TRANSFER → -source +target
+**Atomicity**: Transfer menggunakan Prisma `$transaction` — jika gagal, tidak ada perubahan sebagian.
+
+### 13.3 Holding Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User) | - |
+| name | String | required |
+| type | Enum (GOLD/CRYPTO/STOCK/MUTUAL_FUND/PROPERTY/OTHER) | "OTHER" |
+| quantity | Float | 0 |
+| averagePrice | Float | 0 |
+| currentPrice | Float | 0 |
+| notes | String? | null |
+
+### 13.4 Debt Architecture
+
+| Field | Type | Default |
+|-------|------|---------|
+| id | UUID | auto |
+| userId | UUID (FK → User) | - |
+| name | String | required |
+| type | Enum (DEBT/RECEIVABLE) | "DEBT" |
+| amount | Float | 0 |
+| remainingAmount | Float | 0 |
+| dueDate | DateTime? | null |
+| status | Enum (ACTIVE/PAID/OVERDUE) | "ACTIVE" |
+| notes | String? | null |
+
+### 13.5 API Endpoints
+
+**Accounts**: `GET/POST /api/finance/accounts`, `GET/PUT/DELETE /api/finance/accounts/:id`
+**Transactions**: `GET/POST /api/finance/transactions` (with pagination, filter, search), `GET/PUT/DELETE /api/finance/transactions/:id`
+**Holdings**: `GET/POST /api/finance/holdings`, `GET/PUT/DELETE /api/finance/holdings/:id`
+**Debts**: `GET/POST /api/finance/debts`, `GET/PUT/DELETE /api/finance/debts/:id`
+**Summary**: `GET /api/finance/summary`
+**Dashboard**: `GET /api/finance/dashboard`
+
+### 13.6 Summary Calculation
+
+| Metric | Formula |
+|--------|---------|
+| totalBalance | SUM(Account.balance) |
+| totalIncome | SUM(Transaction.amount WHERE type=INCOME) |
+| totalExpense | SUM(Transaction.amount WHERE type=EXPENSE) |
+| netWorth | totalBalance + totalHoldings + totalReceivable - totalDebt |
+| totalHoldings | SUM(quantity * currentPrice) |
+| totalDebt | SUM(remainingAmount WHERE type=DEBT) |
+| totalReceivable | SUM(remainingAmount WHERE type=RECEIVABLE) |
+
+**Repository**: AccountRepository, TransactionRepository, HoldingRepository, DebtRepository
+**Service**: AccountService, TransactionService (atomic), HoldingService, DebtService, FinanceSummaryService (aggregate)
+

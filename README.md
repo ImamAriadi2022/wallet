@@ -29,24 +29,38 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 | System | Phase | Completion % | Status |
 |---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 2 — Authentication | 25% | Core Auth API Ready |
+| **Backend** | Phase 4 — Finance | 50% | Auth + User + Finance Ready |
 
 ---
 
 ### Backend Status Details
 
-- **Current Backend Phase**: `Phase 2 — Authentication & Security Domain`
+- **Backend Progress**: `50% — Foundation + User + Finance Ready`
+- **Current Backend Phase**: `Phase 4 — Finance Domain`
 - **Authentication Status**: `Completed`
   - JWT rotation with token rotation security.
   - Active sessions auditing and remote session logout.
   - Hashed credentials storage (bcrypt for passwords/PIN, SHA-256 for tokens).
   - WebAuthn biometric structure prepared.
   - RBAC permission checking.
+- **User Domain Status**: `Completed`
+  - Profile, Settings, AI Consent, Notification, Privacy Preferences tersimpan di MySQL.
+  - Repository, Service, Validator pattern diikuti.
+  - API endpoints: GET/PUT /api/me, PUT /api/settings, PUT /api/privacy.
+  - Auto-create pada registrasi user.
+  - Refer to [User Domain Documentation](./docs-backend/backend-user-domain-v1.md).
 - **Database Status**: `Active & Seeded`
   - MySQL 8.0.36 container successfully running and listening on port 3306.
   - Database schema synchronized and verified via Prisma v7.
   - Default roles, permissions, and test users seeded successfully.
-- **Next Planned Phase**: `Phase 3 — Productivity Domain (Tasks & Projects API)`
+  - 5 tabel baru: Profile, UserSettings, AIConsent, NotificationPreference, PrivacyPreference.
+- **Finance Domain Status**: `Completed`
+  - Account, Transaction, Holding, Debt entities with full CRUD.
+  - Atomic transfer with balance consistency via Prisma $transaction.
+  - Transaction filtering, pagination, search by type/category/date range.
+  - Financial Summary & Dashboard Stats endpoints.
+  - Refer to [Finance Domain Documentation](./docs-backend/backend-finance-domain-v1.md).
+- **Next Planned Phase**: `Phase 5 — Tasks & Projects Domain`
 
 ---
 
@@ -61,7 +75,11 @@ Next.js Route Handlers → Guards (Auth/Admin/RBAC) → Validators (Zod) → Con
 - **[Authentication Specifications](file:///c:/programming/wallet/docs-backend/backend-auth-v1.md)**: Specifications mapping out the JWT flows and entity structures.
 - **[System Concept ERD](file:///c:/programming/wallet/docs-backend/backend-erd-v1.md)**: Relational design mapping across all data domains.
 - **[API Endpoint Blueprint](file:///c:/programming/wallet/docs-backend/backend-api-planning-v1.md)**: Planned REST API endpoints.
+- **[User Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-user-domain-v1.md)**: User Core Data domain architecture and API specs.
 - **[Phase 2 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0002.md)**: Verification results and file audits.
+- **[Finance Domain Documentation](file:///c:/programming/wallet/docs-backend/backend-finance-domain-v1.md)**: Finance domain architecture and API specs.
+- **[Phase 3 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0003.md)**: Phase 3 completion report.
+- **[Phase 4 Progress Log](file:///c:/programming/wallet/docs-backend/progress-log-backend-0004.md)**: Phase 4 completion report.
 - **[Authentication Audit Report](file:///c:/programming/wallet/docs-backend/backend-audit-auth-v1.md)**: Test suite execution outputs, security policies, and schema check audits.
 
 ---
