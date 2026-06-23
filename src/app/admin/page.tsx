@@ -97,6 +97,58 @@ function AdminPageContent() {
     alert("AI Engine API configurations for Gemini, Deepseek, and Grok successfully updated and logged.")
   }
 
+  // API Connection Test States
+  type TestStatus = { loading: boolean; result: "idle" | "success" | "error"; message: string; time?: string }
+  const [apiTests, setApiTests] = useState<Record<string, TestStatus>>({})
+
+  const getInitialTest = (): TestStatus => ({ loading: false, result: "idle", message: "" })
+
+  const runApiTest = async (name: string, testFn: () => Promise<{ ok: boolean; data?: unknown; error?: string }>) => {
+    setApiTests((prev) => ({ ...prev, [name]: { loading: true, result: "idle", message: "Menguji koneksi..." } }))
+    const startTime = performance.now()
+    try {
+      const res = await testFn()
+      const elapsed = ((performance.now() - startTime) / 1000).toFixed(2)
+      if (res.ok) {
+        setApiTests((prev) => ({ ...prev, [name]: { loading: false, result: "success", message: `Terhubung (${elapsed}s)`, time: elapsed } }))
+      } else {
+        setApiTests((prev) => ({ ...prev, [name]: { loading: false, result: "error", message: res.error || "Gagal terhubung", time: elapsed } }))
+      }
+    } catch {
+      const elapsed = ((performance.now() - startTime) / 1000).toFixed(2)
+      setApiTests((prev) => ({ ...prev, [name]: { loading: false, result: "error", message: `Error (${elapsed}s)`, time: elapsed } }))
+    }
+  }
+
+  const testApiButton = (name: string, testFn: () => Promise<{ ok: boolean; error?: string }>) => {
+    const state = apiTests[name] || getInitialTest()
+    return (
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => runApiTest(name, testFn)}
+          disabled={state.loading}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
+            state.result === "success" ? "bg-emerald-500/10 text-emerald-400" :
+            state.result === "error" ? "bg-red-500/10 text-red-400" :
+            "bg-zinc-800 hover:bg-zinc-700 text-zinc-300"
+          } disabled:opacity-50`}
+        >
+          {state.loading ? (
+            <RefreshCw className="w-3 h-3 animate-spin" />
+          ) : (
+            <Activity className="w-3 h-3" />
+          )}
+          {state.loading ? "Menguji..." : "Test Koneksi"}
+        </button>
+        {state.message && (
+          <span className={`text-[10px] font-semibold ${state.result === "success" ? "text-emerald-400" : state.result === "error" ? "text-red-400" : "text-zinc-500"}`}>
+            {state.message}
+          </span>
+        )}
+      </div>
+    )
+  }
+
   const handleExportDataset = () => {
     if (aiFeedbackLogs.length === 0) {
       alert("Tidak ada dataset yang tersedia untuk diekspor.")
@@ -126,7 +178,7 @@ function AdminPageContent() {
         </p>
         <button
           onClick={() => router.push("/workspace")}
-          className="mt-6 bg-violet-600 hover:bg-violet-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md"
+          className="mt-6 nx-btn-primary-solid text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md"
         >
           Kembali ke Workspace &rarr;
         </button>
@@ -1245,6 +1297,19 @@ function AdminPageContent() {
                           />
                         </div>
                       </div>
+                      <div className="flex justify-end pt-2">
+                        {testApiButton("gemini", async () => {
+                          if (!geminiKey) return { ok: false, error: "API key kosong" }
+                          const url = `${geminiEndpoint}:generateContent?key=${geminiKey}`
+                          const res = await fetch(url, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ contents: [{ parts: [{ text: "Hi" }] }] }),
+                          })
+                          if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${res.statusText}` }
+                          return { ok: true }
+                        })}
+                      </div>
                     </div>
 
                     {/* Deepseek Section */}
@@ -1270,6 +1335,18 @@ function AdminPageContent() {
                           />
                         </div>
                       </div>
+                      <div className="flex justify-end pt-2">
+                        {testApiButton("deepseek", async () => {
+                          if (!deepseekKey) return { ok: false, error: "API key kosong" }
+                          const res = await fetch(deepseekEndpoint, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json", Authorization: `Bearer ${deepseekKey}` },
+                            body: JSON.stringify({ model: "deepseek-chat", messages: [{ role: "user", content: "Hi" }], max_tokens: 5 }),
+                          })
+                          if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${res.statusText}` }
+                          return { ok: true }
+                        })}
+                      </div>
                     </div>
 
                     {/* Grok Section */}
@@ -1294,6 +1371,18 @@ function AdminPageContent() {
                             className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-500 transition-colors"
                           />
                         </div>
+                      </div>
+                      <div className="flex justify-end pt-2">
+                        {testApiButton("grok", async () => {
+                          if (!grokKey) return { ok: false, error: "API key kosong" }
+                          const res = await fetch(grokEndpoint, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json", Authorization: `Bearer ${grokKey}` },
+                            body: JSON.stringify({ model: "grok-1", messages: [{ role: "user", content: "Hi" }], max_tokens: 5 }),
+                          })
+                          if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${res.statusText}` }
+                          return { ok: true }
+                        })}
                       </div>
                     </div>
                   </div>
@@ -1351,6 +1440,18 @@ function AdminPageContent() {
                           placeholder="https://api.coingecko.com/api/v3"
                         />
                       </div>
+                      <div className="pt-2 border-t border-zinc-800/50">
+                        {testApiButton("coingecko", async () => {
+                          const url = productConfig.apiCoinGeckoKey
+                            ? `${productConfig.apiCoinGeckoEndpoint}/simple/price?ids=bitcoin&vs_currencies=usd&x_cg_pro_api_key=${productConfig.apiCoinGeckoKey}`
+                            : `${productConfig.apiCoinGeckoEndpoint}/simple/price?ids=bitcoin&vs_currencies=usd`
+                          const res = await fetch(url)
+                          if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${res.statusText}` }
+                          const data = await res.json()
+                          if (!data?.bitcoin?.usd) return { ok: false, error: "Respons tidak valid" }
+                          return { ok: true }
+                        })}
+                      </div>
                     </div>
                   </div>
 
@@ -1385,6 +1486,17 @@ function AdminPageContent() {
                           className="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
                           placeholder="https://v6.exchangerate-api.com/v6"
                         />
+                      </div>
+                      <div className="pt-2 border-t border-zinc-800/50">
+                        {testApiButton("exchangerate", async () => {
+                          if (!productConfig.apiExchangeRateKey) return { ok: false, error: "API key kosong" }
+                          const url = `${productConfig.apiExchangeRateEndpoint}/${productConfig.apiExchangeRateKey}/latest/USD`
+                          const res = await fetch(url)
+                          if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
+                          const data = await res.json()
+                          if (data.result !== "success") return { ok: false, error: data["error-type"] || "Gagal" }
+                          return { ok: true }
+                        })}
                       </div>
                     </div>
                   </div>
@@ -1421,6 +1533,17 @@ function AdminPageContent() {
                           placeholder="https://finnhub.io/api/v1"
                         />
                       </div>
+                      <div className="pt-2 border-t border-zinc-800/50">
+                        {testApiButton("finnhub", async () => {
+                          if (!productConfig.apiFinnhubKey) return { ok: false, error: "API key kosong" }
+                          const url = `${productConfig.apiFinnhubEndpoint}/quote?symbol=AAPL&token=${productConfig.apiFinnhubKey}`
+                          const res = await fetch(url)
+                          if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
+                          const data = await res.json()
+                          if (data.c === undefined || data.c === 0) return { ok: false, error: "Respons invalid (mungkin key salah/limit)" }
+                          return { ok: true }
+                        })}
+                      </div>
                     </div>
                   </div>
 
@@ -1455,6 +1578,17 @@ function AdminPageContent() {
                           className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
                           placeholder="https://metals-api.com/api"
                         />
+                      </div>
+                      <div className="pt-2 border-t border-zinc-800/50">
+                        {testApiButton("metals", async () => {
+                          if (!productConfig.apiMetalsKey) return { ok: false, error: "API key kosong" }
+                          const url = `${productConfig.apiMetalsEndpoint}/latest?access_key=${productConfig.apiMetalsKey}&base=USD&symbols=XAU`
+                          const res = await fetch(url)
+                          if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
+                          const data = await res.json()
+                          if (!data.success) return { ok: false, error: data.error?.message || "API key invalid" }
+                          return { ok: true }
+                        })}
                       </div>
                     </div>
                   </div>

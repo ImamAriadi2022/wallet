@@ -185,7 +185,7 @@ export default function PengaturanPage() {
                       )}
                       <button
                         type="submit"
-                        className="ml-auto bg-violet-650 hover:bg-violet-600 text-white rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-sm"
+                        className="ml-auto nx-btn-primary-solid text-white rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-sm"
                       >
                         Simpan Perubahan
                       </button>
@@ -231,7 +231,7 @@ export default function PengaturanPage() {
                     <button
                       type="submit"
                       disabled={pinInput.length !== 4}
-                      className="bg-violet-650 hover:bg-violet-600 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 text-white rounded-xl px-4 py-2.5 text-xs font-bold transition-all shadow-sm"
+                      className="nx-btn-primary-solid disabled:bg-zinc-200 dark:disabled:bg-zinc-800 text-white rounded-xl px-4 py-2.5 text-xs font-bold transition-all shadow-sm"
                     >
                       Set PIN
                     </button>
@@ -657,7 +657,7 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
 
       <button
         type="submit"
-        className="w-full bg-violet-600 hover:bg-violet-500 text-white py-3 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
+        className="w-full nx-btn-primary-solid text-white py-3 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
       >
         <Send className="w-4 h-4" />
         Kirim Feedback

@@ -72,6 +72,7 @@ export default function Navbar() {
     pathname === "/cash-fisik" ||
     pathname === "/saldo-digital" ||
     pathname === "/tabungan" ||
+    pathname === "/hutang-piutang" ||
     pathname?.startsWith("/investasi");
 
   const isSocialActive =
@@ -410,6 +411,14 @@ export default function Navbar() {
                         }`}
                       >
                         Tabungan
+                      </Link>
+                      <Link
+                        href="/hutang-piutang"
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
+                          pathname === "/hutang-piutang" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
+                        }`}
+                      >
+                        Hutang Piutang
                       </Link>
                       <Link
                         href="/investasi"

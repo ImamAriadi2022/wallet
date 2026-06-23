@@ -229,7 +229,7 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
 
                 <button
                   onClick={handleIosNext}
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white px-6 py-3.5 rounded-xl text-sm font-bold shadow-lg shadow-violet-600/20 transition-all"
+                  className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
                 >
                   {iosStep < 2 ? "Lanjut" : "Selesai"}
                   <ArrowRight className="w-4 h-4" />
@@ -254,7 +254,7 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                     <div className="space-y-3">
                       <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full bg-gradient-to-r from-violet-600 to-indigo-600 rounded-full"
+                          className="h-full nx-btn-primary rounded-full"
                           style={{ width: `${progress}%` }}
                         />
                       </div>
@@ -305,7 +305,7 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                     </div>
                     <button
                       onClick={handleInstall}
-                      className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white px-6 py-3.5 rounded-xl text-sm font-bold shadow-lg shadow-violet-600/20 transition-all"
+                      className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
                     >
                       <Download className="w-5 h-5" />
                       Install Sekarang
@@ -338,7 +338,7 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                     </div>
                     <a
                       href="/login"
-                      className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white px-6 py-3.5 rounded-xl text-sm font-bold shadow-lg shadow-violet-600/20 transition-all"
+                      className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
                     >
                       Buka Workspace
                       <ArrowRight className="w-4 h-4" />
@@ -404,7 +404,7 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
 
                 <button
                   onClick={() => { onClose() }}
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white px-6 py-3.5 rounded-xl text-sm font-bold shadow-lg shadow-violet-600/20 transition-all"
+                  className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
                 >
                   Mengerti
                   <ArrowRight className="w-4 h-4" />

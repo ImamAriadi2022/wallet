@@ -57,6 +57,8 @@ import type {
   UserTestimonialStatus,
   ReminderLog,
   LandingContent,
+  Debt,
+  DebtStatus,
 } from "@/types"
 
 import initialTasks from "@/data/tasks.json"
@@ -899,6 +901,13 @@ interface AppContextType {
   updateLandingFAQ: (faqId: string, updates: Partial<LandingContent["faqs"][0]>) => void
   addLandingFAQ: (faq: LandingContent["faqs"][0]) => void
   deleteLandingFAQ: (faqId: string) => void
+
+  // NEXAI v4.2 Hutang Piutang
+  debts: Debt[]
+  addDebt: (d: Debt) => void
+  removeDebt: (id: string) => void
+  updateDebt: (id: string, updates: Partial<Debt>) => void
+  payDebt: (id: string, paymentAmount: number) => void
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -1148,6 +1157,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     return initialLandingContent
   })
+
+  // NEXAI v4.2 Hutang Piutang
+  const [debts, setDebts] = useState<Debt[]>(() => {
+    if (typeof window !== "undefined") {
+      const saved = storageService.getItem("nexai_debts")
+      if (saved) return JSON.parse(saved)
+    }
+    return [] as Debt[]
+  })
+
+  const addDebt = (d: Debt) => {
+    setDebts((prev) => [d, ...prev])
+  }
+
+  const removeDebt = (id: string) => {
+    setDebts((prev) => prev.filter((d) => d.id !== id))
+  }
+
+  const updateDebt = (id: string, updates: Partial<Debt>) => {
+    setDebts((prev) => prev.map((d) => (d.id === id ? { ...d, ...updates } : d)))
+  }
+
+  const payDebt = (id: string, paymentAmount: number) => {
+    setDebts((prev) =>
+      prev.map((d) => {
+        if (d.id !== id) return d
+        const newRemaining = Math.max(0, d.remainingAmount - paymentAmount)
+        const isFullyPaid = newRemaining === 0
+        return {
+          ...d,
+          remainingAmount: newRemaining,
+          status: (isFullyPaid ? "PAID" : "ACTIVE") as DebtStatus,
+          paidDate: isFullyPaid ? new Date().toISOString().split("T")[0] : d.paidDate,
+        }
+      })
+    )
+  }
+
+  useEffect(() => {
+    storageService.setItem("nexai_debts", JSON.stringify(debts))
+  }, [debts])
 
   const updateLandingContent = (updates: Partial<LandingContent>) => {
     setLandingContent((prev) => ({ ...prev, ...updates }))
@@ -2372,6 +2422,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         updateLandingFAQ,
         addLandingFAQ,
         deleteLandingFAQ,
+        // NEXAI v4.2 Hutang Piutang
+        debts,
+        addDebt,
+        removeDebt,
+        updateDebt,
+        payDebt,
       }}
     >
       {children}

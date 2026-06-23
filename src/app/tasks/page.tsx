@@ -568,7 +568,7 @@ export default function TasksPage() {
  
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 bg-violet-500 hover:bg-violet-600 text-primary-foreground px-4 py-2.5 rounded-xl text-xs font-black shadow-md shadow-violet-500/10 active:scale-95 transition-all cursor-pointer"
+            className="flex items-center gap-2 nx-btn-primary-solid text-primary-foreground px-4 py-2.5 rounded-xl text-xs font-black active:scale-95 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Task</span>
@@ -711,7 +711,7 @@ export default function TasksPage() {
                     setTimerActive(true)
                     setTimerPaused(false)
                   }}
-                  className="bg-violet-500 hover:bg-violet-600 text-primary-foreground rounded-xl px-4 py-2 text-xs font-black transition-all flex items-center gap-1 shadow-md shadow-violet-500/10 cursor-pointer"
+                  className="nx-btn-primary-solid text-primary-foreground rounded-xl px-4 py-2 text-xs font-black transition-all flex items-center gap-1 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   Mulai Sesi
@@ -832,7 +832,7 @@ export default function TasksPage() {
             <button
               type="button"
               onClick={() => setShowShareModal(true)}
-              className="w-full flex items-center justify-center gap-2 bg-violet-500 hover:bg-violet-600 text-primary-foreground py-2.5 rounded-xl text-[10px] font-black shadow-md shadow-violet-500/10 active:scale-95 transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 nx-btn-primary-solid text-primary-foreground py-2.5 rounded-xl text-[10px] font-black active:scale-95 transition-all cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Bagikan Sesi Produktif Hari Ini</span>
@@ -1430,7 +1430,7 @@ export default function TasksPage() {
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2.5 bg-gradient-to-r from-violet-650 to-indigo-650 text-white rounded-xl font-extrabold hover:from-violet-600 hover:to-indigo-600 shadow-md shadow-violet-500/10 transition-all"
+                    className="px-4 py-2.5 nx-btn-primary nx-btn-primary-glow text-white rounded-xl font-extrabold transition-all"
                   >
                     Simpan Tugas
                   </button>
@@ -1585,7 +1585,7 @@ export default function TasksPage() {
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2.5 bg-violet-500 hover:bg-violet-600 text-primary-foreground rounded-xl font-extrabold shadow-md transition-all cursor-pointer"
+                    className="px-4 py-2.5 nx-btn-primary-solid text-primary-foreground rounded-xl font-extrabold shadow-md transition-all cursor-pointer"
                   >
                     Simpan Perubahan
                   </button>
@@ -1752,7 +1752,7 @@ export default function TasksPage() {
                 </button>
                 <button
                   onClick={saveAIBreakdownFeedback}
-                  className="flex-1 py-2.5 bg-violet-500 hover:bg-violet-600 text-primary-foreground rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-2.5 nx-btn-primary-solid text-primary-foreground rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Sisipkan &amp; Simpan Umpan Balik AI
@@ -1895,7 +1895,7 @@ export default function TasksPage() {
                     type="button"
                     onClick={handleDownloadTaskShare}
                     disabled={isDownloading}
-                    className="flex-1 py-2.5 bg-violet-500 hover:bg-violet-600 text-primary-foreground rounded-xl font-extrabold shadow-md shadow-violet-500/10 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    className="flex-1 py-2.5 nx-btn-primary-solid text-primary-foreground rounded-xl font-extrabold transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     {isDownloading ? (
                       <span>Mengekspor...</span>

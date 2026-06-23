@@ -214,7 +214,7 @@ export default function AICenterPage() {
               <button
                 type="submit"
                 disabled={!aiConsents.analyzeData || isGenerating || !prompt.trim()}
-                className="bg-violet-600 hover:bg-violet-500 disabled:bg-zinc-300 dark:disabled:bg-zinc-800 text-white rounded-xl px-4 flex items-center justify-center transition-colors disabled:text-zinc-500 font-bold text-xs"
+                className="nx-btn-primary-solid disabled:bg-zinc-300 dark:disabled:bg-zinc-800 text-white rounded-xl px-4 flex items-center justify-center transition-colors disabled:text-zinc-500 font-bold text-xs"
               >
                 {isGenerating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </button>

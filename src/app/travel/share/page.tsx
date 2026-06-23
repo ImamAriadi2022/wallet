@@ -85,7 +85,7 @@ function SharePageContent() {
         </p>
         <button
           onClick={() => router.push("/travel")}
-          className="mt-6 px-4 py-2.5 rounded-xl bg-violet-650 hover:bg-violet-600 text-white text-xs font-bold transition-all flex items-center gap-1.5"
+          className="mt-6 px-4 py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-all flex items-center gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" />
           Kembali ke Dashboard Travel

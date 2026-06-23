@@ -574,7 +574,7 @@ export default function FeedbackCenter() {
               }
               addRoadmapFeature(feature)
             }}
-            className="flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all"
+            className="flex items-center gap-2 nx-btn-primary-solid text-white px-4 py-2 rounded-xl text-xs font-bold transition-all"
           >
             <Plus className="w-4 h-4" />
             Propose New Feature

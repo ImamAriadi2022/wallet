@@ -314,7 +314,7 @@ const PengeluaranPage = () => {
       <motion.div variants={itemVariants} className="flex flex-wrap gap-3">
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-violet-500/25 transition-all duration-200 active:scale-95"
+          className="inline-flex items-center gap-2 px-5 py-2.5 nx-btn-primary-solid text-white text-sm font-bold rounded-xl transition-all duration-200 active:scale-95"
         >
           <Plus className="w-4 h-4" />
           Tambah Pengeluaran
@@ -451,7 +451,7 @@ const PengeluaranPage = () => {
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-violet-500/25 transition-all duration-200 active:scale-[0.98]"
+                  className="w-full py-2.5 nx-btn-primary-solid text-white text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.98]"
                 >
                   Simpan Pengeluaran
                 </button>
@@ -596,7 +596,7 @@ const PengeluaranPage = () => {
 
                   <button
                     onClick={handleScanSave}
-                    className="w-full py-2.5 bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-violet-500/25 transition-all duration-200 active:scale-[0.98]"
+                    className="w-full py-2.5 nx-btn-primary-solid text-white text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.98]"
                   >
                     Simpan
                   </button>

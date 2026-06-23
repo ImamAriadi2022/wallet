@@ -49,7 +49,7 @@ export default function TeamsPage() {
         </p>
         <button
           onClick={() => setFeatureFlag("ENABLE_TEAMS", true)}
-          className="mt-6 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl px-5 py-3 text-xs font-bold shadow-lg shadow-violet-600/10 transition-all flex items-center gap-2"
+          className="mt-6 nx-btn-primary nx-btn-primary-glow text-white rounded-xl px-5 py-3 text-xs font-bold transition-all flex items-center gap-2"
         >
           <Unlock className="w-4 h-4" />
           <span>Aktifkan Fitur Teams</span>
@@ -73,7 +73,7 @@ export default function TeamsPage() {
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="bg-violet-600 hover:bg-violet-500 text-white rounded-xl px-4 py-2.5 text-xs font-bold transition-colors flex items-center gap-1.5 self-start sm:self-center shadow-md shadow-violet-600/10"
+          className="nx-btn-primary-solid text-white rounded-xl px-4 py-2.5 text-xs font-bold transition-colors flex items-center gap-1.5 self-start sm:self-center "
         >
           <Plus className="w-4 h-4" />
           <span>Buat Tim Baru</span>
@@ -173,7 +173,7 @@ export default function TeamsPage() {
               <button
                 type="submit"
                 disabled={!teamName.trim()}
-                className="w-full bg-violet-600 hover:bg-violet-500 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
+                className="w-full nx-btn-primary-solid disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
               >
                 Buat Tim Sekarang
               </button>

@@ -208,7 +208,7 @@ export default function ProjectsPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold hover:from-violet-700 hover:to-indigo-700 shadow-lg shadow-violet-500/10 active:scale-95 transition-all w-fit"
+          className="flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-4 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition-all w-fit"
         >
           <Plus className="w-4 h-4" />
           <span>Buat Proyek</span>
@@ -504,7 +504,7 @@ export default function ProjectsPage() {
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl text-xs font-extrabold hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-violet-500/10 transition-colors"
+                    className="px-4 py-2 nx-btn-primary nx-btn-primary-glow text-white rounded-xl text-xs font-extrabold transition-colors"
                   >
                     Simpan Proyek
                   </button>
@@ -598,7 +598,7 @@ export default function ProjectsPage() {
                 </button>
                 <button
                   onClick={handleSaveAIMilestones}
-                  className="flex-1 py-2.5 bg-violet-650 hover:bg-violet-600 text-white rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 nx-btn-primary-solid text-white rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Simpan Milestones &amp; Umpan Balik AI

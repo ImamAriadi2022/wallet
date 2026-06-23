@@ -535,7 +535,7 @@ export default function GoalsPage() {
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-violet-650 hover:bg-violet-600 text-white text-xs font-extrabold shadow-lg shadow-violet-500/10 active:scale-95 transition-all w-fit"
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-extrabold active:scale-95 transition-all w-fit"
         >
           <Plus className="w-4 h-4" />
           <span>Buat Goal</span>
@@ -1205,7 +1205,7 @@ export default function GoalsPage() {
                     <button
                       type="button"
                       onClick={handleAddFormMilestone}
-                      className="bg-violet-650 hover:bg-violet-600 text-white rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer"
+                      className="nx-btn-primary-solid text-white rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer"
                     >
                       Tambah
                     </button>
@@ -1241,7 +1241,7 @@ export default function GoalsPage() {
                 <button
                   onClick={handleAddGoal}
                   disabled={!newName || (newCategory === "FINANCIAL" && newSyncType !== "WISHLIST" && !newTargetAmount)}
-                  className="flex-1 bg-violet-650 hover:bg-violet-600 disabled:bg-zinc-250 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md cursor-pointer"
+                  className="flex-1 nx-btn-primary-solid disabled:bg-zinc-250 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md cursor-pointer"
                 >
                   Simpan Goal
                 </button>
@@ -1298,7 +1298,7 @@ export default function GoalsPage() {
                 <button
                   onClick={() => handleAddProgress(showProgressModal)}
                   disabled={!progressAmount}
-                  className="flex-1 bg-violet-600 hover:bg-violet-505 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
+                  className="flex-1 nx-btn-primary-solid disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
                 >
                   Simpan Progress
                 </button>
@@ -1392,7 +1392,7 @@ export default function GoalsPage() {
                 </button>
                 <button
                   onClick={handleSaveAIRoadmap}
-                  className="flex-1 py-2.5 bg-violet-650 hover:bg-violet-600 text-white rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 nx-btn-primary-solid text-white rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Simpan Roadmap &amp; Umpan Balik AI
@@ -1478,7 +1478,7 @@ export default function GoalsPage() {
                     setCelebratedGoal(null)
                     handleShareGoal(goalToShare)
                   }}
-                  className="w-full py-3 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transform hover:scale-[1.02] active:scale-[0.98] transition-all"
+                  className="w-full py-3 nx-btn-primary nx-btn-primary-glow text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transform hover:scale-[1.02] active:scale-[0.98] transition-all"
                 >
                   <Sparkles className="w-4 h-4 animate-pulse" />
                   <span>Pamerkan Keberhasilan</span>
@@ -1573,7 +1573,7 @@ export default function GoalsPage() {
                     <button
                       onClick={() => shareFormat === "story" ? handleDownloadStory(shareModalGoal) : handleDownloadFeed(shareModalGoal)}
                       disabled={isDownloading}
-                      className="w-full py-2.5 bg-gradient-to-r from-violet-650 to-indigo-650 hover:from-violet-600 hover:to-indigo-600 disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transform hover:scale-[1.01] active:scale-[0.99] transition-all"
+                      className="w-full py-2.5 nx-btn-primary nx-btn-primary-glow disabled:opacity-50 text-white rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 cursor-pointer transform hover:scale-[1.01] active:scale-[0.99] transition-all"
                     >
                       {isDownloading ? (
                         <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />

@@ -282,7 +282,7 @@ const TabunganPage = () => {
         </button>
         <button
           onClick={() => openModal("transfer-investasi")}
-          className="flex items-center justify-center gap-2 text-sm font-bold text-white bg-violet-600 hover:bg-violet-500 px-5 py-3.5 rounded-xl transition-colors shadow-lg shadow-violet-600/20"
+          className="flex items-center justify-center gap-2 text-sm font-bold text-white nx-btn-primary-solid px-5 py-3.5 rounded-xl transition-colors "
         >
           <TrendingUp className="w-4 h-4" />
           <span>Transfer ke Investasi</span>
@@ -799,7 +799,7 @@ const TabunganPage = () => {
                   <button
                     onClick={handleTransferInvestasi}
                     disabled={saving || !formTransfer.sourceId || !formTransfer.destId || !formTransfer.amount}
-                    className="w-full py-3 rounded-xl text-sm font-bold text-white bg-violet-600 hover:bg-violet-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-xl text-sm font-bold text-white nx-btn-primary-solid disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
                   >
                     {saving ? (
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

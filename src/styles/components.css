@@ -244,3 +244,49 @@
   border-radius: 9999px;
   transition: width var(--transition-fast);
 }
+
+/* Navy Gradient Primary Buttons
+   Replaces the old from-violet-600 to-indigo-600 gradient */
+.nx-btn-primary {
+  background: linear-gradient(90deg, #2B2F6B 0%, #1A1F4D 50%, #0D1233 100%);
+  color: white;
+  transition: all var(--transition-fast);
+}
+.nx-btn-primary:hover {
+  background: linear-gradient(90deg, #3D43A0 0%, #2B2F6B 50%, #1A1F4D 100%);
+}
+.nx-btn-primary:active {
+  transform: scale(0.98);
+}
+.nx-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.nx-btn-primary-glow {
+  box-shadow: 0 0 20px rgba(43, 47, 107, 0.35), 0 8px 24px rgba(13, 18, 51, 0.25);
+}
+.nx-btn-primary-glow:hover {
+  box-shadow: 0 0 30px rgba(43, 47, 107, 0.5), 0 8px 28px rgba(13, 18, 51, 0.35);
+}
+
+/* Solid Navy Button (for non-gradient primary buttons) */
+.nx-btn-primary-solid {
+  background-color: #1A1F4D;
+  color: white;
+  box-shadow: 0 4px 6px rgba(26, 31, 77, 0.15), 0 2px 4px rgba(26, 31, 77, 0.08);
+  transition: all var(--transition-fast);
+}
+.nx-btn-primary-solid:hover {
+  background-color: #2B2F6B;
+  box-shadow: 0 6px 12px rgba(26, 31, 77, 0.2), 0 2px 4px rgba(26, 31, 77, 0.1);
+}
+.nx-btn-primary-solid:active {
+  transform: scale(0.98);
+}
+.nx-btn-primary-solid:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}

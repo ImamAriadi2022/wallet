@@ -721,4 +721,22 @@ export interface LandingContent {
   testimonialHighlights: LandingTestimonialHighlight[]
 }
 
+export type DebtType = "HUTANG" | "PIUTANG"
+export type DebtStatus = "ACTIVE" | "PAID"
+
+export interface Debt {
+  id: string
+  type: DebtType
+  name: string
+  amount: number
+  remainingAmount: number
+  description?: string
+  date: string
+  dueDate?: string
+  paidDate?: string
+  status: DebtStatus
+  notes?: string
+  accountId?: string
+}
+
 

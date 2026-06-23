@@ -832,7 +832,7 @@ Hari 3:
         <div className="flex gap-2">
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-1.5 px-4.5 py-3 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 px-4.5 py-3 rounded-2xl nx-btn-primary-solid text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Rencanakan Trip Baru
@@ -1049,7 +1049,7 @@ Hari 3:
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleOpenShare}
-                      className="px-3.5 py-2 rounded-xl bg-violet-650 hover:bg-violet-600 text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       Bagikan
@@ -1205,7 +1205,7 @@ Hari 3:
                           </div>
                           <button
                             onClick={() => setShowSavingModal(true)}
-                            className="flex items-center justify-center gap-1.5 px-4.5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer"
+                            className="flex items-center justify-center gap-1.5 px-4.5 py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer"
                           >
                             <Coins className="w-4 h-4" />
                             Tabung Sekarang
@@ -1414,7 +1414,7 @@ Hari 3:
 
                             <button
                               onClick={handleAddAgendaItem}
-                              className="w-full py-2.5 rounded-xl bg-violet-650 hover:bg-violet-600 text-white text-xs font-bold transition-all shadow-sm cursor-pointer active:scale-95"
+                              className="w-full py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-all shadow-sm cursor-pointer active:scale-95"
                             >
                               Tambah Agenda
                             </button>
@@ -1536,7 +1536,7 @@ Hari 3:
                           />
                           <button
                             onClick={handleAddChecklist}
-                            className="w-full px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-sm cursor-pointer"
+                            className="w-full px-4 py-2 rounded-xl nx-btn-primary-solid text-white text-xs font-bold shadow-sm cursor-pointer"
                           >
                             Tambah Item
                           </button>
@@ -1691,7 +1691,7 @@ Hari 3:
                           />
                           <button
                             onClick={handleAddResearch}
-                            className="w-full px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-sm cursor-pointer"
+                            className="w-full px-4 py-2 rounded-xl nx-btn-primary-solid text-white text-xs font-bold shadow-sm cursor-pointer"
                           >
                             Simpan Riset
                           </button>
@@ -1923,7 +1923,7 @@ Hari 3:
                           />
                           <button
                             onClick={handleAddKnowledge}
-                            className="px-6 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-sm cursor-pointer"
+                            className="px-6 py-2 rounded-xl nx-btn-primary-solid text-white text-xs font-bold shadow-sm cursor-pointer"
                           >
                             Simpan Ulasan
                           </button>
@@ -2120,7 +2120,7 @@ Hari 3:
                 </button>
                 <button
                   onClick={handleAddTrip}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-colors shadow-md cursor-pointer"
+                  className="flex-1 px-4 py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-colors shadow-md cursor-pointer"
                 >
                   Simpan Rencana Trip
                 </button>
@@ -2205,7 +2205,7 @@ Hari 3:
                 </button>
                 <button
                   onClick={handleAddSaving}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-colors shadow-md cursor-pointer"
+                  className="flex-1 px-4 py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-colors shadow-md cursor-pointer"
                 >
                   Setor Tabungan
                 </button>
@@ -2537,7 +2537,7 @@ Hari 3:
                 </button>
                 <button
                   onClick={handleSaveAIResult}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-colors shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 px-4 py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-colors shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Simpan &amp; Umpan Balik AI

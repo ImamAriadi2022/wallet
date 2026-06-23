@@ -55,7 +55,7 @@ export default function LandingNavbar() {
           <div className="hidden md:flex items-center gap-3">
             <Link
               href="/landing/download"
-              className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-violet-600/20"
+              className="flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-all "
             >
               <Download className="w-4 h-4" />
               Install
@@ -98,7 +98,7 @@ export default function LandingNavbar() {
               <Link
                 href="/landing/download"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl text-sm font-bold"
+                className="flex items-center gap-2 px-4 py-3 nx-btn-primary text-white rounded-xl text-sm font-bold"
               >
                 <Download className="w-4 h-4" />
                 Install NEXAI

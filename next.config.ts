@@ -10,7 +10,7 @@ const withPWA = withPWAInit({
   reloadOnOnline: true,
   workboxOptions: {
     disableDevLogs: true,
-    skipWaiting: true,
+    skipWaiting: false,
   },
 });
 

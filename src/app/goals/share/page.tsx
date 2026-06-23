@@ -80,7 +80,7 @@ function GoalShareContent() {
         </p>
         <button
           onClick={() => router.push("/goals")}
-          className="mt-6 px-4 py-2.5 rounded-xl bg-violet-650 hover:bg-violet-600 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-md"
+          className="mt-6 px-4 py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-md"
         >
           <ArrowLeft className="w-4 h-4" />
           Kembali ke Dashboard Target

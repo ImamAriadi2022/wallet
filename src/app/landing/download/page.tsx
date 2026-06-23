@@ -109,7 +109,7 @@ export default function LandingDownload() {
                 whileTap={{ scale: 0.98 }}
                 className={`inline-flex items-center gap-2 px-8 py-4 rounded-2xl text-sm font-bold shadow-lg transition-all ${
                   isSupported
-                    ? "bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-violet-600/25 text-white"
+                    ? "nx-btn-primary nx-btn-primary-glow text-white"
                     : "bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white"
                 }`}
               >

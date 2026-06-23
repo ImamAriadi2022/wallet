@@ -183,7 +183,7 @@ export default function KondanganPage() {
         </div>
         <button
           onClick={openModal}
-          className="flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all duration-200 active:scale-95 shadow-lg shadow-violet-600/20 shrink-0"
+          className="flex items-center gap-1.5 nx-btn-primary-solid text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all duration-200 active:scale-95 shrink-0"
         >
           <Plus className="w-4 h-4" />
           Tambah Kondangan
@@ -507,7 +507,7 @@ export default function KondanganPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full bg-violet-600 hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold py-3 rounded-xl transition-all duration-200 active:scale-[0.98] shadow-lg shadow-violet-600/20 flex items-center justify-center gap-2"
+                  className="w-full nx-btn-primary-solid disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold py-3 rounded-xl transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2"
                 >
                   {saving ? (
                     'Menyimpan...'

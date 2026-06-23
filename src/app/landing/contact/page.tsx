@@ -109,7 +109,7 @@ export default function LandingContact() {
                   </div>
                   <button
                     type="submit"
-                    className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-lg shadow-violet-600/20"
+                    className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3 rounded-xl text-sm font-bold transition-all "
                   >
                     <Send className="w-4 h-4" />
                     Kirim Pesan

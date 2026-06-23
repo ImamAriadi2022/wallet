@@ -474,7 +474,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
                 <button
                   onClick={handleNextSlide}
-                  className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black shadow-lg shadow-violet-600/20 transition-all flex items-center justify-center gap-2"
+                  className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2"
                 >
                   <span>{onboardingSlide === 2 ? "Setup Akun Sekarang" : "Lanjutkan"}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -556,7 +556,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
                     <button
                       type="submit"
-                      className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black shadow-lg shadow-violet-600/20 transition-all duration-200"
+                      className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all duration-200"
                     >
                       Verifikasi Akun
                     </button>
@@ -671,7 +671,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
                     <button
                       type="submit"
-                      className="w-full bg-gradient-to-r from-violet-600 to-indigo-650 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black transition-all"
+                      className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all"
                     >
                       Daftar Akun Baru
                     </button>
@@ -714,7 +714,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
                         <button
                           type="submit"
-                          className="w-full bg-gradient-to-r from-violet-600 to-indigo-650 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black transition-all"
+                          className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all"
                         >
                           Kirim Kode Reset
                         </button>
@@ -852,7 +852,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                 <div className="space-y-2 pt-2">
                   <button
                     onClick={() => handleCompleteBiometric(true)}
-                    className="w-full bg-gradient-to-r from-violet-650 to-indigo-650 hover:from-violet-500 hover:to-indigo-500 text-white rounded-xl py-3.5 text-xs font-black shadow-lg shadow-violet-605/20 transition-all flex items-center justify-center gap-2"
+                    className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2"
                   >
                     <Smartphone className="w-4 h-4" />
                     <span>Aktifkan & Masuk ke Workspace</span>
@@ -1072,7 +1072,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                     setAIQuotaModal(null)
                     router.push("/billing")
                   }}
-                  className="flex-1 bg-gradient-to-r from-violet-650 to-indigo-650 hover:from-violet-600 hover:to-indigo-600 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5"
+                  className="flex-1 nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
                 >
                   <Sparkles className="w-4 h-4" />
                   Upgrade ke Pro

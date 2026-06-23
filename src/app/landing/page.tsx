@@ -39,7 +39,7 @@ export default function LandingHome() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link
                   href="/landing/download"
-                  className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white px-8 py-4 rounded-2xl text-sm font-bold shadow-lg shadow-violet-600/25 transition-all hover:scale-105"
+                  className="flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-8 py-4 rounded-2xl text-sm font-bold transition-all hover:scale-105"
                 >
                   <Download className="w-5 h-5" />
                   {hero.ctaPrimary}
@@ -188,7 +188,7 @@ export default function LandingHome() {
             </p>
             <Link
               href="/landing/download"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white px-8 py-4 rounded-2xl text-sm font-bold shadow-lg shadow-violet-600/25 transition-all hover:scale-105"
+              className="inline-flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-8 py-4 rounded-2xl text-sm font-bold transition-all hover:scale-105"
             >
               <Download className="w-5 h-5" />
               Install NEXAI Sekarang
