@@ -27,6 +27,27 @@ services:
     networks:
       - nexai-network
 
+  mysql:
+    image: mysql:8.0
+    container_name: nexai-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: nexai
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: nexai
+      MYSQL_PASSWORD: nexai
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - nexai-network
+
 networks:
   nexai-network:
     driver: bridge
+
+volumes:
+  mysql-data:
+    driver: local
+

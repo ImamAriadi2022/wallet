@@ -1,0 +1,218 @@
+# NEXAI Backend Architecture Documentation — Volume 1
+
+> **Document Version:** v1.0  
+> **Last Updated:** 23 Juni 2026  
+> **Purpose:** Developer Reference Guide — Backend Foundation, Standards, and Architectural blueprints.
+> **Target Audience:** Backend Engineers, Fullstack Developers, System Architects
+
+---
+
+## Table of Contents
+1. [Architecture Overview](#1-architecture-overview)
+2. [Folder Structure](#2-folder-structure)
+3. [Repository Pattern](#3-repository-pattern)
+4. [Service Layer](#4-service-layer)
+5. [Validation Strategy](#5-validation-strategy)
+6. [Error Handling](#6-error-handling)
+7. [Response Standard](#7-response-standard)
+8. [Docker Setup](#8-docker-setup)
+9. [Prisma Setup](#9-prisma-setup)
+10. [Future Migration Strategy](#10-future-migration-strategy)
+11. [Security Foundation](#11-security-foundation)
+
+---
+
+## 1. Architecture Overview
+
+NEXAI Fullstack Backend utilizes **Clean Architecture** patterns adapted for Next.js Route Handlers. 
+The application separates requests (HTTP route controllers) from business logic (Services) and data access layers (Repositories) to ensure scalability, ease of testing, and modular replacement of database drivers.
+
+### Request Data Flow
+```
+Next.js Route Handler
+        ↓
+    Guard / Middleware Checks (Auth, Feature, Admin, etc.)
+        ↓
+    Input Validator (Zod Schema Validation)
+        ↓
+    Controller Class (Unwraps params, calls Service layer)
+        ↓
+    Service Class (Executes business rules)
+        ↓
+    Repository Class (Executes SQL queries via ORM)
+        ↓
+    Prisma ORM & MySQL Database
+```
+
+---
+
+## 2. Folder Structure
+
+All backend logic resides in `src/server` to prevent pollution of Next.js frontend pages.
+
+```
+src/server/
+├── controllers/    # Route handler request/response controllers
+├── services/       # Core business logic rules
+├── repositories/   # Direct database queries & Prisma delegate access
+├── validators/     # Zod input validation schemas
+├── types/          # Custom types, models, DTOs
+├── lib/            # Third-party SDK clients (e.g., prisma.ts singleton)
+├── utils/          # Global helper utilities (responses, formatters)
+├── guards/         # Security gates (Auth, Admin, Permission validation)
+├── errors/         # Custom AppError classes
+└── contracts/      # Class blueprints and interface definitions
+```
+
+---
+
+## 3. Repository Pattern
+
+To separate database engine logic from business workflows, we introduce a generic **BaseRepository** that encapsulates basic CRUD operations using Prisma delegates.
+
+### Base Repository definition (`src/server/repositories/base.repository.ts`)
+```typescript
+import { PrismaClient } from '@prisma/client';
+
+export class BaseRepository<T, CreateInput, UpdateInput> {
+  constructor(
+    protected prisma: PrismaClient,
+    protected modelDelegate: any
+  ) {}
+
+  async findMany(args?: any): Promise<T[]>;
+  async findUnique(args: any): Promise<T | null>;
+  async create(data: CreateInput): Promise<T>;
+  async update(id: string | number, data: UpdateInput): Promise<T>;
+  async delete(id: string | number): Promise<T>;
+  async count(args?: any): Promise<number>;
+}
+```
+
+---
+
+## 4. Service Layer
+
+The **Service Layer** encapsulates business workflows. In this layer, permissions, validation results, external API calls, and calculations are orchestrated. Services delegate storage logic to Repositories.
+
+### Base Service definition (`src/server/services/base.service.ts`)
+```typescript
+import { BaseRepository } from '../repositories/base.repository';
+
+export class BaseService<T, CreateInput, UpdateInput> {
+  constructor(protected repository: BaseRepository<T, CreateInput, UpdateInput>) {}
+
+  async getAll(args?: any): Promise<T[]>;
+  async getById(id: string | number): Promise<T | null>;
+  async create(data: CreateInput): Promise<T>;
+  async update(id: string | number, data: UpdateInput): Promise<T>;
+  async delete(id: string | number): Promise<T>;
+}
+```
+
+---
+
+## 5. Validation Strategy
+
+All HTTP requests input parameters (bodies, query parameters, path variables) must be validated before reaching the Controller layer. We employ **Zod** for strong, runtime schema validations.
+
+### Base Schema Examples
+- **BasePaginationSchema**: Standardizes `page` (default `1`) and `limit` (default `10`, max `100`).
+- **BaseIdSchema**: Validates database references (requires standard string `UUID` format).
+- **BaseSearchSchema**: Validates search parameter `q` and sorting (`sortBy`, `sortOrder`).
+
+---
+
+## 6. Error Handling
+
+We implement a standard `AppError` framework extending JavaScript's default `Error`. This guarantees structured error responses across the platform.
+
+### Custom Error Types
+1. `ValidationError` (Zod validation failure, 400 Bad Request)
+2. `NotFoundError` (Resource not found, 404)
+3. `UnauthorizedError` (Authentication required, 401)
+4. `ForbiddenError` (Access forbidden, 403)
+5. `ConflictError` (Resource duplicate state conflict, 409)
+6. `InternalServerError` (Unhandled generic engine error, 500)
+
+Global error routing utilizes the `handleError()` utility inside Next.js Route Handlers to map exceptions to standard JSON models.
+
+---
+
+## 7. Response Standard
+
+NEXAI APIs output standard envelopes to make consuming endpoints predictable.
+
+### Success Response
+```json
+{
+  "success": true,
+  "message": "Action completed successfully",
+  "data": {},
+  "meta": {}
+}
+```
+
+### Error Response
+```json
+{
+  "success": false,
+  "message": "Error description",
+  "error": {}
+}
+```
+
+---
+
+## 8. Docker Setup
+
+A local MySQL 8.0 instance runs inside a Docker container.
+
+### docker-compose.yml configuration
+```yaml
+mysql:
+  image: mysql:8.0
+  container_name: nexai-mysql
+  restart: unless-stopped
+  ports:
+    - "3306:3306"
+  environment:
+    MYSQL_DATABASE: nexai
+    MYSQL_ROOT_PASSWORD: root
+    MYSQL_USER: nexai
+    MYSQL_PASSWORD: nexai
+  volumes:
+    - mysql-data:/var/lib/mysql
+  networks:
+    - nexai-network
+```
+
+---
+
+## 9. Prisma Setup
+
+We use **Prisma ORM** as the database query engine.
+- Connection settings are managed via `DATABASE_URL` in `.env.local`.
+- Scheme models are compiled using the command `npx prisma generate`.
+- Single database client reference is maintained at `src/server/lib/prisma.ts` to prevent leakages.
+
+---
+
+## 10. Future Migration Strategy
+
+When moving from Phase 1 (Foundation) to Phase 2 (Business features), follow these guidelines:
+1. **Model Definition**: Define model properties in `schema.prisma`.
+2. **Migration**: Run `npx prisma migrate dev --name init_model_name` to safely alter the schema.
+3. **Repository Setup**: Create `[Entity]Repository` extending `BaseRepository`.
+4. **Service Setup**: Create `[Entity]Service` extending `BaseService`.
+5. **Controller Routing**: Map routes in `/app/api/[entity]/route.ts` using the service and `handleError`.
+
+---
+
+## 11. Security Foundation
+
+Access control uses placeholder **Security Guards** that throw custom validation exceptions:
+- `authGuard`: Decodes Authorization headers/cookies (validates user status).
+- `adminGuard`: Asserts request user matches administrative roles.
+- `permissionGuard`: Validates fine-grained RBAC parameters.
+- `featureGuard`: Validates feature switches from global admin flags.
