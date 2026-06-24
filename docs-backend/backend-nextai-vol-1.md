@@ -1,6 +1,6 @@
 # NEXAI Backend Architecture Documentation — Volume 1
 
-> **Document Version:** v1.4  
+> **Document Version:** v1.5  
 > **Last Updated:** 24 Juni 2026  
 > **Purpose:** Developer Reference Guide — Backend Foundation, Standards, and Architectural blueprints.
 > **Target Audience:** Backend Engineers, Fullstack Developers, System Architects
@@ -30,6 +30,7 @@
 20. [Production Hardening](#20-production-hardening)
 21. [Infrastructure Hardening](#21-infrastructure-hardening)
 22. [Release Candidate & Deployment](#22-release-candidate--deployment)
+23. [Frontend Integration](#23-frontend-integration)
 
 ---
 
@@ -1167,3 +1168,89 @@ MySQL Database (nexai-mysql, port 3306)
 **Risks**: Low-Medium — semua risiko teridentifikasi dan termitigasi
 **Recommendation**: READY to proceed to Phase 13 (Frontend Integration)
 
+---
+
+## 23. Frontend Integration
+
+### 23.1 ApiClient Layer
+
+**File**: `src/lib/api-client.ts`
+
+The `ApiClient` class is a fetch wrapper that provides:
+- **Standardized responses**: All responses conform to `ApiResponse<T>` (`success`, `data`, `message`, `error`, `details`)
+- **Auto-refresh**: On 401 response, automatically attempts token refresh via `POST /api/auth/refresh`; deduplicates concurrent refresh attempts
+- **Token management**: `setTokens()`, `clearTokens()`, with callbacks for `onTokenRefresh` and `onAuthError`
+- **Convenience methods**: `get<T>()`, `post<T>()`, `put<T>()`, `patch<T>()`, `delete<T>()`, `getPaginated<T>()`
+- **No exception propagation**: All errors (HTTP, network, JSON parse) are caught and returned as structured responses
+
+```typescript
+const res = await apiClient.get<UserProfile>('/api/me')
+if (res.success && res.data) {
+  // use res.data
+} else {
+  // handle res.error
+}
+```
+
+### 23.2 Auth Integration Strategy
+
+Auth flows are integrated through `AppContext.tsx` methods that call `ApiClient`:
+
+| Flow | Method | Endpoint | Auto-refresh |
+|------|--------|----------|-------------|
+| Register | `registerUser(email, username, password)` | `POST /api/auth/register` | No |
+| Login | `loginUser(email, password)` | `POST /api/auth/login` | No |
+| Logout | `logout()` | `POST /api/auth/logout` | No |
+| Refresh | `ApiClient.tryRefreshToken()` | `POST /api/auth/refresh` | Yes (on 401) |
+
+Token storage uses `storageService` (localStorage wrapper):
+- `nexai_access_token` — short-lived JWT (15 min)
+- `nexai_refresh_token` — long-lived token (30 days)
+
+On app initialization, `AppWrapper` reads stored tokens and rehydrates `ApiClient` state.
+
+### 23.3 User Core Integration
+
+| Domain | Method | Endpoint | Status |
+|--------|--------|----------|--------|
+| Profile | `updateProfile(data)` | `PUT /api/me` | ✅ |
+| Settings | `updateSettings(data)` | `PUT /api/settings` | ✅ |
+| Privacy | `updatePrivacy(data)` | `PUT /api/privacy` | ✅ |
+
+All methods follow the same pattern:
+1. Call `apiClient.put<T>(endpoint, data)`
+2. Check `res.success`
+3. Update local state with `res.data`
+4. Return `{ success: true }` or propagate error response
+
+### 23.4 Offline Sync Strategy
+
+**Document**: `docs-backend/offline-sync-strategy-v1.md`
+
+Strategy tiers:
+- **Tier 1 — Auth**: Online-only (no offline login)
+- **Tier 2 — User Core**: Read cached, write-through
+- **Tier 3 — Domain Data**: Read from `StorageService`, background sync
+- **Tier 4 — Real-time**: Future WebSocket layer
+
+Current implementation uses `StorageService` as a read-through cache: API data is written to both state and localStorage; on page load, localStorage is used as fallback while API data loads.
+
+### 23.5 Remaining Integration Roadmap
+
+| Phase | Domain | Endpoints |
+|-------|--------|-----------|
+| 13.5 | Finance | 6 endpoints |
+| 13.5 | Productivity (Tasks, Goals, Projects) | 9 endpoints |
+| 13.5 | Travel & Wishlist | 12 endpoints |
+| 13.5 | Collaboration (Teams, Feedback, Survey, Testimonials) | 14 endpoints |
+| 13.5 | AI & Subscription | 4 endpoints |
+| 13.5 | Notifications | 5 endpoints |
+| 13.5 | Analytics | 11 endpoints |
+| 13.5 | Admin | 20+ endpoints |
+
+Each domain integration follows the pattern established in Phase 13:
+1. Define API methods in `AppContext`
+2. Call `ApiClient` with typed responses
+3. Update local state on success
+4. Handle errors via toast/snackbar
+5. Write-back to `StorageService` for offline resilience

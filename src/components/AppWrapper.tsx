@@ -33,7 +33,8 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     isLoggedIn, isUnlocked, login, unlockScreen, 
     currentUser, customPin, setCustomPin,
     aiQuotaModal, setAIQuotaModal, addAdminUser,
-    getNextCampaignForUser, logCampaignView, logReminderAction
+    getNextCampaignForUser, logCampaignView, logReminderAction,
+    registerUser, loginUser
   } = useApp()
   const pathname = usePathname()
   const router = useRouter()
@@ -116,7 +117,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     }
   }
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email || !password) {
       setAuthError("Email dan password harus diisi!")
@@ -127,7 +128,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     const staticUserEmail = "gamerapin139@gmail.com"
     const correctPassword = "persib1933"
 
-    // Check static credentials
+    // Check static credentials first (offline fallback)
     if (email === staticAdminEmail && password === correctPassword) {
       setRole("admin")
       setAuthenticatedUser({
@@ -152,7 +153,16 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       return
     }
 
-    // Check registered users in localStorage
+    // Try backend API login
+    const res = await loginUser(email, password)
+    if (res.success) {
+      setRole("user")
+      setAuthenticatedUser(null)
+      setStep("pin_setup")
+      return
+    }
+
+    // Fallback to localStorage registered users (offline-first)
     let savedUsers: RegisteredUser[] = []
     if (typeof window !== "undefined") {
       const saved = storageService.getItem("nexai_registered_users")
@@ -172,20 +182,29 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       return
     }
 
-    setAuthError("Email atau password salah!")
+    setAuthError(res.error || "Email atau password salah!")
   }
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name || !email || !username || !password) {
       setAuthError("Semua field wajib diisi!")
       return
     }
 
+    // Try backend API register
+    const res = await registerUser(email, username, password)
+    if (res.success) {
+      setRole("user")
+      setAuthenticatedUser(null)
+      setStep("pin_setup")
+      return
+    }
+
     const staticAdminEmail = "imamariadi77@gmail.com"
     const staticUserEmail = "gamerapin139@gmail.com"
 
-    // Check if email already exists
+    // Fallback to localStorage (offline-first)
     let savedUsers: RegisteredUser[] = []
     if (typeof window !== "undefined") {
       const saved = storageService.getItem("nexai_registered_users")

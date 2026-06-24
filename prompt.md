@@ -1,14 +1,22 @@
 # NEXT MISSION
 
-# NEXAI Backend v12.0
+# NEXAI v13.0
 
-## Phase 12 — Release Candidate & Deployment
+## Phase 13 — Frontend Integration
 
 ---
 
 # OBJECTIVE
 
-Seluruh domain backend telah selesai:
+Phase 12 telah selesai.
+
+Backend telah mencapai status:
+
+RELEASE CANDIDATE
+
+---
+
+Backend saat ini memiliki:
 
 ✔ Authentication
 
@@ -24,33 +32,39 @@ Seluruh domain backend telah selesai:
 
 ✔ Collaboration
 
-✔ AI & Subscription
+✔ AI
+
+✔ Subscription
+
+✔ Admin
 
 ✔ Notification
 
 ✔ Analytics
 
-✔ Admin
-
-✔ Security
-
 ✔ Infrastructure
-
-✔ Production Hardening
 
 ✔ Documentation
 
 ---
 
-Phase ini bukan untuk membuat fitur baru.
+Namun saat ini masih terdapat masalah terbesar:
 
-Phase ini adalah:
+Frontend dan Backend masih belum terintegrasi penuh.
 
-Release Candidate.
+---
 
-Deployment Preparation.
+Saat ini:
 
-Go Live Readiness.
+Frontend berjalan sendiri.
+
+Backend berjalan sendiri.
+
+---
+
+Target Phase 13:
+
+Mengubah NEXAI menjadi satu sistem utuh.
 
 ---
 
@@ -68,79 +82,63 @@ WAJIB MEMBACA:
 
 4. seluruh file pada:
 
-docs-backend
+docs-backend/
 
 5. seluruh progress log
 
-6. seluruh audit report
+6. seluruh release candidate document
+
+7. seluruh frontend architecture document
+
+terutama:
+
+frontend-nextai-vol-1.md
+
+backend-nextai-vol-1.md
+
+release-candidate-v1.md
+
+progress-log-backend-0012.md
 
 ---
 
-JANGAN MENAMBAHKAN:
+# CRITICAL RULE
 
-Entity baru
+JANGAN MEMBUAT FITUR BARU.
 
-Feature baru
+JANGAN MEMBUAT ENTITY BARU.
 
-Domain baru
+JANGAN MEMBUAT DOMAIN BARU.
 
-AI Provider
+JANGAN MEMBUAT AI PROVIDER.
 
-Midtrans
+JANGAN MEMBUAT PAYMENT GATEWAY.
 
-Email Service
+JANGAN MEMBUAT MICROSERVICE.
 
-WhatsApp
+JANGAN MEMBUAT REDIS.
 
-Telegram
-
-Redis
-
-Microservice
+JANGAN MEMBUAT WEBSOCKET.
 
 ---
 
 Fokus:
 
-Integrasi
+Integrasi.
 
-Testing
+Stabilitas.
 
-Deployment
+Konsistensi Data.
 
-Release Candidate
+UX.
 
 ---
 
 # MODULE 1
 
-## Full Frontend Integration Audit
+## Full Frontend Audit
 
 Audit seluruh frontend.
-
-Pastikan seluruh:
-
-Page
-
-Modal
-
-Form
-
-Dashboard
-
-CRUD
-
-Settings
-
-Notification
-
-Analytics
-
-Admin
-
-sudah menggunakan API backend.
-
----
 
 Cari:
 
@@ -148,111 +146,492 @@ Mock Data
 
 Dummy Data
 
-Hardcoded Data
-
-Temporary Data
-
 Fake State
+
+Hardcoded Statistics
+
+Temporary Arrays
+
+Placeholder Response
+
+localStorage Simulation
+
+IndexedDB Simulation
+
+Development Data
 
 ---
 
-Target:
+Buat laporan:
 
-0 mock data tersisa.
+frontend-integration-audit-v1.md
 
 ---
 
 # MODULE 2
 
-## API Contract Verification
+## API Mapping
 
-Audit seluruh endpoint.
-
-Bandingkan:
-
-Frontend Request
-
-↓
-
-Backend Validation
-
-↓
-
-Backend Response
+Petakan seluruh halaman frontend.
 
 ---
 
-Pastikan:
+Landing
 
-field konsisten.
+App
 
-DTO konsisten.
+Admin
 
-response konsisten.
-
-error konsisten.
+PWA
 
 ---
 
-Buat laporan mismatch.
+Dokumentasikan:
+
+Page
+
+↓
+
+Component
+
+↓
+
+Hook
+
+↓
+
+API Endpoint
+
+↓
+
+Repository
+
+↓
+
+Database Table
+
+---
+
+Buat:
+
+frontend-backend-mapping-v1.md
 
 ---
 
 # MODULE 3
 
-## End-to-End Flow Testing
+## Authentication Integration
 
-Uji seluruh flow:
+Integrasikan:
 
 Register
 
 Login
 
-Refresh Token
-
 Logout
 
-Profile Update
+Refresh Token
 
-Finance
+Session
 
-Task
+Profile
 
-Project
+Trusted Device
 
-Goal
+Remember Device
 
-Travel
+PIN
 
-Wishlist
-
-Feedback
-
-Survey
-
-Testimonial
-
-Subscription
-
-AI
-
-Admin
-
-Notification
-
-Analytics
+Biometric Metadata
 
 ---
 
-Buat test report.
+Frontend tidak boleh lagi menggunakan mock auth.
+
+---
+
+Semua harus menggunakan backend API.
 
 ---
 
 # MODULE 4
 
-## Frontend-Backend Synchronization
+## User Core Integration
 
-Audit:
+Integrasikan:
+
+GET /me
+
+PUT /me
+
+PUT /settings
+
+PUT /privacy
+
+---
+
+Data harus berasal dari MySQL.
+
+---
+
+Bukan lagi:
+
+IndexedDB
+
+localStorage
+
+mock state
+
+---
+
+# MODULE 5
+
+## Finance Integration
+
+Integrasikan:
+
+Accounts
+
+Transactions
+
+Holdings
+
+Debts
+
+Financial Summary
+
+Dashboard Stats
+
+---
+
+Semua Finance CRUD harus menggunakan API backend.
+
+---
+
+Verifikasi:
+
+Create
+
+Update
+
+Delete
+
+Refresh
+
+Pagination
+
+Summary
+
+---
+
+# MODULE 6
+
+## Productivity Integration
+
+Integrasikan:
+
+Tasks
+
+Task Labels
+
+Projects
+
+Goals
+
+Goal Milestones
+
+---
+
+Verifikasi:
+
+Task CRUD
+
+Project CRUD
+
+Goal CRUD
+
+Milestone CRUD
+
+---
+
+# MODULE 7
+
+## Travel Integration
+
+Integrasikan:
+
+Trip
+
+Checklist
+
+Research
+
+Agenda
+
+Review
+
+---
+
+Verifikasi seluruh CRUD.
+
+---
+
+# MODULE 8
+
+## Wishlist Integration
+
+Integrasikan:
+
+Wishlist
+
+Wishlist Links
+
+---
+
+Verifikasi seluruh CRUD.
+
+---
+
+# MODULE 9
+
+## Collaboration Integration
+
+Integrasikan:
+
+Teams
+
+Feedback
+
+Survey
+
+Testimonials
+
+Campaigns
+
+---
+
+Pastikan:
+
+feedback popup
+
+testimonial popup
+
+campaign popup
+
+tetap berjalan.
+
+---
+
+Namun sekarang menggunakan backend.
+
+---
+
+# MODULE 10
+
+## AI Integration
+
+Integrasikan:
+
+AI Usage
+
+AI Quota
+
+Prompt Registry
+
+AI Feedback
+
+---
+
+Verifikasi:
+
+Quota berkurang.
+
+Limit 3x per hari berjalan.
+
+Subscription mempengaruhi quota.
+
+---
+
+# MODULE 11
+
+## Subscription Integration
+
+Integrasikan:
+
+Free
+
+Pro
+
+Lifetime
+
+Coupon
+
+Invoice
+
+Subscription Status
+
+---
+
+Midtrans tetap mock.
+
+---
+
+Namun seluruh data berasal dari backend.
+
+---
+
+# MODULE 12
+
+## Notification Integration
+
+Integrasikan:
+
+Notifications
+
+Announcements
+
+Reminders
+
+Notification Preferences
+
+---
+
+Verifikasi:
+
+Read
+
+Unread
+
+Dismiss
+
+Reminder
+
+---
+
+# MODULE 13
+
+## Analytics Integration
+
+Integrasikan:
+
+Analytics Events
+
+Dashboard Analytics
+
+Executive Dashboard
+
+Retention
+
+Platform Metrics
+
+---
+
+Pastikan event benar-benar terkirim.
+
+---
+
+# MODULE 14
+
+## Admin Integration
+
+Integrasikan seluruh:
+
+User Management
+
+Feature Flags
+
+Subscription
+
+Feedback
+
+Testimonials
+
+Campaigns
+
+Analytics
+
+Trust Center
+
+Audit Logs
+
+System Health
+
+Readiness
+
+---
+
+Admin tidak boleh lagi menggunakan mock data.
+
+---
+
+# MODULE 15
+
+## IndexedDB Refactor
+
+Saat ini frontend memiliki:
+
+Dexie
+
+IndexedDB
+
+Local First Architecture
+
+---
+
+Lakukan klasifikasi:
+
+Data yang tetap local
+
+vs
+
+Data yang harus server source of truth
+
+---
+
+Contoh:
+
+Theme
+UI Preference
+
+↓
+
+Tetap local.
+
+---
+
+Profile
+
+Finance
+
+Goals
+
+Projects
+
+Trips
+
+Wishlist
+
+↓
+
+Server source of truth.
+
+---
+
+Buat dokumentasi:
+
+offline-sync-strategy-v1.md
+
+---
+
+# MODULE 16
+
+## Error Handling Integration
+
+Audit seluruh API call.
+
+---
+
+Pastikan semua memiliki:
 
 Loading State
 
@@ -262,495 +641,159 @@ Success State
 
 Empty State
 
----
-
-Pastikan seluruh API call ditangani dengan baik.
+Retry Action
 
 ---
 
-# MODULE 5
-
-## Database Migration Validation
-
-Verifikasi:
-
-Prisma Migration
-
-Seed
-
-Indexes
-
-Constraints
-
-Unique Keys
-
-Foreign Keys
-
----
-
-Pastikan:
-
-Fresh Install
-
-berhasil tanpa error.
-
----
-
-# MODULE 6
-
-## VPS Deployment Simulation
-
-Buat simulasi deployment penuh.
-
----
-
-Flow:
-
-Ubuntu VPS
-
-↓
-
-Docker
-
-↓
-
-MySQL
-
-↓
-
-Next.js
-
-↓
-
-Nginx
-
-↓
-
-SSL
-
-↓
-
-Domain
-
----
-
-Verifikasi seluruh langkah.
-
----
-
-# MODULE 7
-
-## Production Environment Generator
-
-Buat:
-
-.env.production.example
-
----
-
-Isi:
-
-JWT_SECRET
-
-JWT_REFRESH_SECRET
-
-DATABASE_URL
-
-APP_URL
-
-NEXT_PUBLIC_APP_URL
-
-NODE_ENV
-
----
-
-Tanpa secret asli.
-
----
-
-# MODULE 8
-
-## VPS Installer Documentation
-
-Buat:
-
-docs-backend/vps-deployment-guide-v1.md
-
----
-
-Isi:
-
-Persiapan VPS
-
-Install Docker
-
-Install Docker Compose
-
-Clone Repository
-
-Setup Environment
-
-Build Container
-
-Run Container
-
-Setup Nginx
-
-Setup SSL
-
-Setup Domain
-
-Health Check
-
-Backup Setup
-
----
-
-Harus bisa diikuti oleh developer baru.
-
----
-
-# MODULE 9
-
-## Domain & DNS Documentation
-
-Buat:
-
-docs-backend/domain-dns-setup-v1.md
-
----
-
-Isi:
-
-Cara menghubungkan domain.
-
----
-
-Contoh:
-
-Domain:
-
-nexai.app
-
----
-
-DNS:
-
-A Record
-
-@
-
-↓
-
-IP VPS
-
----
-
-A Record
-
-www
-
-↓
-
-IP VPS
-
----
-
-Opsional:
-
-app.nexai.app
-
-↓
-
-IP VPS
-
----
-
-admin.nexai.app
-
-↓
-
-IP VPS
-
----
-
-Jelaskan:
-
-Cloudflare
-
-Namecheap
-
-Niagahoster
-
-Hostinger
-
-umum.
-
----
-
-# IMPORTANT
-
-JANGAN membuat nameserver palsu.
-
----
-
-Buat template:
-
-NS1
-
-NS2
-
----
-
-dan jelaskan bahwa nameserver mengikuti provider DNS yang digunakan.
-
----
-
-# MODULE 10
-
-## Nginx Production Configuration
-
-Buat:
-
-nginx-production.conf
-
----
-
-Support:
-
-HTTP
-
-HTTPS
-
-www redirect
-
-gzip
-
-security headers
-
-rate limiting
-
-health check
-
-PWA support
-
-Next.js support
-
----
-
-# MODULE 11
-
-## SSL Deployment Guide
-
-Buat:
-
-docs-backend/ssl-deployment-v1.md
-
----
-
-Isi:
-
-Let's Encrypt
-
-Certbot
-
-Renewal
-
-Auto Renewal
-
-SSL Verification
-
----
-
-# MODULE 12
-
-## Docker Production Package
-
-Buat:
-
-docker-compose.production.yml
-
----
-
-Berisi:
-
-nextjs
-
-mysql
-
-nginx
-
----
-
-Production optimized.
-
----
-
-# MODULE 13
-
-## Backup Automation Strategy
-
-Buat:
-
-docs-backend/backup-automation-v1.md
-
----
-
-Isi:
-
-Daily Backup
-
-Weekly Backup
-
-Monthly Backup
-
-Retention Policy
-
-Restore Procedure
-
----
-
-# MODULE 14
-
-## Monitoring Strategy
-
-Buat:
-
-docs-backend/monitoring-v1.md
-
----
-
-Isi:
-
-Health Check
-
-Error Monitoring
-
-Audit Logs
-
-Analytics Monitoring
-
-Disk Monitoring
-
-Memory Monitoring
-
-CPU Monitoring
-
----
-
-# MODULE 15
-
-## Release Candidate Report
-
-Buat:
-
-docs-backend/release-candidate-v1.md
-
----
-
-Isi:
-
-Architecture Status
-
-Security Status
-
-Performance Status
-
-Infrastructure Status
-
-Documentation Status
-
-Testing Status
-
-Known Issues
-
-Go-Live Risks
-
-Deployment Risks
-
-Final Score
-
----
-
-# MODULE 16
-
-## VPS Dry Run
-
-Lakukan simulasi:
-
-Fresh VPS
-
-↓
-
-Clone Repo
-
-↓
-
-Setup Env
-
-↓
-
-Docker Build
-
-↓
-
-Docker Up
-
-↓
-
-Migration
-
-↓
-
-Seed
-
-↓
-
-Health Check
-
-↓
-
-Login
-
-↓
-
-Dashboard
-
----
-
-Dokumentasikan seluruh hasil.
+Konsisten di seluruh aplikasi.
 
 ---
 
 # MODULE 17
 
-## Production Checklist Final
+## API Client Standardization
 
-Perbarui:
+Buat:
 
-production-checklist-v1.md
+ApiClient Layer
 
 ---
 
-Tambahkan:
+Jangan ada:
 
-Release Candidate Checklist
+fetch tersebar
 
-Go Live Checklist
+axios tersebar
 
-Rollback Checklist
+hardcoded URL
+
+---
+
+Gunakan:
+
+Single API abstraction.
 
 ---
 
 # MODULE 18
 
-## Final Documentation Update
+## Environment Integration
+
+Buat:
+
+.env.local
+
+.env.production
+
+---
+
+Pastikan:
+
+Frontend mudah berpindah:
+
+Local
+
+↓
+
+Staging
+
+↓
+
+Production
+
+---
+
+# MODULE 19
+
+## Full End-to-End Testing
+
+Uji:
+
+Register
+
+Login
+
+Profile
+
+Finance
+
+Goals
+
+Projects
+
+Trips
+
+Wishlist
+
+Feedback
+
+Testimonials
+
+AI
+
+Subscription
+
+Notification
+
+Admin
+
+Analytics
+
+---
+
+Dokumentasikan hasil.
+
+---
+
+# MODULE 20
+
+## Deployment Preparation Validation
+
+Verifikasi:
+
+Frontend Build
+
+Backend Build
+
+Docker Build
+
+Production Build
+
+PWA Build
+
+---
+
+Pastikan:
+
+Tidak ada build error.
+
+---
+
+# DOCUMENTATION
+
+WAJIB MEMBUAT:
+
+docs-backend/frontend-integration-audit-v1.md
+
+docs-backend/frontend-backend-mapping-v1.md
+
+docs-backend/offline-sync-strategy-v1.md
+
+docs-backend/e2e-test-report-v1.md
+
+docs-backend/frontend-integration-report-v1.md
+
+---
+
+# README UPDATE
 
 Perbarui:
 
+README.md
+
 backend-nextai-vol-1.md
 
-README.md
+frontend-nextai-vol-1.md
 
 AGENTS.md
 
@@ -758,41 +801,11 @@ agent.md
 
 ---
 
-Tambahkan:
-
-Release Candidate Architecture
-
-Deployment Architecture
-
-Production Operations
-
-Go Live Process
-
----
-
-# CREATE NEW DOCUMENTS
-
-docs-backend/release-candidate-v1.md
-
-docs-backend/vps-deployment-guide-v1.md
-
-docs-backend/domain-dns-setup-v1.md
-
-docs-backend/ssl-deployment-v1.md
-
-docs-backend/monitoring-v1.md
-
-docs-backend/backup-automation-v1.md
-
-docs-backend/vps-dry-run-v1.md
-
----
-
 # PROGRESS REPORT
 
 Buat:
 
-docs-backend/progress-log-backend-0012.md
+docs-backend/progress-log-backend-0013.md
 
 ---
 
@@ -800,51 +813,59 @@ Isi:
 
 Goals
 
-Testing Results
+Implementation
 
 Integration Results
 
-Deployment Results
+Testing Results
 
 Known Issues
 
-Production Readiness
+Deployment Readiness
 
-Release Candidate Score
-
-Go Live Recommendation
+Next Phase
 
 ---
 
 # SUCCESS CRITERIA
 
-✔ Frontend terintegrasi penuh
+✔ Tidak ada mock data tersisa
 
-✔ Tidak ada mock data
+✔ Tidak ada dummy data tersisa
 
-✔ Semua API terverifikasi
+✔ Tidak ada hardcoded statistics
 
-✔ End-to-End Flow berhasil
+✔ Auth terintegrasi
 
-✔ Migration berhasil
+✔ User Core terintegrasi
 
-✔ Seed berhasil
+✔ Finance terintegrasi
 
-✔ VPS Deployment Guide selesai
+✔ Productivity terintegrasi
 
-✔ Domain Guide selesai
+✔ Travel terintegrasi
 
-✔ SSL Guide selesai
+✔ Wishlist terintegrasi
 
-✔ Docker Production selesai
+✔ Collaboration terintegrasi
 
-✔ Backup Strategy selesai
+✔ AI terintegrasi
 
-✔ Monitoring Strategy selesai
+✔ Subscription terintegrasi
 
-✔ VPS Dry Run berhasil
+✔ Notification terintegrasi
 
-✔ Release Candidate Report selesai
+✔ Analytics terintegrasi
+
+✔ Admin terintegrasi
+
+✔ IndexedDB strategy terdokumentasi
+
+✔ API Client standard tersedia
+
+✔ E2E Testing berhasil
+
+✔ Build berhasil
 
 ✔ Dokumentasi diperbarui
 
@@ -856,16 +877,28 @@ TARGET AKHIR
 
 NEXAI mencapai status:
 
-RELEASE CANDIDATE
+FULLSTACK INTEGRATED RELEASE CANDIDATE
 
-dan siap untuk:
+dimana:
 
-Deploy ke VPS Production
+Frontend
+↓
+API
+↓
+Backend
+↓
+MySQL
 
-Hubungkan Domain
+berjalan sebagai satu sistem utuh.
 
-Aktifkan SSL
+---
 
-Go Live
+SETELAH PHASE INI SELESAI
 
-tanpa perubahan arsitektur besar lagi.
+JANGAN langsung deploy.
+
+Lakukan audit akhir.
+
+Kemudian masuk ke:
+
+Phase 14 — Production Deployment & Go Live

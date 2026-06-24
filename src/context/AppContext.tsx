@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react"
 import { storageService } from "@/lib/storageService"
+import { apiClient } from "@/lib/api-client"
 import { initialLandingContent } from "@/data/landing"
 import type {
   Account,
@@ -791,9 +792,14 @@ interface AppContextType {
 
   // NEXAI v2.2 Actions
   login: (role: "admin" | "user", userDetails?: { name: string; email: string; username: string; plan: string }) => void
-  logout: () => void
+  loginUser: (email: string, password: string) => Promise<{ success: boolean; error?: string; data?: any }>
+  registerUser: (email: string, username: string, password: string) => Promise<{ success: boolean; error?: string; data?: any }>
+  logout: () => Promise<void>
   lockScreen: () => void
   unlockScreen: () => void
+  updateProfile: (data: Partial<UserProfile>) => Promise<{ success: boolean; error?: string; data?: any }>
+  updateSettings: (data: any) => Promise<{ success: boolean; error?: string; data?: any }>
+  updatePrivacy: (data: any) => Promise<{ success: boolean; error?: string; data?: any }>
   setFeatureFlag: (flag: keyof FeatureFlags, val: boolean) => void
   setAIConsent: (consent: keyof AIConsents, val: boolean) => void
   addTeam: (team: Team) => void
@@ -1357,6 +1363,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Restore auth session from stored tokens on mount
+  useEffect(() => {
+    const initAuth = async () => {
+      const token = storageService.getItem('nexai_access_token')
+      if (token) {
+        apiClient.setTokens(token, storageService.getItem('nexai_refresh_token') || '')
+        const res = await apiClient.get<UserProfile>('/api/me')
+        if (res.success && res.data) {
+          setCurrentUser(res.data)
+          setIsLoggedIn(true)
+        } else {
+          storageService.removeItem('nexai_access_token')
+          storageService.removeItem('nexai_refresh_token')
+          apiClient.clearTokens()
+        }
+      }
+    }
+    initAuth()
+  }, [])
+
   // Admin Actions
   const setModuleFlag = (flag: keyof ModuleFlags, val: FeatureStatus) => {
     setModuleFlags((prev) => ({ ...prev, [flag]: val }))
@@ -1836,17 +1862,76 @@ export function AppProvider({ children }: { children: ReactNode }) {
         plan: planVal
       })
     } else {
-      if (role === "admin") {
-        setCurrentUser((prev) => ({ ...prev, name: "Imam Ariadi (Admin)", email: "imamariadi77@gmail.com", username: "imam_admin", plan: "AI Premium" }))
-      } else {
-        setCurrentUser((prev) => ({ ...prev, name: "Imam Ariadi", email: "gamerapin139@gmail.com", username: "gamerapin139", plan: "Pro" }))
-      }
+      setCurrentUser((prev) => {
+        if (prev.email && prev.email !== "imam@example.com" && prev.name !== "Imam Ariadi") {
+          return prev
+        }
+        if (role === "admin") {
+          return { ...prev, name: "Imam Ariadi (Admin)", email: "imamariadi77@gmail.com", username: "imam_admin", plan: "AI Premium" }
+        }
+        return { ...prev, name: "Imam Ariadi", email: "gamerapin139@gmail.com", username: "gamerapin139", plan: "Pro" }
+      })
     }
   }
 
-  const logout = () => {
+  const loginUser = async (email: string, password: string) => {
+    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: UserProfile }>('/api/auth/login', { email, password })
+    if (res.success && res.data) {
+      storageService.setItem('nexai_access_token', res.data.accessToken)
+      storageService.setItem('nexai_refresh_token', res.data.refreshToken)
+      apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
+      setCurrentUser(res.data.user)
+      return { success: true }
+    }
+    return res
+  }
+
+  const registerUser = async (email: string, username: string, password: string) => {
+    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: UserProfile }>('/api/auth/register', { email, username, password })
+    if (res.success && res.data) {
+      storageService.setItem('nexai_access_token', res.data.accessToken)
+      storageService.setItem('nexai_refresh_token', res.data.refreshToken)
+      apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
+      setCurrentUser(res.data.user)
+      return { success: true }
+    }
+    return res
+  }
+
+  const logout = async () => {
+    try {
+      await apiClient.post('/api/auth/logout', { refreshToken: storageService.getItem('nexai_refresh_token') })
+    } catch {}
+    storageService.removeItem('nexai_access_token')
+    storageService.removeItem('nexai_refresh_token')
+    apiClient.clearTokens()
+    setCurrentUser({
+      name: "Imam Ariadi",
+      email: "imam@example.com",
+      username: "imam_ariadi",
+      bio: "Tech Enthusiast & Software Engineer. Misi hidup saya adalah menyederhanakan pelacakan keuangan dan produktivitas.",
+      avatar: "IA",
+      plan: "Free",
+    })
     setIsLoggedIn(false)
     setIsUnlocked(false)
+  }
+
+  const updateProfile = async (data: Partial<UserProfile>) => {
+    const res = await apiClient.put<UserProfile>('/api/me', data)
+    if (res.success && res.data) {
+      setCurrentUser((prev) => ({ ...prev, ...res.data }))
+      return { success: true }
+    }
+    return res
+  }
+
+  const updateSettings = async (data: any) => {
+    return apiClient.put<{ settings: any }>('/api/settings', data)
+  }
+
+  const updatePrivacy = async (data: any) => {
+    return apiClient.put<{ privacy: any }>('/api/privacy', data)
   }
 
   const lockScreen = () => {
@@ -2322,9 +2407,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addActivityLog,
         // NEXAI v2.2 actions
         login,
+        loginUser,
+        registerUser,
         logout,
         lockScreen,
         unlockScreen,
+        updateProfile,
+        updateSettings,
+        updatePrivacy,
         setFeatureFlag,
         setAIConsent,
         addTeam,
