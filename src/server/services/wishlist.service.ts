@@ -1,14 +1,17 @@
 import { WishlistRepository } from '../repositories/wishlist.repository';
 import { FeatureAccessService } from './feature-access.service';
 import { AppError } from '../errors/app-error';
+import { NotificationGeneratorService } from './notification-generator.service';
 import prisma from '../lib/prisma';
 
 export class WishlistService {
   private repository: WishlistRepository;
+  private notifGen: NotificationGeneratorService;
   private featureAccess: FeatureAccessService;
 
   constructor() {
     this.repository = new WishlistRepository();
+    this.notifGen = new NotificationGeneratorService();
     this.featureAccess = new FeatureAccessService();
   }
 
@@ -22,7 +25,9 @@ export class WishlistService {
 
   async create(userId: string, data: any) {
     await this.featureAccess.enforceWishlistLimit(userId);
-    return this.repository.create({ userId, ...data });
+    const result = await this.repository.create({ userId, ...data });
+    await this.notifGen.wishlistAdded(userId, result.title, result.id);
+    return result;
   }
 
   async update(id: string, userId: string, data: any) {
@@ -33,7 +38,11 @@ export class WishlistService {
       data.currentPrice = data.currentPrice || existing.currentPrice;
     }
 
-    return this.repository.update(id, data);
+    const result = await this.repository.update(id, data);
+    if (result && data.status === 'READY_TO_BUY' && existing.status !== 'READY_TO_BUY') {
+      await this.notifGen.wishlistReadyToBuy(userId, result.title, result.id);
+    }
+    return result;
   }
 
   async delete(id: string, userId: string) {

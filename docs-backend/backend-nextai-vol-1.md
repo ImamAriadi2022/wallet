@@ -675,3 +675,64 @@ AI & Subscription Domain mengelola subscription plans, user subscriptions, disco
 **Repository**: PlanRepository, SubscriptionRepository, CouponRepository, InvoiceRepository, AIQuotaRepository, AIUsageRepository, AIFeedbackRepository, PromptRegistryRepository
 **Service**: PlanService, SubscriptionService (with coupon + invoice $transaction), CouponService, InvoiceService, AIQuotaService (getOrCreateQuota, checkQuota, consumeQuota, resetQuotaIfNeeded), AIUsageService, AIFeedbackService, PromptRegistryService, FeatureAccessService (plan-based gating), AIExecutionService (mock execution, quota check, usage tracking), AdminAnalyticsService (getAnalytics for AI + getSocialAnalytics from Phase 7)
 
+---
+
+## 18. Notification & Communication Domain
+
+Notification & Communication Domain mengelola notifikasi internal, pengumuman broadcast, pengingat, dan komunikasi dengan pengguna.
+
+### 18.1 Entity Architecture
+
+**Notification**: userId, title, message, type (TASK/GOAL/TRAVEL/WISHLIST/SUBSCRIPTION/AI/SYSTEM/REMINDER), category, priority, isRead, readAt, metadata
+**NotificationTemplate**: key (unique), titleTemplate, messageTemplate
+**NotificationDelivery**: notificationId, channel (IN_APP), status (PENDING/SENT/FAILED)
+**Announcement**: title, content, priority, isActive, startDate, endDate
+**AnnouncementRead**: announcementId, userId (unique pair)
+**UserReminder**: userId, type, targetId, remindAt, dismissedAt, completedAt
+**NotificationPreference**: extended with 10 enable* fields + channel toggles
+
+### 18.2 Notification Activation Layer (Phase 10.5)
+
+Notification generator terintegrasi ke 7 domain dengan 19 event triggers — setiap event memeriksa preferensi pengguna. Reminder scheduler berjalan interval 60 detik. Campaign reminder otomatis jam 12:00 & 21:00. Dashboard alerts menyediakan 6 tipe peringatan real-time.
+
+### 18.3 API Endpoints
+
+**User Routes**:
+- `GET /api/notifications` — paginated + filtered
+- `GET /api/notifications/unread` — unread list
+- `GET /api/notifications/unread-count` — optimized count
+- `GET/PUT/DELETE /api/notifications/:id` — CRUD
+- `PUT /api/notifications/:id/read` — mark read
+- `PUT /api/notifications/read-all` — read all
+- `GET/PUT /api/notification-preferences` — preferences
+- `GET /api/announcements` — list
+- `GET /api/announcements/active` — public active list
+- `GET /api/announcements/:id` — detail (auto mark read)
+- `GET /api/reminders` — list
+- `POST /api/reminders/:id/dismiss` — dismiss
+- `POST /api/reminders/:id/complete` — complete
+- `GET /api/dashboard/alerts` — dashboard alerts
+
+**Admin Routes**:
+- `GET/POST/PUT/DELETE /api/admin/announcements` — CRUD
+- `GET /api/admin/announcements/analytics` — read analytics
+- `GET/POST/PUT/DELETE /api/admin/notification-templates` — CRUD
+- `GET /api/admin/communication-analytics` — analytics
+
+### 18.4 Services
+
+- NotificationService, AnnouncementService, ReminderService
+- NotificationTemplateService, DeliveryService
+- NotificationGeneratorService (19 event methods)
+- CommunicationAnalyticsService
+- DashboardAlertService, ReminderSchedulerService
+- CampaignReminderService, NotificationRetentionService
+
+### 18.5 Key Business Rules
+
+- Setiap notifikasi dicek dengan preferensi pengguna (shouldNotify)
+- Reminder otomatis di-trigger oleh scheduler, auto-dismiss setelah trigger
+- Campaign reminder hanya untuk user eligible (belum submit)
+- Dashboard alerts mencakup 6 tipe, diurutkan berdasarkan prioritas
+- Retention policy: 180 hari untuk notifikasi yang sudah dibaca
+

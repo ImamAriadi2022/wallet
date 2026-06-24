@@ -1,12 +1,15 @@
 import { GoalRepository } from '../repositories/goal.repository';
+import { NotificationGeneratorService } from './notification-generator.service';
 import { FeatureAccessService } from './feature-access.service';
 
 export class GoalService {
   private repository: GoalRepository;
+  private notifGen: NotificationGeneratorService;
   private featureAccess: FeatureAccessService;
 
   constructor() {
     this.repository = new GoalRepository();
+    this.notifGen = new NotificationGeneratorService();
     this.featureAccess = new FeatureAccessService();
   }
 
@@ -20,7 +23,9 @@ export class GoalService {
 
   async create(userId: string, data: any) {
     await this.featureAccess.enforceGoalLimit(userId);
-    return this.repository.create({ userId, ...data });
+    const result = await this.repository.create({ userId, ...data });
+    await this.notifGen.goalCreated(userId, result.title, result.id);
+    return result;
   }
 
   async update(id: string, userId: string, data: any) {
@@ -31,7 +36,11 @@ export class GoalService {
       data.currentValue = data.targetValue || existing.targetValue;
     }
 
-    return this.repository.update(id, data);
+    const result = await this.repository.update(id, data);
+    if (result && data.status === 'COMPLETED' && existing.status !== 'COMPLETED') {
+      await this.notifGen.goalAchieved(userId, result.title, result.id);
+    }
+    return result;
   }
 
   async delete(id: string, userId: string) {

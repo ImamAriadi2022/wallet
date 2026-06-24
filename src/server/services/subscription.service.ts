@@ -2,6 +2,7 @@ import { SubscriptionRepository } from '../repositories/subscription.repository'
 import { PlanRepository } from '../repositories/plan.repository';
 import { CouponRepository } from '../repositories/coupon.repository';
 import { AuditLogService } from './audit-log.service';
+import { NotificationGeneratorService } from './notification-generator.service';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
@@ -11,12 +12,14 @@ export class SubscriptionService {
   private couponRepo: CouponRepository;
 
   private auditLog: AuditLogService;
+  private notifGen: NotificationGeneratorService;
 
   constructor() {
     this.repository = new SubscriptionRepository();
     this.planRepo = new PlanRepository();
     this.couponRepo = new CouponRepository();
     this.auditLog = new AuditLogService();
+    this.notifGen = new NotificationGeneratorService();
   }
 
   async getByUserId(userId: string) {
@@ -32,12 +35,14 @@ export class SubscriptionService {
     if (existing) return existing;
     const freePlan = await this.planRepo.findUnique({ where: { slug: 'free' } });
     if (!freePlan) throw new AppError(500, 'Free plan not found');
-    return this.repository.create({
+    const result = await this.repository.create({
       userId,
       planId: freePlan.id,
       status: 'ACTIVE',
       isLifetime: freePlan.isLifetime,
     });
+    await this.notifGen.subscriptionCreated(userId, freePlan.slug, result.id);
+    return result;
   }
 
   async upgrade(userId: string, data: { planId: string; couponCode?: string }) {
@@ -83,6 +88,7 @@ export class SubscriptionService {
         });
       }
       await this.auditLog.log({ userId, action: 'SUBSCRIPTION_UPGRADED', resource: 'Subscription', resourceId: sub.id, metadata: { planId: plan.id, planSlug: plan.slug, couponCode: data.couponCode, amount } });
+      await this.notifGen.subscriptionUpgraded(userId, plan.slug, sub.id);
       return sub;
     });
   }

@@ -1,15 +1,18 @@
 import { TaskRepository, TaskFilter } from '../repositories/task.repository';
 import { ProjectRepository } from '../repositories/project.repository';
 import { AppError } from '../errors/app-error';
+import { NotificationGeneratorService } from './notification-generator.service';
 import prisma from '../lib/prisma';
 
 export class TaskService {
   private repository: TaskRepository;
   private projectRepo: ProjectRepository;
+  private notifGen: NotificationGeneratorService;
 
   constructor() {
     this.repository = new TaskRepository();
     this.projectRepo = new ProjectRepository();
+    this.notifGen = new NotificationGeneratorService();
   }
 
   async getAll(userId: string, filter: Partial<TaskFilter>) {
@@ -28,7 +31,7 @@ export class TaskService {
       if (!project) throw new AppError(404, 'Project not found');
     }
 
-    return prisma.task.create({
+    const result = await prisma.task.create({
       data: {
         userId,
         ...rest,
@@ -39,6 +42,8 @@ export class TaskService {
         labels: { select: { id: true, name: true, color: true } },
       },
     });
+    await this.notifGen.taskCreated(userId, result.title, result.id);
+    return result;
   }
 
   async update(id: string, userId: string, data: any) {
@@ -51,7 +56,11 @@ export class TaskService {
       if (!project) throw new AppError(404, 'Project not found');
     }
 
-    return this.repository.updateWithLabels(id, userId, rest, labelIds);
+    const result = await this.repository.updateWithLabels(id, userId, rest, labelIds);
+    if (result && data.status === 'DONE' && task.status !== 'DONE') {
+      await this.notifGen.taskCompleted(userId, result.title, result.id);
+    }
+    return result;
   }
 
   async delete(id: string, userId: string) {

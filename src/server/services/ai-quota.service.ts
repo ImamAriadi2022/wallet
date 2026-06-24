@@ -1,15 +1,18 @@
 import { AIQuotaRepository } from '../repositories/ai-quota.repository';
 import { SubscriptionRepository } from '../repositories/subscription.repository';
 import { AppError } from '../errors/app-error';
+import { NotificationGeneratorService } from './notification-generator.service';
 import prisma from '../lib/prisma';
 
 export class AIQuotaService {
   private repository: AIQuotaRepository;
   private subscriptionRepo: SubscriptionRepository;
+  private notifGen: NotificationGeneratorService;
 
   constructor() {
     this.repository = new AIQuotaRepository();
     this.subscriptionRepo = new SubscriptionRepository();
+    this.notifGen = new NotificationGeneratorService();
   }
 
   async getOrCreateQuota(userId: string) {
@@ -24,7 +27,12 @@ export class AIQuotaService {
 
   async checkQuota(userId: string) {
     const quota = await this.getOrCreateQuota(userId);
-    return { allowed: quota.usedToday < quota.dailyLimit, remaining: Math.max(0, quota.dailyLimit - quota.usedToday), limit: quota.dailyLimit };
+    const remaining = Math.max(0, quota.dailyLimit - quota.usedToday);
+    const limit = quota.dailyLimit;
+    if (remaining > 0 && remaining <= Math.ceil(limit * 0.2)) {
+      await this.notifGen.aiQuotaLow(userId, remaining, limit);
+    }
+    return { allowed: quota.usedToday < quota.dailyLimit, remaining, limit };
   }
 
   async consumeQuota(userId: string) {
@@ -50,7 +58,9 @@ export class AIQuotaService {
     if (today.toDateString() !== lastReset.toDateString()) {
       const sub = await this.subscriptionRepo.findByUserId(quota.userId);
       const dailyLimit = sub?.plan?.dailyAIQuota ?? 3;
-      return this.repository.update(quota.id, { usedToday: 0, lastResetDate: today, dailyLimit } as any);
+      const result = await this.repository.update(quota.id, { usedToday: 0, lastResetDate: today, dailyLimit } as any);
+      await this.notifGen.aiQuotaReset(quota.userId, dailyLimit);
+      return result;
     }
     return quota;
   }
