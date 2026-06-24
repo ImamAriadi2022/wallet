@@ -1,6 +1,6 @@
 # NEXT MISSION
 
-# NEXAI v14.1
+# NEXAI v15
 
 ## Real VPS Deployment & Go-Live Validation
 
@@ -356,6 +356,195 @@ atau
 DEPLOYMENT FAILED
 
 ---
+# ADDITIONAL REQUIREMENT
+
+## Domain Documentation Generation
+
+Setelah seluruh deployment validation selesai, WAJIB membuat folder baru pada root project:
+
+```text
+/domain
+```
+
+dan membuat file:
+
+```text
+/domain/domain.md
+```
+
+---
+
+# OBJECTIVE
+
+Dokumen ini ditujukan untuk pemilik domain NEXAI.
+
+Tujuannya agar setelah deployment selesai, pemilik domain cukup membuka:
+
+```text
+/domain/domain.md
+```
+
+untuk mengetahui:
+
+* DNS apa yang harus dibuat
+* Nameserver apa yang harus digunakan
+* Record apa yang harus diisi
+* SSL apa yang harus dipasang
+* Domain apa saja yang digunakan sistem
+
+Tanpa harus membaca source code.
+
+---
+
+# IMPORTANT
+
+Jangan menggunakan placeholder generik.
+
+Agent harus menganalisis:
+
+* Arsitektur frontend
+* Arsitektur backend
+* Routing Next.js
+* API structure
+* Admin routes
+* Deployment architecture
+* Nginx configuration
+
+Kemudian menentukan domain structure yang paling tepat untuk NEXAI.
+
+---
+
+# DOMAIN DOCUMENTATION CONTENT
+
+## 1. Domain Architecture
+
+Jelaskan rekomendasi:
+
+Contoh:
+
+* nexai.com
+* [www.nexai.com](http://www.nexai.com)
+* api.nexai.com
+* admin.nexai.com
+
+atau arsitektur lain yang dianggap lebih tepat.
+
+Jelaskan alasan teknisnya.
+
+---
+
+## 2. DNS Records
+
+Buat tabel DNS lengkap yang siap digunakan.
+
+Contoh:
+
+| Type | Host  | Value  | Purpose      |
+| ---- | ----- | ------ | ------------ |
+| A    | @     | VPS_IP | Main Website |
+| A    | www   | VPS_IP | WWW Redirect |
+| A    | api   | VPS_IP | API          |
+| A    | admin | VPS_IP | Admin        |
+
+Gunakan format yang mudah dicopy.
+
+---
+
+## 3. Nameserver Configuration
+
+Buat dua skenario:
+
+### Direct DNS
+
+Jika domain tidak menggunakan Cloudflare.
+
+### Cloudflare DNS
+
+Jika domain menggunakan Cloudflare.
+
+Jelaskan:
+
+* Nameserver
+* DNS Records
+* Proxy Status
+* SSL Mode
+
+---
+
+## 4. Nginx Domain Mapping
+
+Jelaskan:
+
+Domain
+↓
+Nginx
+↓
+Application
+
+Mapping seluruh domain ke service yang tepat.
+
+---
+
+## 5. SSL Configuration
+
+Dokumentasikan:
+
+* Certbot Commands
+* SSL Renewal
+* SSL Verification
+
+---
+
+## 6. Go Live Checklist
+
+Checklist yang harus dilakukan sebelum domain diarahkan.
+
+---
+
+## 7. Registrar Setup Guide
+
+Buat panduan sederhana:
+
+Jika membeli domain di:
+
+* Niagahoster
+* Rumahweb
+* Cloudflare Registrar
+* Namecheap
+
+Bagian mana yang perlu diubah.
+
+---
+
+# OUTPUT
+
+WAJIB menghasilkan:
+
+```text
+/domain/domain.md
+```
+
+---
+
+# SUCCESS CRITERIA
+
+✔ Folder /domain dibuat
+
+✔ domain.md dibuat
+
+✔ DNS terdokumentasi
+
+✔ Nameserver terdokumentasi
+
+✔ Cloudflare terdokumentasi
+
+✔ SSL terdokumentasi
+
+✔ Go Live Checklist tersedia
+
+✔ Dokumentasi dapat digunakan langsung oleh pemilik domain tanpa membaca source code
+
+
 
 # DOCUMENTATION
 
