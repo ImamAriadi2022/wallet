@@ -1805,8 +1805,11 @@ Admin CMS panel with 8 tabs: Hero, Features, Philosophy, Developer, Download, Co
 | `/admin?tab=cms` | Admin | CMS Management |
 
 ## Build Status (v4.1)
+
+## Phase 14 — Deployment Validation
+
+Local production validation passed for Docker build, MySQL migration/seed, Next.js health endpoints, and native Nginx proxy routes. The stack is not yet deployed to the target Ubuntu VPS; public go-live remains `DEPLOYMENT FAILED` until VPS, DNS/TLS, authentication, and full CRUD evidence is recorded. See `docs-backend/progress-log-backend-0014.md`.
 - ✅ 53 pages (was 47, +6 new)
 - ✅ 0 errors
 - ✅ All content editable from Admin CMS
 - ✅ Public access without login
-

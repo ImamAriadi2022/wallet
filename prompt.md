@@ -1,14 +1,64 @@
 # NEXT MISSION
 
-# NEXAI v13.7
+# NEXAI v14.1
 
-## Phase 13.7 — Technical Debt Elimination
+## Real VPS Deployment & Go-Live Validation
 
 ---
 
 # OBJECTIVE
 
-STOP.
+Semua fase development telah selesai.
+
+Semua fase integrasi telah selesai.
+
+Semua fase technical debt elimination telah selesai.
+
+Docker build berhasil.
+
+Prisma migration berhasil.
+
+Database validation berhasil.
+
+Nginx validation berhasil.
+
+---
+
+Namun seluruh validasi sebelumnya masih dilakukan secara lokal.
+
+Target fase ini:
+
+Melakukan deployment sungguhan ke VPS.
+
+---
+
+# VERY IMPORTANT
+
+WAJIB MEMBACA:
+
+AGENTS.md
+
+agent.md
+
+README.md
+
+seluruh dokumentasi dalam:
+
+docs-backend/
+
+terutama:
+
+progress-log-backend-0014.md
+
+vps-deployment-validation-v1.md
+
+deployment-verification-report-v1.md
+
+production-health-check-v1.md
+
+---
+
+# CRITICAL RULE
 
 Jangan membuat fitur baru.
 
@@ -16,233 +66,198 @@ Jangan membuat endpoint baru.
 
 Jangan membuat entity baru.
 
-Jangan membuat modul baru.
+Jangan mengubah business logic.
 
-Jangan membuat payment gateway.
+Jangan refactor architecture.
 
-Jangan membuat AI provider.
-
-Jangan membuat websocket.
-
-Jangan membuat redis.
-
-Jangan membuat microservice.
+Jangan mengubah database schema kecuali deployment benar-benar gagal karena migration issue.
 
 ---
 
-Phase ini bukan feature development.
+Fokus hanya:
 
-Phase ini adalah:
+Deployment nyata ke VPS.
 
-TECHNICAL DEBT ELIMINATION
+Validation nyata di VPS.
 
----
-
-Tujuan:
-
-Menghilangkan seluruh hutang teknis yang ditemukan pada audit Phase 13.6 dan memastikan NEXAI benar-benar siap masuk ke deployment phase.
+Go-Live Readiness.
 
 ---
 
-# VERY IMPORTANT
+# VPS ENVIRONMENT
 
-SEBELUM MENULIS KODE APAPUN
+Ubuntu 22.04
 
-WAJIB MEMBACA:
+Docker Engine
 
-1. AGENTS.md
+Docker Compose
 
-2. agent.md
+Nginx Native
 
-3. README.md
+MySQL Docker
 
-4. backend-nextai-vol-1.md
+Next.js Docker
 
-5. frontend-nextai-vol-1.md
+RAM:
+1 GB
 
-6. blocker-resolution-report-v1.md
+Swap:
+2 GB
 
-7. deployment-blocker-report-v1.md
-
-8. appcontext-production-audit-v1.md
-
-9. mock-data-final-audit-v1.md
-
-10. json-removal-final-audit-v1.md
-
-11. database-reality-audit-v1.md
-
-12. environment-audit-v1.md
-
-13. seluruh dokumen dalam:
-
-docs-backend/
-
----
-
-# CRITICAL RULE
-
-Jangan membuat workaround.
-
-Jangan membuat fallback dummy data.
-
-Jangan membuat mock replacement baru.
-
-Jangan membuat temporary fix.
-
-Jangan membuat "TODO nanti".
-
----
-
-Target:
-
-Debt benar-benar dihapus.
+CPU:
+1 Core
 
 ---
 
 # MODULE 1
 
-## Mock Data Elimination
+## Repository Deployment
 
-Audit seluruh project.
+Verifikasi:
 
-Hapus:
+Repository berhasil di-clone ke VPS.
 
-initialAccounts
+Branch benar.
 
-initialTransactions
-
-initialGoals
-
-initialTrips
-
-initialNotifications
-
-initialTestimonials
-
-initialCampaigns
-
-initialSurveyCampaigns
-
-initialAdminUsers
-
-dan seluruh initial* lainnya.
-
----
-
-Audit:
-
-src/context
-
-src/data
-
-src/components
-
-src/app
-
-src/admin
-
----
-
-Target:
-
-Tidak ada mock data yang digunakan runtime.
+Commit terbaru benar.
 
 ---
 
 # MODULE 2
 
-## JSON Source Removal
+## Production Environment Setup
 
-Hapus seluruh JSON yang masih menjadi source of truth.
+Verifikasi:
 
-Audit:
+.env.production
 
-tasks.json
+DATABASE_URL
 
-projects.json
+JWT_SECRET
 
-wishlist.json
+JWT_REFRESH_SECRET
 
-activities.json
+NEXT_PUBLIC_APP_URL
 
-events.json
-
-dan file JSON lain yang digunakan sebagai data source.
+dan seluruh variable production.
 
 ---
 
-Ganti seluruh penggunaan menjadi:
-
-API Call
-
-↓
-
-Database
-
----
-
-Target:
-
-Tidak ada business data berasal dari file JSON.
+Pastikan tidak ada variable yang hilang.
 
 ---
 
 # MODULE 3
 
-## AppContext Decomposition
+## Docker Deployment
 
-Saat ini:
+Jalankan:
 
-AppContext.tsx
+docker compose -f docker-compose.production.yml build
 
-~2956 lines
-
----
-
-Refactor menjadi domain context.
-
-Contoh:
-
-AuthContext
-
-FinanceContext
-
-ProductivityContext
-
-TravelContext
-
-WishlistContext
-
-CollaborationContext
-
-AIContext
-
-SubscriptionContext
-
-NotificationContext
-
-AdminContext
+docker compose -f docker-compose.production.yml up -d
 
 ---
 
-Tujuan:
+Verifikasi:
 
-Menghilangkan monolithic context.
+docker ps
+
+docker logs
 
 ---
 
 Target:
 
-Tidak ada AppContext raksasa.
+Semua container healthy.
 
 ---
 
 # MODULE 4
 
-## Database Source Of Truth Enforcement
+## Database Deployment
 
-Verifikasi seluruh domain:
+Jalankan:
+
+Prisma Generate
+
+Prisma Migrate Deploy
+
+Prisma Seed
+
+---
+
+Verifikasi:
+
+Database benar-benar terbuat di VPS.
+
+---
+
+# MODULE 5
+
+## Application Validation
+
+Verifikasi:
+
+Home
+
+Features
+
+Philosophy
+
+Developer
+
+Contact
+
+Download
+
+Admin
+
+API
+
+---
+
+Melalui:
+
+localhost
+
+IP VPS
+
+---
+
+Pastikan seluruh route merespon.
+
+---
+
+# MODULE 6
+
+## Authentication Validation
+
+Uji langsung:
+
+Register
+
+Login
+
+Logout
+
+Refresh Token
+
+Profile
+
+Trusted Device
+
+---
+
+Pastikan data masuk ke MySQL VPS.
+
+---
+
+# MODULE 7
+
+## Domain Validation
+
+Uji langsung:
 
 Finance
 
@@ -266,305 +281,79 @@ Admin
 
 ---
 
-Pastikan:
+Minimal:
 
-UI
+Create
 
-↓
+Read
 
-ApiClient
+Update
 
-↓
-
-Backend
-
-↓
-
-Prisma
-
-↓
-
-MySQL
+Delete
 
 ---
 
-Bukan:
-
-UI
-
-↓
-
-JSON
-
-atau
-
-UI
-
-↓
-
-localStorage
-
----
-
-Database harus menjadi:
-
-Single Source Of Truth
-
----
-
-# MODULE 5
-
-## User Migration Audit
-
-Audit Prisma migration.
-
-Verifikasi:
-
-User table benar-benar dibuat.
-
-Role table dibuat.
-
-Permission table dibuat.
-
-Session table dibuat.
-
-RefreshToken table dibuat.
-
-TrustedDevice table dibuat.
-
----
-
-Jika migration hilang:
-
-buat migration resmi.
-
----
-
-Target:
-
-Fresh install database berhasil.
-
----
-
-# MODULE 6
-
-## Security Cleanup
-
-Audit ulang:
-
-JWT_SECRET
-
-JWT_REFRESH_SECRET
-
-AI API Keys
-
-Gemini Keys
-
-DeepSeek Keys
-
-Grok Keys
-
-OpenRouter Keys
-
-Environment Variables
-
----
-
-Pastikan:
-
-Tidak ada hardcoded secret.
-
-Tidak ada client-side API key.
-
-Tidak ada fallback secret.
-
----
-
-Target:
-
-100% environment driven.
-
----
-
-# MODULE 7
-
-## Storage Cleanup
-
-Audit:
-
-localStorage
-
-sessionStorage
-
-storageService
-
-Dexie
-
-IndexedDB
-
----
-
-Pastikan:
-
-Business data tidak lagi menjadi source of truth.
-
----
-
-Dexie hanya:
-
-Cache Layer
-
-Offline Layer
-
----
-
-Target:
-
-Database tetap menjadi sumber utama.
+Pastikan data benar-benar tersimpan.
 
 ---
 
 # MODULE 8
 
-## Dead Code Elimination
+## Nginx Validation
 
-Audit:
+Verifikasi:
 
-unused functions
+Reverse Proxy
 
-unused imports
+Health Endpoint
 
-unused state
+Security Headers
 
-dead providers
+Compression
 
-dead hooks
-
-duplicate methods
+PWA Support
 
 ---
 
 Target:
 
-Semua dead code dihapus.
+Aplikasi dapat diakses melalui Nginx Native.
 
 ---
 
 # MODULE 9
 
-## Architecture Consistency Audit
+## Resource Validation
 
-Verifikasi:
+Audit:
 
-Frontend
+RAM Usage
 
-↓
+CPU Usage
 
-ApiClient
+Docker Usage
 
-↓
-
-Route
-
-↓
-
-Controller
-
-↓
-
-Service
-
-↓
-
-Repository
-
-↓
-
-Prisma
-
-↓
-
-MySQL
-
----
-
-Pastikan tidak ada shortcut:
-
-Component → Prisma
-
-Component → localStorage
-
-Component → JSON
-
----
-
-# MODULE 10
-
-## Fresh Install Validation
-
-Lakukan simulasi:
-
-Fresh Clone
-
-↓
-
-npm install
-
-↓
-
-docker compose up
-
-↓
-
-prisma migrate deploy
-
-↓
-
-seed
-
-↓
-
-npm run build
-
-↓
-
-npm start
+MySQL Usage
 
 ---
 
 Target:
 
-Project berjalan tanpa setup manual tambahan.
+Layak untuk VPS 1GB RAM.
 
 ---
 
-# MODULE 11
+# MODULE 10
 
-## Production Readiness Re-Audit
+## Deployment Verdict
 
-Audit ulang:
+Agent harus menghasilkan:
 
-Mock Data
+READY FOR DOMAIN SETUP
 
-JSON
+atau
 
-Security
-
-Database
-
-Docker
-
-Migration
-
-Context Architecture
-
-Storage
-
-Environment
-
----
-
-Buat score baru.
+DEPLOYMENT FAILED
 
 ---
 
@@ -572,43 +361,15 @@ Buat score baru.
 
 WAJIB MEMBUAT:
 
-docs-backend/technical-debt-elimination-report-v1.md
+docs-backend/vps-real-deployment-report-v1.md
 
-docs-backend/mock-data-removal-final-v1.md
+docs-backend/vps-auth-validation-v1.md
 
-docs-backend/json-source-removal-final-v1.md
+docs-backend/vps-domain-validation-v1.md
 
-docs-backend/appcontext-decomposition-report-v1.md
+docs-backend/vps-health-check-v1.md
 
-docs-backend/database-source-of-truth-report-v1.md
-
-docs-backend/user-migration-audit-v1.md
-
-docs-backend/security-cleanup-report-v1.md
-
-docs-backend/storage-cleanup-report-v1.md
-
-docs-backend/dead-code-removal-report-v1.md
-
-docs-backend/fresh-install-validation-v1.md
-
-docs-backend/production-readiness-reaudit-v1.md
-
----
-
-# README UPDATE
-
-Perbarui:
-
-README.md
-
-AGENTS.md
-
-agent.md
-
-backend-nextai-vol-1.md
-
-frontend-nextai-vol-1.md
+docs-backend/vps-resource-usage-v1.md
 
 ---
 
@@ -616,78 +377,66 @@ frontend-nextai-vol-1.md
 
 WAJIB MEMBUAT:
 
-docs-backend/progress-log-backend-0013-7.md
+docs-backend/progress-log-backend-0014-1.md
 
 ---
 
 Isi:
 
-Files Changed
+Commands Executed
 
-Mock Data Removed
+Deployment Results
 
-JSON Removed
+Container Status
 
-Contexts Split
+Database Status
 
-Security Fixes
+Authentication Status
 
-Migration Fixes
+Domain Status
 
-Dead Code Removed
+Resource Usage
 
-Validation Results
+Known Issues
 
-Remaining Technical Debt
-
-Production Score
-
-Go / No-Go
+Final Verdict
 
 ---
 
 # SUCCESS CRITERIA
 
-✔ Tidak ada mock data runtime
+✔ Repository berjalan di VPS
 
-✔ Tidak ada JSON source of truth
+✔ Docker berjalan di VPS
 
-✔ AppContext sudah dipecah
+✔ MySQL berjalan di VPS
 
-✔ User migration tervalidasi
+✔ Prisma migrate berhasil
 
-✔ JWT secret aman
+✔ Prisma seed berhasil
 
-✔ AI keys aman
+✔ Nginx berjalan
 
-✔ Database menjadi single source of truth
+✔ Auth berjalan
 
-✔ Dead code dibersihkan
+✔ Domain CRUD berjalan
 
-✔ Fresh install berhasil
+✔ Resource usage aman
 
-✔ Build berhasil
-
-✔ Docker berhasil
-
-✔ Dokumentasi diperbarui
+✔ Dokumentasi dibuat
 
 ✔ Progress report dibuat
 
 ---
 
-TARGET AKHIR
+FINAL OUTPUT
 
-Agent harus menghasilkan salah satu kesimpulan:
+Jika berhasil:
 
-GO FOR VPS DEPLOYMENT
+READY FOR DOMAIN & SSL SETUP
 
-atau
+Jika gagal:
 
-NO-GO FOR VPS DEPLOYMENT
+DEPLOYMENT FAILED
 
-berdasarkan implementasi dan audit nyata, bukan asumsi.
-
-Jika seluruh technical debt berhasil dihilangkan, maka NEXAI dapat masuk ke:
-
-Phase 14 — VPS Deployment & Production Go-Live
+dengan root cause yang jelas dan langkah perbaikannya.

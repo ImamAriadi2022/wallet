@@ -214,3 +214,13 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Production deployment
+
+Production uses MySQL and Next.js in Docker, with Nginx installed natively on the VPS. Copy `.env.production.example` to `.env.production`, replace every placeholder with real values, then run:
+
+```powershell
+docker compose --env-file .env.production -f docker-compose.production.yml up -d
+```
+
+The migration service runs before Next.js; native Nginx proxies to `127.0.0.1:3000`. See `docs-backend/vps-deployment-validation-v1.md` and `docs-backend/progress-log-backend-0014.md`. Public release remains blocked until Ubuntu VPS, DNS, TLS, authentication, and CRUD checks are recorded.

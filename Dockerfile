@@ -3,10 +3,23 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci && npm cache clean --force
+# Retries make the production build resilient to transient registry resets.
+RUN npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000 && npm cache clean --force
 
 COPY . .
-RUN npm run build
+# The generated Prisma Client is excluded with node_modules. Generate it after
+# the schema is copied so Next.js type-checking uses the actual client. Route
+# evaluation during `next build` requires JWT variables; these build-only
+# placeholders never enter the runner image, where real values are mandatory.
+RUN npx prisma generate && \
+    DATABASE_URL=mysql://build:build@localhost:3306/nexai \
+    JWT_SECRET=build-only-placeholder-not-a-production-secret-0001 \
+    JWT_REFRESH_SECRET=build-only-placeholder-not-a-production-secret-0002 \
+    npm run build
+
+FROM builder AS migrate
+
+CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
 
 FROM node:22-alpine AS runner
 
@@ -24,14 +37,13 @@ COPY --from=builder /app/.next/static ./.next/static
 
 RUN chown -R nextjs:nodejs /app
 
-USER nextjs
-
 EXPOSE 3000
 
-RUN apk add --no-cache curl
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 CMD curl --fail http://localhost:3000/api/health/live || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/api/health/live || exit 1
 
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
+
+USER nextjs
 
 CMD ["node", "server.js"]

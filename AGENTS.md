@@ -323,6 +323,13 @@ Menambahkan sistem eligibility dan participation tracking untuk testimonial camp
 - `src/app/profile/page.tsx` — Participation badge in profile card
 
 ## Success Criteria
+
+## Phase 14 Deployment Status
+
+- Production topology: MySQL + Next.js Docker, native Nginx reverse proxy.
+- Local isolated validation passed for build, empty database migration/seed, container health, and Nginx route proxying.
+- Do not mark public go-live ready until the Ubuntu VPS, DNS/TLS, authentication, and full CRUD validation are executed. Current public verdict: `DEPLOYMENT FAILED`.
+- Reference: `docs-backend/progress-log-backend-0014.md`.
 - ✔ User yang belum pernah memberikan testimonial menerima popup
 - ✔ User yang sudah pernah memberikan testimonial tidak menerima popup lagi
 - ✔ User dapat mengedit testimonial yang sudah ada (resubmit)
@@ -965,5 +972,4 @@ Implementasi penuh sistem otentikasi (registrasi, login, logout, refresh token r
 - ✔ Trusted Device & PIN / Biometric foundations siap
 - ✔ TypeScript compilation (`npx tsc --noEmit`) clean dan Next.js production build pass
 - ✔ Dokumentasi lengkap di `/docs-backend`
-
 

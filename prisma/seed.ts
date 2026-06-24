@@ -64,7 +64,12 @@ async function main() {
 
   console.log('Roles and permissions seeded successfully.');
 
-  // Seed default admin user (password: admin123)
+  if (process.env.SEED_DEMO_USERS !== 'true') {
+    console.log('Skipping demo users. Set SEED_DEMO_USERS=true only for isolated non-production validation.');
+    return;
+  }
+
+  // Demo users are intentionally opt-in and must never be created in production.
   const adminPasswordHash = await bcrypt.hash('admin123', 10);
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@nexai.os' },
@@ -84,7 +89,6 @@ async function main() {
     },
   });
 
-  // Seed default normal user (password: user123)
   const userPasswordHash = await bcrypt.hash('user123', 10);
   const normalUser = await prisma.user.upsert({
     where: { email: 'user@nexai.os' },

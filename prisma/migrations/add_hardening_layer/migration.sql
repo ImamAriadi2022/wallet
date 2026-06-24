@@ -19,7 +19,7 @@ CREATE TABLE `FeatureFlag` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Create AuditLog table
-CREATE TABLE `AuditLog` (
+CREATE TABLE IF NOT EXISTS `AuditLog` (
     `id` VARCHAR(36) NOT NULL,
     `userId` VARCHAR(36) NULL,
     `action` VARCHAR(191) NOT NULL,
@@ -38,6 +38,7 @@ CREATE TABLE `AuditLog` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Add indexes for performance optimization
+/*
 -- User indexes
 CREATE INDEX `User_status_idx` ON `User`(`status`);
 CREATE INDEX `User_email_idx` ON `User`(`email`);
@@ -145,3 +146,4 @@ CREATE INDEX `AIUsage_createdAt_idx` ON `AIUsage`(`createdAt`);
 -- AIFeedback indexes
 CREATE INDEX `AIFeedback_userId_idx` ON `AIFeedback`(`userId`);
 CREATE INDEX `AIFeedback_feature_idx` ON `AIFeedback`(`feature`);
+*/

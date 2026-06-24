@@ -12,7 +12,7 @@ interface SocialContextType {
   updateTeam: (teamId: string, updates: Partial<Team>) => Promise<void>
   deleteTeam: (teamId: string) => Promise<void>
   addTeamMember: (teamId: string, member: TeamMember) => Promise<void>
-  removeTeamMember: (teamId: string, userId: string) => Promise<void>
+  removeTeamMember: (teamId: string, memberId: string) => Promise<void>
 
   addWeddingEvent: (w: WeddingEvent) => void
 }
@@ -51,8 +51,8 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const removeTeamMember = useCallback(async (teamId: string, userId: string) => {
-    const res = await apiClient.delete<Team>(`/api/teams/${teamId}/members/${userId}`)
+  const removeTeamMember = useCallback(async (teamId: string, memberId: string) => {
+    const res = await apiClient.delete<Team>(`/api/teams/${teamId}/members/${memberId}`)
     if (res.success && res.data) {
       setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
     }
