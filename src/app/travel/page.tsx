@@ -49,7 +49,7 @@ const TravelPage = () => {
     }
   }, [trips, selectedTripId])
 
-  const selectedTrip = trips.find(t => t.id === selectedTripId) || trips[0]
+  const selectedTrip = trips.find(t => t.id === selectedTripId) || trips[0] || null
 
   // Sidebar list tab state (berjalan: active, terdekat: saving/ready, rencana: planning, riwayat: completed/archived)
   const [sidebarTab, setSidebarTab] = useState<'berjalan' | 'terdekat' | 'rencana' | 'riwayat'>('berjalan')
@@ -808,6 +808,23 @@ Hari 3:
   // All completed trips' reviews (Knowledge Base directory)
   const allReviews = trips.filter(t => t.status === "Completed" || (t.knowledgeBase && t.knowledgeBase.length > 0))
 
+  if (!selectedTrip && trips.length === 0) {
+    return (
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="space-y-6 max-w-7xl mx-auto pb-10"
+      >
+        <div className="flex flex-col items-center justify-center py-20 text-zinc-400">
+          <Plane className="w-16 h-16 mb-4 text-zinc-300 dark:text-zinc-600" />
+          <h3 className="text-xl font-bold text-zinc-600 dark:text-zinc-400 mb-2">Belum ada perjalanan</h3>
+          <p className="text-sm">Buat perjalanan pertama Anda untuk mulai merencanakan petualangan.</p>
+        </div>
+      </motion.div>
+    )
+  }
+
   return (
     <motion.div
       variants={containerVariants}
@@ -1426,7 +1443,7 @@ Hari 3:
                             Array.from(new Set(selectedTrip.agenda.map(a => a.day)))
                               .sort((a, b) => a - b)
                               .map(dayNum => {
-                                const dayItems = selectedTrip.agenda!.filter(a => a.day === dayNum)
+                                const dayItems = (selectedTrip.agenda as TravelAgendaItem[]).filter(a => a.day === dayNum)
                                 return (
                                   <div key={dayNum} className="space-y-3">
                                     <div className="flex items-center gap-2">
@@ -2597,7 +2614,9 @@ Hari 3:
                     />
                     <button
                       onClick={() => {
-                        navigator.clipboard.writeText(shareLink)
+                        if (navigator.clipboard?.writeText) {
+                          navigator.clipboard.writeText(shareLink)
+                        }
                         alert("Tautan berhasil disalin ke clipboard!")
                       }}
                       className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-bold text-zinc-800 dark:text-white transition-colors cursor-pointer"

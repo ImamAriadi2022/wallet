@@ -44,16 +44,21 @@ export default function AICenterPage() {
     const projName = prompt.length > 30 ? prompt.slice(0, 30) + "..." : prompt
     setGeneratedProjectName(projName)
 
-    const res = await apiClient.post<{ phases: RoadmapPhase[] }>('/api/ai/roadmap', { prompt })
-    if (res.success && res.data) {
-      setGeneratedRoadmap(res.data.phases)
+    const res = await apiClient.post<{ result?: string }>('/api/ai/execute', { feature: "GOAL_ROADMAP", input: prompt })
+    if (res.success && res.data?.result) {
+      try {
+        const parsed = JSON.parse(res.data.result)
+        if (Array.isArray(parsed)) setGeneratedRoadmap(parsed)
+      } catch {
+        setGeneratedRoadmap([])
+      }
     }
     setIsGenerating(false)
   }
 
   // Import roadmap tasks to Workspace
   const handleImportToWorkspace = () => {
-    if (!generatedProjectName || generatedRoadmap.length === 0) return
+    if (!generatedProjectName || !generatedRoadmap?.length) return
 
     // 1. Create a Project
     const newProjectId = `proj-${Date.now()}`
@@ -63,7 +68,7 @@ export default function AICenterPage() {
       description: `Rencana kerja yang dibuat secara otomatis oleh NEXAI Planner berdasarkan prompt: "${prompt}"`,
       progress: 0,
       status: "PLANNING" as const,
-      color: "#8b5cf6" // Violet
+      color: "#8b5cf6"
     }
     addProject(mockProject)
 

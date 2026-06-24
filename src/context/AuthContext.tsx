@@ -122,8 +122,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const loginUser = useCallback(async (email: string, password: string) => {
-    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: UserProfile }>('/api/auth/login', { email, password })
-    if (res.success && res.data) {
+    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: UserProfile }>('/api/auth/login', { usernameOrEmail: email, password })
+    if (res.success && res.data?.accessToken && res.data?.user) {
       storageService.setItem('nexai_access_token', res.data.accessToken)
       storageService.setItem('nexai_refresh_token', res.data.refreshToken)
       apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
@@ -135,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerUser = useCallback(async (email: string, username: string, password: string) => {
     const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: UserProfile }>('/api/auth/register', { email, username, password })
-    if (res.success && res.data) {
+    if (res.success && res.data?.accessToken && res.data?.user) {
       storageService.setItem('nexai_access_token', res.data.accessToken)
       storageService.setItem('nexai_refresh_token', res.data.refreshToken)
       apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
@@ -161,9 +161,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const unlockScreen = useCallback(() => setIsUnlocked(true), [])
 
   const updateProfile = useCallback(async (data: Partial<UserProfile>) => {
-    const res = await apiClient.put<UserProfile>('/api/me', data)
-    if (res.success && res.data) {
-      setCurrentUser((prev) => ({ ...prev, ...res.data }))
+    const { name, email, username, bio, avatar } = data
+    const profilePayload: Record<string, unknown> = {}
+    if (name) profilePayload.fullName = name
+    if (bio) profilePayload.bio = bio
+    if (avatar) profilePayload.avatar = avatar
+    const res = await apiClient.put<{ user?: UserProfile }>('/api/me', profilePayload)
+    if (res.success && res.data?.user) {
+      setCurrentUser((prev) => ({ ...prev, ...res.data!.user }))
       return { success: true }
     }
     return res
@@ -190,9 +195,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const token = storageService.getItem('nexai_access_token')
       if (token) {
         apiClient.setTokens(token, storageService.getItem('nexai_refresh_token') || '')
-        const res = await apiClient.get<UserProfile>('/api/me')
-        if (res.success && res.data) {
-          setCurrentUser(res.data)
+        const res = await apiClient.get<{ user?: UserProfile }>('/api/me')
+        if (res.success && res.data?.user) {
+          setCurrentUser(res.data.user)
           setIsLoggedIn(true)
         } else {
           storageService.removeItem('nexai_access_token')

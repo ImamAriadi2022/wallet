@@ -7,7 +7,7 @@ import { Star, MessageSquareQuote, ChevronLeft, ChevronRight, Quote, Sparkles, T
 
 export default function TestimonialsPage() {
   const { testimonials } = useApp()
-  const published = testimonials.filter(t => t.status === "PUBLISHED" && t.identityPreferences.allowPublicDisplay)
+  const published = testimonials.filter(t => t.status === "PUBLISHED" && t.identityPreferences?.allowPublicDisplay)
   const featured = published.filter(t => t.isFeatured)
   const successStories = published.filter(t => t.isSuccessStory)
 

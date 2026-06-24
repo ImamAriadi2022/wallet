@@ -114,8 +114,8 @@ export interface TravelResearchItem {
   researchDate: string;
   referenceUrl?: string;
   notes?: string;
-  departurePoint?: string; // Khusus Transport
-  arrivalPoint?: string;   // Khusus Transport
+  departurePoint?: string;
+  arrivalPoint?: string;
 }
 
 export interface TravelAgendaItem {
