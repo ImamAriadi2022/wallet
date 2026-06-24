@@ -3,16 +3,19 @@ import { FeatureAccessService } from './feature-access.service';
 import { AppError } from '../errors/app-error';
 import { NotificationGeneratorService } from './notification-generator.service';
 import prisma from '../lib/prisma';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class WishlistService {
   private repository: WishlistRepository;
   private notifGen: NotificationGeneratorService;
   private featureAccess: FeatureAccessService;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new WishlistRepository();
     this.notifGen = new NotificationGeneratorService();
     this.featureAccess = new FeatureAccessService();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string) {
@@ -27,6 +30,7 @@ export class WishlistService {
     await this.featureAccess.enforceWishlistLimit(userId);
     const result = await this.repository.create({ userId, ...data });
     await this.notifGen.wishlistAdded(userId, result.title, result.id);
+    await this.analytics.trackUserEvent(userId, 'WISHLIST_CREATED', 'WISHLIST', { wishlistId: result.id, title: result.title });
     return result;
   }
 
@@ -78,6 +82,7 @@ export class WishlistService {
         },
       });
 
+      await this.analytics.trackUserEvent(userId, 'WISHLIST_SAVED', 'WISHLIST', { wishlistId: id, title: wishlist.title, amount });
       return updatedWishlist;
     });
   }

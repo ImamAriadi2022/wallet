@@ -3,16 +3,19 @@ import { SurveyQuestionRepository } from '../repositories/survey-question.reposi
 import { SurveyResponseRepository } from '../repositories/survey-response.repository';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class SurveyService {
   private repository: SurveyRepository;
   private questionRepo: SurveyQuestionRepository;
   private responseRepo: SurveyResponseRepository;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new SurveyRepository();
     this.questionRepo = new SurveyQuestionRepository();
     this.responseRepo = new SurveyResponseRepository();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll() {
@@ -79,6 +82,7 @@ export class SurveyService {
         prisma.surveyResponse.create({ data: { surveyId, questionId: a.questionId, userId, answer: a.answer } })
       )
     );
+    await this.analytics.trackUserEvent(userId, 'SURVEY_RESPONDED', 'COLLABORATION', { surveyId, responseCount: answers.length });
     return responses;
   }
 }

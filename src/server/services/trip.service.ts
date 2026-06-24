@@ -3,16 +3,19 @@ import { FeatureAccessService } from './feature-access.service';
 import { AppError } from '../errors/app-error';
 import { NotificationGeneratorService } from './notification-generator.service';
 import prisma from '../lib/prisma';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class TripService {
   private repository: TripRepository;
   private notifGen: NotificationGeneratorService;
   private featureAccess: FeatureAccessService;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new TripRepository();
     this.notifGen = new NotificationGeneratorService();
     this.featureAccess = new FeatureAccessService();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string) {
@@ -25,7 +28,9 @@ export class TripService {
 
   async create(userId: string, data: any) {
     await this.featureAccess.enforceTripLimit(userId);
-    return this.repository.create({ userId, ...data });
+    const trip = await this.repository.create({ userId, ...data });
+    await this.analytics.trackUserEvent(userId, 'TRIP_CREATED', 'TRAVEL', { tripId: trip.id, title: trip.title });
+    return trip;
   }
 
   async update(id: string, userId: string, data: any) {
@@ -37,6 +42,7 @@ export class TripService {
         await this.notifGen.tripActive(userId, result.title, result.id);
       } else if (data.status === 'COMPLETED' && existing.status !== 'COMPLETED') {
         await this.notifGen.tripCompleted(userId, result.title, result.id);
+        await this.analytics.trackUserEvent(userId, 'TRIP_COMPLETED', 'TRAVEL', { tripId: result.id, title: result.title });
       } else if (data.status === 'READY' && existing.status !== 'READY') {
         const daysUntil = result.startDate ? Math.ceil((new Date(result.startDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : 0;
         await this.notifGen.tripReady(userId, result.title, result.id, Math.max(0, daysUntil));
@@ -78,6 +84,7 @@ export class TripService {
         },
       });
 
+      await this.analytics.trackUserEvent(userId, 'TRIP_SAVED', 'TRAVEL', { tripId: id, title: trip.title, amount });
       return updatedTrip;
     });
   }

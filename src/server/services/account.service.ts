@@ -1,11 +1,14 @@
 import { AccountRepository } from '../repositories/account.repository';
 import { Account } from '@prisma/client';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class AccountService {
   private repository: AccountRepository;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new AccountRepository();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string): Promise<Account[]> {
@@ -17,7 +20,9 @@ export class AccountService {
   }
 
   async create(userId: string, data: any): Promise<Account> {
-    return this.repository.create({ userId, ...data });
+    const account = await this.repository.create({ userId, ...data });
+    await this.analytics.trackUserEvent(userId, 'ACCOUNT_CREATED', 'FINANCE', { accountId: account.id, name: account.name });
+    return account;
   }
 
   async update(id: string, userId: string, data: any): Promise<Account> {

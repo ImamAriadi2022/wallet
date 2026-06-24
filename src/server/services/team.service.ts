@@ -4,18 +4,21 @@ import { FeatureAccessService } from './feature-access.service';
 import { AuditLogService } from './audit-log.service';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class TeamService {
   private repository: TeamRepository;
   private memberRepo: TeamMemberRepository;
   private featureAccess: FeatureAccessService;
   private auditLog: AuditLogService;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new TeamRepository();
     this.memberRepo = new TeamMemberRepository();
     this.featureAccess = new FeatureAccessService();
     this.auditLog = new AuditLogService();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string) {
@@ -41,6 +44,7 @@ export class TeamService {
       const team = await tx.team.create({ data: { ownerId: userId, ...data, inviteCode } });
       await tx.teamMember.create({ data: { teamId: team.id, userId, role: 'OWNER' } });
       await this.auditLog.log({ userId, action: 'TEAM_CREATED', resource: 'Team', resourceId: team.id, metadata: { name: team.name } });
+      await this.analytics.trackUserEvent(userId, 'TEAM_CREATED', 'TEAM', { teamId: team.id, name: team.name });
       return team;
     });
   }
@@ -67,6 +71,7 @@ export class TeamService {
     if (existing) throw new AppError(409, 'Already a member');
     const membership = await prisma.teamMember.create({ data: { teamId: team.id, userId, role: 'MEMBER' } });
     await this.auditLog.log({ userId, action: 'TEAM_JOINED', resource: 'Team', resourceId: team.id, metadata: { teamName: team.name } });
+    await this.analytics.trackUserEvent(userId, 'TEAM_JOINED', 'TEAM', { teamId: team.id, teamName: team.name });
     return membership;
   }
 

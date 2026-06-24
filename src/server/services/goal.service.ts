@@ -1,16 +1,19 @@
 import { GoalRepository } from '../repositories/goal.repository';
 import { NotificationGeneratorService } from './notification-generator.service';
 import { FeatureAccessService } from './feature-access.service';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class GoalService {
   private repository: GoalRepository;
   private notifGen: NotificationGeneratorService;
   private featureAccess: FeatureAccessService;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new GoalRepository();
     this.notifGen = new NotificationGeneratorService();
     this.featureAccess = new FeatureAccessService();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string) {
@@ -25,6 +28,7 @@ export class GoalService {
     await this.featureAccess.enforceGoalLimit(userId);
     const result = await this.repository.create({ userId, ...data });
     await this.notifGen.goalCreated(userId, result.title, result.id);
+    await this.analytics.trackUserEvent(userId, 'GOAL_CREATED', 'PRODUCTIVITY', { goalId: result.id, title: result.title });
     return result;
   }
 
@@ -39,6 +43,7 @@ export class GoalService {
     const result = await this.repository.update(id, data);
     if (result && data.status === 'COMPLETED' && existing.status !== 'COMPLETED') {
       await this.notifGen.goalAchieved(userId, result.title, result.id);
+      await this.analytics.trackUserEvent(userId, 'GOAL_COMPLETED', 'PRODUCTIVITY', { goalId: result.id, title: result.title });
     }
     return result;
   }

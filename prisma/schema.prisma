@@ -53,6 +53,7 @@ model User {
   notifications       Notification[]
   announcementReads   AnnouncementRead[]
   userReminders        UserReminder[]
+  analyticsEvents      AnalyticsEvent[]
 
   @@index([status])
   @@index([email])
@@ -855,4 +856,25 @@ model UserReminder {
   @@index([userId])
   @@index([type])
   @@index([userId, type])
+}
+
+model AnalyticsEvent {
+  id             String   @id @default(uuid())
+  userId         String?
+  eventName      String
+  eventCategory  String
+  eventSource    String?
+  metadata       String?
+  ipAddress      String?
+  userAgent      String?
+  sessionId      String?
+  createdAt      DateTime @default(now())
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([eventName])
+  @@index([eventCategory])
+  @@index([createdAt])
+  @@index([eventName, createdAt])
+  @@index([eventCategory, createdAt])
 }

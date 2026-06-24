@@ -5,6 +5,7 @@ import { AuditLogService } from './audit-log.service';
 import { NotificationGeneratorService } from './notification-generator.service';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class SubscriptionService {
   private repository: SubscriptionRepository;
@@ -13,6 +14,7 @@ export class SubscriptionService {
 
   private auditLog: AuditLogService;
   private notifGen: NotificationGeneratorService;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new SubscriptionRepository();
@@ -20,6 +22,7 @@ export class SubscriptionService {
     this.couponRepo = new CouponRepository();
     this.auditLog = new AuditLogService();
     this.notifGen = new NotificationGeneratorService();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getByUserId(userId: string) {
@@ -42,6 +45,7 @@ export class SubscriptionService {
       isLifetime: freePlan.isLifetime,
     });
     await this.notifGen.subscriptionCreated(userId, freePlan.slug, result.id);
+    await this.analytics.trackUserEvent(userId, 'SUBSCRIPTION_CREATED', 'SUBSCRIPTION', { subscriptionId: result.id, planSlug: freePlan.slug });
     return result;
   }
 
@@ -89,6 +93,7 @@ export class SubscriptionService {
       }
       await this.auditLog.log({ userId, action: 'SUBSCRIPTION_UPGRADED', resource: 'Subscription', resourceId: sub.id, metadata: { planId: plan.id, planSlug: plan.slug, couponCode: data.couponCode, amount } });
       await this.notifGen.subscriptionUpgraded(userId, plan.slug, sub.id);
+      await this.analytics.trackUserEvent(userId, 'SUBSCRIPTION_UPGRADED', 'SUBSCRIPTION', { subscriptionId: sub.id, planSlug: plan.slug, amount });
       return sub;
     });
   }

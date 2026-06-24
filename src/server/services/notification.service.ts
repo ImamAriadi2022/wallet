@@ -1,12 +1,15 @@
 import { NotificationRepository, NotificationFilter } from '../repositories/notification.repository';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class NotificationService {
   private repository: NotificationRepository;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new NotificationRepository();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string, filters?: NotificationFilter & { unreadOnly?: boolean }) {
@@ -45,6 +48,7 @@ export class NotificationService {
 
   async markAsRead(id: string, userId: string) {
     await this.getById(id, userId);
+    await this.analytics.trackUserEvent(userId, 'NOTIFICATION_OPENED', 'NOTIFICATION', { notificationId: id });
     return this.repository.markAsRead(id);
   }
 

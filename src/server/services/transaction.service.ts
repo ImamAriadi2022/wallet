@@ -3,14 +3,17 @@ import { AccountRepository } from '../repositories/account.repository';
 import { Transaction } from '@prisma/client';
 import { AppError } from '../errors/app-error';
 import prisma from '../lib/prisma';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class TransactionService {
   private repository: TransactionRepository;
   private accountRepo: AccountRepository;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new TransactionRepository();
     this.accountRepo = new AccountRepository();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string, filter: Partial<TransactionFilter>) {
@@ -64,6 +67,7 @@ export class TransactionService {
           data: { balance: { increment: amount } },
         });
 
+        await this.analytics.trackUserEvent(userId, 'TRANSACTION_CREATED', 'FINANCE', { transactionId: transaction.id, type: 'TRANSFER', amount });
         return transaction;
       });
     }
@@ -86,6 +90,12 @@ export class TransactionService {
         data: { balance: { increment: balanceChange } },
       });
 
+      await this.analytics.trackUserEvent(userId, 'TRANSACTION_CREATED', 'FINANCE', { transactionId: transaction.id, type, amount });
+      if (type === 'INCOME') {
+        await this.analytics.trackUserEvent(userId, 'INCOME_CREATED', 'FINANCE', { transactionId: transaction.id, amount });
+      } else if (type === 'EXPENSE') {
+        await this.analytics.trackUserEvent(userId, 'EXPENSE_CREATED', 'FINANCE', { transactionId: transaction.id, amount });
+      }
       return transaction;
     });
   }

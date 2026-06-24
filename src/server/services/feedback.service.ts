@@ -1,13 +1,16 @@
 import { FeedbackRepository } from '../repositories/feedback.repository';
 import { AuditLogService } from './audit-log.service';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class FeedbackService {
   private repository: FeedbackRepository;
   private auditLog: AuditLogService;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new FeedbackRepository();
     this.auditLog = new AuditLogService();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string) {
@@ -29,6 +32,7 @@ export class FeedbackService {
   async create(userId: string, data: any) {
     const feedback = await this.repository.create({ userId, ...data });
     await this.auditLog.log({ userId, action: 'FEEDBACK_CREATED', resource: 'Feedback', resourceId: feedback.id, metadata: { type: data.type, rating: data.rating } });
+    await this.analytics.trackUserEvent(userId, 'FEEDBACK_CREATED', 'COLLABORATION', { feedbackId: feedback.id, type: data.type, rating: data.rating });
     return feedback;
   }
 

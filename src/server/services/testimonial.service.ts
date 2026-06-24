@@ -1,14 +1,17 @@
 import { TestimonialRepository } from '../repositories/testimonial.repository';
 import { AuditLogService } from './audit-log.service';
 import { AppError } from '../errors/app-error';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class TestimonialService {
   private repository: TestimonialRepository;
   private auditLog: AuditLogService;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new TestimonialRepository();
     this.auditLog = new AuditLogService();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getMyTestimonial(userId: string) {
@@ -24,6 +27,7 @@ export class TestimonialService {
     if (existing) throw new AppError(409, 'You already have a testimonial');
     const testimonial = await this.repository.create({ userId, ...data });
     await this.auditLog.log({ userId, action: 'TESTIMONIAL_CREATED', resource: 'Testimonial', resourceId: testimonial.id, metadata: { status: testimonial.status } });
+    await this.analytics.trackUserEvent(userId, 'TESTIMONIAL_CREATED', 'COLLABORATION', { testimonialId: testimonial.id });
     return testimonial;
   }
 

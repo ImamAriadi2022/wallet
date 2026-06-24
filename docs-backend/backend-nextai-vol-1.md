@@ -1,7 +1,7 @@
 # NEXAI Backend Architecture Documentation — Volume 1
 
-> **Document Version:** v1.0  
-> **Last Updated:** 23 Juni 2026  
+> **Document Version:** v1.1  
+> **Last Updated:** 24 Juni 2026  
 > **Purpose:** Developer Reference Guide — Backend Foundation, Standards, and Architectural blueprints.
 > **Target Audience:** Backend Engineers, Fullstack Developers, System Architects
 
@@ -25,6 +25,8 @@
 15. [Travel & Wishlist Domain](#15-travel--wishlist-domain)
 16. [Collaboration & Social Domain](#16-collaboration--social-domain)
 17. [AI & Subscription Domain](#17-ai--subscription-domain)
+18. [Notification & Communication Domain](#18-notification--communication-domain)
+19. [Analytics & Business Intelligence](#19-analytics--business-intelligence)
 
 ---
 
@@ -735,4 +737,94 @@ Notification generator terintegrasi ke 7 domain dengan 19 event triggers — set
 - Campaign reminder hanya untuk user eligible (belum submit)
 - Dashboard alerts mencakup 6 tipe, diurutkan berdasarkan prioritas
 - Retention policy: 180 hari untuk notifikasi yang sudah dibaca
+
+---
+
+## 19. Analytics & Business Intelligence
+
+Analytics & Business Intelligence layer menangkap semua event domain dan mengagregasi menjadi insight tentang kesehatan produk, perilaku pengguna, pertumbuhan bisnis, dan efektivitas fitur — tanpa melanggar privasi pengguna (Trust Center compliance).
+
+### 19.1 Entity Architecture
+
+**AnalyticsEvent**: userId (nullable), eventName, eventCategory (AUTH/FINANCE/PRODUCTIVITY/TRAVEL/WISHLIST/TEAM/AI/SUBSCRIPTION/NOTIFICATION/ADMIN/SYSTEM), eventSource, ipAddress, userAgent, sessionId, metadata (JSON), createdAt
+- 6 indexes: userId, eventName, eventCategory, createdAt, eventName+createdAt, eventCategory+createdAt
+
+### 19.2 Event Architecture
+
+Event tracking adalah fire-and-forget — setiap domain service memanggil `AnalyticsTrackingService.track()` setelah operasi selesai. Error tracking tidak memblokir alur user.
+
+Event disebut **fire-and-forget** — dipanggil via `.catch()` di service domain, tidak di-await.
+
+### 19.3 Event Coverage (50+ Events across 16 Domains)
+
+| Domain | Events |
+|--------|--------|
+| Auth | USER_REGISTERED, USER_LOGIN, USER_LOGOUT |
+| Account | ACCOUNT_CREATED |
+| Transaction | TRANSACTION_CREATED |
+| Income | INCOME_CREATED |
+| Expense | EXPENSE_CREATED |
+| Debt | DEBT_CREATED, DEBT_PAID |
+| Task | TASK_CREATED, TASK_COMPLETED, TASK_DELETED |
+| Goal | GOAL_CREATED, GOAL_COMPLETED |
+| Project | PROJECT_CREATED, PROJECT_COMPLETED |
+| Trip | TRIP_CREATED, TRIP_COMPLETED, TRIP_SAVED |
+| Wishlist | WISHLIST_CREATED, WISHLIST_SAVED |
+| Team | TEAM_CREATED, TEAM_JOINED |
+| AI | AI_EXECUTED, AI_QUOTA_EXHAUSTED |
+| Subscription | SUBSCRIPTION_CREATED, SUBSCRIPTION_UPGRADED |
+| Notification | NOTIFICATION_OPENED |
+| Feedback | FEEDBACK_CREATED |
+| Testimonial | TESTIMONIAL_CREATED |
+| Survey | SURVEY_RESPONDED |
+
+### 19.4 Analytics Services
+
+| Service | Key Metrics |
+|---------|-------------|
+| FeatureUsageService | Most/Least used features, adoption rate, growth |
+| UserEngagementService | DAU/WAU/MAU, returning/new/inactive users, engagement score |
+| ProductivityAnalyticsService | Task/goal/project completion rates, trends |
+| FinanceAnalyticsService | Aggregated income/expense, savings trend |
+| TravelAnalyticsService | Trips planned/completed, checklist completion |
+| AIAnalyticsService | Requests, quota usage, satisfaction, feature popularity |
+| SubscriptionAnalyticsService | Plan distribution, MRR/ARR, conversion/upgrade rates |
+| NotificationAnalyticsService | Open rate, read rate, reminder conversion |
+| FunnelAnalyticsService | 6-step funnel (Register→Login→Feature→AI→Goal→Subscription) |
+| RetentionAnalyticsService | Day 1/7/30 retention, feature retention |
+| ExecutiveAnalyticsService | 8 scores: platform health, growth, engagement, revenue, retention, AI, productivity, travel |
+| KPIService | User/Revenue/Engagement/Subscription/AI growth (week/month/quarter/year) |
+| BusinessIntelligenceService | Report generator (daily/weekly/monthly) with recommendations |
+
+### 19.5 API Endpoints (Admin Only)
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/admin/analytics/overview` | Platform overview |
+| `GET /api/admin/analytics/users` | User engagement analytics |
+| `GET /api/admin/analytics/finance` | Finance analytics |
+| `GET /api/admin/analytics/productivity` | Productivity analytics |
+| `GET /api/admin/analytics/travel` | Travel analytics |
+| `GET /api/admin/analytics/ai` | AI analytics |
+| `GET /api/admin/analytics/subscription` | Subscription analytics |
+| `GET /api/admin/analytics/notification` | Notification analytics |
+| `GET /api/admin/analytics/funnel` | Funnel analysis |
+| `GET /api/admin/analytics/retention` | Retention analytics |
+| `GET /api/admin/analytics/executive` | Executive dashboard (all 8 scores) |
+
+Semua endpoint mendukung parameter `startDate`, `endDate`, `days`, dan `period` untuk fleksibilitas query.
+
+### 19.6 Key Business Rules
+
+- Semua analytics endpoint hanya bisa diakses admin (authGuard + adminGuard)
+- Analytics tidak boleh mengakses konten privat user (task content, goal details, finance records, travel details, wishlist items, AI prompts, private notes) — hanya aggregate/metadata
+- Event tracking async — tidak memblokir response API
+- Aggregation menggunakan Prisma query langsung (no materialized view untuk MVP)
+- Funnel menggunakan cohort-based approach (bukan session-based)
+- Executive dashboard menghitung 8 score dari 0–100 berdasarkan aggregation data
+- BI report bisa di-generate untuk daily, weekly, monthly — dalam format JSON
+
+### 19.7 Trust Safe Analytics
+
+Semua analytics service telah diaudit terhadap Trust Center — tidak ada service yang mengekspos konten privat. Hanya counts, aggregates, metadata, dan trends yang dikembalikan. Detail audit ada di `docs-backend/trust-analytics-audit-v1.md`.
 

@@ -7,6 +7,7 @@ import { RefreshTokenRepository } from '../repositories/refresh-token.repository
 import { TrustedDeviceRepository } from '../repositories/trusted-device.repository';
 import { PasswordResetTokenRepository } from '../repositories/password-reset-token.repository';
 import { AuditLogService } from './audit-log.service';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 import { AppError, ConflictError, UnauthorizedError, NotFoundError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
@@ -26,6 +27,7 @@ export class AuthService {
   private deviceRepo = new TrustedDeviceRepository();
   private resetTokenRepo = new PasswordResetTokenRepository();
   private auditLog = new AuditLogService();
+  private analytics = new AnalyticsTrackingService();
 
   /**
    * Hashes plain-text string using SHA-256 for token storage.
@@ -84,6 +86,7 @@ export class AuthService {
     });
 
     await this.auditLog.log({ userId: newUser.id, action: 'USER_REGISTERED', resource: 'User', resourceId: newUser.id, metadata: { email: newUser.email, username: newUser.username } });
+    await this.analytics.trackUserEvent(newUser.id, 'USER_REGISTERED', 'AUTH', { email: newUser.email });
 
     return {
       id: newUser.id,
@@ -179,6 +182,7 @@ export class AuthService {
     });
 
     await this.auditLog.log({ userId: user.id, action: 'USER_LOGIN', resource: 'Session', resourceId: session.id, metadata: { deviceName: data.deviceName, ip } });
+    await this.analytics.trackUserEvent(user.id, 'USER_LOGIN', 'AUTH', { deviceName: data.deviceName });
 
     return {
       accessToken,
@@ -280,7 +284,11 @@ export class AuthService {
       });
     }
 
-    await this.auditLog.log({ userId: storedToken?.userId || 'unknown', action: 'USER_LOGOUT', resource: 'Session', resourceId: sessionId || 'unknown', metadata: { sessionId } });
+    const userId = storedToken?.userId;
+    await this.auditLog.log({ userId: userId || 'unknown', action: 'USER_LOGOUT', resource: 'Session', resourceId: sessionId || 'unknown', metadata: { sessionId } });
+    if (userId) {
+      await this.analytics.trackUserEvent(userId, 'USER_LOGOUT', 'AUTH', { sessionId });
+    }
 
     return { success: true };
   }

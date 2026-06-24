@@ -1,11 +1,14 @@
 import { DebtRepository } from '../repositories/debt.repository';
 import { Debt } from '@prisma/client';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class DebtService {
   private repository: DebtRepository;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new DebtRepository();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string): Promise<Debt[]> {
@@ -17,13 +20,19 @@ export class DebtService {
   }
 
   async create(userId: string, data: any): Promise<Debt> {
-    return this.repository.create({ userId, ...data });
+    const debt = await this.repository.create({ userId, ...data });
+    await this.analytics.trackUserEvent(userId, 'DEBT_CREATED', 'FINANCE', { debtId: debt.id, name: debt.name, amount: debt.amount });
+    return debt;
   }
 
   async update(id: string, userId: string, data: any): Promise<Debt | null> {
     const existing = await this.repository.findByIdAndUser(id, userId);
     if (!existing) return null;
-    return this.repository.update(id, data);
+    const result = await this.repository.update(id, data);
+    if (result && data.status === 'PAID' && existing.status !== 'PAID') {
+      await this.analytics.trackUserEvent(userId, 'DEBT_PAID', 'FINANCE', { debtId: result.id, name: result.name, amount: result.amount });
+    }
+    return result;
   }
 
   async delete(id: string, userId: string): Promise<Debt | null> {

@@ -2,18 +2,21 @@ import { ProjectRepository } from '../repositories/project.repository';
 import { TaskRepository } from '../repositories/task.repository';
 import { NotificationGeneratorService } from './notification-generator.service';
 import { FeatureAccessService } from './feature-access.service';
+import { AnalyticsTrackingService } from './analytics-tracking.service';
 
 export class ProjectService {
   private repository: ProjectRepository;
   private taskRepo: TaskRepository;
   private notifGen: NotificationGeneratorService;
   private featureAccess: FeatureAccessService;
+  private analytics: AnalyticsTrackingService;
 
   constructor() {
     this.repository = new ProjectRepository();
     this.taskRepo = new TaskRepository();
     this.notifGen = new NotificationGeneratorService();
     this.featureAccess = new FeatureAccessService();
+    this.analytics = new AnalyticsTrackingService();
   }
 
   async getAll(userId: string) {
@@ -28,6 +31,7 @@ export class ProjectService {
     await this.featureAccess.enforceProjectLimit(userId);
     const result = await this.repository.create({ userId, ...data });
     await this.notifGen.projectCreated(userId, result.name, result.id);
+    await this.analytics.trackUserEvent(userId, 'PROJECT_CREATED', 'PRODUCTIVITY', { projectId: result.id, name: result.name });
     return result;
   }
 
@@ -42,6 +46,7 @@ export class ProjectService {
     const result = await this.repository.update(id, data);
     if (result && data.status === 'COMPLETED' && existing.status !== 'COMPLETED') {
       await this.notifGen.projectCompleted(userId, result.name, result.id);
+      await this.analytics.trackUserEvent(userId, 'PROJECT_COMPLETED', 'PRODUCTIVITY', { projectId: result.id, name: result.name });
     }
     return result;
   }
