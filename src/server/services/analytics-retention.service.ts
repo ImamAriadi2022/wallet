@@ -68,4 +68,35 @@ export class AnalyticsRetentionService {
     });
     return { deleted: result.count };
   }
+
+  async runLifecycle() {
+    const stats = await this.getRetentionStats();
+    console.log('[AnalyticsRetention] Lifecycle stats:', JSON.stringify(stats));
+
+    const archived = await this.archiveOldEvents();
+    console.log(`[AnalyticsRetention] Archived ${archived.archived} events`);
+
+    const deleted = await this.deleteArchivedEvents();
+    console.log(`[AnalyticsRetention] Deleted ${deleted.deleted} events`);
+
+    return { stats, archived, deleted };
+  }
+
+  private lifecycleTimer: NodeJS.Timeout | null = null;
+
+  startScheduler(intervalMs = 86400000) {
+    if (this.lifecycleTimer) return;
+    this.lifecycleTimer = setInterval(() => {
+      this.runLifecycle().catch(err => console.error('[AnalyticsRetention] Lifecycle error:', err));
+    }, intervalMs);
+    console.log(`[AnalyticsRetention] Scheduler started with interval ${intervalMs}ms`);
+  }
+
+  stopScheduler() {
+    if (this.lifecycleTimer) {
+      clearInterval(this.lifecycleTimer);
+      this.lifecycleTimer = null;
+      console.log('[AnalyticsRetention] Scheduler stopped');
+    }
+  }
 }

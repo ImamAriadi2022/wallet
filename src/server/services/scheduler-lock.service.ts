@@ -1,29 +1,50 @@
 import prisma from '../lib/prisma';
 
+interface LockEntry {
+  acquiredAt: number;
+  ttl: number;
+}
+
 export class SchedulerLockService {
-  private locks = new Map<string, { acquiredAt: number; ttl: number }>();
-  private useDatabase = false; // Set to true when multi-instance
+  private locks = new Map<string, LockEntry>();
 
   async acquire(name: string, ttlMs = 60000): Promise<boolean> {
-    if (!this.useDatabase) {
-      // In-process lock
-      const existing = this.locks.get(name);
-      if (existing && Date.now() - existing.acquiredAt < existing.ttl) {
-        return false;
-      }
-      this.locks.set(name, { acquiredAt: Date.now(), ttl: ttlMs });
-      return true;
+    const now = Date.now();
+
+    const cached = this.locks.get(name);
+    if (cached && now - cached.acquiredAt < cached.ttl) {
+      return false;
     }
 
-    // Database lock for multi-instance
     try {
+      const cutoff = new Date(now - ttlMs);
+      const activeLock = await prisma.auditLog.findFirst({
+        where: {
+          action: 'SCHEDULER_LOCK',
+          resource: `scheduler:${name}`,
+          createdAt: { gte: cutoff },
+        },
+      });
+
+      if (activeLock) {
+        this.locks.set(name, { acquiredAt: activeLock.createdAt.getTime(), ttl: ttlMs });
+        return false;
+      }
+
       await prisma.auditLog.create({
         data: {
           action: 'SCHEDULER_LOCK',
           resource: `scheduler:${name}`,
-          metadata: JSON.stringify({ lockName: name, ttl: ttlMs, acquiredAt: new Date().toISOString() }),
+          severity: 'LOW',
+          metadata: JSON.stringify({
+            lockName: name,
+            ttl: ttlMs,
+            acquiredAt: new Date(now).toISOString(),
+          }),
         },
       });
+
+      this.locks.set(name, { acquiredAt: now, ttl: ttlMs });
       return true;
     } catch {
       return false;
@@ -35,9 +56,9 @@ export class SchedulerLockService {
   }
 
   isLocked(name: string): boolean {
-    const existing = this.locks.get(name);
-    if (!existing) return false;
-    if (Date.now() - existing.acquiredAt >= existing.ttl) {
+    const cached = this.locks.get(name);
+    if (!cached) return false;
+    if (Date.now() - cached.acquiredAt >= cached.ttl) {
       this.locks.delete(name);
       return false;
     }

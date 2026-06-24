@@ -1,6 +1,6 @@
 # NEXAI Backend Architecture Documentation — Volume 1
 
-> **Document Version:** v1.2  
+> **Document Version:** v1.3  
 > **Last Updated:** 24 Juni 2026  
 > **Purpose:** Developer Reference Guide — Backend Foundation, Standards, and Architectural blueprints.
 > **Target Audience:** Backend Engineers, Fullstack Developers, System Architects
@@ -27,6 +27,8 @@
 17. [AI & Subscription Domain](#17-ai--subscription-domain)
 18. [Notification & Communication Domain](#18-notification--communication-domain)
 19. [Analytics & Business Intelligence](#19-analytics--business-intelligence)
+20. [Production Hardening](#20-production-hardening)
+21. [Infrastructure Hardening](#21-infrastructure-hardening)
 
 ---
 
@@ -966,4 +968,130 @@ Ready untuk multi-instance via database lock mode (AuditLog-based).
 | **Total** | **85** |
 
 Current score: **73/85 (86%)**
+
+---
+
+## 21. Infrastructure Hardening
+
+Infrastructure Hardening layer menyiapkan backend untuk Release Candidate readiness — mencakup Docker strategy, Nginx strategy, reverse proxy awareness, CSRF decision, scheduler database lock, analytics batching, analytics lifecycle, infrastructure readiness dashboard, operations runbook, dan production checklist.
+
+### 21.1 Docker Strategy (healthcheck, resource limits, startup)
+
+**File**: `docker-compose.yml`
+
+Three services with health checks and resource limits:
+
+| Service | Container | Healthcheck | Mem Limit | CPU |
+|---------|-----------|-------------|-----------|-----|
+| nextjs | nexai-nextjs | `wget /api/health/live` (30s interval) | 512m | 1.0 |
+| nginx | nexai-nginx | `wget /api/health/live` (30s interval) | 128m | 0.5 |
+| mysql | nexai-mysql | `mysqladmin ping` (10s interval) | 2g | 2.0 |
+
+Startup order: mysql (healthy) → nextjs (healthy) → nginx (healthy). All services use `restart: unless-stopped`.
+
+### 21.2 Nginx Strategy (security headers, rate limiting, SSL)
+
+**File**: `nginx.conf`
+
+Security headers applied at Nginx level:
+- X-Frame-Options: DENY
+- X-Content-Type-Options: nosniff
+- Referrer-Policy: strict-origin-when-cross-origin
+- Permissions-Policy: restricted
+- Strict-Transport-Security: 1 year
+
+Rate limiting zones:
+- login: 5r/m, register: 3r/m, forgot: 3r/m, ai_execute: 30r/m, admin_api: 60r/m
+
+SSL/TLS deferred to production — see `docs-backend/ssl-strategy-v1.md`.
+
+### 21.3 Reverse Proxy Awareness
+
+Nginx forwards headers used by the backend:
+
+| Header | Value | Usage |
+|--------|-------|-------|
+| X-Forwarded-For | `$proxy_add_x_forwarded_for` | Client IP chain for rate limiting |
+| X-Real-IP | `$remote_addr` | Original client IP for audit logs |
+| X-Forwarded-Proto | `$scheme` | Protocol detection for redirects |
+| x-request-id | (from middleware) | End-to-end request correlation |
+
+### 21.4 CSRF Decision
+
+CSRF **does not apply** to NEXAI. Reasoning:
+- JWT Bearer tokens in `Authorization` header (not cookies)
+- Browsers don't auto-attach Authorization headers cross-origin
+- No session cookie-based auth → no CSRF vulnerability
+
+### 21.5 Scheduler Database Lock
+
+**Service**: `src/server/services/scheduler-lock.service.ts`
+
+Provides named locks with TTL:
+- `acquire(name, ttlMs)` — acquire lock, returns boolean
+- `release(name)` — release lock
+- `isLocked(name)` — check if lock is active
+
+Current: in-memory (single-instance). Future: database-backed for multi-instance.
+
+### 21.6 Analytics Batching
+
+Analytics events are batched in-memory before database writes:
+- `enqueue(event)` — add to queue
+- `flush()` — persist all queued events
+- Auto-flush at threshold (50 events) or interval (10 seconds)
+
+### 21.7 Analytics Lifecycle
+
+The analytics event lifecycle follows three stages:
+
+```
+Created → Active (90 days) → Archived (90-180 days) → Deleted (after 180 days)
+```
+
+| Policy | Value |
+|--------|-------|
+| Archive after | 90 days (mark archived: true) |
+| Delete after | 180 days (deleteMany) |
+| Retention stats | totalEvents, archivableEvents, deletableEvents |
+
+### 21.8 Infrastructure Readiness Dashboard
+
+The `ProductionReadinessService` evaluates 7 categories:
+
+| Category | Max Score | Description |
+|----------|-----------|-------------|
+| Security | 21 | Auth, headers, rate limiting, guards |
+| Performance | 12 | Query optimization, caching, batch processing |
+| Reliability | 12 | Health checks, error handling, retry logic |
+| Observability | 12 | Logging, monitoring, audit trails |
+| Documentation | 8 | Architecture, runbooks, decisions |
+| Infrastructure | 12 | Docker, Nginx, SSL, backup |
+| Testing | 8 | Unit, integration, e2e coverage |
+| **Total** | **85** | |
+
+Target score after Phase 11.6: **80/85 (94%)**.
+
+### 21.9 Operations Runbook
+
+**File**: `docs-backend/operations-runbook-v1.md`
+
+Daily, weekly, and monthly operations procedures:
+- **Daily**: Health check verification, error log review
+- **Weekly**: Analytics retention stats, audit log review, container status
+- **Monthly**: Backup execution, restore verification, performance review
+- **Incident Handling**: Container crash, database down, high memory
+
+### 21.10 Production Checklist
+
+**File**: `docs-backend/production-checklist-v1.md`
+
+Go/No-Go checklist covering:
+- Pre-Deployment (env, DB, Docker, Nginx, SSL)
+- Security (auth, guards, rate limiting, headers, CSRF)
+- Monitoring (health, error monitoring, audit logs)
+- Analytics (batching, retention, archival)
+- Notification (dedup, scheduler lock, reliability)
+- Backup (database, volumes, environment)
+- Sign-off criteria for production deployment
 

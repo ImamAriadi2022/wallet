@@ -1,4 +1,4 @@
-import prisma from '../lib/prisma';
+import { analyticsBatchService } from './analytics-batch.service';
 
 interface TrackEventData {
   userId?: string | null;
@@ -13,22 +13,16 @@ interface TrackEventData {
 
 export class AnalyticsTrackingService {
   async track(data: TrackEventData): Promise<void> {
-    try {
-      await prisma.analyticsEvent.create({
-        data: {
-          userId: data.userId || null,
-          eventName: data.eventName,
-          eventCategory: data.eventCategory,
-          eventSource: data.eventSource || null,
-          metadata: data.metadata ? JSON.stringify(data.metadata) : null,
-          ipAddress: data.ipAddress || null,
-          userAgent: data.userAgent || null,
-          sessionId: data.sessionId || null,
-        },
-      });
-    } catch (error) {
-      console.error('[Analytics] Failed to track event:', error);
-    }
+    analyticsBatchService.enqueue({
+      userId: data.userId || null,
+      eventName: data.eventName,
+      eventCategory: data.eventCategory,
+      eventSource: data.eventSource || null,
+      metadata: data.metadata ? JSON.stringify(data.metadata) : null,
+      ipAddress: data.ipAddress || null,
+      userAgent: data.userAgent || null,
+      sessionId: data.sessionId || null,
+    });
   }
 
   async trackUserEvent(userId: string, eventName: string, category: string, metadata?: Record<string, any>) {

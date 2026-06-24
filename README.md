@@ -29,14 +29,14 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 | System | Phase | Completion % | Status |
 |---|---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 11.5 — Production Hardening | 100% | All domains + Admin + Hardening + Notification + Analytics BI + Production Hardening |
+| **Backend** | Phase 11.6 — Infrastructure Hardening | 100% | All domains + Admin + Hardening + Notification + Analytics BI + Production Hardening + Infrastructure Hardening |
 
 ---
 
 ### Backend Status Details
 
-- **Backend Progress**: `100% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription + Admin Operating Center + Hardening Layer + Notification + Analytics & Business Intelligence + Production Hardening`
-- **Current Backend Phase**: `Phase 11.5 — Production Hardening`
+- **Backend Progress**: `100% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription + Admin Operating Center + Hardening Layer + Notification + Analytics & Business Intelligence + Production Hardening + Infrastructure Hardening`
+- **Current Backend Phase**: `Phase 11.6 — Infrastructure Hardening`
 - **Authentication Status**: `Completed`
   - JWT rotation with token rotation security.
   - Active sessions auditing and remote session logout.
@@ -143,6 +143,8 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Refer to [Analytics Domain Documentation](./docs-backend/backend-analytics-domain-v1.md) and [Analytics Audit Report](./docs-backend/trust-analytics-audit-v1.md).
 - **Production Hardening**: Phase 11.5 — Environment validation, rate limiting strategy, security headers, audit log hardening, request correlation, error monitoring, health check endpoints, analytics retention, notification hardening, scheduler lock strategy, production readiness scoring, backup/recovery documentation, Docker/nginx audit, performance audit, authorization audit.
   - Refer to [Hardening Layer Documentation](./docs-backend/backend-hardening-v1.md) and [Production Hardening Progress Log](./docs-backend/progress-log-backend-0011-5.md).
+- **Infrastructure Hardening**: Phase 11.6 — SSL/TLS strategy, reverse proxy awareness, CSRF decision documentation, JWT strategy, security headers strategy, rate limiting strategy, notification reliability audit, error monitoring hardening, disaster recovery walkthrough, production checklist, infrastructure hardening documentation, operations runbook.
+  - Refer to [Infrastructure Hardening Documentation](./docs-backend/backend-infrastructure-hardening-v1.md) and [Infrastructure Hardening Progress Log](./docs-backend/progress-log-backend-0011-6.md).
 - **Next Planned Phase**: `Real-time Analytics & Event Batching`
 
 ---
