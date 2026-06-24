@@ -11,11 +11,11 @@ COPY . .
 # the schema is copied so Next.js type-checking uses the actual client. Route
 # evaluation during `next build` requires JWT variables; these build-only
 # placeholders never enter the runner image, where real values are mandatory.
-RUN npx prisma generate && \
+RUN NODE_OPTIONS="--max-old-space-size=1024" npx prisma generate && \
     DATABASE_URL=mysql://build:build@localhost:3306/nexai \
     JWT_SECRET=build-only-placeholder-not-a-production-secret-0001 \
     JWT_REFRESH_SECRET=build-only-placeholder-not-a-production-secret-0002 \
-    npm run build
+    NODE_OPTIONS="--max-old-space-size=1024" npm run build
 
 FROM builder AS migrate
 
