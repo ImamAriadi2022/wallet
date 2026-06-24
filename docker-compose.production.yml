@@ -23,10 +23,7 @@ services:
     cpus: '0.60'
 
   migrate:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: migrate
+    image: ghcr.io/imamariadi2022/nexai-migrate:latest
     restart: "no"
     environment:
       - DATABASE_URL=${DATABASE_URL:?Set DATABASE_URL in .env.production}
@@ -44,9 +41,7 @@ services:
     cpus: '0.40'
 
   nextjs:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/imamariadi2022/nexai:latest
     restart: unless-stopped
     expose:
       - "3000"

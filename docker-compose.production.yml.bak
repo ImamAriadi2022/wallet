@@ -1,0 +1,85 @@
+services:
+  mysql:
+    image: mysql:8.0.36
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: nexai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env.production}
+      MYSQL_USER: nexai
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.production}
+    command: --innodb-buffer-pool-size=128M --performance-schema=OFF --skip-log-bin
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - nexai-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "nexai", "-p${MYSQL_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    mem_limit: 384m
+    mem_reservation: 256m
+    cpus: '0.60'
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    restart: "no"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:?Set DATABASE_URL in .env.production}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env.production}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET in .env.production}
+      - APP_ENV=production
+      - SEED_DEMO_USERS=${SEED_DEMO_USERS:-false}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - nexai-network
+    mem_limit: 384m
+    mem_reservation: 256m
+    cpus: '0.40'
+
+  nextjs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL:?Set DATABASE_URL in .env.production}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env.production}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET in .env.production}
+      - APP_ENV=production
+      - APP_NAME=NEXAI OS
+      - APP_VERSION=3.5.0
+      - NEXT_TELEMETRY_DISABLED=1
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - nexai-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/api/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    mem_limit: 384m
+    mem_reservation: 256m
+    cpus: '0.40'
+
+networks:
+  nexai-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+    driver: local
