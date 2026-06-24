@@ -16,13 +16,17 @@ export class AuditLogRepository extends BaseRepository<AuditLog, Prisma.AuditLog
     search?: string;
     page?: number;
     limit?: number;
+    severity?: string;
+    requestId?: string;
   }) {
-    const { page = 1, limit = 20, userId, action, resource, startDate, endDate, search } = filters;
+    const { page = 1, limit = 20, userId, action, resource, startDate, endDate, search, severity, requestId } = filters;
     const where: any = {};
 
     if (userId) where.userId = userId;
     if (action) where.action = action;
     if (resource) where.resource = resource;
+    if (severity) where.severity = severity;
+    if (requestId) where.requestId = requestId;
     if (startDate || endDate) {
       where.createdAt = {};
       if (startDate) where.createdAt.gte = startDate;

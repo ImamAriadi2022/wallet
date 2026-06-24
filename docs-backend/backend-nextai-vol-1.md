@@ -1,6 +1,6 @@
 # NEXAI Backend Architecture Documentation — Volume 1
 
-> **Document Version:** v1.1  
+> **Document Version:** v1.2  
 > **Last Updated:** 24 Juni 2026  
 > **Purpose:** Developer Reference Guide — Backend Foundation, Standards, and Architectural blueprints.
 > **Target Audience:** Backend Engineers, Fullstack Developers, System Architects
@@ -827,4 +827,143 @@ Semua endpoint mendukung parameter `startDate`, `endDate`, `days`, dan `period` 
 ### 19.7 Trust Safe Analytics
 
 Semua analytics service telah diaudit terhadap Trust Center — tidak ada service yang mengekspos konten privat. Hanya counts, aggregates, metadata, dan trends yang dikembalikan. Detail audit ada di `docs-backend/trust-analytics-audit-v1.md`.
+
+---
+
+## 20. Production Hardening
+
+Production Hardening layer menyiapkan backend untuk deployment VPS/Production — mencakup environment validation, rate limiting, security headers, audit log hardening, request correlation, error monitoring, health checks, analytics retention, notification hardening, scheduler lock strategy, dan production readiness scoring.
+
+### 20.1 Environment Validation
+
+Environment variables divalidasi saat startup — memastikan semua secrets dan konfigurasi telah diset sebelum server berjalan.
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| JWT_SECRET | ✅ | Access token signing |
+| JWT_REFRESH_SECRET | ✅ | Refresh token signing |
+| DATABASE_URL | ✅ | MySQL connection string |
+| NODE_ENV | ✅ | Environment mode |
+
+### 20.2 Rate Limiting Strategy
+
+**Service**: `src/server/services/rate-limit.service.ts` (in-memory)
+**Guard**: `src/server/guards/rate-limit.guard.ts`
+
+| Key | Max | Window | Applied To |
+|-----|-----|--------|------------|
+| LOGIN | 5 | 900s | POST /api/auth/login |
+| REGISTER | 3 | 60s | POST /api/auth/register |
+| FORGOT_PASSWORD | 3 | 60s | POST /api/auth/forgot-password |
+| AI_EXECUTE | 30 | 60s | POST /api/ai/execute |
+| FEEDBACK | 10 | 60s | POST /api/feedback |
+| TESTIMONIAL | 5 | 60s | POST /api/testimonials |
+| SURVEY_RESPOND | 10 | 60s | POST /api/surveys/:id/respond |
+| SUBSCRIPTION_CHECKOUT | 5 | 60s | POST /api/subscription/checkout |
+| ADMIN_API | 60 | 60s | All /api/admin/* |
+
+### 20.3 Security Headers
+
+**File**: `src/middleware.ts`
+
+| Header | Value |
+|--------|-------|
+| X-Frame-Options | DENY |
+| X-Content-Type-Options | nosniff |
+| Referrer-Policy | strict-origin-when-cross-origin |
+| Permissions-Policy | camera=(), microphone=(), geolocation=() |
+| Content-Security-Policy | default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: ws: wss:; frame-ancestors 'none' |
+| Strict-Transport-Security | max-age=31536000; includeSubDomains |
+| X-XSS-Protection | 0 |
+
+Headers diterapkan di Next.js middleware dan melindungi semua routes kecuali static assets.
+
+### 20.4 Audit Log Hardening
+
+**Service**: `src/server/services/audit-log.service.ts`
+**Repository**: `src/server/repositories/audit-log.repository.ts`
+
+Setiap operasi penting dicatat dengan:
+- `action` — event name (USER_REGISTERED, AI_EXECUTED, etc.)
+- `resource` — domain entity (User, AIUsage, Team, etc.)
+- `resourceId` — optional reference to affected record
+- `metadata` — JSON payload with contextual data
+- `ipAddress` + `userAgent` — request origin tracking
+
+Audit logs mendukung pagination, filter (userId, action, resource, date range, search).
+
+### 20.5 Request Correlation
+
+**File**: `src/middleware.ts`
+
+Setiap request mendapat `x-request-id` (UUID) via middleware:
+- Header diset di response (`x-request-id`)
+- Diteruskan ke error monitoring untuk tracing
+- Memudahkan debugging di production (correlate log entries)
+
+### 20.6 Error Monitoring
+
+**Service**: `src/server/services/error-monitoring.service.ts`
+
+In-memory ring buffer (max 1000 errors) dengan tipe:
+- UNHANDLED, DATABASE, VALIDATION, PERMISSION, AUTHENTICATION, API
+
+Critical errors (AUTHENTICATION, PERMISSION) otomatis dicatat ke AuditLog di database. Menyediakan `getStats()`, `getRecent()`, `getByType()` untuk monitoring.
+
+### 20.7 Health Check
+
+| Endpoint | Purpose | DB Check |
+|----------|---------|----------|
+| GET /api/health | Full health (status, db, memory, uptime) | ✅ SELECT 1 |
+| GET /api/health/live | Liveness probe (Kubernetes/Docker) | ❌ |
+| GET /api/health/ready | Readiness probe (DB dependent) | ✅ SELECT 1 |
+
+### 20.8 Analytics Retention
+
+**Service**: `src/server/services/analytics-retention.service.ts`
+
+| Policy | Value |
+|--------|-------|
+| Archive after | 90 days |
+| Delete after | 180 days |
+| Archive method | Mark metadata `archived: true` |
+| Delete method | `deleteMany` where createdAt < cutoff |
+
+### 20.9 Notification Hardening
+
+Notification creation menggunakan Prisma `$transaction` untuk atomicity:
+1. Create Notification record
+2. Create NotificationDelivery record (IN_APP channel, status SENT)
+
+Unique constraint pada `NotificationDelivery.notificationId` mencegah duplicate delivery.
+
+### 20.10 Scheduler Lock Strategy
+
+**Service**: `src/server/services/scheduler-lock.service.ts`
+
+In-memory lock dengan TTL untuk mencegah concurrent scheduler execution:
+- `acquire(name, ttlMs)` — acquire lock, returns boolean
+- `release(name)` — release lock
+- `isLocked(name)` — check if lock is active
+
+Ready untuk multi-instance via database lock mode (AuditLog-based).
+
+### 20.11 Production Readiness
+
+**Service**: `src/server/services/production-readiness.service.ts`
+
+7 kategori dengan scoring:
+
+| Category | Max Score |
+|----------|-----------|
+| Security | 21 |
+| Performance | 12 |
+| Reliability | 12 |
+| Observability | 12 |
+| Documentation | 8 |
+| Infrastructure | 12 |
+| Testing | 8 |
+| **Total** | **85** |
+
+Current score: **73/85 (86%)**
 

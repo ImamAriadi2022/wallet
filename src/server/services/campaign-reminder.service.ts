@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma';
 import { ReminderSchedulerService } from './reminder-scheduler.service';
+import { schedulerLockService } from './scheduler-lock.service';
 
 export class CampaignReminderService {
   private scheduler: ReminderSchedulerService;
@@ -9,6 +10,8 @@ export class CampaignReminderService {
   }
 
   async processFeedbackReminders() {
+    const acquired = await schedulerLockService.acquire('campaign-reminder');
+    if (!acquired) return;
     const now = new Date();
     const campaigns = await prisma.campaign.findMany({
       where: {
@@ -51,6 +54,8 @@ export class CampaignReminderService {
   }
 
   async processTestimonialReminders() {
+    const acquired = await schedulerLockService.acquire('campaign-reminder');
+    if (!acquired) return;
     const now = new Date();
     const campaigns = await prisma.campaign.findMany({
       where: {
@@ -92,6 +97,8 @@ export class CampaignReminderService {
   }
 
   async processSurveyReminders() {
+    const acquired = await schedulerLockService.acquire('campaign-reminder');
+    if (!acquired) return;
     const now = new Date();
     const surveys = await prisma.survey.findMany({
       where: {

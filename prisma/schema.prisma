@@ -752,6 +752,8 @@ model AuditLog {
   metadata   String?
   ipAddress  String?
   userAgent  String?
+  severity   String   @default("LOW")
+  requestId  String?
   createdAt  DateTime @default(now())
   user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -759,6 +761,8 @@ model AuditLog {
   @@index([action])
   @@index([resource])
   @@index([createdAt])
+  @@index([severity])
+  @@index([requestId])
 }
 
 model Notification {

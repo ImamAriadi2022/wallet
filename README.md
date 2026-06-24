@@ -29,14 +29,14 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 | System | Phase | Completion % | Status |
 |---|---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 11 — Analytics & Business Intelligence | 100% | All domains + Admin + Hardening + Notification + Analytics BI Ready |
+| **Backend** | Phase 11.5 — Production Hardening | 100% | All domains + Admin + Hardening + Notification + Analytics BI + Production Hardening |
 
 ---
 
 ### Backend Status Details
 
-- **Backend Progress**: `100% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription + Admin Operating Center + Hardening Layer + Notification + Analytics & Business Intelligence`
-- **Current Backend Phase**: `Phase 11 — Analytics & Business Intelligence`
+- **Backend Progress**: `100% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription + Admin Operating Center + Hardening Layer + Notification + Analytics & Business Intelligence + Production Hardening`
+- **Current Backend Phase**: `Phase 11.5 — Production Hardening`
 - **Authentication Status**: `Completed`
   - JWT rotation with token rotation security.
   - Active sessions auditing and remote session logout.
@@ -141,6 +141,8 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - BusinessIntelligenceService (daily, weekly, monthly report generation with recommendations).
   - 11 admin analytics API endpoints under /api/admin/analytics/*.
   - Refer to [Analytics Domain Documentation](./docs-backend/backend-analytics-domain-v1.md) and [Analytics Audit Report](./docs-backend/trust-analytics-audit-v1.md).
+- **Production Hardening**: Phase 11.5 — Environment validation, rate limiting strategy, security headers, audit log hardening, request correlation, error monitoring, health check endpoints, analytics retention, notification hardening, scheduler lock strategy, production readiness scoring, backup/recovery documentation, Docker/nginx audit, performance audit, authorization audit.
+  - Refer to [Hardening Layer Documentation](./docs-backend/backend-hardening-v1.md) and [Production Hardening Progress Log](./docs-backend/progress-log-backend-0011-5.md).
 - **Next Planned Phase**: `Real-time Analytics & Event Batching`
 
 ---

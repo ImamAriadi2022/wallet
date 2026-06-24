@@ -32,6 +32,24 @@ export class NotificationService {
   }
 
   async create(data: any) {
+    const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000);
+    const existing = await prisma.notification.findFirst({
+      where: {
+        userId: data.userId,
+        type: data.type,
+        title: data.title,
+        createdAt: { gte: fiveMinAgo },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (existing) {
+      await prisma.notification.update({
+        where: { id: existing.id },
+        data: { createdAt: new Date() },
+      });
+      return existing;
+    }
+
     return prisma.$transaction(async (tx) => {
       const notification = await tx.notification.create({ data });
       await tx.notificationDelivery.create({

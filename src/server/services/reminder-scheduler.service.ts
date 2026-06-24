@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma';
 import { NotificationGeneratorService } from './notification-generator.service';
+import { schedulerLockService } from './scheduler-lock.service';
 
 export class ReminderSchedulerService {
   private interval: NodeJS.Timeout | null = null;
@@ -11,7 +12,11 @@ export class ReminderSchedulerService {
 
   start(intervalMs: number = 60000) {
     if (this.interval) return;
-    this.interval = setInterval(() => this.checkReminders(), intervalMs);
+    this.interval = setInterval(async () => {
+      const acquired = await schedulerLockService.acquire('reminder-scheduler');
+      if (!acquired) return;
+      await this.checkReminders();
+    }, intervalMs);
     console.log('[ReminderScheduler] Started (interval: ' + intervalMs + 'ms)');
     // Run immediately
     this.checkReminders();

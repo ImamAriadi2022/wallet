@@ -39,7 +39,7 @@ export class AuthService {
   /**
    * Registers a new user.
    */
-  async register(data: any) {
+  async register(data: any, requestId?: string) {
     const existingEmail = await this.userRepo.findByEmail(data.email);
     if (existingEmail) {
       throw new ConflictError('Email already registered');
@@ -85,7 +85,7 @@ export class AuthService {
       },
     });
 
-    await this.auditLog.log({ userId: newUser.id, action: 'USER_REGISTERED', resource: 'User', resourceId: newUser.id, metadata: { email: newUser.email, username: newUser.username } });
+    await this.auditLog.log({ userId: newUser.id, action: 'USER_REGISTERED', resource: 'User', resourceId: newUser.id, metadata: { email: newUser.email, username: newUser.username }, requestId });
     await this.analytics.trackUserEvent(newUser.id, 'USER_REGISTERED', 'AUTH', { email: newUser.email });
 
     return {
@@ -101,7 +101,7 @@ export class AuthService {
   /**
    * Authenticates user, registers active session, and issues tokens.
    */
-  async login(data: any, ip: string, userAgent: string) {
+  async login(data: any, ip: string, userAgent: string, requestId?: string) {
     // Find user by email or username
     let user = await this.userRepo.findByEmail(data.usernameOrEmail);
     if (!user) {
@@ -109,12 +109,14 @@ export class AuthService {
     }
 
     if (!user) {
+      await this.auditLog.log({ userId: undefined, action: 'LOGIN_FAILED', resource: 'User', resourceId: data.usernameOrEmail, metadata: { reason: 'user_not_found', ip }, ipAddress: ip, userAgent, severity: 'MEDIUM', requestId });
       throw new UnauthorizedError('Invalid email/username or password');
     }
 
     // Verify password
     const passwordMatch = await bcrypt.compare(data.password, user.passwordHash);
     if (!passwordMatch) {
+      await this.auditLog.log({ userId: user.id, action: 'LOGIN_FAILED', resource: 'User', resourceId: user.id, metadata: { reason: 'wrong_password', ip }, ipAddress: ip, userAgent, severity: 'MEDIUM', requestId });
       throw new UnauthorizedError('Invalid email/username or password');
     }
 
@@ -181,7 +183,7 @@ export class AuthService {
       },
     });
 
-    await this.auditLog.log({ userId: user.id, action: 'USER_LOGIN', resource: 'Session', resourceId: session.id, metadata: { deviceName: data.deviceName, ip } });
+    await this.auditLog.log({ userId: user.id, action: 'USER_LOGIN', resource: 'Session', resourceId: session.id, metadata: { deviceName: data.deviceName, ip }, requestId });
     await this.analytics.trackUserEvent(user.id, 'USER_LOGIN', 'AUTH', { deviceName: data.deviceName });
 
     return {
@@ -264,7 +266,7 @@ export class AuthService {
   /**
    * Logouts user session and revokes tokens.
    */
-  async logout(rawRefreshToken: string, sessionId?: string) {
+  async logout(rawRefreshToken: string, sessionId?: string, requestId?: string) {
     const tokenHash = this.hashSha256(rawRefreshToken);
     const storedToken = await prisma.refreshToken.findUnique({
       where: { tokenHash },
@@ -285,7 +287,7 @@ export class AuthService {
     }
 
     const userId = storedToken?.userId;
-    await this.auditLog.log({ userId: userId || 'unknown', action: 'USER_LOGOUT', resource: 'Session', resourceId: sessionId || 'unknown', metadata: { sessionId } });
+    await this.auditLog.log({ userId: userId || 'unknown', action: 'USER_LOGOUT', resource: 'Session', resourceId: sessionId || 'unknown', metadata: { sessionId }, requestId });
     if (userId) {
       await this.analytics.trackUserEvent(userId, 'USER_LOGOUT', 'AUTH', { sessionId });
     }
@@ -296,7 +298,7 @@ export class AuthService {
   /**
    * Creates a password reset token.
    */
-  async forgotPassword(email: string) {
+  async forgotPassword(email: string, requestId?: string) {
     const user = await this.userRepo.findByEmail(email);
     if (!user) {
       // Return mock success to prevent email enumeration attacks
@@ -318,7 +320,7 @@ export class AuthService {
 
     console.log(`[SMTP Mock]: Send email to ${email} with token: ${resetToken}`);
 
-    await this.auditLog.log({ userId: user.id, action: 'PASSWORD_RESET_REQUESTED', resource: 'User', resourceId: user.id, metadata: { email } });
+    await this.auditLog.log({ userId: user.id, action: 'PASSWORD_RESET_REQUESTED', resource: 'User', resourceId: user.id, metadata: { email }, severity: 'HIGH', requestId });
 
     return { success: true, message: 'If email exists, reset token was sent.', mockToken: resetToken };
   }
@@ -326,7 +328,7 @@ export class AuthService {
   /**
    * Resets password using verification token.
    */
-  async resetPassword(token: string, newPassword: string) {
+  async resetPassword(token: string, newPassword: string, requestId?: string) {
     const tokenHash = this.hashSha256(token);
     const storedToken = await this.resetTokenRepo.findActiveByHash(tokenHash);
 
@@ -352,7 +354,7 @@ export class AuthService {
       }),
     ]);
 
-    await this.auditLog.log({ userId: user.id, action: 'PASSWORD_RESET_COMPLETED', resource: 'User', resourceId: user.id, metadata: {} });
+    await this.auditLog.log({ userId: user.id, action: 'PASSWORD_RESET_COMPLETED', resource: 'User', resourceId: user.id, metadata: {}, severity: 'HIGH', requestId });
 
     return { success: true };
   }

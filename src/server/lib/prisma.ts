@@ -1,9 +1,11 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { validateEnv } from './env';
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
 const getPrismaInstance = () => {
+  validateEnv();
   const dbUrl = new URL(process.env.DATABASE_URL || 'mysql://nexai:nexai@localhost:3306/nexai');
   const adapter = new PrismaMariaDb({
     host: dbUrl.hostname,

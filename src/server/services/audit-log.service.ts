@@ -28,6 +28,8 @@ export class AuditLogService {
     metadata?: any;
     ipAddress?: string;
     userAgent?: string;
+    severity?: string;
+    requestId?: string;
   }) {
     return this.repository.create({
       userId: params.userId || null,
@@ -37,6 +39,8 @@ export class AuditLogService {
       metadata: params.metadata ? JSON.stringify(params.metadata) : null,
       ipAddress: params.ipAddress || null,
       userAgent: params.userAgent || null,
+      severity: params.severity || 'LOW',
+      requestId: params.requestId || null,
     });
   }
 }
