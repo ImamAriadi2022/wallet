@@ -1,263 +1,296 @@
 # NEXT MISSION
 
-# NEXAI v15
+# NEXAI v14.2
 
-## Real VPS Deployment & Go-Live Validation
+## Production-Wide Frontend Recovery & Contract Synchronization
 
+
+INGAT ANDA SEDANG CODING DI VPS DAN ANDA SEDANG DI LINGKUNGAN VPS
 ---
 
 # OBJECTIVE
 
-Semua fase development telah selesai.
+Deployment berhasil.
 
-Semua fase integrasi telah selesai.
+Docker berhasil.
 
-Semua fase technical debt elimination telah selesai.
+Database berhasil.
 
-Docker build berhasil.
+API berhasil.
 
-Prisma migration berhasil.
+Namun ditemukan indikasi kuat bahwa:
 
-Database validation berhasil.
+Frontend dan Backend tidak sepenuhnya sinkron.
 
-Nginx validation berhasil.
-
----
-
-Namun seluruh validasi sebelumnya masih dilakukan secara lokal.
-
-Target fase ini:
-
-Melakukan deployment sungguhan ke VPS.
-
----
-
-# VERY IMPORTANT
-
-WAJIB MEMBACA:
-
-AGENTS.md
-
-agent.md
-
-README.md
-
-seluruh dokumentasi dalam:
-
-docs-backend/
-
-terutama:
-
-progress-log-backend-0014.md
-
-vps-deployment-validation-v1.md
-
-deployment-verification-report-v1.md
-
-production-health-check-v1.md
+Masalah yang ditemukan pada Login kemungkinan juga terjadi pada domain lain.
 
 ---
 
 # CRITICAL RULE
 
-Jangan membuat fitur baru.
+JANGAN HANYA AUDIT.
 
-Jangan membuat endpoint baru.
+JANGAN HANYA MEMBUAT LAPORAN.
 
-Jangan membuat entity baru.
+JANGAN BERHENTI SETELAH MENEMUKAN ROOT CAUSE.
 
-Jangan mengubah business logic.
+TEMUKAN.
 
-Jangan refactor architecture.
+PERBAIKI.
 
-Jangan mengubah database schema kecuali deployment benar-benar gagal karena migration issue.
+VALIDASI.
 
----
+DEPLOY ULANG.
 
-Fokus hanya:
-
-Deployment nyata ke VPS.
-
-Validation nyata di VPS.
-
-Go-Live Readiness.
+VERIFIKASI ULANG.
 
 ---
 
-# VPS ENVIRONMENT
+# DATABASE PROTECTION RULE
 
-Ubuntu 22.04
+DILARANG:
 
-Docker Engine
+* Mengubah schema Prisma
+* Mengubah model Prisma
+* Membuat migration baru
+* Mengubah migration lama
+* Drop database
+* Reset database
+* Menghapus data production
 
-Docker Compose
+Asumsikan database dan Prisma sudah benar.
 
-Nginx Native
+Perbaikan harus dilakukan pada:
 
-MySQL Docker
+Frontend
 
-Next.js Docker
+API Client
 
-RAM:
-1 GB
+Context
 
-Swap:
-2 GB
+Provider
 
-CPU:
-1 Core
+DTO
+
+Response Mapping
+
+Validation Layer
+
+State Management
+
+Route Handling
+
+Form Handling
+
+---
+
+# GLOBAL AUDIT SCOPE
+
+JANGAN HANYA AUDIT LOGIN.
+
+Audit SELURUH aplikasi.
 
 ---
 
 # MODULE 1
 
-## Repository Deployment
+## Route Discovery
 
-Verifikasi:
+Temukan seluruh halaman aplikasi.
 
-Repository berhasil di-clone ke VPS.
+Audit seluruh route.
 
-Branch benar.
+Contoh:
 
-Commit terbaru benar.
+Landing
+
+Authentication
+
+Dashboard
+
+Finance
+
+Productivity
+
+Travel
+
+Wishlist
+
+Collaboration
+
+AI
+
+Subscription
+
+Notifications
+
+Analytics
+
+Admin
+
+Settings
+
+Profile
+
+Trust
+
+Download
+
+PWA
+
+Semua route yang ada.
 
 ---
 
 # MODULE 2
 
-## Production Environment Setup
+## Frontend Runtime Audit
 
-Verifikasi:
+Cari seluruh:
 
-.env.production
+undefined access
 
-DATABASE_URL
+null access
 
-JWT_SECRET
+optional chaining missing
 
-JWT_REFRESH_SECRET
+state initialization issue
 
-NEXT_PUBLIC_APP_URL
+hydration issue
 
-dan seluruh variable production.
+context issue
+
+provider issue
+
+startup issue
 
 ---
 
-Pastikan tidak ada variable yang hilang.
+Temukan seluruh potensi:
+
+Cannot read properties of undefined
+
+Cannot read properties of null
+
+---
+
+Perbaiki semuanya.
 
 ---
 
 # MODULE 3
 
-## Docker Deployment
+## API Contract Validation
 
-Jalankan:
+Bandingkan:
 
-docker compose -f docker-compose.production.yml build
+Frontend DTO
 
-docker compose -f docker-compose.production.yml up -d
+vs
 
----
-
-Verifikasi:
-
-docker ps
-
-docker logs
+Backend DTO
 
 ---
 
-Target:
+Bandingkan:
 
-Semua container healthy.
+Frontend Request
+
+vs
+
+Backend Zod Validation
+
+---
+
+Bandingkan:
+
+Frontend Response Parsing
+
+vs
+
+Backend Response Structure
+
+---
+
+Perbaiki seluruh mismatch.
 
 ---
 
 # MODULE 4
 
-## Database Deployment
+## Form Validation Audit
 
-Jalankan:
-
-Prisma Generate
-
-Prisma Migrate Deploy
-
-Prisma Seed
-
----
-
-Verifikasi:
-
-Database benar-benar terbuat di VPS.
-
----
-
-# MODULE 5
-
-## Application Validation
-
-Verifikasi:
-
-Home
-
-Features
-
-Philosophy
-
-Developer
-
-Contact
-
-Download
-
-Admin
-
-API
-
----
-
-Melalui:
-
-localhost
-
-IP VPS
-
----
-
-Pastikan seluruh route merespon.
-
----
-
-# MODULE 6
-
-## Authentication Validation
-
-Uji langsung:
+Audit seluruh form:
 
 Register
 
 Login
 
-Logout
-
-Refresh Token
-
 Profile
 
-Trusted Device
+Settings
+
+Finance
+
+Tasks
+
+Goals
+
+Projects
+
+Trips
+
+Wishlist
+
+Feedback
+
+Admin
+
+Subscription
+
+dan seluruh form lain.
 
 ---
 
-Pastikan data masuk ke MySQL VPS.
+Pastikan:
+
+Payload sesuai schema backend.
 
 ---
 
-# MODULE 7
+# MODULE 5
+
+## Auth & Session Audit
+
+Audit:
+
+AuthContext
+
+SessionContext
+
+Refresh Token Flow
+
+Protected Routes
+
+Role Guards
+
+Admin Guards
+
+---
+
+Pastikan:
+
+Tidak ada 401 yang tidak ditangani.
+
+Tidak ada startup crash.
+
+---
+
+# MODULE 6
 
 ## Domain Validation
 
-Uji langsung:
+Audit seluruh domain:
 
 Finance
 
@@ -281,7 +314,7 @@ Admin
 
 ---
 
-Minimal:
+Untuk setiap domain:
 
 Create
 
@@ -291,274 +324,127 @@ Update
 
 Delete
 
+List
+
+Search
+
+Filter
+
+Pagination
+
 ---
 
-Pastikan data benar-benar tersimpan.
+Pastikan seluruh flow UI berjalan.
+
+---
+
+# MODULE 7
+
+## Browser Validation
+
+Lakukan validasi nyata melalui browser.
+
+Bukan hanya:
+
+curl
+
+health endpoint
+
+API test script
+
+---
+
+Gunakan UI aplikasi.
+
+---
+
+Verifikasi:
+
+Login
+
+Register
+
+Dashboard
+
+Navigation
+
+CRUD
+
+Download
+
+Settings
+
+Admin
+
+Logout
+
+Refresh
 
 ---
 
 # MODULE 8
 
-## Nginx Validation
+## Production Error Audit
 
-Verifikasi:
+Cari seluruh:
 
-Reverse Proxy
+Console Error
 
-Health Endpoint
+Network Error
 
-Security Headers
+Runtime Error
 
-Compression
+Unhandled Promise
 
-PWA Support
+Hydration Warning
+
+React Warning
+
+Zod Validation Error
 
 ---
 
-Target:
-
-Aplikasi dapat diakses melalui Nginx Native.
+Perbaiki semuanya.
 
 ---
 
 # MODULE 9
 
-## Resource Validation
+## Redeploy & Revalidate
 
-Audit:
+Setelah seluruh perbaikan:
 
-RAM Usage
+Build ulang.
 
-CPU Usage
+Deploy ulang.
 
-Docker Usage
-
-MySQL Usage
+Verifikasi ulang pada VPS.
 
 ---
 
 Target:
 
-Layak untuk VPS 1GB RAM.
+Tidak ada runtime crash.
+
+Tidak ada halaman blank.
+
+Tidak ada error console kritis.
 
 ---
-
-# MODULE 10
-
-## Deployment Verdict
-
-Agent harus menghasilkan:
-
-READY FOR DOMAIN SETUP
-
-atau
-
-DEPLOYMENT FAILED
-
----
-# ADDITIONAL REQUIREMENT
-
-## Domain Documentation Generation
-
-Setelah seluruh deployment validation selesai, WAJIB membuat folder baru pada root project:
-
-```text
-/domain
-```
-
-dan membuat file:
-
-```text
-/domain/domain.md
-```
-
----
-
-# OBJECTIVE
-
-Dokumen ini ditujukan untuk pemilik domain NEXAI.
-
-Tujuannya agar setelah deployment selesai, pemilik domain cukup membuka:
-
-```text
-/domain/domain.md
-```
-
-untuk mengetahui:
-
-* DNS apa yang harus dibuat
-* Nameserver apa yang harus digunakan
-* Record apa yang harus diisi
-* SSL apa yang harus dipasang
-* Domain apa saja yang digunakan sistem
-
-Tanpa harus membaca source code.
-
----
-
-# IMPORTANT
-
-Jangan menggunakan placeholder generik.
-
-Agent harus menganalisis:
-
-* Arsitektur frontend
-* Arsitektur backend
-* Routing Next.js
-* API structure
-* Admin routes
-* Deployment architecture
-* Nginx configuration
-
-Kemudian menentukan domain structure yang paling tepat untuk NEXAI.
-
----
-
-# DOMAIN DOCUMENTATION CONTENT
-
-## 1. Domain Architecture
-
-Jelaskan rekomendasi:
-
-Contoh:
-
-* nexai.com
-* [www.nexai.com](http://www.nexai.com)
-* api.nexai.com
-* admin.nexai.com
-
-atau arsitektur lain yang dianggap lebih tepat.
-
-Jelaskan alasan teknisnya.
-
----
-
-## 2. DNS Records
-
-Buat tabel DNS lengkap yang siap digunakan.
-
-Contoh:
-
-| Type | Host  | Value  | Purpose      |
-| ---- | ----- | ------ | ------------ |
-| A    | @     | VPS_IP | Main Website |
-| A    | www   | VPS_IP | WWW Redirect |
-| A    | api   | VPS_IP | API          |
-| A    | admin | VPS_IP | Admin        |
-
-Gunakan format yang mudah dicopy.
-
----
-
-## 3. Nameserver Configuration
-
-Buat dua skenario:
-
-### Direct DNS
-
-Jika domain tidak menggunakan Cloudflare.
-
-### Cloudflare DNS
-
-Jika domain menggunakan Cloudflare.
-
-Jelaskan:
-
-* Nameserver
-* DNS Records
-* Proxy Status
-* SSL Mode
-
----
-
-## 4. Nginx Domain Mapping
-
-Jelaskan:
-
-Domain
-↓
-Nginx
-↓
-Application
-
-Mapping seluruh domain ke service yang tepat.
-
----
-
-## 5. SSL Configuration
-
-Dokumentasikan:
-
-* Certbot Commands
-* SSL Renewal
-* SSL Verification
-
----
-
-## 6. Go Live Checklist
-
-Checklist yang harus dilakukan sebelum domain diarahkan.
-
----
-
-## 7. Registrar Setup Guide
-
-Buat panduan sederhana:
-
-Jika membeli domain di:
-
-* Niagahoster
-* Rumahweb
-* Cloudflare Registrar
-* Namecheap
-
-Bagian mana yang perlu diubah.
-
----
-
-# OUTPUT
-
-WAJIB menghasilkan:
-
-```text
-/domain/domain.md
-```
-
----
-
-# SUCCESS CRITERIA
-
-✔ Folder /domain dibuat
-
-✔ domain.md dibuat
-
-✔ DNS terdokumentasi
-
-✔ Nameserver terdokumentasi
-
-✔ Cloudflare terdokumentasi
-
-✔ SSL terdokumentasi
-
-✔ Go Live Checklist tersedia
-
-✔ Dokumentasi dapat digunakan langsung oleh pemilik domain tanpa membaca source code
-
-
 
 # DOCUMENTATION
 
 WAJIB MEMBUAT:
 
-docs-backend/vps-real-deployment-report-v1.md
+docs-backend/production-wide-audit-v1.md
 
-docs-backend/vps-auth-validation-v1.md
+docs-backend/frontend-backend-contract-audit-v1.md
 
-docs-backend/vps-domain-validation-v1.md
+docs-backend/runtime-error-fix-v1.md
 
-docs-backend/vps-health-check-v1.md
+docs-backend/domain-validation-fix-v1.md
 
-docs-backend/vps-resource-usage-v1.md
+docs-backend/browser-validation-v1.md
 
 ---
 
@@ -566,66 +452,54 @@ docs-backend/vps-resource-usage-v1.md
 
 WAJIB MEMBUAT:
 
-docs-backend/progress-log-backend-0014-1.md
+docs-backend/progress-log-backend-0014-2.md
 
 ---
 
 Isi:
 
-Commands Executed
+Routes Audited
 
-Deployment Results
+Errors Found
 
-Container Status
+Files Changed
 
-Database Status
+Contracts Fixed
 
-Authentication Status
+UI Fixes
 
-Domain Status
+Runtime Fixes
 
-Resource Usage
+Browser Validation Results
 
-Known Issues
-
-Final Verdict
+Remaining Risks
 
 ---
 
 # SUCCESS CRITERIA
 
-✔ Repository berjalan di VPS
+✔ Tidak ada runtime crash
 
-✔ Docker berjalan di VPS
+✔ Tidak ada blank page
 
-✔ MySQL berjalan di VPS
+✔ Tidak ada undefined access
 
-✔ Prisma migrate berhasil
+✔ Tidak ada contract mismatch
 
-✔ Prisma seed berhasil
+✔ Tidak ada form mismatch
 
-✔ Nginx berjalan
+✔ Tidak ada refresh token failure
 
-✔ Auth berjalan
+✔ Tidak ada critical browser error
 
-✔ Domain CRUD berjalan
+✔ Semua halaman tervalidasi
 
-✔ Resource usage aman
+✔ Seluruh domain tervalidasi
 
-✔ Dokumentasi dibuat
-
-✔ Progress report dibuat
+✔ Dokumentasi diperbarui
 
 ---
 
-FINAL OUTPUT
+FINAL GOAL
 
-Jika berhasil:
-
-READY FOR DOMAIN & SSL SETUP
-
-Jika gagal:
-
-DEPLOYMENT FAILED
-
-dengan root cause yang jelas dan langkah perbaikannya.
+NEXAI harus dapat digunakan secara penuh melalui browser production tanpa bergantung pada hasil test script, curl, atau health endpoint saja.
