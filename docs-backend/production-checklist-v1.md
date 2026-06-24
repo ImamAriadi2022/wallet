@@ -125,3 +125,98 @@
 | Lead Developer | | | |
 | DevOps Engineer | | | |
 | Product Manager | | | |
+
+---
+
+## Release Candidate Checklist
+
+### Pre-Deployment
+- [ ] Environment variables configured (DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, NODE_ENV)
+- [ ] JWT_SECRET changed from default (`openssl rand -hex 64`)
+- [ ] JWT_REFRESH_SECRET changed from default (`openssl rand -hex 64`)
+- [ ] DATABASE_URL points to production DB
+- [ ] APP_URL set to production domain
+- [ ] NODE_ENV set to "production"
+- [ ] All 47 database tables migrated
+- [ ] Database seed executed (roles, permissions, admin user)
+- [ ] Docker images built and tagged
+- [ ] Production compose file validated
+
+### Security Verification
+- [ ] authGuard applied on all protected routes
+- [ ] adminGuard applied on all /api/admin/* routes
+- [ ] Rate limiting active (App + Nginx)
+- [ ] Security headers present (Nginx + Next.js middleware)
+- [ ] x-request-id correlation active
+- [ ] Audit logging captures all critical actions
+- [ ] CORS configured for production domain
+- [ ] CSRF confirmed not applicable (JWT Bearer)
+
+### Infrastructure Verification
+- [ ] Docker healthchecks configured (all 3 services)
+- [ ] Docker resource limits set (cpu/memory)
+- [ ] Nginx config deployed with rate limiting zones
+- [ ] SSL certificate obtained (Let's Encrypt)
+- [ ] SSL auto-renewal configured
+- [ ] HTTP → HTTPS redirect configured
+- [ ] Docker volumes persistent (mysql-data)
+
+---
+
+## Go-Live Checklist
+
+### Final Verification
+- [ ] Health check returns "healthy" (`GET /api/health`)
+- [ ] Liveness probe returns "healthy" (`GET /api/health/live`)
+- [ ] Readiness probe returns "healthy" (`GET /api/health/ready`)
+- [ ] Login flow works (admin + regular user)
+- [ ] Refresh token rotation works
+- [ ] Admin dashboard accessible
+- [ ] User management (list, search, pagination) works
+- [ ] Audit logs accessible with filters
+- [ ] All domain endpoints respond (sample: finance, productivity, travel)
+- [ ] Analytics events being tracked
+
+### Monitoring
+- [ ] Error monitoring active (in-memory ring buffer)
+- [ ] Critical errors logged to AuditLog
+- [ ] Docker logs accessible (`docker logs nexai-nextjs`)
+- [ ] Container restart policy verified (`unless-stopped`)
+
+### Backup
+- [ ] Database backup script ready
+- [ ] Backup schedule configured
+- [ ] Backup stored in remote location
+- [ ] Environment variables backed up securely
+- [ ] SSL certificate backed up
+- [ ] Restoration procedure documented and tested
+
+---
+
+## Rollback Checklist
+
+### Rollback Triggers
+- [ ] Health check returns "degraded" or "unhealthy"
+- [ ] Database connection fails
+- [ ] Rate limiting not active
+- [ ] Security headers missing
+- [ ] Authentication/authorization broken
+- [ ] Critical API endpoint returns 5xx errors
+- [ ] SSL certificate invalid or expired
+
+### Rollback Procedure
+- [ ] Stop all containers: `docker compose -f docker-compose.production.yml down`
+- [ ] Revert to previous Docker image tag
+- [ ] Restore previous database backup if migration failed
+- [ ] Restart containers: `docker compose -f docker-compose.production.yml up -d`
+- [ ] Verify health check returns "healthy"
+- [ ] Verify login flow works
+- [ ] Verify admin dashboard accessible
+- [ ] Notify team of rollback completion
+
+### Post-Rollback
+- [ ] Log incident with timestamp and reason
+- [ ] Identify root cause of rollback
+- [ ] Create fix ticket in backlog
+- [ ] Schedule fix in next sprint
+- [ ] Update deployment documentation with lessons learned

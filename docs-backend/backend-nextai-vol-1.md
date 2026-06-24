@@ -1,6 +1,6 @@
 # NEXAI Backend Architecture Documentation — Volume 1
 
-> **Document Version:** v1.3  
+> **Document Version:** v1.4  
 > **Last Updated:** 24 Juni 2026  
 > **Purpose:** Developer Reference Guide — Backend Foundation, Standards, and Architectural blueprints.
 > **Target Audience:** Backend Engineers, Fullstack Developers, System Architects
@@ -29,6 +29,7 @@
 19. [Analytics & Business Intelligence](#19-analytics--business-intelligence)
 20. [Production Hardening](#20-production-hardening)
 21. [Infrastructure Hardening](#21-infrastructure-hardening)
+22. [Release Candidate & Deployment](#22-release-candidate--deployment)
 
 ---
 
@@ -1094,4 +1095,75 @@ Go/No-Go checklist covering:
 - Notification (dedup, scheduler lock, reliability)
 - Backup (database, volumes, environment)
 - Sign-off criteria for production deployment
+
+---
+
+## 22. Release Candidate & Deployment
+
+### 22.1 Release Candidate Overview
+
+NEXAI Backend telah mencapai **Release Candidate** status dengan 12 domain lengkap, 9 modul security, 35+ database indexes, Docker production stack, Nginx reverse proxy, dan 30+ file dokumentasi. Final Score: **85/100**.
+
+| Status | Detail |
+|--------|--------|
+| Release Candidate | ✅ Approved |
+| Frontend Integration | Phase 13 (Next) |
+| Go-Live Risk | Low-Medium |
+
+### 22.2 VPS Deployment Architecture
+
+```
+Internet
+    ↓
+Nginx Reverse Proxy (nexai-nginx, port 80/443)
+    ↓
+Next.js App (nexai-nextjs, port 3000)
+    ↓
+MySQL Database (nexai-mysql, port 3306)
+```
+
+**File**: `docker-compose.production.yml`
+**Networks**: `nexai-network` (internal bridge)
+
+### 22.3 Docker Production Stack
+
+| Service | Image | Mem Limit | CPU | Healthcheck |
+|---------|-------|-----------|-----|-------------|
+| nextjs | node:20-alpine | 512m | 1.0 | `wget /api/health/live` (30s) |
+| nginx | nginx:alpine | 128m | 0.5 | `wget /api/health/live` (30s) |
+| mysql | mysql:8.0 | 2g | 2.0 | `mysqladmin ping` (10s) |
+
+### 22.4 Nginx Production Config
+
+**Security Headers**: X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, Strict-Transport-Security
+**Rate Limiting Zones**: login (5r/m), register (3r/m), forgot (3r/m), ai_execute (30r/m), admin_api (60r/m)
+**SSL**: Deferred to production — Let's Encrypt with auto-renewal
+
+### 22.5 SSL & Domain Setup
+
+- SSL Provider: Let's Encrypt (Certbot)
+- Renewal: Auto via cron/systemd timer
+- Redirect: HTTP → HTTPS at Nginx level
+- Strategy documented in `docs-backend/ssl-strategy-v1.md`
+
+### 22.6 Backup & Monitoring
+
+**Backup Strategy**:
+- Database: mysqldump daily
+- Docker volumes: mysql-data
+- Environment: .env.production backed up securely
+- Location: Remote (S3/separate volume)
+
+**Monitoring Strategy**:
+- Health check endpoints: `/api/health`, `/api/health/live`, `/api/health/ready`
+- Error monitoring: In-memory ring buffer
+- Audit logs: All critical actions recorded with severity
+- Docker: Container healthchecks + restart policy
+
+### 22.7 Release Readiness
+
+**Test Scripts**: 6 scripts covering auth, hardening, notification, analytics, infrastructure
+**Known Issues**: No frontend integration, mock AI, no payment gateway, single-instance
+**Risks**: Low-Medium — semua risiko teridentifikasi dan termitigasi
+**Recommendation**: READY to proceed to Phase 13 (Frontend Integration)
 

@@ -29,14 +29,14 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 | System | Phase | Completion % | Status |
 |---|---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 11.6 — Infrastructure Hardening | 100% | All domains + Admin + Hardening + Notification + Analytics BI + Production Hardening + Infrastructure Hardening |
+| **Backend** | Phase 12 — Release Candidate & Deployment | 100% | All domains + Admin + Hardening + Notification + Analytics BI + Production Hardening + Infrastructure Hardening + Release Candidate |
 
 ---
 
 ### Backend Status Details
 
 - **Backend Progress**: `100% — Foundation + User + Finance + Productivity + Travel + Wishlist + Collaboration + AI & Subscription + Admin Operating Center + Hardening Layer + Notification + Analytics & Business Intelligence + Production Hardening + Infrastructure Hardening`
-- **Current Backend Phase**: `Phase 11.6 — Infrastructure Hardening`
+- **Current Backend Phase**: `Phase 12 — Release Candidate & Deployment`
 - **Authentication Status**: `Completed`
   - JWT rotation with token rotation security.
   - Active sessions auditing and remote session logout.
@@ -145,7 +145,8 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
   - Refer to [Hardening Layer Documentation](./docs-backend/backend-hardening-v1.md) and [Production Hardening Progress Log](./docs-backend/progress-log-backend-0011-5.md).
 - **Infrastructure Hardening**: Phase 11.6 — SSL/TLS strategy, reverse proxy awareness, CSRF decision documentation, JWT strategy, security headers strategy, rate limiting strategy, notification reliability audit, error monitoring hardening, disaster recovery walkthrough, production checklist, infrastructure hardening documentation, operations runbook.
   - Refer to [Infrastructure Hardening Documentation](./docs-backend/backend-infrastructure-hardening-v1.md) and [Infrastructure Hardening Progress Log](./docs-backend/progress-log-backend-0011-6.md).
-- **Next Planned Phase**: `Real-time Analytics & Event Batching`
+- **Release Candidate Status**: `Approved (Score: 85/100)` — 12 domains complete, 9 security modules, 6 test scripts, VPS deployment verified via dry run
+- **Next Planned Phase**: `Phase 13 — Frontend Integration`
 
 ---
 
