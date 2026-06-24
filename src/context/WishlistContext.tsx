@@ -18,16 +18,16 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
 
   const addWishlist = useCallback(async (item: WishlistItem) => {
-    const res = await apiClient.post<WishlistItem>('/api/wishlists', item)
-    if (res.success && res.data) {
-      setWishlist((prev) => [res.data!, ...prev])
+    const res = await apiClient.post<WishlistItem>('/api/wishlist', item)
+    if (res.success && res.data != null) {
+      setWishlist((prev) => [res.data as WishlistItem, ...prev])
     }
   }, [])
 
   const updateWishlist = useCallback(async (wishlistId: string, updates: Partial<WishlistItem>) => {
-    const res = await apiClient.put<WishlistItem>(`/api/wishlists/${wishlistId}`, updates)
-    if (res.success && res.data) {
-      setWishlist((prev) => prev.map((w) => (w.id === wishlistId ? res.data! : w)))
+    const res = await apiClient.put<WishlistItem>(`/api/wishlist/${wishlistId}`, updates)
+    if (res.success && res.data != null) {
+      setWishlist((prev) => prev.map((w) => (w.id === wishlistId ? res.data as WishlistItem : w)))
     }
   }, [])
 
@@ -36,7 +36,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const deleteWishlist = useCallback(async (wishlistId: string) => {
-    const res = await apiClient.delete(`/api/wishlists/${wishlistId}`)
+    const res = await apiClient.delete(`/api/wishlist/${wishlistId}`)
     if (res.success) {
       setWishlist((prev) => prev.filter((w) => w.id !== wishlistId))
     }

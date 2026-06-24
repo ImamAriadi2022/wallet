@@ -173,7 +173,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const addFeedback = useCallback(async (feedback: any) => {
-    await apiClient.post('/api/feedback', feedback)
+    await apiClient.post('/api/admin/feedback', feedback)
   }, [])
 
   // Admin configuration is now in-memory only; data flows through API → database

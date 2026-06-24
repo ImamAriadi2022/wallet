@@ -46,49 +46,49 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const [debts, setDebts] = useState<Debt[]>([])
 
   const addTransaction = useCallback(async (t: Transaction) => {
-    const res = await apiClient.post<Transaction>('/api/transactions', t)
-    if (res.success && res.data) {
-      setTransactions((prev) => [res.data!, ...prev])
+    const res = await apiClient.post<Transaction>('/api/finance/transactions', t)
+    if (res.success && res.data != null) {
+      setTransactions((prev) => [res.data as Transaction, ...prev])
     }
   }, [])
 
   const updateTransaction = useCallback(async (transactionId: string, updates: Partial<Transaction>) => {
-    const res = await apiClient.put<Transaction>(`/api/transactions/${transactionId}`, updates)
-    if (res.success && res.data) {
-      setTransactions((prev) => prev.map((t) => (t.id === transactionId ? res.data! : t)))
+    const res = await apiClient.put<Transaction>(`/api/finance/transactions/${transactionId}`, updates)
+    if (res.success && res.data != null) {
+      setTransactions((prev) => prev.map((t) => (t.id === transactionId ? res.data as Transaction : t)))
     }
   }, [])
 
   const deleteTransaction = useCallback(async (transactionId: string) => {
-    const res = await apiClient.delete(`/api/transactions/${transactionId}`)
+    const res = await apiClient.delete(`/api/finance/transactions/${transactionId}`)
     if (res.success) {
       setTransactions((prev) => prev.filter((t) => t.id !== transactionId))
     }
   }, [])
 
   const updateAccountBalance = useCallback(async (accountId: string, newBalance: number) => {
-    const res = await apiClient.put<Account>(`/api/accounts/${accountId}`, { balance: newBalance })
-    if (res.success && res.data) {
-      setAccounts((prev) => prev.map((a) => (a.id === accountId ? res.data! : a)))
+    const res = await apiClient.put<Account>(`/api/finance/accounts/${accountId}`, { balance: newBalance })
+    if (res.success && res.data != null) {
+      setAccounts((prev) => prev.map((a) => (a.id === accountId ? res.data as Account : a)))
     }
   }, [])
 
   const addAccount = useCallback(async (a: Account) => {
-    const res = await apiClient.post<Account>('/api/accounts', a)
-    if (res.success && res.data) {
-      setAccounts((prev) => [...prev, res.data!])
+    const res = await apiClient.post<Account>('/api/finance/accounts', a)
+    if (res.success && res.data != null) {
+      setAccounts((prev) => [...prev, res.data as Account])
     }
   }, [])
 
   const updateAccount = useCallback(async (accountId: string, updates: Partial<Account>) => {
-    const res = await apiClient.put<Account>(`/api/accounts/${accountId}`, updates)
-    if (res.success && res.data) {
-      setAccounts((prev) => prev.map((a) => (a.id === accountId ? res.data! : a)))
+    const res = await apiClient.put<Account>(`/api/finance/accounts/${accountId}`, updates)
+    if (res.success && res.data != null) {
+      setAccounts((prev) => prev.map((a) => (a.id === accountId ? res.data as Account : a)))
     }
   }, [])
 
   const deleteAccount = useCallback(async (accountId: string) => {
-    const res = await apiClient.delete(`/api/accounts/${accountId}`)
+    const res = await apiClient.delete(`/api/finance/accounts/${accountId}`)
     if (res.success) {
       setAccounts((prev) => prev.filter((a) => a.id !== accountId))
     }
@@ -137,51 +137,51 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const addHolding = useCallback(async (h: Holding) => {
-    const res = await apiClient.post<Holding>('/api/holdings', h)
-    if (res.success && res.data) {
-      setHoldings((prev) => [...prev, res.data!])
+    const res = await apiClient.post<Holding>('/api/finance/holdings', h)
+    if (res.success && res.data != null) {
+      setHoldings((prev) => [...prev, res.data as Holding])
     }
   }, [])
 
   const updateHolding = useCallback(async (holdingId: string, updates: Partial<Holding>) => {
-    const res = await apiClient.put<Holding>(`/api/holdings/${holdingId}`, updates)
-    if (res.success && res.data) {
-      setHoldings((prev) => prev.map((h) => (h.id === holdingId ? res.data! : h)))
+    const res = await apiClient.put<Holding>(`/api/finance/holdings/${holdingId}`, updates)
+    if (res.success && res.data != null) {
+      setHoldings((prev) => prev.map((h) => (h.id === holdingId ? res.data as Holding : h)))
     }
   }, [])
 
   const deleteHolding = useCallback(async (holdingId: string) => {
-    const res = await apiClient.delete(`/api/holdings/${holdingId}`)
+    const res = await apiClient.delete(`/api/finance/holdings/${holdingId}`)
     if (res.success) {
       setHoldings((prev) => prev.filter((h) => h.id !== holdingId))
     }
   }, [])
 
   const addDebt = useCallback(async (d: Debt) => {
-    const res = await apiClient.post<Debt>('/api/debts', d)
-    if (res.success && res.data) {
-      setDebts((prev) => [res.data!, ...prev])
+    const res = await apiClient.post<Debt>('/api/finance/debts', d)
+    if (res.success && res.data != null) {
+      setDebts((prev) => [res.data as Debt, ...prev])
     }
   }, [])
 
   const deleteDebt = useCallback(async (id: string) => {
-    const res = await apiClient.delete(`/api/debts/${id}`)
+    const res = await apiClient.delete(`/api/finance/debts/${id}`)
     if (res.success) {
       setDebts((prev) => prev.filter((d) => d.id !== id))
     }
   }, [])
 
   const updateDebt = useCallback(async (id: string, updates: Partial<Debt>) => {
-    const res = await apiClient.put<Debt>(`/api/debts/${id}`, updates)
-    if (res.success && res.data) {
-      setDebts((prev) => prev.map((d) => (d.id === id ? res.data! : d)))
+    const res = await apiClient.put<Debt>(`/api/finance/debts/${id}`, updates)
+    if (res.success && res.data != null) {
+      setDebts((prev) => prev.map((d) => (d.id === id ? res.data as Debt : d)))
     }
   }, [])
 
   const payDebt = useCallback(async (id: string, paymentAmount: number) => {
-    const res = await apiClient.put<Debt>(`/api/debts/${id}/pay`, { paymentAmount })
-    if (res.success && res.data) {
-      setDebts((prev) => prev.map((d) => (d.id === id ? res.data! : d)))
+    const res = await apiClient.put<Debt>(`/api/finance/debts/${id}/pay`, { paymentAmount })
+    if (res.success && res.data != null) {
+      setDebts((prev) => prev.map((d) => (d.id === id ? res.data as Debt : d)))
     }
   }, [])
 

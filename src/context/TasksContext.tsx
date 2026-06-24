@@ -29,15 +29,15 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 
   const addTask = useCallback(async (task: Task) => {
     const res = await apiClient.post<Task>('/api/tasks', task)
-    if (res.success && res.data) {
-      setTasks((prev) => [res.data!, ...prev])
+    if (res.success && res.data != null) {
+      setTasks((prev) => [res.data as Task, ...prev])
     }
   }, [])
 
   const updateTaskStatus = useCallback(async (taskId: string, newStatus: Task["status"]) => {
     const res = await apiClient.put<Task>(`/api/tasks/${taskId}/status`, { status: newStatus })
-    if (res.success && res.data) {
-      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data! : t)))
+    if (res.success && res.data != null) {
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data as Task : t)))
     }
   }, [])
 
@@ -50,8 +50,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 
   const updateTask = useCallback(async (taskId: string, updatedTask: Partial<Task>) => {
     const res = await apiClient.put<Task>(`/api/tasks/${taskId}`, updatedTask)
-    if (res.success && res.data) {
-      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data! : t)))
+    if (res.success && res.data != null) {
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data as Task : t)))
     }
   }, [])
 
@@ -74,15 +74,15 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 
   const addProject = useCallback(async (project: Project) => {
     const res = await apiClient.post<Project>('/api/projects', project)
-    if (res.success && res.data) {
-      setProjects((prev) => [...prev, res.data!])
+    if (res.success && res.data != null) {
+      setProjects((prev) => [...prev, res.data as Project])
     }
   }, [])
 
   const updateProject = useCallback(async (projectId: string, updates: Partial<Project>) => {
     const res = await apiClient.put<Project>(`/api/projects/${projectId}`, updates)
-    if (res.success && res.data) {
-      setProjects((prev) => prev.map((p) => (p.id === projectId ? res.data! : p)))
+    if (res.success && res.data != null) {
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? res.data as Project : p)))
     }
   }, [])
 
@@ -95,8 +95,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 
   const updateProjectProgress = useCallback(async (projectId: string, progress: number) => {
     const res = await apiClient.put<Project>(`/api/projects/${projectId}`, { progress })
-    if (res.success && res.data) {
-      setProjects((prev) => prev.map((p) => (p.id === projectId ? res.data! : p)))
+    if (res.success && res.data != null) {
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? res.data as Project : p)))
     }
   }, [])
 

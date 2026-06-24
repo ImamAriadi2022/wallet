@@ -1585,9 +1585,11 @@ export default function GoalsPage() {
                     
                     <button
                       onClick={() => {
-                        navigator.clipboard.writeText(getShareLink(shareModalGoal))
-                        setCopiedShareLink(true)
-                        setTimeout(() => setCopiedShareLink(false), 2000)
+                        if (navigator.clipboard?.writeText) {
+                          navigator.clipboard.writeText(getShareLink(shareModalGoal))
+                          setCopiedShareLink(true)
+                          setTimeout(() => setCopiedShareLink(false), 2000)
+                        }
                       }}
                       className="w-full py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-800 dark:text-white rounded-xl text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >

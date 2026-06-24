@@ -100,7 +100,7 @@ function GoalShareContent() {
   }
 
   const handleCopyLink = () => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(window.location.href)
       setCopiedLink(true)
       setTimeout(() => setCopiedLink(false), 2000)
