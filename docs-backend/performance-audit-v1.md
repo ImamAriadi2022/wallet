@@ -1,119 +1,59 @@
-# Performance Audit — v1
+# Performance Audit — Phase 13.6 M15
 
-## Query Audit
+## 1. Bundle Size
 
-### N+1 Candidates
+| Asset | Size | Concern |
+|-------|------|---------|
+| AppContext.tsx | **117.4 KB** / 2,956 lines | EXTREME — single context for all state |
+| Seed data in bundle | ~40 KB | Hardcoded in AppContext.tsx + src/data/ |
+| JSON imports | ~21.6 KB | 5 JSON files bundled at build time |
 
-| Entity | Pattern | Risk |
-|--------|---------|------|
-| User → Roles | `user.roles` via include | Low (eager loaded) |
-| Task → Labels | `task.labels` via include | Low (eager loaded) |
-| Notification → Deliveries | `notification.deliveries` via include | Low (eager loaded) |
-| Trip → Checklists/Research/Agenda | Multiple relations | Medium — use `include` wisely |
-| User → Profile/Settings | One-to-one | Low (unique FK) |
+## 2. Largest Page Files
 
-### Missing `select` / `include`
+| Page | Size | Concern |
+|------|------|---------|
+| `app/travel/page.tsx` | **136.6 KB** | HIGH |
+| `app/admin/page.tsx` | **100.4 KB** | HIGH |
+| `app/tasks/page.tsx` | **92.3 KB** | HIGH |
+| `app/goals/page.tsx` | **89.1 KB** | HIGH |
+| `app/tabungan/page.tsx` | 36.7 KB | Moderate |
+| `app/wishlist/page.tsx` | 35.3 KB | Moderate |
+| `app/trust/page.tsx` | 34.8 KB | Moderate |
 
-- Beberapa query menggunakan `include` untuk semua relasi — tidak ada limit field
-- Analytics aggregation queries bisa expensive — recommend materialized views
+**Top 4 pages: 418.4 KB total** — significantly impacts route transition performance.
 
-### Heavy Queries (Candidates)
+## 3. Re-render Concern: **CRITICAL**
 
-| Service | Query | Impact |
-|---------|-------|--------|
-| RetentionAnalyticsService | Per-user iteration for Day 1/7/30 | High — CPU intensive for large user base |
-| BusinessIntelligenceService | Multiple aggregation queries synchronous | Medium — response time degrades with data |
-| ExecutiveAnalyticsService | 7 category assessments with aggregations | Medium |
+`AppContext` provides ALL application state (~80 useState hooks) through a single context. **Every consumer of `useApp()` re-renders when ANY piece of state changes.** This is a textbook React Context anti-pattern.
 
-## Index Audit
+Example: Adding a transaction causes re-render of components that only use `goals`, `tasks`, or `theme`.
 
-### Existing Indexes (35+)
+## 4. Unused Imports
 
-| Table | Indexes | Coverage |
-|-------|---------|----------|
-| User | status, email, username | ✅ |
-| Session | userId, isActive | ✅ |
-| RefreshToken | userId | ✅ |
-| Account | userId, type | ✅ |
-| Transaction | userId, accountId, type, category, transactionDate | ✅ |
-| Holding | userId, type | ✅ |
-| Debt | userId, status | ✅ |
-| Task | userId, projectId, status, priority, dueDate | ✅ |
-| TaskLabel | (none on name) | ❌ |
-| Project | userId, status | ✅ |
-| Goal | userId, category, status | ✅ |
-| GoalMilestone | goalId | ✅ |
-| Trip | userId, status | ✅ |
-| TripChecklist | tripId | ✅ |
-| TripResearch | tripId | ✅ |
-| TripAgenda | tripId | ✅ |
-| Wishlist | userId, status | ✅ |
-| WishlistLink | wishlistId | ✅ |
-| Team | ownerId | ✅ |
-| TeamMember | teamId+userId (unique), userId | ✅ |
-| Feedback | userId, category, status | ✅ |
-| SurveyQuestion | surveyId | ✅ |
-| SurveyResponse | surveyId+questionId+userId, userId, surveyId | ✅ |
-| Notification | userId, userId+isRead, category, type, priority, createdAt | ✅ |
-| NotificationDelivery | notificationId, channel, status | ✅ |
-| Announcement | isActive, priority, startDate+endDate | ✅ |
-| AnnouncementRead | announcementId+userId, userId | ✅ |
-| UserReminder | userId, type, userId+type | ✅ |
-| AnalyticsEvent | userId, eventName, eventCategory, createdAt, eventName+createdAt, eventCategory+createdAt | ✅ |
-| AuditLog | userId, action, resource, createdAt | ✅ |
+| Import | Location | Status |
+|--------|----------|--------|
+| `SubscriptionPlan` type | AppContext.tsx line 30 | Imported but never used |
+| `trustedDevices` state | AppContext.tsx:987-990 | Initialized but no setters exposed |
+| `loginHistory` state | AppContext.tsx:991-994 | Same — effectively constant |
+| `activeSessions` state | AppContext.tsx:995-998 | Same |
+| `aiAccessHistory` state | AppContext.tsx:999-1002 | Same |
 
-### Missing Indexes
+## 5. Inline Code Duplication
 
-| Table | Column | Reason |
-|-------|--------|--------|
-| TaskLabel | name | If searching by label name |
-| AIUsage | createdAt | If doing time-range queries on AI usage |
-| Coupon | isActive | Filtering active coupons |
-| Invoice | issuedAt, userId+status | Admin filtering |
+| Pattern | Repetitions | Savings if Extracted |
+|---------|------------|---------------------|
+| API call + fallback try/catch | ~40x | ~400 lines |
+| `new Date().toISOString()` formatting | ~18x | ~50 lines |
+| Activity log creation | ~10x | ~80 lines |
+| Identical if/else branches | 13x | ~150 lines |
 
-## Analytics Audit
+## Recommendations
 
-### AnalyticsEvent Table Growth
-
-| Metric | Estimate |
-|--------|----------|
-| Events per active user/day | ~15–25 |
-| Monthly per 1k active users | ~450k–750k events |
-| 6-month projection | ~3–5M events |
-| Delete threshold | 180 days (via AnalyticsRetentionService) |
-
-### Query Patterns
-
-- Most queries filter by `eventName`, `eventCategory`, `createdAt` — all indexed
-- Time-series aggregations use `GROUP BY createdAt` — could benefit from partitioning
-- No materialized views — all aggregation is real-time
-
-## Notification Audit
-
-### Notification Table Queries
-
-| Query | Frequency | Indexed |
-|-------|-----------|---------|
-| Get user notifications (paginated) | Per page load | ✅ userId + createdAt |
-| Unread count | Per page load | ✅ userId + isRead |
-| Mark as read | On interaction | ✅ userId + id |
-| Retention cleanup (180 days) | Daily | ✅ createdAt |
-
-## Optimization Opportunities
-
-1. **Materialized Views** — Untuk analytics aggregation queries yang berat (retention, funnel, executive)
-2. **Query Limiting** — Tambah `take: 1000` default di semua aggregation query
-3. **Caching** — Implement in-memory cache untuk analytics results (TTL 5–15 menit)
-4. **Batch Insert** — Analytics events & audit logs should use batch insert, not individual `create()`
-5. **Connection Pooling** — Prisma sudah handle, tapi verify `connection_limit` setting
-6. **Missing Indexes** — Tambah indexes untuk TaskLabel.name, AIUsage.createdAt, Coupon.isActive
-
-## Slow Query Candidates
-
-| Rank | Service | Query | Expected Impact |
-|------|---------|-------|-----------------|
-| 1 | RetentionAnalyticsService | Per-user event iteration | 🔴 High |
-| 2 | BusinessIntelligenceService | Multi-service synchronous aggregation | 🟡 Medium |
-| 3 | ExecutiveAnalyticsService | 7 category assessments | 🟡 Medium |
-| 4 | FunnelAnalyticsService | Cohort-based cross-user analysis | 🟡 Medium |
-| 5 | Admin Dashboard | Multiple aggregate counts | 🟢 Low |
+| Priority | Action | Expected Impact |
+|----------|--------|----------------|
+| CRITICAL | Split AppContext into domain-specific contexts | Eliminate cascade re-renders |
+| HIGH | Extract seed data from AppContext.tsx | -40 KB bundle, -640 lines |
+| HIGH | Extract API+fallback helper | -400 lines |
+| MEDIUM | Code-split large pages (travel, admin, tasks, goals) | Smaller initial chunks |
+| MEDIUM | Remove unused imports and dead code | -5 KB bundle |
+| LOW | Lazy-load heavy components | Faster initial load |

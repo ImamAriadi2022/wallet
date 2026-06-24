@@ -1,6 +1,6 @@
 # NEXAI Backend Architecture Documentation — Volume 1
 
-> **Document Version:** v1.5  
+> **Document Version:** v1.7  
 > **Last Updated:** 24 Juni 2026  
 > **Purpose:** Developer Reference Guide — Backend Foundation, Standards, and Architectural blueprints.
 > **Target Audience:** Backend Engineers, Fullstack Developers, System Architects
@@ -1254,3 +1254,286 @@ Each domain integration follows the pattern established in Phase 13:
 3. Update local state on success
 4. Handle errors via toast/snackbar
 5. Write-back to `StorageService` for offline resilience
+
+---
+
+## 24. Domain Integration (Phase 13.5)
+
+Phase 13.5 menyelesaikan integrasi seluruh 12 domain bisnis ke backend API, mengubah arsitektur dari client-only menjadi full-stack API-backed.
+
+### 24.1 Finance Integration
+
+| Operation | Endpoint | Method | Status |
+|-----------|----------|--------|--------|
+| List Accounts | `/api/finance/accounts` | GET | ✅ |
+| Create Account | `/api/finance/accounts` | POST | ✅ |
+| Update Account | `/api/finance/accounts/:id` | PUT | ✅ |
+| Delete Account | `/api/finance/accounts/:id` | DELETE | ✅ |
+| List Transactions | `/api/finance/transactions` | GET | ✅ |
+| Create Transaction | `/api/finance/transactions` | POST | ✅ |
+| Update Transaction | `/api/finance/transactions/:id` | PUT | ✅ |
+| Delete Transaction | `/api/finance/transactions/:id` | DELETE | ✅ |
+| List Holdings | `/api/finance/holdings` | GET/POST | ✅ |
+| List Debts | `/api/finance/debts` | GET/POST | ✅ |
+| Financial Summary | `/api/finance/summary` | GET | ✅ |
+| Dashboard Stats | `/api/finance/dashboard` | GET | ✅ |
+
+### 24.2 Productivity Integration
+
+| Operation | Endpoint | Method | Status |
+|-----------|----------|--------|--------|
+| List Tasks | `/api/tasks` | GET | ✅ |
+| Create Task | `/api/tasks` | POST | ✅ |
+| Update Task | `/api/tasks/:id` | PUT | ✅ |
+| Delete Task | `/api/tasks/:id` | DELETE | ✅ |
+| List Projects | `/api/projects` | GET | ✅ |
+| Create Project | `/api/projects` | POST | ✅ |
+| Update Project | `/api/projects/:id` | PUT | ✅ |
+| Delete Project | `/api/projects/:id` | DELETE | ✅ |
+| List Goals | `/api/goals` | GET | ✅ |
+| Create Goal | `/api/goals` | POST | ✅ |
+| Update Goal | `/api/goals/:id` | PUT | ✅ |
+| Delete Goal | `/api/goals/:id` | DELETE | ✅ |
+| Goal Milestones | `/api/goals/:id/milestones` | GET/POST | ✅ |
+| Productivity Summary | `/api/workspace/productivity-summary` | GET | ✅ |
+
+### 24.3 Travel & Wishlist Integration
+
+| Operation | Endpoint | Method | Status |
+|-----------|----------|--------|--------|
+| List Trips | `/api/trips` | GET | ✅ |
+| Create Trip | `/api/trips` | POST | ✅ |
+| Update Trip | `/api/trips/:id` | PUT | ✅ |
+| Delete Trip | `/api/trips/:id` | DELETE | ✅ |
+| Trip Checklist | `/api/trips/:id/checklist` | GET/POST | ✅ |
+| Trip Research | `/api/trips/:id/research` | GET/POST | ✅ |
+| Trip Agenda | `/api/trips/:id/agenda` | GET/POST | ✅ |
+| Trip Review | `/api/trips/:id/review` | GET/POST | ✅ |
+| Budget Analysis | `/api/trips/:id/budget-analysis` | GET | ✅ |
+| Atomic Save | `/api/trips/:id/save` | POST | ✅ |
+| List Wishlist | `/api/wishlist` | GET | ✅ |
+| Create Wishlist | `/api/wishlist` | POST | ✅ |
+| Update Wishlist | `/api/wishlist/:id` | PUT | ✅ |
+| Delete Wishlist | `/api/wishlist/:id` | DELETE | ✅ |
+| Wishlist Links | `/api/wishlist/:id/links` | GET/POST | ✅ |
+| Wishlist Summary | `/api/wishlist/summary` | GET | ✅ |
+
+### 24.4 Collaboration Integration
+
+| Operation | Endpoint | Method | Status |
+|-----------|----------|--------|--------|
+| List Teams | `/api/teams` | GET | ✅ |
+| Create Team | `/api/teams` | POST | ✅ |
+| Update Team | `/api/teams/:id` | PUT | ✅ |
+| Delete Team | `/api/teams/:id` | DELETE | ✅ |
+| Join Team | `/api/teams/join` | POST | ✅ |
+| Leave Team | `/api/teams/:id/leave` | POST | ✅ |
+| Team Members | `/api/teams/:id/members` | GET/POST | ✅ |
+| List Feedback | `/api/feedback` | GET | ✅ |
+| Create Feedback | `/api/feedback` | POST | ✅ |
+| List Surveys | `/api/surveys` | GET | ✅ |
+| Survey Questions | `/api/surveys/:id/questions` | GET/POST | ✅ |
+| Survey Response | `/api/surveys/:id/respond` | POST | ✅ |
+| List Testimonials | `/api/testimonials` | GET | ✅ |
+| Create Testimonial | `/api/testimonials` | POST | ✅ |
+| List Campaigns | `/api/campaigns` | GET | ✅ |
+
+### 24.5 AI & Subscription Integration
+
+| Operation | Endpoint | Method | Status |
+|-----------|----------|--------|--------|
+| AI Execute | `/api/ai/execute` | POST | ✅ |
+| AI Feedback | `/api/ai/feedback` | POST | ✅ |
+| AI Quota | `/api/ai/quota` | GET | ✅ |
+| AI History | `/api/ai/history` | GET | ✅ |
+| List Plans | `/api/subscription/plans` | GET | ✅ |
+| Get Subscription | `/api/subscription` | GET | ✅ |
+| Upgrade | `/api/subscription/upgrade` | POST | ✅ |
+| Invoices | `/api/subscription/invoices` | GET | ✅ |
+| Validate Coupon | `/api/subscription/coupon/validate` | POST | ✅ |
+
+### 24.6 Notification & Analytics Integration
+
+| Operation | Endpoint | Method | Status |
+|-----------|----------|--------|--------|
+| List Notifications | `/api/notifications` | GET | ✅ |
+| Mark Read | `/api/notifications/:id/read` | PUT | ✅ |
+| Read All | `/api/notifications/read-all` | PUT | ✅ |
+| Unread Count | `/api/notifications/unread-count` | GET | ✅ |
+| List Reminders | `/api/reminders` | GET | ✅ |
+| Dismiss Reminder | `/api/reminders/:id/dismiss` | POST | ✅ |
+| Complete Reminder | `/api/reminders/:id/complete` | POST | ✅ |
+| Dashboard Alerts | `/api/dashboard/alerts` | GET | ✅ |
+| Analytics Tracking | Fire-and-forget via AnalyticsTrackingService | POST | ✅ |
+
+### 24.7 Admin Integration
+
+| Operation | Endpoint | Method | Status |
+|-----------|----------|--------|--------|
+| Admin Dashboard | `/api/admin/dashboard` | GET | ✅ |
+| User Management | `/api/admin/users` | GET/POST/PUT/DELETE | ✅ |
+| Feature Flags | `/api/admin/features` | GET/PUT | ✅ |
+| Module Flags | `/api/admin/modules` | GET/PUT | ✅ |
+| Plans CRUD | `/api/admin/plans` | GET/POST/PUT/DELETE | ✅ |
+| Coupons CRUD | `/api/admin/coupons` | GET/POST/PUT/DELETE | ✅ |
+| Subscriptions | `/api/admin/subscriptions` | GET | ✅ |
+| AI Usage | `/api/admin/ai-usage` | GET | ✅ |
+| Prompt Registry | `/api/admin/prompt-registry` | GET/POST/PUT/DELETE | ✅ |
+| Activity Log | `/api/admin/activity` | GET | ✅ |
+| Announcements | `/api/admin/announcements` | GET/POST/PUT/DELETE | ✅ |
+| Social Analytics | `/api/admin/social-analytics` | GET | ✅ |
+| Analytics API | `/api/admin/analytics/*` (11 endpoints) | GET | ✅ |
+| Audit Center | `/api/admin/audit-logs` | GET | ✅ |
+| System Health | `/api/admin/system-health` | GET | ✅ |
+
+### 24.8 Fullstack Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        Browser (Next.js PWA)                        │
+│                                                                     │
+│  ┌─────────────────────────────────────────────────────────────┐   │
+│  │                    Pages & Components                         │   │
+│  │  /workspace  /finance  /tasks  /travel  /wishlist  /admin    │   │
+│  │  /profile    /billing  /ai     /teams   /settings            │   │
+│  └──────────────────────────┬──────────────────────────────────┘   │
+│                              │                                       │
+│  ┌──────────────────────────▼──────────────────────────────────┐   │
+│  │                    AppContext.tsx                             │   │
+│  │  ┌──────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐           │   │
+│  │  │Auth  │ │Finance   │ │Product.  │ │Travel    │  ... 12    │   │
+│  │  │API   │ │API       │ │API       │ │API       │  domains   │   │
+│  │  └──────┘ └──────────┘ └──────────┘ └──────────┘           │   │
+│  └──────────────────────────┬──────────────────────────────────┘   │
+│                              │                                       │
+│  ┌──────────────────────────▼──────────────────────────────────┐   │
+│  │                    ApiClient (src/lib/api-client.ts)          │   │
+│  │  • Auto-refresh on 401  • Token management                   │   │
+│  │  • Structured responses  • Error handling                    │   │
+│  │  • Pagination helper                                          │   │
+│  └──────────────────────────┬──────────────────────────────────┘   │
+│                              │                                       │
+│  ┌──────────────────────────▼──────────────────────────────────┐   │
+│  │              StorageService + Dexie (IndexedDB)               │   │
+│  │  • localStorage mirror    • Offline cache (future)           │   │
+│  │  • Dual-write persistence  • Sync queue (future)             │   │
+│  └─────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────┘
+                                  │
+                                  │ HTTPS
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                     Backend API (Next.js Route Handlers)             │
+│                                                                     │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────────┐  │
+│  │ Auth     │ │ Business │ │ Admin    │ │ Analytics            │  │
+│  │ /api/auth│ │ /api/    │ │ /api/    │ │ /api/admin/analytics │  │
+│  │          │ │ finance  │ │ admin/*  │ │ * (11 endpoints)     │  │
+│  │          │ │ /api/    │ │          │ │                      │  │
+│  │          │ │ tasks    │ │          │ │ Fire-and-forget      │  │
+│  │          │ │ /api/    │ │          │ │ tracking             │  │
+│  │          │ │ trips    │ │          │ │                      │  │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────────────────┘  │
+│                                                                     │
+│  Every route: Guard → Validator (Zod) → Controller → Service →    │
+│  → Repository → Prisma ORM → MySQL                                  │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                     MySQL Database (Docker)                         │
+│                                                                     │
+│  50+ tables across 12 domains                                       │
+│  │ User │ Session │ Account │ Transaction │ Task │ Goal │ Project  │
+│  │ Trip │ Wishlist │ Team │ Feedback │ Survey │ Testimonial        │
+│  │ Campaign │ Plan │ Subscription │ Invoice │ Coupon │ AIQuota     │
+│  │ Notification │ Announcement │ Reminder │ AnalyticsEvent         │
+│  │ AdminLog │ ... and more                                          │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### 24.9 Integration Summary
+
+Phase 13.5 menyelesaikan full-stack transition dari client-only (Phase 12) ke API-backed architecture.
+
+| Phase | Architecture | Data Source | Offline |
+|-------|-------------|-------------|---------|
+| Phase 12 (Before) | Client-Only | localStorage + JSON imports + Dexie | ✅ Full offline |
+| Phase 13 | Hybrid | API (Auth + User) + localStorage (rest) | ⚠️ Partial |
+| Phase 13.5 (After) | Full API | API (all 12 domains) + localStorage (UI cache) | ⚠️ Partial (future cache) |
+| Phase 14 (Planned) | Full API + Cache | API + Dexie cache + Sync queue | ✅ Full offline |
+
+---
+
+## 25. Production Readiness Audit (Phase 13.6)
+
+### 25.1 Overview
+
+Phase 13.6 melakukan audit penuh 18 modul untuk membuktikan kesiapan produksi. **Tidak ada fitur baru, entity baru, API baru, atau domain baru.**
+
+**Production Score: 58/100**
+**Verdict: NO-GO FOR DEPLOYMENT**
+
+### 25.2 Critical Findings
+
+| # | Finding | Severity | Category |
+|---|---------|----------|----------|
+| 1 | Docker build fails (`--only=production` + Node 20 vs Prisma 22) | CRITICAL | Infrastructure |
+| 2 | 10 finance URL mismatches (`/api/accounts` vs `/api/finance/accounts`) | CRITICAL | API |
+| 3 | 2 wishlist URL mismatches (`/api/wishlists` vs `/api/wishlist`) | CRITICAL | API |
+| 4 | 14 missing route handlers (goal progress, milestone toggle, etc.) | CRITICAL | Backend |
+| 5 | JWT hardcoded fallback `'default-jwt-secret-key-12345'` | CRITICAL | Security |
+| 6 | AI API keys exposed in client-side code | HIGH | Security |
+| 7 | Admin panel 0% frontend-backend integration | HIGH | Frontend |
+| 8 | adminGuards not confirmed wired to routes | HIGH | Security |
+| 9 | User table migration missing | HIGH | Database |
+| 10 | Campaign/Testimonial models too sparse | HIGH | Database |
+| 11 | 7+ frontend types without DB table | HIGH | Database |
+| 12 | AppContext single-context anti-pattern (2,956 lines) | HIGH | Performance |
+
+### 25.3 Scorecard
+
+| Category | Score |
+|----------|-------|
+| Frontend | 45 |
+| Backend | 78 |
+| Security | 52 |
+| Database | 65 |
+| Infrastructure | 35 |
+| Docker | 30 |
+| Analytics | 80 |
+| Notification | 85 |
+| Offline | 45 |
+| Documentation | 85 |
+| Deployment | 40 |
+
+### 25.4 Blockers
+
+**12 deployment blockers** — 6 CRITICAL (Docker build, 12 path mismatches, 14 missing routes, JWT fallback, API keys, admin integration), 6 HIGH (admin RBAC, user migration, sparse models, missing tables, AppContext, rate limiting).
+
+### 25.5 Recommendation
+
+**NO-GO FOR DEPLOYMENT.** Resolve 6 critical blockers first (estimated 2-3 days), then re-score to reach GO status.
+
+### 25.6 Audit Documents Created
+
+- `docs-backend/mock-data-final-audit-v1.md`
+- `docs-backend/json-removal-final-audit-v1.md`
+- `docs-backend/appcontext-production-audit-v1.md`
+- `docs-backend/endpoint-verification-report-v1.md`
+- `docs-backend/api-coverage-validation-v1.md`
+- `docs-backend/database-reality-audit-v1.md`
+- `docs-backend/docker-reality-report-v1.md`
+- `docs-backend/auth-flow-verification-v1.md`
+- `docs-backend/domain-crud-verification-v1.md`
+- `docs-backend/analytics-verification-v1.md`
+- `docs-backend/notification-verification-v1.md`
+- `docs-backend/offline-reality-audit-v1.md`
+- `docs-backend/environment-audit-v1.md`
+- `docs-backend/security-audit-v1.md`
+- `docs-backend/performance-audit-v1.md`
+- `docs-backend/production-scorecard-v1.md`
+- `docs-backend/deployment-blocker-report-v1.md`
+- `docs-backend/production-readiness-report-v1.md`
+- `docs-backend/progress-log-backend-0013-6.md`

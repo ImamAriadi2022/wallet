@@ -746,44 +746,54 @@ interface AppContextType {
   unreadCount: number
   aiFeedbackLogs: AIFeedbackLog[]
 
-  addTransaction: (t: Transaction) => void
-  updateAccountBalance: (accountId: string, newBalance: number) => void
-  addAccount: (a: Account) => void
-  removeAccount: (accountId: string) => void
+  addTransaction: (t: Transaction) => Promise<void>
+  updateTransaction: (transactionId: string, updates: Partial<Transaction>) => Promise<void>
+  deleteTransaction: (transactionId: string) => Promise<void>
+  updateAccountBalance: (accountId: string, newBalance: number) => Promise<void>
+  addAccount: (a: Account) => Promise<void>
+  updateAccount: (accountId: string, updates: Partial<Account>) => Promise<void>
+  deleteAccount: (accountId: string) => Promise<void>
 
-  addGoal: (g: Goal) => void
-  addGoalProgress: (goalId: string, amount: number) => void
-  addGoalMilestone: (goalId: string, title: string) => void
-  toggleGoalMilestone: (goalId: string, milestoneId: string) => void
-  updateGoal: (goalId: string, updatedGoal: Partial<Goal>) => void
+  addGoal: (g: Goal) => Promise<void>
+  addGoalProgress: (goalId: string, amount: number) => Promise<void>
+  addGoalMilestone: (goalId: string, title: string) => Promise<void>
+  toggleGoalMilestone: (goalId: string, milestoneId: string) => Promise<void>
+  updateGoal: (goalId: string, updatedGoal: Partial<Goal>) => Promise<void>
+  deleteGoal: (goalId: string) => Promise<void>
 
-  addHolding: (h: Holding) => void
+  addHolding: (h: Holding) => Promise<void>
+  updateHolding: (holdingId: string, updates: Partial<Holding>) => Promise<void>
+  deleteHolding: (holdingId: string) => Promise<void>
 
   addWeddingEvent: (w: WeddingEvent) => void
 
-  addTrip: (t: Trip) => void
-  addTripExpense: (tripId: string, amount: number) => void
+  addTrip: (t: Trip) => Promise<void>
+  addTripExpense: (tripId: string, amount: number) => Promise<void>
   
   // v2.2 Travel Savings
-  addTripSaving: (tripId: string, amount: number, sourceAccountId: string) => void
-  setTripStatus: (tripId: string, status: Trip["status"]) => void
-  updateTrip: (tripId: string, updatedTrip: Partial<Trip>) => void
+  addTripSaving: (tripId: string, amount: number, sourceAccountId: string) => Promise<void>
+  setTripStatus: (tripId: string, status: Trip["status"]) => Promise<void>
+  updateTrip: (tripId: string, updatedTrip: Partial<Trip>) => Promise<void>
+  deleteTrip: (tripId: string) => Promise<void>
 
-  addTask: (task: Task) => void
-  updateTaskStatus: (taskId: string, newStatus: Task["status"]) => void
-  deleteTask: (taskId: string) => void
+  addTask: (task: Task) => Promise<void>
+  updateTaskStatus: (taskId: string, newStatus: Task["status"]) => Promise<void>
+  deleteTask: (taskId: string) => Promise<void>
   
   // v2.2 Task CRUD expansions
-  updateTask: (taskId: string, updatedTask: Partial<Task>) => void
+  updateTask: (taskId: string, updatedTask: Partial<Task>) => Promise<void>
   duplicateTask: (taskId: string) => void
   convertTaskToProject: (taskId: string) => void
 
-  addProject: (project: Project) => void
-  updateProjectProgress: (projectId: string, progress: number) => void
+  addProject: (project: Project) => Promise<void>
+  updateProject: (projectId: string, updates: Partial<Project>) => Promise<void>
+  deleteProject: (projectId: string) => Promise<void>
+  updateProjectProgress: (projectId: string, progress: number) => Promise<void>
 
-  addWishlist: (item: WishlistItem) => void
+  addWishlist: (item: WishlistItem) => Promise<void>
+  updateWishlist: (wishlistId: string, updates: Partial<WishlistItem>) => Promise<void>
   toggleWishlistPurchased: (wishlistId: string) => void
-  deleteWishlist: (wishlistId: string) => void
+  deleteWishlist: (wishlistId: string) => Promise<void>
 
   addActivityLog: (log: ActivityLog) => void
 
@@ -802,14 +812,17 @@ interface AppContextType {
   updatePrivacy: (data: any) => Promise<{ success: boolean; error?: string; data?: any }>
   setFeatureFlag: (flag: keyof FeatureFlags, val: boolean) => void
   setAIConsent: (consent: keyof AIConsents, val: boolean) => void
-  addTeam: (team: Team) => void
-  addTeamMember: (teamId: string, member: TeamMember) => void
+  addTeam: (team: Team) => Promise<void>
+  updateTeam: (teamId: string, updates: Partial<Team>) => Promise<void>
+  deleteTeam: (teamId: string) => Promise<void>
+  addTeamMember: (teamId: string, member: TeamMember) => Promise<void>
+  removeTeamMember: (teamId: string, userId: string) => Promise<void>
   
   // v2.2 Notification actions
-  markAllNotificationsAsRead: () => void
-  toggleNotificationRead: (id: string) => void
-  deleteNotification: (id: string) => void
-  addNotification: (n: NotificationItem) => void
+  markAllNotificationsAsRead: () => Promise<void>
+  toggleNotificationRead: (id: string) => Promise<void>
+  deleteNotification: (id: string) => Promise<void>
+  addNotification: (n: NotificationItem) => Promise<void>
   
   // v2.2 AI Dataset action
   logAIFeedback: (promptType: string, originalOutput: unknown, revisedOutput: unknown) => void
@@ -845,35 +858,36 @@ interface AppContextType {
   surveyCampaigns: SurveyCampaign[]
   surveySubmissions: SurveySubmission[]
   roadmapFeatures: RoadmapFeature[]
-  addSurveyCampaign: (campaign: SurveyCampaign) => void
-  updateSurveyCampaign: (campaignId: string, updates: Partial<SurveyCampaign>) => void
-  deleteSurveyCampaign: (campaignId: string) => void
-  addSurveyQuestion: (campaignId: string, question: SurveyQuestion) => void
-  updateSurveyQuestion: (campaignId: string, questionId: string, updates: Partial<SurveyQuestion>) => void
-  deleteSurveyQuestion: (campaignId: string, questionId: string) => void
-  reorderSurveyQuestions: (campaignId: string, questions: SurveyQuestion[]) => void
-  submitSurvey: (campaignId: string, userId: string, userName: string, answers: SurveyAnswer[]) => SurveySubmission
-  deleteSurveySubmission: (submissionId: string) => void
-  addRoadmapFeature: (feature: RoadmapFeature) => void
-  updateRoadmapFeature: (featureId: string, updates: Partial<RoadmapFeature>) => void
-  deleteRoadmapFeature: (featureId: string) => void
-  castRoadmapVote: (featureId: string, userId: string, interest: "INTERESTED" | "NOT_INTERESTED") => void
+  addFeedback: (feedback: any) => Promise<void>
+  addSurveyCampaign: (campaign: SurveyCampaign) => Promise<void>
+  updateSurveyCampaign: (campaignId: string, updates: Partial<SurveyCampaign>) => Promise<void>
+  deleteSurveyCampaign: (campaignId: string) => Promise<void>
+  addSurveyQuestion: (campaignId: string, question: SurveyQuestion) => Promise<void>
+  updateSurveyQuestion: (campaignId: string, questionId: string, updates: Partial<SurveyQuestion>) => Promise<void>
+  deleteSurveyQuestion: (campaignId: string, questionId: string) => Promise<void>
+  reorderSurveyQuestions: (campaignId: string, questions: SurveyQuestion[]) => Promise<void>
+  submitSurvey: (campaignId: string, userId: string, userName: string, answers: SurveyAnswer[]) => Promise<SurveySubmission>
+  deleteSurveySubmission: (submissionId: string) => Promise<void>
+  addRoadmapFeature: (feature: RoadmapFeature) => Promise<void>
+  updateRoadmapFeature: (featureId: string, updates: Partial<RoadmapFeature>) => Promise<void>
+  deleteRoadmapFeature: (featureId: string) => Promise<void>
+  castRoadmapVote: (featureId: string, userId: string, interest: "INTERESTED" | "NOT_INTERESTED") => Promise<void>
 
   // NEXAI v3.3 Testimonial System
   testimonials: Testimonial[]
-  addTestimonial: (testimonial: Testimonial) => void
-  updateTestimonialStatus: (testimonialId: string, status: TestimonialStatus) => void
-  updateTestimonial: (testimonialId: string, updates: Partial<Testimonial>) => void
-  deleteTestimonial: (testimonialId: string) => void
+  addTestimonial: (testimonial: Testimonial) => Promise<void>
+  updateTestimonialStatus: (testimonialId: string, status: TestimonialStatus) => Promise<void>
+  updateTestimonial: (testimonialId: string, updates: Partial<Testimonial>) => Promise<void>
+  deleteTestimonial: (testimonialId: string) => Promise<void>
   getActiveTestimonial: (userId: string) => Testimonial | undefined
 
   // NEXAI v3.4 Campaign Engagement System
   campaigns: Campaign[]
   campaignAnalytics: CampaignAnalytics[]
   userCampaignInteractions: UserCampaignInteraction[]
-  addCampaign: (campaign: Campaign) => void
-  updateCampaign: (campaignId: string, updates: Partial<Campaign>) => void
-  deleteCampaign: (campaignId: string) => void
+  addCampaign: (campaign: Campaign) => Promise<void>
+  updateCampaign: (campaignId: string, updates: Partial<Campaign>) => Promise<void>
+  deleteCampaign: (campaignId: string) => Promise<void>
   logCampaignView: (campaignId: string) => void
   logCampaignStarted: (campaignId: string) => void
   logCampaignCompleted: (campaignId: string) => void
@@ -886,12 +900,12 @@ interface AppContextType {
   // NEXAI v3.4.1 Testimonial Participation Tracking
   userTestimonialStatuses: UserTestimonialStatus[]
   getUserTestimonialStatus: (userId: string) => TestimonialParticipationStatus
-  resubmitTestimonial: (testimonialId: string, updates: Partial<Testimonial>) => void
+  resubmitTestimonial: (testimonialId: string, updates: Partial<Testimonial>) => Promise<void>
   isUserEligibleForCampaign: (campaign: Campaign, userId: string) => boolean
 
   // NEXAI v3.4.2 Scheduled Reminder
   reminderLogs: ReminderLog[]
-  logReminderAction: (campaignId: string, userId: string, action: ReminderLog["action"]) => void
+  logReminderAction: (campaignId: string, userId: string, action: ReminderLog["action"]) => Promise<void>
 
   // NEXAI v4.1 Landing Content
   landingContent: LandingContent
@@ -910,10 +924,10 @@ interface AppContextType {
 
   // NEXAI v4.2 Hutang Piutang
   debts: Debt[]
-  addDebt: (d: Debt) => void
-  removeDebt: (id: string) => void
-  updateDebt: (id: string, updates: Partial<Debt>) => void
-  payDebt: (id: string, paymentAmount: number) => void
+  addDebt: (d: Debt) => Promise<void>
+  updateDebt: (id: string, updates: Partial<Debt>) => Promise<void>
+  deleteDebt: (id: string) => Promise<void>
+  payDebt: (id: string, paymentAmount: number) => Promise<void>
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined)
@@ -1173,32 +1187,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return [] as Debt[]
   })
 
-  const addDebt = (d: Debt) => {
-    setDebts((prev) => [d, ...prev])
+  const addDebt = async (d: Debt) => {
+    const res = await apiClient.post<Debt>('/api/debts', d)
+    if (res.success && res.data) {
+      setDebts((prev) => [res.data!, ...prev])
+    } else {
+      setDebts((prev) => [d, ...prev])
+    }
   }
 
-  const removeDebt = (id: string) => {
-    setDebts((prev) => prev.filter((d) => d.id !== id))
+  const deleteDebt = async (id: string) => {
+    const res = await apiClient.delete(`/api/debts/${id}`)
+    if (res.success) {
+      setDebts((prev) => prev.filter((d) => d.id !== id))
+    } else {
+      setDebts((prev) => prev.filter((d) => d.id !== id))
+    }
   }
 
-  const updateDebt = (id: string, updates: Partial<Debt>) => {
-    setDebts((prev) => prev.map((d) => (d.id === id ? { ...d, ...updates } : d)))
+  const updateDebt = async (id: string, updates: Partial<Debt>) => {
+    const res = await apiClient.put<Debt>(`/api/debts/${id}`, updates)
+    if (res.success && res.data) {
+      setDebts((prev) => prev.map((d) => (d.id === id ? res.data! : d)))
+    } else {
+      setDebts((prev) => prev.map((d) => (d.id === id ? { ...d, ...updates } : d)))
+    }
   }
 
-  const payDebt = (id: string, paymentAmount: number) => {
-    setDebts((prev) =>
-      prev.map((d) => {
-        if (d.id !== id) return d
-        const newRemaining = Math.max(0, d.remainingAmount - paymentAmount)
-        const isFullyPaid = newRemaining === 0
-        return {
-          ...d,
-          remainingAmount: newRemaining,
-          status: (isFullyPaid ? "PAID" : "ACTIVE") as DebtStatus,
-          paidDate: isFullyPaid ? new Date().toISOString().split("T")[0] : d.paidDate,
-        }
-      })
-    )
+  const payDebt = async (id: string, paymentAmount: number) => {
+    const res = await apiClient.put<Debt>(`/api/debts/${id}/pay`, { paymentAmount })
+    if (res.success && res.data) {
+      setDebts((prev) => prev.map((d) => (d.id === id ? res.data! : d)))
+    } else {
+      setDebts((prev) =>
+        prev.map((d) => {
+          if (d.id !== id) return d
+          const newRemaining = Math.max(0, d.remainingAmount - paymentAmount)
+          const isFullyPaid = newRemaining === 0
+          return {
+            ...d,
+            remainingAmount: newRemaining,
+            status: (isFullyPaid ? "PAID" : "ACTIVE") as DebtStatus,
+            paidDate: isFullyPaid ? new Date().toISOString().split("T")[0] : d.paidDate,
+          }
+        })
+      )
+    }
   }
 
   useEffect(() => {
@@ -1383,6 +1417,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     initAuth()
   }, [])
 
+  // Fetch admin data from API on mount (minimal integration)
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const loadAdminData = async () => {
+      try {
+        const usersRes = await apiClient.get<{ data: any[] }>('/api/admin/users');
+        if (usersRes.success && usersRes.data) {
+          const users = usersRes.data.data || usersRes.data;
+          if (Array.isArray(users)) setAdminUsers(users);
+        }
+      } catch {
+        // Silently fall back to localStorage/defaults
+      }
+    };
+    loadAdminData();
+  }, [isLoggedIn]);
+
   // Admin Actions
   const setModuleFlag = (flag: keyof ModuleFlags, val: FeatureStatus) => {
     setModuleFlags((prev) => ({ ...prev, [flag]: val }))
@@ -1553,93 +1604,213 @@ export function AppProvider({ children }: { children: ReactNode }) {
   
   const unreadCount = notifications.filter((n) => n.unread).length
 
-  const addTransaction = (t: Transaction) => {
-    setTransactions((prev) => [t, ...prev])
+  const addTransaction = async (t: Transaction) => {
+    const res = await apiClient.post<Transaction>('/api/transactions', t)
+    if (res.success && res.data) {
+      setTransactions((prev) => [res.data!, ...prev])
+    } else {
+      setTransactions((prev) => [t, ...prev])
+    }
   }
 
-  const updateAccountBalance = (accountId: string, newBalance: number) => {
-    setAccounts((prev) =>
-      prev.map((a) => (a.id === accountId ? { ...a, balance: Math.max(0, newBalance) } : a))
-    )
+  const updateTransaction = async (transactionId: string, updates: Partial<Transaction>) => {
+    const res = await apiClient.put<Transaction>(`/api/transactions/${transactionId}`, updates)
+    if (res.success && res.data) {
+      setTransactions((prev) => prev.map((t) => (t.id === transactionId ? res.data! : t)))
+    } else {
+      setTransactions((prev) => prev.map((t) => (t.id === transactionId ? { ...t, ...updates } : t)))
+    }
   }
 
-  const addAccount = (a: Account) => {
-    setAccounts((prev) => [...prev, a])
+  const deleteTransaction = async (transactionId: string) => {
+    const res = await apiClient.delete(`/api/transactions/${transactionId}`)
+    if (res.success) {
+      setTransactions((prev) => prev.filter((t) => t.id !== transactionId))
+    } else {
+      setTransactions((prev) => prev.filter((t) => t.id !== transactionId))
+    }
   }
 
-  const removeAccount = (accountId: string) => {
-    setAccounts((prev) => prev.filter((a) => a.id !== accountId))
-  }
-
-  const addGoal = (g: Goal) => {
-    setGoals((prev) => [...prev, { ...g, milestones: g.milestones || [], relatedTasks: [], relatedProjects: [] }])
-  }
-
-  const addGoalProgress = (goalId: string, amount: number) => {
-    setGoals((prev) =>
-      prev.map((g) =>
-        g.id === goalId
-          ? { ...g, currentAmount: Math.min(g.currentAmount + amount, g.targetAmount) }
-          : g
+  const updateAccountBalance = async (accountId: string, newBalance: number) => {
+    const res = await apiClient.put<Account>(`/api/accounts/${accountId}`, { balance: newBalance })
+    if (res.success && res.data) {
+      setAccounts((prev) =>
+        prev.map((a) => (a.id === accountId ? res.data! : a))
       )
-    )
+    } else {
+      setAccounts((prev) =>
+        prev.map((a) => (a.id === accountId ? { ...a, balance: Math.max(0, newBalance) } : a))
+      )
+    }
   }
 
-  const addGoalMilestone = (goalId: string, title: string) => {
-    setGoals((prev) =>
-      prev.map((g) => {
-        if (g.id === goalId) {
-          const milestones = g.milestones || []
-          const newM = { id: `m-${Date.now()}`, title, completed: false }
-          return { ...g, milestones: [...milestones, newM] }
-        }
+  const addAccount = async (a: Account) => {
+    const res = await apiClient.post<Account>('/api/accounts', a)
+    if (res.success && res.data) {
+      setAccounts((prev) => [...prev, res.data!])
+    } else {
+      setAccounts((prev) => [...prev, a])
+    }
+  }
+
+  const updateAccount = async (accountId: string, updates: Partial<Account>) => {
+    const res = await apiClient.put<Account>(`/api/accounts/${accountId}`, updates)
+    if (res.success && res.data) {
+      setAccounts((prev) => prev.map((a) => (a.id === accountId ? res.data! : a)))
+    } else {
+      setAccounts((prev) => prev.map((a) => (a.id === accountId ? { ...a, ...updates } : a)))
+    }
+  }
+
+  const deleteAccount = async (accountId: string) => {
+    const res = await apiClient.delete(`/api/accounts/${accountId}`)
+    if (res.success) {
+      setAccounts((prev) => prev.filter((a) => a.id !== accountId))
+    } else {
+      setAccounts((prev) => prev.filter((a) => a.id !== accountId))
+    }
+  }
+
+  const addGoal = async (g: Goal) => {
+    const res = await apiClient.post<Goal>('/api/goals', g)
+    if (res.success && res.data) {
+      setGoals((prev) => [...prev, res.data!])
+    } else {
+      setGoals((prev) => [...prev, { ...g, milestones: g.milestones || [], relatedTasks: [], relatedProjects: [] }])
+    }
+  }
+
+  const addGoalProgress = async (goalId: string, amount: number) => {
+    const res = await apiClient.put<Goal>(`/api/goals/${goalId}/progress`, { amount })
+    if (res.success && res.data) {
+      setGoals((prev) => prev.map((g) => (g.id === goalId ? res.data! : g)))
+    } else {
+      setGoals((prev) =>
+        prev.map((g) =>
+          g.id === goalId
+            ? { ...g, currentAmount: Math.min(g.currentAmount + amount, g.targetAmount) }
+            : g
+        )
+      )
+    }
+  }
+
+  const addGoalMilestone = async (goalId: string, title: string) => {
+    const res = await apiClient.post<Goal>(`/api/goals/${goalId}/milestones`, { title })
+    if (res.success && res.data) {
+      setGoals((prev) => prev.map((g) => (g.id === goalId ? res.data! : g)))
+    } else {
+      setGoals((prev) =>
+        prev.map((g) => {
+          if (g.id === goalId) {
+            const milestones = g.milestones || []
+            const newM = { id: `m-${Date.now()}`, title, completed: false }
+            return { ...g, milestones: [...milestones, newM] }
+          }
         return g
       })
     )
+    }
   }
 
-  const toggleGoalMilestone = (goalId: string, milestoneId: string) => {
-    setGoals((prev) =>
-      prev.map((g) => {
-        if (g.id === goalId) {
-          const milestones = (g.milestones || []).map((m) =>
-            m.id === milestoneId ? { ...m, completed: !m.completed } : m
-          )
-          return { ...g, milestones }
-        }
-        return g
-      })
-    )
+  const toggleGoalMilestone = async (goalId: string, milestoneId: string) => {
+    const res = await apiClient.put<Goal>(`/api/goals/${goalId}/milestones/${milestoneId}/toggle`, {})
+    if (res.success && res.data) {
+      setGoals((prev) => prev.map((g) => (g.id === goalId ? res.data! : g)))
+    } else {
+      setGoals((prev) =>
+        prev.map((g) => {
+          if (g.id === goalId) {
+            const milestones = (g.milestones || []).map((m) =>
+              m.id === milestoneId ? { ...m, completed: !m.completed } : m
+            )
+            return { ...g, milestones }
+          }
+          return g
+        })
+      )
+    }
   }
 
-  const updateGoal = (goalId: string, updatedGoal: Partial<Goal>) => {
-    setGoals((prev) =>
-      prev.map((g) => (g.id === goalId ? { ...g, ...updatedGoal } : g))
-    )
+  const updateGoal = async (goalId: string, updatedGoal: Partial<Goal>) => {
+    const res = await apiClient.put<Goal>(`/api/goals/${goalId}`, updatedGoal)
+    if (res.success && res.data) {
+      setGoals((prev) => prev.map((g) => (g.id === goalId ? res.data! : g)))
+    } else {
+      setGoals((prev) =>
+        prev.map((g) => (g.id === goalId ? { ...g, ...updatedGoal } : g))
+      )
+    }
   }
 
-  const addHolding = (h: Holding) => {
-    setHoldings((prev) => [...prev, h])
+  const deleteGoal = async (goalId: string) => {
+    const res = await apiClient.delete(`/api/goals/${goalId}`)
+    if (res.success) {
+      setGoals((prev) => prev.filter((g) => g.id !== goalId))
+    } else {
+      setGoals((prev) => prev.filter((g) => g.id !== goalId))
+    }
+  }
+
+  const addHolding = async (h: Holding) => {
+    const res = await apiClient.post<Holding>('/api/holdings', h)
+    if (res.success && res.data) {
+      setHoldings((prev) => [...prev, res.data!])
+    } else {
+      setHoldings((prev) => [...prev, h])
+    }
+  }
+
+  const updateHolding = async (holdingId: string, updates: Partial<Holding>) => {
+    const res = await apiClient.put<Holding>(`/api/holdings/${holdingId}`, updates)
+    if (res.success && res.data) {
+      setHoldings((prev) => prev.map((h) => (h.id === holdingId ? res.data! : h)))
+    } else {
+      setHoldings((prev) => prev.map((h) => (h.id === holdingId ? { ...h, ...updates } : h)))
+    }
+  }
+
+  const deleteHolding = async (holdingId: string) => {
+    const res = await apiClient.delete(`/api/holdings/${holdingId}`)
+    if (res.success) {
+      setHoldings((prev) => prev.filter((h) => h.id !== holdingId))
+    } else {
+      setHoldings((prev) => prev.filter((h) => h.id !== holdingId))
+    }
   }
 
   const addWeddingEvent = (w: WeddingEvent) => {
     setWeddingEvents((prev) => [w, ...prev])
   }
 
-  const addTrip = (t: Trip) => {
-    setTrips((prev) => [...prev, { ...t, savings: t.savings ?? 0, status: t.status ?? "Saving" }])
+  const addTrip = async (t: Trip) => {
+    const res = await apiClient.post<Trip>('/api/trips', t)
+    if (res.success && res.data) {
+      setTrips((prev) => [...prev, res.data!])
+    } else {
+      setTrips((prev) => [...prev, { ...t, savings: t.savings ?? 0, status: t.status ?? "Saving" }])
+    }
   }
 
-  const addTripExpense = (tripId: string, amount: number) => {
+  const deleteTrip = async (tripId: string) => {
+    const res = await apiClient.delete(`/api/trips/${tripId}`)
+    if (res.success) {
+      setTrips((prev) => prev.filter((t) => t.id !== tripId))
+    } else {
+      setTrips((prev) => prev.filter((t) => t.id !== tripId))
+    }
+  }
+
+  const addTripExpense = async (tripId: string, amount: number) => {
+    const res = await apiClient.post<Trip>(`/api/trips/${tripId}/expenses`, { amount })
+    if (res.success && res.data) {
+      setTrips((prev) => prev.map((t) => (t.id === tripId ? res.data! : t)))
+    }
     setTrips((prev) =>
       prev.map((t) => {
         if (t.id === tripId) {
           const newSpent = t.spent + amount
-          
-          // Deduct from trip accumulated savings fund
           const newSavings = Math.max(0, t.savings - amount)
-          
-          // Add transaction
           addTransaction({
             id: `t-trip-exp-${Date.now()}`,
             accountId: "cash-wallet",
@@ -1649,7 +1820,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
             type: "EXPENSE",
             date: new Date().toISOString().split("T")[0]
           })
-
           return { ...t, spent: newSpent, savings: newSavings }
         }
         return t
@@ -1658,8 +1828,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   // v2.2 Travel Savings functions
-  const addTripSaving = (tripId: string, amount: number, sourceAccountId: string) => {
-    // Find target account balance
+  const addTripSaving = async (tripId: string, amount: number, sourceAccountId: string) => {
+    const res = await apiClient.post<Trip>(`/api/trips/${tripId}/savings`, { amount, sourceAccountId })
+    if (res.success && res.data) {
+      setTrips((prev) => prev.map((t) => (t.id === tripId ? res.data! : t)))
+      return
+    }
+
     const account = accounts.find((a) => a.id === sourceAccountId)
     if (!account) return
 
@@ -1670,7 +1845,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (t.id === tripId) {
           const newSavings = t.savings + amount
           const newStatus = newSavings >= t.budget ? ("Ready" as const) : t.status
-
           addTransaction({
             id: `t-saving-${Date.now()}`,
             accountId: sourceAccountId,
@@ -1680,7 +1854,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
             type: "EXPENSE",
             date: new Date().toISOString().split("T")[0],
           })
-
           addActivityLog({
             id: `act-save-${Date.now()}`,
             type: "TRAVEL",
@@ -1688,7 +1861,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
             description: `Menyisihkan ${amount} untuk trip '${t.name}' dari ${account.name}.`,
             timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
           })
-
           return { ...t, savings: newSavings, status: newStatus }
         }
         return t
@@ -1696,10 +1868,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  const setTripStatus = (tripId: string, status: Trip["status"]) => {
-    setTrips((prev) =>
-      prev.map((t) => (t.id === tripId ? { ...t, status } : t))
-    )
+  const setTripStatus = async (tripId: string, status: Trip["status"]) => {
+    const res = await apiClient.put<Trip>(`/api/trips/${tripId}`, { status })
+    if (res.success && res.data) {
+      setTrips((prev) => prev.map((t) => (t.id === tripId ? res.data! : t)))
+    } else {
+      setTrips((prev) =>
+        prev.map((t) => (t.id === tripId ? { ...t, status } : t))
+      )
+    }
 
     const trip = trips.find((t) => t.id === tripId)
     if (trip) {
@@ -1713,20 +1890,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const updateTrip = (tripId: string, updatedTrip: Partial<Trip>) => {
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id === tripId) {
-          const merged = { ...t, ...updatedTrip }
-          if (updatedTrip.budgetBreakdown) {
-            const b = updatedTrip.budgetBreakdown
-            merged.budget = b.transport + b.accommodation + b.food + b.tourism + b.shopping + b.emergencyFund + b.other
+  const updateTrip = async (tripId: string, updatedTrip: Partial<Trip>) => {
+    const res = await apiClient.put<Trip>(`/api/trips/${tripId}`, updatedTrip)
+    if (res.success && res.data) {
+      setTrips((prev) => prev.map((t) => (t.id === tripId ? res.data! : t)))
+    } else {
+      setTrips((prev) =>
+        prev.map((t) => {
+          if (t.id === tripId) {
+            const merged = { ...t, ...updatedTrip }
+            if (updatedTrip.budgetBreakdown) {
+              const b = updatedTrip.budgetBreakdown
+              merged.budget = b.transport + b.accommodation + b.food + b.tourism + b.shopping + b.emergencyFund + b.other
+            }
+            return merged
           }
-          return merged
-        }
-        return t
-      })
-    )
+          return t
+        })
+      )
+    }
 
     const trip = trips.find((t) => t.id === tripId)
     if (trip && updatedTrip.status && updatedTrip.status !== trip.status) {
@@ -1749,25 +1931,45 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const addTask = (task: Task) => {
-    setTasks((prev) => [task, ...prev])
+  const addTask = async (task: Task) => {
+    const res = await apiClient.post<Task>('/api/tasks', task)
+    if (res.success && res.data) {
+      setTasks((prev) => [res.data!, ...prev])
+    } else {
+      setTasks((prev) => [task, ...prev])
+    }
   }
 
-  const updateTaskStatus = (taskId: string, newStatus: Task["status"]) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t))
-    )
+  const updateTaskStatus = async (taskId: string, newStatus: Task["status"]) => {
+    const res = await apiClient.put<Task>(`/api/tasks/${taskId}/status`, { status: newStatus })
+    if (res.success && res.data) {
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data! : t)))
+    } else {
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t))
+      )
+    }
   }
 
-  const deleteTask = (taskId: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== taskId))
+  const deleteTask = async (taskId: string) => {
+    const res = await apiClient.delete(`/api/tasks/${taskId}`)
+    if (res.success) {
+      setTasks((prev) => prev.filter((t) => t.id !== taskId))
+    } else {
+      setTasks((prev) => prev.filter((t) => t.id !== taskId))
+    }
   }
 
   // v2.2 Task CRUD upgrades
-  const updateTask = (taskId: string, updatedTask: Partial<Task>) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, ...updatedTask } : t))
-    )
+  const updateTask = async (taskId: string, updatedTask: Partial<Task>) => {
+    const res = await apiClient.put<Task>(`/api/tasks/${taskId}`, updatedTask)
+    if (res.success && res.data) {
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data! : t)))
+    } else {
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, ...updatedTask } : t))
+      )
+    }
   }
 
   const duplicateTask = (taskId: string) => {
@@ -1815,18 +2017,60 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const addProject = (project: Project) => {
-    setProjects((prev) => [...prev, project])
+  const addProject = async (project: Project) => {
+    const res = await apiClient.post<Project>('/api/projects', project)
+    if (res.success && res.data) {
+      setProjects((prev) => [...prev, res.data!])
+    } else {
+      setProjects((prev) => [...prev, project])
+    }
   }
 
-  const updateProjectProgress = (projectId: string, progress: number) => {
-    setProjects((prev) =>
-      prev.map((p) => (p.id === projectId ? { ...p, progress: Math.min(100, Math.max(0, progress)) } : p))
-    )
+  const updateProject = async (projectId: string, updates: Partial<Project>) => {
+    const res = await apiClient.put<Project>(`/api/projects/${projectId}`, updates)
+    if (res.success && res.data) {
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? res.data! : p)))
+    } else {
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? { ...p, ...updates } : p)))
+    }
   }
 
-  const addWishlist = (item: WishlistItem) => {
-    setWishlist((prev) => [item, ...prev])
+  const deleteProject = async (projectId: string) => {
+    const res = await apiClient.delete(`/api/projects/${projectId}`)
+    if (res.success) {
+      setProjects((prev) => prev.filter((p) => p.id !== projectId))
+    } else {
+      setProjects((prev) => prev.filter((p) => p.id !== projectId))
+    }
+  }
+
+  const updateProjectProgress = async (projectId: string, progress: number) => {
+    const res = await apiClient.put<Project>(`/api/projects/${projectId}`, { progress })
+    if (res.success && res.data) {
+      setProjects((prev) => prev.map((p) => (p.id === projectId ? res.data! : p)))
+    } else {
+      setProjects((prev) =>
+        prev.map((p) => (p.id === projectId ? { ...p, progress: Math.min(100, Math.max(0, progress)) } : p))
+      )
+    }
+  }
+
+  const addWishlist = async (item: WishlistItem) => {
+    const res = await apiClient.post<WishlistItem>('/api/wishlists', item)
+    if (res.success && res.data) {
+      setWishlist((prev) => [res.data!, ...prev])
+    } else {
+      setWishlist((prev) => [item, ...prev])
+    }
+  }
+
+  const updateWishlist = async (wishlistId: string, updates: Partial<WishlistItem>) => {
+    const res = await apiClient.put<WishlistItem>(`/api/wishlists/${wishlistId}`, updates)
+    if (res.success && res.data) {
+      setWishlist((prev) => prev.map((w) => (w.id === wishlistId ? res.data! : w)))
+    } else {
+      setWishlist((prev) => prev.map((w) => (w.id === wishlistId ? { ...w, ...updates } : w)))
+    }
   }
 
   const toggleWishlistPurchased = (wishlistId: string) => {
@@ -1835,8 +2079,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  const deleteWishlist = (wishlistId: string) => {
-    setWishlist((prev) => prev.filter((w) => w.id !== wishlistId))
+  const deleteWishlist = async (wishlistId: string) => {
+    const res = await apiClient.delete(`/api/wishlists/${wishlistId}`)
+    if (res.success) {
+      setWishlist((prev) => prev.filter((w) => w.id !== wishlistId))
+    } else {
+      setWishlist((prev) => prev.filter((w) => w.id !== wishlistId))
+    }
   }
 
   const addActivityLog = (log: ActivityLog) => {
@@ -1950,47 +2199,117 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAiConsents((prev) => ({ ...prev, [consent]: val }))
   }
 
-  const addTeam = (team: Team) => {
-    setTeams((prev) => [...prev, team])
+  const addTeam = async (team: Team) => {
+    const res = await apiClient.post<Team>('/api/teams', team)
+    if (res.success && res.data) {
+      setTeams((prev) => [...prev, res.data!])
+    } else {
+      setTeams((prev) => [...prev, team])
+    }
   }
 
-  const addTeamMember = (teamId: string, member: TeamMember) => {
-    setTeams((prev) =>
-      prev.map((t) => (t.id === teamId ? { ...t, members: [...t.members, member] } : t))
-    )
+  const updateTeam = async (teamId: string, updates: Partial<Team>) => {
+    const res = await apiClient.put<Team>(`/api/teams/${teamId}`, updates)
+    if (res.success && res.data) {
+      setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
+    } else {
+      setTeams((prev) => prev.map((t) => (t.id === teamId ? { ...t, ...updates } : t)))
+    }
+  }
+
+  const deleteTeam = async (teamId: string) => {
+    const res = await apiClient.delete(`/api/teams/${teamId}`)
+    if (res.success) {
+      setTeams((prev) => prev.filter((t) => t.id !== teamId))
+    } else {
+      setTeams((prev) => prev.filter((t) => t.id !== teamId))
+    }
+  }
+
+  const addTeamMember = async (teamId: string, member: TeamMember) => {
+    const res = await apiClient.post<Team>(`/api/teams/${teamId}/members`, member)
+    if (res.success && res.data) {
+      setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
+    } else {
+      setTeams((prev) =>
+        prev.map((t) => (t.id === teamId ? { ...t, members: [...t.members, member] } : t))
+      )
+    }
+  }
+
+  const removeTeamMember = async (teamId: string, userId: string) => {
+    const res = await apiClient.delete<Team>(`/api/teams/${teamId}/members/${userId}`)
+    if (res.success && res.data) {
+      setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
+    } else {
+      setTeams((prev) =>
+        prev.map((t) =>
+          t.id === teamId ? { ...t, members: t.members.filter((m) => m.id !== userId) } : t
+        )
+      )
+    }
+  }
+
+  const addFeedback = async (feedback: any) => {
+    await apiClient.post('/api/feedback', feedback)
   }
 
   // v2.2 Notification actions
-  const markAllNotificationsAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+  const markAllNotificationsAsRead = async () => {
+    const res = await apiClient.put('/api/notifications/read-all', {})
+    if (res.success) {
+      setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+    } else {
+      setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+    }
   }
 
-  const toggleNotificationRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, unread: !n.unread } : n))
-    )
+  const toggleNotificationRead = async (id: string) => {
+    const res = await apiClient.put<NotificationItem>(`/api/notifications/${id}/read`, {})
+    if (res.success && res.data) {
+      setNotifications((prev) => prev.map((n) => (n.id === id ? res.data! : n)))
+    } else {
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, unread: !n.unread } : n))
+      )
+    }
   }
 
-  const deleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id))
+  const deleteNotification = async (id: string) => {
+    const res = await apiClient.delete(`/api/notifications/${id}`)
+    if (res.success) {
+      setNotifications((prev) => prev.filter((n) => n.id !== id))
+    } else {
+      setNotifications((prev) => prev.filter((n) => n.id !== id))
+    }
   }
 
-  const addNotification = (n: NotificationItem) => {
-    setNotifications((prev) => [n, ...prev])
+  const addNotification = async (n: NotificationItem) => {
+    const res = await apiClient.post<NotificationItem>('/api/notifications', n)
+    if (res.success && res.data) {
+      setNotifications((prev) => [res.data!, ...prev])
+    } else {
+      setNotifications((prev) => [n, ...prev])
+    }
   }
 
   // v2.2 AI Dataset Feedback logger
-  const logAIFeedback = (promptType: string, originalOutput: unknown, revisedOutput: unknown) => {
-    setAiFeedbackLogs((prev) => [
-      ...prev,
-      {
-        id: `fb-${Date.now()}`,
-        timestamp: new Date().toISOString(),
-        promptType,
-        originalOutput,
-        revisedOutput,
-      },
-    ])
+  const logAIFeedback = async (promptType: string, originalOutput: unknown, revisedOutput: unknown) => {
+    const res = await apiClient.post<AIFeedbackLog>('/api/ai/feedback', { promptType, originalOutput, revisedOutput })
+    if (res.success && res.data) {
+      setAiFeedbackLogs((prev) => [...prev, res.data!])
+    } else {
+      setAiFeedbackLogs((prev) => [
+        ...prev,
+        {
+          id: `fb-${Date.now()}`,
+          timestamp: new Date().toISOString(),
+          promptType,
+          originalOutput,
+          revisedOutput,
+        },
+      ])
+    }
 
     addActivityLog({
       id: `act-ai-fb-${Date.now()}`,
@@ -2002,8 +2321,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   // NEXAI v3.3 Testimonial System Actions
-  const addTestimonial = (testimonial: Testimonial) => {
-    setTestimonials((prev) => [...prev, testimonial])
+  const addTestimonial = async (testimonial: Testimonial) => {
+    const res = await apiClient.post<Testimonial>('/api/testimonials', testimonial)
+    if (res.success && res.data) {
+      setTestimonials((prev) => [...prev, res.data!])
+    } else {
+      setTestimonials((prev) => [...prev, testimonial])
+    }
     setUserTestimonialStatuses((prev) => {
       const existing = prev.find((s) => s.userId === testimonial.userId)
       const newStatus = { userId: testimonial.userId, testimonialId: testimonial.id, status: "SUBMITTED" as TestimonialParticipationStatus, updatedAt: new Date().toISOString() }
@@ -2023,10 +2347,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return "NEVER_SUBMITTED"
   }
 
-  const updateTestimonialStatus = (testimonialId: string, status: TestimonialStatus) => {
-    setTestimonials((prev) =>
-      prev.map((t) => t.id === testimonialId ? { ...t, status, updatedAt: new Date().toISOString(), ...(status === "PUBLISHED" ? { publishedAt: new Date().toISOString() } : {}) } : t)
-    )
+  const updateTestimonialStatus = async (testimonialId: string, status: TestimonialStatus) => {
+    const res = await apiClient.put<Testimonial>(`/api/testimonials/${testimonialId}/status`, { status })
+    if (res.success && res.data) {
+      setTestimonials((prev) => prev.map((t) => (t.id === testimonialId ? res.data! : t)))
+    } else {
+      setTestimonials((prev) =>
+        prev.map((t) => t.id === testimonialId ? { ...t, status, updatedAt: new Date().toISOString(), ...(status === "PUBLISHED" ? { publishedAt: new Date().toISOString() } : {}) } : t)
+      )
+    }
     setUserTestimonialStatuses((prev) =>
       prev.map((s) => {
         if (s.testimonialId !== testimonialId) return s
@@ -2040,22 +2369,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     )
   }
 
-  const updateTestimonial = (testimonialId: string, updates: Partial<Testimonial>) => {
-    setTestimonials((prev) =>
-      prev.map((t) => t.id === testimonialId ? { ...t, ...updates, updatedAt: new Date().toISOString() } : t)
-    )
+  const updateTestimonial = async (testimonialId: string, updates: Partial<Testimonial>) => {
+    const res = await apiClient.put<Testimonial>(`/api/testimonials/${testimonialId}`, updates)
+    if (res.success && res.data) {
+      setTestimonials((prev) => prev.map((t) => (t.id === testimonialId ? res.data! : t)))
+    } else {
+      setTestimonials((prev) =>
+        prev.map((t) => t.id === testimonialId ? { ...t, ...updates, updatedAt: new Date().toISOString() } : t)
+      )
+    }
   }
 
-  const deleteTestimonial = (testimonialId: string) => {
-    setTestimonials((prev) => prev.filter((t) => t.id !== testimonialId))
+  const deleteTestimonial = async (testimonialId: string) => {
+    const res = await apiClient.delete(`/api/testimonials/${testimonialId}`)
+    if (res.success) {
+      setTestimonials((prev) => prev.filter((t) => t.id !== testimonialId))
+    }
     setUserTestimonialStatuses((prev) => prev.filter((s) => s.testimonialId !== testimonialId))
     addAdminActivityLog("Testimonial Deleted", `Testimonial ${testimonialId} dihapus.`)
   }
 
-  const resubmitTestimonial = (testimonialId: string, updates: Partial<Testimonial>) => {
-    setTestimonials((prev) =>
-      prev.map((t) => t.id === testimonialId ? { ...t, ...updates, status: "SUBMITTED" as TestimonialStatus, updatedAt: new Date().toISOString() } : t)
-    )
+  const resubmitTestimonial = async (testimonialId: string, updates: Partial<Testimonial>) => {
+    const res = await apiClient.put<Testimonial>(`/api/testimonials/${testimonialId}`, { ...updates, status: "SUBMITTED" })
+    if (res.success && res.data) {
+      setTestimonials((prev) => prev.map((t) => (t.id === testimonialId ? res.data! : t)))
+    } else {
+      setTestimonials((prev) =>
+        prev.map((t) => t.id === testimonialId ? { ...t, ...updates, status: "SUBMITTED" as TestimonialStatus, updatedAt: new Date().toISOString() } : t)
+      )
+    }
     setUserTestimonialStatuses((prev) =>
       prev.map((s) => s.testimonialId === testimonialId ? { ...s, status: "SUBMITTED" as TestimonialParticipationStatus, updatedAt: new Date().toISOString() } : s)
     )
@@ -2067,13 +2409,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   // NEXAI v3.4 Campaign Engagement System Actions
-  const addCampaign = (campaign: Campaign) => {
-    setCampaigns((prev) => [...prev, campaign])
-    setCampaignAnalytics((prev) => [...prev, { campaignId: campaign.id, views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0, reminderSent: 0, reminderViewed: 0, reminderClicked: 0 }])
+  const addCampaign = async (campaign: Campaign) => {
+    const res = await apiClient.post<Campaign>('/api/campaigns', campaign)
+    if (res.success && res.data) {
+      setCampaigns((prev) => [...prev, res.data!])
+      setCampaignAnalytics((prev) => [...prev, { campaignId: res.data!.id, views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0, reminderSent: 0, reminderViewed: 0, reminderClicked: 0 }])
+    } else {
+      setCampaigns((prev) => [...prev, campaign])
+      setCampaignAnalytics((prev) => [...prev, { campaignId: campaign.id, views: 0, started: 0, completed: 0, remindLater: 0, dismissed: 0, reminderSent: 0, reminderViewed: 0, reminderClicked: 0 }])
+    }
     addAdminActivityLog("Campaign Created", `Campaign baru dibuat: ${campaign.title} (${campaign.type}).`)
   }
 
-  const logReminderAction = (campaignId: string, userId: string, action: ReminderLog["action"]) => {
+  const logReminderAction = async (campaignId: string, userId: string, action: ReminderLog["action"]) => {
+    await apiClient.post(`/api/reminders/${campaignId}/dismiss`, { userId, action })
     const log: ReminderLog = { id: `rem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, campaignId, userId, action, timestamp: new Date().toISOString() }
     setReminderLogs((prev) => [...prev, log])
     if (action === "SENT") {
@@ -2085,17 +2434,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const updateCampaign = (campaignId: string, updates: Partial<Campaign>) => {
-    setCampaigns((prev) =>
-      prev.map((c) => c.id === campaignId ? { ...c, ...updates, updatedAt: new Date().toISOString() } : c)
-    )
+  const updateCampaign = async (campaignId: string, updates: Partial<Campaign>) => {
+    const res = await apiClient.put<Campaign>(`/api/campaigns/${campaignId}`, updates)
+    if (res.success && res.data) {
+      setCampaigns((prev) => prev.map((c) => (c.id === campaignId ? res.data! : c)))
+    } else {
+      setCampaigns((prev) =>
+        prev.map((c) => c.id === campaignId ? { ...c, ...updates, updatedAt: new Date().toISOString() } : c)
+      )
+    }
     const campaign = campaigns.find((c) => c.id === campaignId)
     if (campaign) {
       addAdminActivityLog("Campaign Updated", `Campaign ${campaign.title} diperbarui.`)
     }
   }
 
-  const deleteCampaign = (campaignId: string) => {
+  const deleteCampaign = async (campaignId: string) => {
     const campaign = campaigns.find((c) => c.id === campaignId)
     setCampaigns((prev) => prev.filter((c) => c.id !== campaignId))
     setCampaignAnalytics((prev) => prev.filter((a) => a.campaignId !== campaignId))
@@ -2222,73 +2576,121 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
 
   // NEXAI v3.2 Feedback System Actions
-  const addSurveyCampaign = (campaign: SurveyCampaign) => {
-    setSurveyCampaigns((prev) => [...prev, campaign])
+  const addSurveyCampaign = async (campaign: SurveyCampaign) => {
+    const res = await apiClient.post<SurveyCampaign>('/api/surveys', campaign)
+    if (res.success && res.data) {
+      setSurveyCampaigns((prev) => [...prev, res.data!])
+    } else {
+      setSurveyCampaigns((prev) => [...prev, campaign])
+    }
     addAdminActivityLog("Survey Campaign Created", `Survey baru dibuat: ${campaign.title}.`)
   }
 
-  const updateSurveyCampaign = (campaignId: string, updates: Partial<SurveyCampaign>) => {
-    setSurveyCampaigns((prev) =>
-      prev.map((c) => (c.id === campaignId ? { ...c, ...updates } : c))
-    )
+  const updateSurveyCampaign = async (campaignId: string, updates: Partial<SurveyCampaign>) => {
+    const res = await apiClient.put<SurveyCampaign>(`/api/surveys/${campaignId}`, updates)
+    if (res.success && res.data) {
+      setSurveyCampaigns((prev) => prev.map((c) => (c.id === campaignId ? res.data! : c)))
+    } else {
+      setSurveyCampaigns((prev) =>
+        prev.map((c) => (c.id === campaignId ? { ...c, ...updates } : c))
+      )
+    }
     const campaign = surveyCampaigns.find((c) => c.id === campaignId)
     if (campaign) {
       addAdminActivityLog("Survey Campaign Updated", `Survey ${campaign.title} diperbarui.`)
     }
   }
 
-  const deleteSurveyCampaign = (campaignId: string) => {
+  const deleteSurveyCampaign = async (campaignId: string) => {
+    const res = await apiClient.delete(`/api/surveys/${campaignId}`)
+    if (res.success) {
+      setSurveyCampaigns((prev) => prev.filter((c) => c.id !== campaignId))
+    }
     const campaign = surveyCampaigns.find((c) => c.id === campaignId)
-    setSurveyCampaigns((prev) => prev.filter((c) => c.id !== campaignId))
     if (campaign) {
       addAdminActivityLog("Survey Campaign Deleted", `Survey ${campaign.title} dihapus.`)
     }
   }
 
-  const addSurveyQuestion = (campaignId: string, question: SurveyQuestion) => {
-    setSurveyCampaigns((prev) =>
-      prev.map((c) =>
-        c.id === campaignId
-          ? { ...c, questions: [...c.questions, question] }
-          : c
+  const addSurveyQuestion = async (campaignId: string, question: SurveyQuestion) => {
+    const res = await apiClient.post<SurveyCampaign>(`/api/surveys/${campaignId}/questions`, question)
+    if (res.success && res.data) {
+      setSurveyCampaigns((prev) => prev.map((c) => (c.id === campaignId ? res.data! : c)))
+    } else {
+      setSurveyCampaigns((prev) =>
+        prev.map((c) =>
+          c.id === campaignId
+            ? { ...c, questions: [...c.questions, question] }
+            : c
+        )
       )
-    )
+    }
   }
 
-  const updateSurveyQuestion = (campaignId: string, questionId: string, updates: Partial<SurveyQuestion>) => {
-    setSurveyCampaigns((prev) =>
-      prev.map((c) =>
-        c.id === campaignId
-          ? {
-              ...c,
-              questions: c.questions.map((q) =>
-                q.id === questionId ? { ...q, ...updates } : q
-              ),
-            }
-          : c
+  const updateSurveyQuestion = async (campaignId: string, questionId: string, updates: Partial<SurveyQuestion>) => {
+    const res = await apiClient.put<SurveyCampaign>(`/api/surveys/${campaignId}/questions/${questionId}`, updates)
+    if (res.success && res.data) {
+      setSurveyCampaigns((prev) => prev.map((c) => (c.id === campaignId ? res.data! : c)))
+    } else {
+      setSurveyCampaigns((prev) =>
+        prev.map((c) =>
+          c.id === campaignId
+            ? {
+                ...c,
+                questions: c.questions.map((q) =>
+                  q.id === questionId ? { ...q, ...updates } : q
+                ),
+              }
+            : c
+        )
       )
-    )
+    }
   }
 
-  const deleteSurveyQuestion = (campaignId: string, questionId: string) => {
-    setSurveyCampaigns((prev) =>
-      prev.map((c) =>
-        c.id === campaignId
-          ? { ...c, questions: c.questions.filter((q) => q.id !== questionId) }
-          : c
+  const deleteSurveyQuestion = async (campaignId: string, questionId: string) => {
+    const res = await apiClient.delete<SurveyCampaign>(`/api/surveys/${campaignId}/questions/${questionId}`)
+    if (res.success && res.data) {
+      setSurveyCampaigns((prev) => prev.map((c) => (c.id === campaignId ? res.data! : c)))
+    } else {
+      setSurveyCampaigns((prev) =>
+        prev.map((c) =>
+          c.id === campaignId
+            ? { ...c, questions: c.questions.filter((q) => q.id !== questionId) }
+            : c
+        )
       )
-    )
+    }
   }
 
-  const reorderSurveyQuestions = (campaignId: string, questions: SurveyQuestion[]) => {
-    setSurveyCampaigns((prev) =>
-      prev.map((c) =>
-        c.id === campaignId ? { ...c, questions: questions.map((q, i) => ({ ...q, order: i + 1 })) } : c
+  const reorderSurveyQuestions = async (campaignId: string, questions: SurveyQuestion[]) => {
+    const ordered = questions.map((q, i) => ({ ...q, order: i + 1 }))
+    const res = await apiClient.put<SurveyCampaign>(`/api/surveys/${campaignId}/reorder`, { questions: ordered })
+    if (res.success && res.data) {
+      setSurveyCampaigns((prev) => prev.map((c) => (c.id === campaignId ? res.data! : c)))
+    } else {
+      setSurveyCampaigns((prev) =>
+        prev.map((c) =>
+          c.id === campaignId ? { ...c, questions: ordered } : c
+        )
       )
-    )
+    }
   }
 
-  const submitSurvey = (campaignId: string, userId: string, userName: string, answers: SurveyAnswer[]) => {
+  const submitSurvey = async (campaignId: string, userId: string, userName: string, answers: SurveyAnswer[]) => {
+    const payload = { userId, userName, answers, appVersion: "3.2.0" }
+    const res = await apiClient.post<SurveySubmission>(`/api/surveys/${campaignId}/respond`, payload)
+    if (res.success && res.data) {
+      setSurveySubmissions((prev) => [...prev, res.data!])
+      const now = new Date().toISOString().replace("T", " ").slice(0, 16)
+      addActivityLog({
+        id: `act-fb-${Date.now()}`,
+        type: "TASK",
+        title: "Survey Completed",
+        description: `Anda telah menyelesaikan survey feedback.`,
+        timestamp: now,
+      })
+      return res.data
+    }
     const newSubmission: SurveySubmission = {
       id: `sub-${Date.now()}`,
       campaignId,
@@ -2310,42 +2712,67 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return newSubmission
   }
 
-  const deleteSurveySubmission = (submissionId: string) => {
-    setSurveySubmissions((prev) => prev.filter((s) => s.id !== submissionId))
+  const deleteSurveySubmission = async (submissionId: string) => {
+    const res = await apiClient.delete(`/api/surveys/submissions/${submissionId}`)
+    if (res.success) {
+      setSurveySubmissions((prev) => prev.filter((s) => s.id !== submissionId))
+    } else {
+      setSurveySubmissions((prev) => prev.filter((s) => s.id !== submissionId))
+    }
   }
 
   // Roadmap Voting Actions
-  const addRoadmapFeature = (feature: RoadmapFeature) => {
-    setRoadmapFeatures((prev) => [...prev, feature])
+  const addRoadmapFeature = async (feature: RoadmapFeature) => {
+    const res = await apiClient.post<RoadmapFeature>('/api/roadmap', feature)
+    if (res.success && res.data) {
+      setRoadmapFeatures((prev) => [...prev, res.data!])
+    } else {
+      setRoadmapFeatures((prev) => [...prev, feature])
+    }
     addAdminActivityLog("Roadmap Feature Created", `Fitur baru ditambahkan ke roadmap: ${feature.title}.`)
   }
 
-  const updateRoadmapFeature = (featureId: string, updates: Partial<RoadmapFeature>) => {
-    setRoadmapFeatures((prev) =>
-      prev.map((f) => (f.id === featureId ? { ...f, ...updates } : f))
-    )
+  const updateRoadmapFeature = async (featureId: string, updates: Partial<RoadmapFeature>) => {
+    const res = await apiClient.put<RoadmapFeature>(`/api/roadmap/${featureId}`, updates)
+    if (res.success && res.data) {
+      setRoadmapFeatures((prev) => prev.map((f) => (f.id === featureId ? res.data! : f)))
+    } else {
+      setRoadmapFeatures((prev) =>
+        prev.map((f) => (f.id === featureId ? { ...f, ...updates } : f))
+      )
+    }
   }
 
-  const deleteRoadmapFeature = (featureId: string) => {
-    setRoadmapFeatures((prev) => prev.filter((f) => f.id !== featureId))
+  const deleteRoadmapFeature = async (featureId: string) => {
+    const res = await apiClient.delete(`/api/roadmap/${featureId}`)
+    if (res.success) {
+      setRoadmapFeatures((prev) => prev.filter((f) => f.id !== featureId))
+    } else {
+      setRoadmapFeatures((prev) => prev.filter((f) => f.id !== featureId))
+    }
   }
 
-  const castRoadmapVote = (featureId: string, userId: string, interest: "INTERESTED" | "NOT_INTERESTED") => {
-    setRoadmapFeatures((prev) =>
-      prev.map((f) => {
-        if (f.id !== featureId) return f
-        const existing = f.votes.find((v) => v.userId === userId)
-        if (existing) {
-          return {
-            ...f,
-            votes: f.votes.map((v) =>
-              v.userId === userId ? { ...v, interest } : v
-            ),
+  const castRoadmapVote = async (featureId: string, userId: string, interest: "INTERESTED" | "NOT_INTERESTED") => {
+    const res = await apiClient.post<RoadmapFeature>(`/api/roadmap/${featureId}/vote`, { userId, interest })
+    if (res.success && res.data) {
+      setRoadmapFeatures((prev) => prev.map((f) => (f.id === featureId ? res.data! : f)))
+    } else {
+      setRoadmapFeatures((prev) =>
+        prev.map((f) => {
+          if (f.id !== featureId) return f
+          const existing = f.votes.find((v) => v.userId === userId)
+          if (existing) {
+            return {
+              ...f,
+              votes: f.votes.map((v) =>
+                v.userId === userId ? { ...v, interest } : v
+              ),
+            }
           }
-        }
-        return { ...f, votes: [...f.votes, { userId, interest }] }
-      })
-    )
+          return { ...f, votes: [...f.votes, { userId, interest }] }
+        })
+      )
+    }
   }
 
   return (
@@ -2378,17 +2805,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
         unreadCount,
         aiFeedbackLogs,
         addTransaction,
+        updateTransaction,
+        deleteTransaction,
         updateAccountBalance,
         addAccount,
-        removeAccount,
+        updateAccount,
+        deleteAccount,
         addGoal,
         addGoalProgress,
         addGoalMilestone,
         toggleGoalMilestone,
         updateGoal,
+        deleteGoal,
         addHolding,
+        updateHolding,
+        deleteHolding,
         addWeddingEvent,
         addTrip,
+        deleteTrip,
         addTripExpense,
         addTripSaving,
         setTripStatus,
@@ -2400,8 +2834,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         duplicateTask,
         convertTaskToProject,
         addProject,
+        updateProject,
+        deleteProject,
         updateProjectProgress,
         addWishlist,
+        updateWishlist,
         toggleWishlistPurchased,
         deleteWishlist,
         addActivityLog,
@@ -2418,7 +2855,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setFeatureFlag,
         setAIConsent,
         addTeam,
+        updateTeam,
+        deleteTeam,
+        removeTeamMember,
         addTeamMember,
+        addFeedback,
         markAllNotificationsAsRead,
         toggleNotificationRead,
         deleteNotification,
@@ -2515,7 +2956,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // NEXAI v4.2 Hutang Piutang
         debts,
         addDebt,
-        removeDebt,
+        deleteDebt,
         updateDebt,
         payDebt,
       }}

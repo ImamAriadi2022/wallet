@@ -29,7 +29,7 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 | System | Phase | Completion % | Status |
 |---|---|---|---|---|
 | **Frontend** | Stable (Dexie PWA) | 100% | Stable Client |
-| **Backend** | Phase 13 — Frontend Integration | 100% | Auth + User Core integrated via ApiClient; remaining domains pending Phase 13.5 |
+| **Backend** | Phase 13.5 — Full Domain Integration | 100% | All 12 domains integrated via ApiClient |
 
 ---
 
@@ -146,8 +146,10 @@ NEXAI is an AI-powered Personal Operating System. This workspace is currently in
 - **Infrastructure Hardening**: Phase 11.6 — SSL/TLS strategy, reverse proxy awareness, CSRF decision documentation, JWT strategy, security headers strategy, rate limiting strategy, notification reliability audit, error monitoring hardening, disaster recovery walkthrough, production checklist, infrastructure hardening documentation, operations runbook.
   - Refer to [Infrastructure Hardening Documentation](./docs-backend/backend-infrastructure-hardening-v1.md) and [Infrastructure Hardening Progress Log](./docs-backend/progress-log-backend-0011-6.md).
 - **Release Candidate Status**: `Approved (Score: 85/100)` — 12 domains complete, 9 security modules, 6 test scripts, VPS deployment verified via dry run
-- **Frontend Integration Status**: `Phase 13 Complete` — Auth + User Core integrated via ApiClient; ApiClient layer created with auto-refresh; environment configured; full strategy docs completed
-- **Next Planned Phase**: `Phase 13.5 — Domain Integration`
+- **Frontend Integration Status**: `Phase 13.5 Complete` — All 12 domains integrated with backend API via ApiClient; AppContext updated with full CRUD for all domains
+- **Production Readiness Audit**: `Phase 13.6 Complete` — 18-module audit, 153 endpoints verified, 12 deployment blockers identified, Production Score: 58/100, **Verdict: NO-GO FOR DEPLOYMENT**
+- **Blocker Resolution**: `Phase 13.6.1 Complete` — All 6 CRITICAL blockers resolved (Docker, path mismatches, missing routes, JWT secret, API keys, admin integration). Re-score: ~72/100
+- **Next Planned Phase**: `Phase 14 — VPS Deployment & Go Live`
 
 ---
 

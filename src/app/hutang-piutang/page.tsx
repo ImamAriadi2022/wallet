@@ -25,7 +25,7 @@ const typeFilters = [
 ]
 
 export default function HutangPiutangPage() {
-  const { debts, addDebt, removeDebt, updateDebt, payDebt } = useApp()
+  const { debts, addDebt, deleteDebt, updateDebt, payDebt } = useApp()
 
   const [typeFilter, setTypeFilter] = useState<"ALL" | DebtType>("ALL")
   const [statusFilter, setStatusFilter] = useState<"ALL" | DebtStatus>("ALL")
@@ -135,7 +135,7 @@ export default function HutangPiutangPage() {
   }
 
   const handleDelete = (id: string) => {
-    if (confirm("Hapus catatan ini?")) removeDebt(id)
+    if (confirm("Hapus catatan ini?")) deleteDebt(id)
   }
 
   const overdueDebts = useMemo(

@@ -57,6 +57,16 @@ export class TripService {
     return this.repository.delete(id);
   }
 
+  async addExpense(id: string, userId: string, amount: number) {
+    const existing = await this.repository.findByIdAndUser(id, userId);
+    if (!existing) return null;
+    const newExpense = existing.actualExpense + amount;
+    const newSaved = Math.max(0, existing.savedAmount - amount);
+    const result = await this.repository.update(id, { actualExpense: newExpense, savedAmount: newSaved });
+    await this.analytics.trackUserEvent(userId, 'TRIP_EXPENSE_ADDED', 'TRAVEL', { tripId: id, title: existing.title, amount });
+    return result;
+  }
+
   async save(id: string, userId: string, amount: number, accountId: string) {
     const trip = await this.repository.findByIdAndUser(id, userId);
     if (!trip) throw new AppError(404, 'Trip not found');

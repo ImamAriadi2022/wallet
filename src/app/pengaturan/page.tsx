@@ -500,12 +500,12 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
   campaign: SurveyCampaign
   userName: string
   userId: string
-  onSubmit: (campaignId: string, userId: string, userName: string, answers: SurveyAnswer[]) => SurveySubmission
+  onSubmit: (campaignId: string, userId: string, userName: string, answers: SurveyAnswer[]) => Promise<SurveySubmission>
 }) {
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({})
   const [submitted, setSubmitted] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const surveyAnswers: SurveyAnswer[] = campaign.questions.map(q => ({
       questionId: q.id,
@@ -513,7 +513,7 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
       type: q.type,
       answer: answers[q.id] || (q.type === "text" || q.type === "textarea" ? "" : q.type === "multiple_choice" ? [] : ""),
     }))
-    onSubmit(campaign.id, userId, userName, surveyAnswers)
+    await onSubmit(campaign.id, userId, userName, surveyAnswers)
     setSubmitted(true)
   }
 

@@ -70,6 +70,23 @@ export class SurveyService {
     return this.questionRepo.delete(id);
   }
 
+  async reorderQuestions(surveyId: string, questions: { id: string; order: number }[]) {
+    const survey = await this.repository.findUnique({ where: { id: surveyId } });
+    if (!survey) throw new AppError(404, 'Survey not found');
+    await Promise.all(
+      questions.map(q =>
+        this.questionRepo.update(q.id, { sortOrder: q.order })
+      )
+    );
+    return this.repository.findByIdWithQuestions(surveyId);
+  }
+
+  async deleteSubmission(id: string) {
+    const existing = await prisma.surveyResponse.findUnique({ where: { id } });
+    if (!existing) return null;
+    return prisma.surveyResponse.delete({ where: { id } });
+  }
+
   async respond(surveyId: string, userId: string, answers: { questionId: string; answer: string }[]) {
     const survey = await this.repository.findUnique({ where: { id: surveyId } });
     if (!survey) throw new AppError(404, 'Survey not found');

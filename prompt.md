@@ -1,70 +1,50 @@
 # NEXT MISSION
 
-# NEXAI v13.0
+# NEXAI v13.6
 
-## Phase 13 — Frontend Integration
+## Phase 13.6 — Production Readiness Audit
 
 ---
 
 # OBJECTIVE
 
-Phase 12 telah selesai.
+STOP.
 
-Backend telah mencapai status:
+Jangan membuat fitur baru.
 
-RELEASE CANDIDATE
+Jangan membuat entity baru.
 
----
+Jangan membuat API baru.
 
-Backend saat ini memiliki:
+Jangan membuat domain baru.
 
-✔ Authentication
+Jangan membuat payment gateway.
 
-✔ User Core
+Jangan membuat AI provider.
 
-✔ Finance
+Jangan membuat websocket.
 
-✔ Productivity
+Jangan membuat redis.
 
-✔ Travel
-
-✔ Wishlist
-
-✔ Collaboration
-
-✔ AI
-
-✔ Subscription
-
-✔ Admin
-
-✔ Notification
-
-✔ Analytics
-
-✔ Infrastructure
-
-✔ Documentation
+Jangan membuat microservice.
 
 ---
 
-Namun saat ini masih terdapat masalah terbesar:
+Phase ini adalah:
 
-Frontend dan Backend masih belum terintegrasi penuh.
+AUDIT
 
----
+VALIDATION
 
-Saat ini:
+VERIFICATION
 
-Frontend berjalan sendiri.
-
-Backend berjalan sendiri.
+CLEANUP
 
 ---
 
-Target Phase 13:
+Tujuan utama:
 
-Mengubah NEXAI menjadi satu sistem utuh.
+Membuktikan bahwa seluruh sistem yang sudah dibangun benar-benar siap dijalankan di VPS production.
 
 ---
 
@@ -80,654 +60,225 @@ WAJIB MEMBACA:
 
 3. README.md
 
-4. seluruh file pada:
+4. backend-nextai-vol-1.md
+
+5. frontend-nextai-vol-1.md
+
+6. progress-log-backend-0013.md
+
+7. progress-log-backend-0013-5.md
+
+8. seluruh dokumen pada:
 
 docs-backend/
-
-5. seluruh progress log
-
-6. seluruh release candidate document
-
-7. seluruh frontend architecture document
-
-terutama:
-
-frontend-nextai-vol-1.md
-
-backend-nextai-vol-1.md
-
-release-candidate-v1.md
-
-progress-log-backend-0012.md
 
 ---
 
 # CRITICAL RULE
 
-JANGAN MEMBUAT FITUR BARU.
+Jangan menulis asumsi.
 
-JANGAN MEMBUAT ENTITY BARU.
+Jangan mengklaim "Integrated" jika belum diverifikasi.
 
-JANGAN MEMBUAT DOMAIN BARU.
+Jangan mengklaim "Production Ready" jika belum dibuktikan.
 
-JANGAN MEMBUAT AI PROVIDER.
-
-JANGAN MEMBUAT PAYMENT GATEWAY.
-
-JANGAN MEMBUAT MICROSERVICE.
-
-JANGAN MEMBUAT REDIS.
-
-JANGAN MEMBUAT WEBSOCKET.
+Jangan mengklaim "100% Coverage" tanpa audit.
 
 ---
 
-Fokus:
+Semua harus berbasis:
 
-Integrasi.
+Implementasi nyata.
 
-Stabilitas.
+Build nyata.
 
-Konsistensi Data.
+Database nyata.
 
-UX.
+API nyata.
+
+Docker nyata.
 
 ---
 
 # MODULE 1
 
-## Full Frontend Audit
+## Mock Data Eradication Audit
 
-Audit seluruh frontend.
+Lakukan audit penuh.
 
 Cari:
 
-Mock Data
+mock
 
-Dummy Data
+dummy
 
-Fake State
+fake
 
-Hardcoded Statistics
+placeholder
 
-Temporary Arrays
+sample
 
-Placeholder Response
+hardcoded
 
-localStorage Simulation
+initial*
 
-IndexedDB Simulation
+test*
 
-Development Data
+development*
 
 ---
 
-Buat laporan:
+Audit:
 
-frontend-integration-audit-v1.md
+src/
+
+components/
+
+context/
+
+hooks/
+
+lib/
+
+data/
+
+admin/
+
+app/
+
+---
+
+Output:
+
+mock-data-final-audit-v1.md
+
+---
+
+Target:
+
+0 mock data tersisa.
 
 ---
 
 # MODULE 2
 
-## API Mapping
+## JSON Import Elimination
 
-Petakan seluruh halaman frontend.
+Audit seluruh project.
 
----
+Cari:
 
-Landing
+*.json
 
-App
+yang digunakan sebagai:
 
-Admin
+data source
 
-PWA
+business source
 
----
+initial state
 
-Dokumentasikan:
-
-Page
-
-↓
-
-Component
-
-↓
-
-Hook
-
-↓
-
-API Endpoint
-
-↓
-
-Repository
-
-↓
-
-Database Table
+dummy state
 
 ---
 
-Buat:
+Verifikasi:
 
-frontend-backend-mapping-v1.md
+tasks.json
+
+projects.json
+
+wishlist.json
+
+activities.json
+
+events.json
+
+---
+
+Output:
+
+json-removal-final-audit-v1.md
+
+---
+
+Target:
+
+Tidak ada JSON menjadi source of truth.
 
 ---
 
 # MODULE 3
 
-## Authentication Integration
+## AppContext Reality Audit
 
-Integrasikan:
+Audit:
 
-Register
-
-Login
-
-Logout
-
-Refresh Token
-
-Session
-
-Profile
-
-Trusted Device
-
-Remember Device
-
-PIN
-
-Biometric Metadata
+AppContext.tsx
 
 ---
 
-Frontend tidak boleh lagi menggunakan mock auth.
+Verifikasi:
+
+Apakah masih ada:
+
+hardcoded data
+
+dummy state
+
+direct storage dependency
+
+unused methods
+
+dead code
+
+duplicate logic
 
 ---
 
-Semua harus menggunakan backend API.
+Output:
+
+appcontext-production-audit-v1.md
+
+---
+
+Berikan:
+
+Current Size
+
+Dead Code
+
+Unused State
+
+Unused Methods
+
+Refactor Priority
 
 ---
 
 # MODULE 4
 
-## User Core Integration
+## Endpoint Verification Audit
 
-Integrasikan:
-
-GET /me
-
-PUT /me
-
-PUT /settings
-
-PUT /privacy
+Buat audit nyata.
 
 ---
 
-Data harus berasal dari MySQL.
+Untuk setiap domain:
 
----
+Auth
 
-Bukan lagi:
-
-IndexedDB
-
-localStorage
-
-mock state
-
----
-
-# MODULE 5
-
-## Finance Integration
-
-Integrasikan:
-
-Accounts
-
-Transactions
-
-Holdings
-
-Debts
-
-Financial Summary
-
-Dashboard Stats
-
----
-
-Semua Finance CRUD harus menggunakan API backend.
-
----
-
-Verifikasi:
-
-Create
-
-Update
-
-Delete
-
-Refresh
-
-Pagination
-
-Summary
-
----
-
-# MODULE 6
-
-## Productivity Integration
-
-Integrasikan:
-
-Tasks
-
-Task Labels
-
-Projects
-
-Goals
-
-Goal Milestones
-
----
-
-Verifikasi:
-
-Task CRUD
-
-Project CRUD
-
-Goal CRUD
-
-Milestone CRUD
-
----
-
-# MODULE 7
-
-## Travel Integration
-
-Integrasikan:
-
-Trip
-
-Checklist
-
-Research
-
-Agenda
-
-Review
-
----
-
-Verifikasi seluruh CRUD.
-
----
-
-# MODULE 8
-
-## Wishlist Integration
-
-Integrasikan:
-
-Wishlist
-
-Wishlist Links
-
----
-
-Verifikasi seluruh CRUD.
-
----
-
-# MODULE 9
-
-## Collaboration Integration
-
-Integrasikan:
-
-Teams
-
-Feedback
-
-Survey
-
-Testimonials
-
-Campaigns
-
----
-
-Pastikan:
-
-feedback popup
-
-testimonial popup
-
-campaign popup
-
-tetap berjalan.
-
----
-
-Namun sekarang menggunakan backend.
-
----
-
-# MODULE 10
-
-## AI Integration
-
-Integrasikan:
-
-AI Usage
-
-AI Quota
-
-Prompt Registry
-
-AI Feedback
-
----
-
-Verifikasi:
-
-Quota berkurang.
-
-Limit 3x per hari berjalan.
-
-Subscription mempengaruhi quota.
-
----
-
-# MODULE 11
-
-## Subscription Integration
-
-Integrasikan:
-
-Free
-
-Pro
-
-Lifetime
-
-Coupon
-
-Invoice
-
-Subscription Status
-
----
-
-Midtrans tetap mock.
-
----
-
-Namun seluruh data berasal dari backend.
-
----
-
-# MODULE 12
-
-## Notification Integration
-
-Integrasikan:
-
-Notifications
-
-Announcements
-
-Reminders
-
-Notification Preferences
-
----
-
-Verifikasi:
-
-Read
-
-Unread
-
-Dismiss
-
-Reminder
-
----
-
-# MODULE 13
-
-## Analytics Integration
-
-Integrasikan:
-
-Analytics Events
-
-Dashboard Analytics
-
-Executive Dashboard
-
-Retention
-
-Platform Metrics
-
----
-
-Pastikan event benar-benar terkirim.
-
----
-
-# MODULE 14
-
-## Admin Integration
-
-Integrasikan seluruh:
-
-User Management
-
-Feature Flags
-
-Subscription
-
-Feedback
-
-Testimonials
-
-Campaigns
-
-Analytics
-
-Trust Center
-
-Audit Logs
-
-System Health
-
-Readiness
-
----
-
-Admin tidak boleh lagi menggunakan mock data.
-
----
-
-# MODULE 15
-
-## IndexedDB Refactor
-
-Saat ini frontend memiliki:
-
-Dexie
-
-IndexedDB
-
-Local First Architecture
-
----
-
-Lakukan klasifikasi:
-
-Data yang tetap local
-
-vs
-
-Data yang harus server source of truth
-
----
-
-Contoh:
-
-Theme
-UI Preference
-
-↓
-
-Tetap local.
-
----
-
-Profile
+User Core
 
 Finance
 
-Goals
+Productivity
 
-Projects
-
-Trips
+Travel
 
 Wishlist
 
-↓
-
-Server source of truth.
-
----
-
-Buat dokumentasi:
-
-offline-sync-strategy-v1.md
-
----
-
-# MODULE 16
-
-## Error Handling Integration
-
-Audit seluruh API call.
-
----
-
-Pastikan semua memiliki:
-
-Loading State
-
-Error State
-
-Success State
-
-Empty State
-
-Retry Action
-
----
-
-Konsisten di seluruh aplikasi.
-
----
-
-# MODULE 17
-
-## API Client Standardization
-
-Buat:
-
-ApiClient Layer
-
----
-
-Jangan ada:
-
-fetch tersebar
-
-axios tersebar
-
-hardcoded URL
-
----
-
-Gunakan:
-
-Single API abstraction.
-
----
-
-# MODULE 18
-
-## Environment Integration
-
-Buat:
-
-.env.local
-
-.env.production
-
----
-
-Pastikan:
-
-Frontend mudah berpindah:
-
-Local
-
-↓
-
-Staging
-
-↓
-
-Production
-
----
-
-# MODULE 19
-
-## Full End-to-End Testing
-
-Uji:
-
-Register
-
-Login
-
-Profile
-
-Finance
-
-Goals
-
-Projects
-
-Trips
-
-Wishlist
-
-Feedback
-
-Testimonials
+Collaboration
 
 AI
 
@@ -735,37 +286,507 @@ Subscription
 
 Notification
 
-Admin
-
 Analytics
 
----
-
-Dokumentasikan hasil.
+Admin
 
 ---
-
-# MODULE 20
-
-## Deployment Preparation Validation
 
 Verifikasi:
 
-Frontend Build
+Endpoint tersedia
 
-Backend Build
+Endpoint dipanggil frontend
 
-Docker Build
+Endpoint digunakan
 
-Production Build
+Endpoint berhasil build
 
-PWA Build
+Endpoint memiliki validator
+
+Endpoint memiliki repository
+
+Endpoint memiliki service
+
+---
+
+Output:
+
+endpoint-verification-report-v1.md
+
+---
+
+# MODULE 5
+
+## API Coverage Validation
+
+Jangan hanya menghitung endpoint.
+
+Verifikasi juga:
+
+Frontend Component
+
+↓
+
+Context Method
+
+↓
+
+ApiClient
+
+↓
+
+API Route
+
+↓
+
+Controller
+
+↓
+
+Service
+
+↓
+
+Repository
+
+↓
+
+Prisma
+
+↓
+
+MySQL
+
+---
+
+Output:
+
+api-coverage-validation-v1.md
+
+---
+
+Target:
+
+Coverage nyata.
+
+Bukan coverage asumsi.
+
+---
+
+# MODULE 6
+
+## Database Reality Check
+
+Audit Prisma.
+
+---
+
+Verifikasi:
+
+Schema
+
+Relations
+
+Indexes
+
+Constraints
+
+Migrations
+
+Seeds
 
 ---
 
 Pastikan:
 
-Tidak ada build error.
+Fresh install berhasil.
+
+---
+
+Output:
+
+database-reality-audit-v1.md
+
+---
+
+# MODULE 7
+
+## Docker Reality Audit
+
+Verifikasi:
+
+Dockerfile
+
+docker-compose.yml
+
+docker-compose.production.yml
+
+---
+
+Lakukan:
+
+docker build
+
+docker compose up
+
+health check
+
+---
+
+Output:
+
+docker-reality-report-v1.md
+
+---
+
+Jangan hanya membaca file.
+
+Harus benar-benar diuji.
+
+---
+
+# MODULE 8
+
+## Authentication Flow Verification
+
+Verifikasi:
+
+Register
+
+Login
+
+Refresh
+
+Logout
+
+Session
+
+Remember Device
+
+Trusted Device
+
+PIN
+
+Biometric Metadata
+
+---
+
+Output:
+
+auth-flow-verification-v1.md
+
+---
+
+# MODULE 9
+
+## Domain CRUD Verification
+
+Untuk seluruh domain.
+
+Verifikasi:
+
+Create
+
+Read
+
+Update
+
+Delete
+
+Pagination
+
+Search
+
+Filter
+
+Statistics
+
+---
+
+Output:
+
+domain-crud-verification-v1.md
+
+---
+
+# MODULE 10
+
+## Analytics Verification
+
+Verifikasi:
+
+Event benar-benar tercatat.
+
+---
+
+Test:
+
+Create Task
+
+↓
+
+Analytics Event
+
+↓
+
+Database
+
+↓
+
+Analytics Dashboard
+
+---
+
+Output:
+
+analytics-verification-v1.md
+
+---
+
+# MODULE 11
+
+## Notification Verification
+
+Verifikasi:
+
+Notification
+
+Reminder
+
+Campaign Reminder
+
+Feedback Reminder
+
+Testimonial Reminder
+
+---
+
+Output:
+
+notification-verification-v1.md
+
+---
+
+# MODULE 12
+
+## Offline Reality Audit
+
+Audit Dexie.
+
+Audit StorageService.
+
+Audit ApiClient.
+
+---
+
+Verifikasi:
+
+Apa yang benar-benar berjalan.
+
+Apa yang hanya dokumentasi.
+
+Apa yang belum diimplementasikan.
+
+---
+
+Output:
+
+offline-reality-audit-v1.md
+
+---
+
+# MODULE 13
+
+## Production Environment Audit
+
+Verifikasi:
+
+.env
+
+.env.local
+
+.env.production
+
+.env.example
+
+---
+
+Pastikan:
+
+Tidak ada secret hardcoded.
+
+Tidak ada credential hardcoded.
+
+---
+
+Output:
+
+environment-audit-v1.md
+
+---
+
+# MODULE 14
+
+## Security Audit
+
+Audit:
+
+JWT
+
+RBAC
+
+Guards
+
+Rate Limiting
+
+Headers
+
+Trust Center
+
+Consent
+
+Admin Access
+
+---
+
+Output:
+
+security-audit-v1.md
+
+---
+
+# MODULE 15
+
+## Performance Audit
+
+Audit:
+
+Bundle Size
+
+Large Components
+
+Large Context
+
+Unused Imports
+
+Unused State
+
+Unnecessary Re-renders
+
+Heavy Pages
+
+---
+
+Output:
+
+performance-audit-v1.md
+
+---
+
+# MODULE 16
+
+## Production Scorecard
+
+Buat scorecard objektif.
+
+---
+
+Kategori:
+
+Frontend
+
+Backend
+
+Security
+
+Database
+
+Infrastructure
+
+Docker
+
+Analytics
+
+Notification
+
+Offline
+
+Documentation
+
+Deployment
+
+---
+
+Nilai:
+
+0–100
+
+---
+
+Output:
+
+production-scorecard-v1.md
+
+---
+
+# MODULE 17
+
+## Deployment Blocker Report
+
+Cari seluruh blocker.
+
+---
+
+Contoh:
+
+JSON masih digunakan
+
+Mock data masih ada
+
+Endpoint belum digunakan
+
+Missing validation
+
+Broken build
+
+Missing migration
+
+---
+
+Output:
+
+deployment-blocker-report-v1.md
+
+---
+
+# MODULE 18
+
+## Final Production Readiness Report
+
+Buat:
+
+production-readiness-report-v1.md
+
+---
+
+Isi:
+
+What Works
+
+What Doesn't Work
+
+Known Risks
+
+Technical Debt
+
+Deployment Risks
+
+Security Risks
+
+Performance Risks
+
+Recommended Actions
 
 ---
 
@@ -773,15 +794,41 @@ Tidak ada build error.
 
 WAJIB MEMBUAT:
 
-docs-backend/frontend-integration-audit-v1.md
+docs-backend/mock-data-final-audit-v1.md
 
-docs-backend/frontend-backend-mapping-v1.md
+docs-backend/json-removal-final-audit-v1.md
 
-docs-backend/offline-sync-strategy-v1.md
+docs-backend/appcontext-production-audit-v1.md
 
-docs-backend/e2e-test-report-v1.md
+docs-backend/endpoint-verification-report-v1.md
 
-docs-backend/frontend-integration-report-v1.md
+docs-backend/api-coverage-validation-v1.md
+
+docs-backend/database-reality-audit-v1.md
+
+docs-backend/docker-reality-report-v1.md
+
+docs-backend/auth-flow-verification-v1.md
+
+docs-backend/domain-crud-verification-v1.md
+
+docs-backend/analytics-verification-v1.md
+
+docs-backend/notification-verification-v1.md
+
+docs-backend/offline-reality-audit-v1.md
+
+docs-backend/environment-audit-v1.md
+
+docs-backend/security-audit-v1.md
+
+docs-backend/performance-audit-v1.md
+
+docs-backend/production-scorecard-v1.md
+
+docs-backend/deployment-blocker-report-v1.md
+
+docs-backend/production-readiness-report-v1.md
 
 ---
 
@@ -793,8 +840,6 @@ README.md
 
 backend-nextai-vol-1.md
 
-frontend-nextai-vol-1.md
-
 AGENTS.md
 
 agent.md
@@ -803,71 +848,61 @@ agent.md
 
 # PROGRESS REPORT
 
-Buat:
+WAJIB MEMBUAT:
 
-docs-backend/progress-log-backend-0013.md
+docs-backend/progress-log-backend-0013-6.md
 
 ---
 
 Isi:
 
-Goals
+Audit Scope
 
-Implementation
+Files Audited
 
-Integration Results
+Tests Executed
 
-Testing Results
+Coverage Results
 
-Known Issues
+Risks Found
 
-Deployment Readiness
+Blockers Found
 
-Next Phase
+Production Score
+
+Go/No-Go Recommendation
 
 ---
 
 # SUCCESS CRITERIA
 
-✔ Tidak ada mock data tersisa
+✔ Tidak ada mock data
 
-✔ Tidak ada dummy data tersisa
+✔ Tidak ada JSON source of truth
 
-✔ Tidak ada hardcoded statistics
+✔ Endpoint coverage tervalidasi
 
-✔ Auth terintegrasi
+✔ CRUD tervalidasi
 
-✔ User Core terintegrasi
+✔ Docker tervalidasi
 
-✔ Finance terintegrasi
+✔ Build tervalidasi
 
-✔ Productivity terintegrasi
+✔ Analytics tervalidasi
 
-✔ Travel terintegrasi
+✔ Notification tervalidasi
 
-✔ Wishlist terintegrasi
+✔ Security tervalidasi
 
-✔ Collaboration terintegrasi
+✔ Database tervalidasi
 
-✔ AI terintegrasi
+✔ Environment tervalidasi
 
-✔ Subscription terintegrasi
+✔ Blocker terdokumentasi
 
-✔ Notification terintegrasi
+✔ Scorecard dibuat
 
-✔ Analytics terintegrasi
-
-✔ Admin terintegrasi
-
-✔ IndexedDB strategy terdokumentasi
-
-✔ API Client standard tersedia
-
-✔ E2E Testing berhasil
-
-✔ Build berhasil
-
-✔ Dokumentasi diperbarui
+✔ Production Readiness Report dibuat
 
 ✔ Progress Report dibuat
 
@@ -875,30 +910,16 @@ Next Phase
 
 TARGET AKHIR
 
-NEXAI mencapai status:
+Agent harus menghasilkan salah satu dari dua kesimpulan:
 
-FULLSTACK INTEGRATED RELEASE CANDIDATE
+GO FOR DEPLOYMENT
 
-dimana:
+atau
 
-Frontend
-↓
-API
-↓
-Backend
-↓
-MySQL
+NO-GO FOR DEPLOYMENT
 
-berjalan sebagai satu sistem utuh.
+berdasarkan audit nyata, bukan asumsi.
 
----
+Jika hasilnya GO FOR DEPLOYMENT, maka fase berikutnya adalah:
 
-SETELAH PHASE INI SELESAI
-
-JANGAN langsung deploy.
-
-Lakukan audit akhir.
-
-Kemudian masuk ke:
-
-Phase 14 — Production Deployment & Go Live
+Phase 14 — VPS Deployment & Go Live

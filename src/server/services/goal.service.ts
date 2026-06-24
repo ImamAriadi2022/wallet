@@ -48,6 +48,19 @@ export class GoalService {
     return result;
   }
 
+  async updateProgress(id: string, userId: string, amount: number) {
+    const existing = await this.repository.findByIdAndUser(id, userId);
+    if (!existing) return null;
+    const newValue = Math.min(existing.currentValue + amount, existing.targetValue);
+    const result = await this.repository.update(id, { currentValue: newValue });
+    if (result && newValue >= existing.targetValue && existing.status !== 'COMPLETED') {
+      await this.repository.update(id, { status: 'COMPLETED' });
+      await this.notifGen.goalAchieved(userId, result.title, result.id);
+      await this.analytics.trackUserEvent(userId, 'GOAL_COMPLETED', 'PRODUCTIVITY', { goalId: result.id, title: result.title });
+    }
+    return result;
+  }
+
   async delete(id: string, userId: string) {
     const existing = await this.repository.findByIdAndUser(id, userId);
     if (!existing) return null;

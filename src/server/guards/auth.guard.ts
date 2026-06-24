@@ -2,7 +2,9 @@ import { NextRequest } from 'next/server';
 import { UnauthorizedError } from '../errors/app-error';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'default-jwt-secret-key-12345';
+const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) throw new Error('JWT_SECRET environment variable is required');
+const JWT_SECRET: string = jwtSecret;
 
 export interface AuthenticatedUser {
   id: string;

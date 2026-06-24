@@ -35,6 +35,18 @@ export class DebtService {
     return result;
   }
 
+  async payDebt(id: string, userId: string, paymentAmount: number): Promise<Debt | null> {
+    const existing = await this.repository.findByIdAndUser(id, userId);
+    if (!existing) return null;
+    const newRemaining = Math.max(0, existing.remainingAmount - paymentAmount);
+    const newStatus = newRemaining <= 0 ? 'PAID' : existing.status;
+    const result = await this.repository.update(id, { remainingAmount: newRemaining, status: newStatus });
+    if (result && newStatus === 'PAID') {
+      await this.analytics.trackUserEvent(userId, 'DEBT_PAID', 'FINANCE', { debtId: result.id, name: result.name, amount: result.amount });
+    }
+    return result;
+  }
+
   async delete(id: string, userId: string): Promise<Debt | null> {
     const existing = await this.repository.findByIdAndUser(id, userId);
     if (!existing) return null;

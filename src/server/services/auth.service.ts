@@ -11,7 +11,9 @@ import { AnalyticsTrackingService } from './analytics-tracking.service';
 import { AppError, ConflictError, UnauthorizedError, NotFoundError } from '../errors/app-error';
 import prisma from '../lib/prisma';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'default-jwt-secret-key-12345';
+const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) throw new Error('JWT_SECRET environment variable is required');
+const JWT_SECRET: string = jwtSecret;
 
 interface JWTPayload {
   userId: string;

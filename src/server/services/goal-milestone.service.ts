@@ -51,6 +51,21 @@ export class GoalMilestoneService {
     return this.repository.update(id, updateData);
   }
 
+  async toggle(id: string, goalId: string, userId: string) {
+    const goal = await this.goalRepo.findByIdAndUser(goalId, userId);
+    if (!goal) throw new AppError(404, 'Goal not found');
+    const milestone = await this.repository.findByIdAndGoal(id, goalId);
+    if (!milestone) return null;
+    const newCompleted = !milestone.isCompleted;
+    const updateData: any = { isCompleted: newCompleted };
+    if (newCompleted) {
+      updateData.completedAt = new Date().toISOString();
+    } else {
+      updateData.completedAt = null;
+    }
+    return this.repository.update(id, updateData);
+  }
+
   async delete(id: string, goalId: string, userId: string) {
     const goal = await this.goalRepo.findByIdAndUser(goalId, userId);
     if (!goal) throw new AppError(404, 'Goal not found');

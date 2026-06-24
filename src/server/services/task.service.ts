@@ -68,6 +68,17 @@ export class TaskService {
     return result;
   }
 
+  async updateStatus(id: string, userId: string, status: string) {
+    const task = await this.repository.findByIdAndUser(id, userId);
+    if (!task) return null;
+    const result = await this.repository.update(id, { status });
+    if (result && status === 'DONE' && task.status !== 'DONE') {
+      await this.notifGen.taskCompleted(userId, result.title, result.id);
+      await this.analytics.trackUserEvent(userId, 'TASK_COMPLETED', 'PRODUCTIVITY', { taskId: result.id, title: result.title });
+    }
+    return result;
+  }
+
   async delete(id: string, userId: string) {
     const task = await this.repository.findByIdAndUser(id, userId);
     if (!task) return null;
