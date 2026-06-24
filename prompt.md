@@ -1,8 +1,8 @@
 # NEXT MISSION
 
-# NEXAI v13.6
+# NEXAI v13.7
 
-## Phase 13.6 — Production Readiness Audit
+## Phase 13.7 — Technical Debt Elimination
 
 ---
 
@@ -12,11 +12,11 @@ STOP.
 
 Jangan membuat fitur baru.
 
+Jangan membuat endpoint baru.
+
 Jangan membuat entity baru.
 
-Jangan membuat API baru.
-
-Jangan membuat domain baru.
+Jangan membuat modul baru.
 
 Jangan membuat payment gateway.
 
@@ -30,21 +30,17 @@ Jangan membuat microservice.
 
 ---
 
+Phase ini bukan feature development.
+
 Phase ini adalah:
 
-AUDIT
-
-VALIDATION
-
-VERIFICATION
-
-CLEANUP
+TECHNICAL DEBT ELIMINATION
 
 ---
 
-Tujuan utama:
+Tujuan:
 
-Membuktikan bahwa seluruh sistem yang sudah dibangun benar-benar siap dijalankan di VPS production.
+Menghilangkan seluruh hutang teknis yang ditemukan pada audit Phase 13.6 dan memastikan NEXAI benar-benar siap masuk ke deployment phase.
 
 ---
 
@@ -64,11 +60,21 @@ WAJIB MEMBACA:
 
 5. frontend-nextai-vol-1.md
 
-6. progress-log-backend-0013.md
+6. blocker-resolution-report-v1.md
 
-7. progress-log-backend-0013-5.md
+7. deployment-blocker-report-v1.md
 
-8. seluruh dokumen pada:
+8. appcontext-production-audit-v1.md
+
+9. mock-data-final-audit-v1.md
+
+10. json-removal-final-audit-v1.md
+
+11. database-reality-audit-v1.md
+
+12. environment-audit-v1.md
+
+13. seluruh dokumen dalam:
 
 docs-backend/
 
@@ -76,113 +82,81 @@ docs-backend/
 
 # CRITICAL RULE
 
-Jangan menulis asumsi.
+Jangan membuat workaround.
 
-Jangan mengklaim "Integrated" jika belum diverifikasi.
+Jangan membuat fallback dummy data.
 
-Jangan mengklaim "Production Ready" jika belum dibuktikan.
+Jangan membuat mock replacement baru.
 
-Jangan mengklaim "100% Coverage" tanpa audit.
+Jangan membuat temporary fix.
 
----
-
-Semua harus berbasis:
-
-Implementasi nyata.
-
-Build nyata.
-
-Database nyata.
-
-API nyata.
-
-Docker nyata.
-
----
-
-# MODULE 1
-
-## Mock Data Eradication Audit
-
-Lakukan audit penuh.
-
-Cari:
-
-mock
-
-dummy
-
-fake
-
-placeholder
-
-sample
-
-hardcoded
-
-initial*
-
-test*
-
-development*
-
----
-
-Audit:
-
-src/
-
-components/
-
-context/
-
-hooks/
-
-lib/
-
-data/
-
-admin/
-
-app/
-
----
-
-Output:
-
-mock-data-final-audit-v1.md
+Jangan membuat "TODO nanti".
 
 ---
 
 Target:
 
-0 mock data tersisa.
+Debt benar-benar dihapus.
+
+---
+
+# MODULE 1
+
+## Mock Data Elimination
+
+Audit seluruh project.
+
+Hapus:
+
+initialAccounts
+
+initialTransactions
+
+initialGoals
+
+initialTrips
+
+initialNotifications
+
+initialTestimonials
+
+initialCampaigns
+
+initialSurveyCampaigns
+
+initialAdminUsers
+
+dan seluruh initial* lainnya.
+
+---
+
+Audit:
+
+src/context
+
+src/data
+
+src/components
+
+src/app
+
+src/admin
+
+---
+
+Target:
+
+Tidak ada mock data yang digunakan runtime.
 
 ---
 
 # MODULE 2
 
-## JSON Import Elimination
+## JSON Source Removal
 
-Audit seluruh project.
+Hapus seluruh JSON yang masih menjadi source of truth.
 
-Cari:
-
-*.json
-
-yang digunakan sebagai:
-
-data source
-
-business source
-
-initial state
-
-dummy state
-
----
-
-Verifikasi:
+Audit:
 
 tasks.json
 
@@ -194,81 +168,81 @@ activities.json
 
 events.json
 
+dan file JSON lain yang digunakan sebagai data source.
+
 ---
 
-Output:
+Ganti seluruh penggunaan menjadi:
 
-json-removal-final-audit-v1.md
+API Call
+
+↓
+
+Database
 
 ---
 
 Target:
 
-Tidak ada JSON menjadi source of truth.
+Tidak ada business data berasal dari file JSON.
 
 ---
 
 # MODULE 3
 
-## AppContext Reality Audit
+## AppContext Decomposition
 
-Audit:
+Saat ini:
 
 AppContext.tsx
 
----
-
-Verifikasi:
-
-Apakah masih ada:
-
-hardcoded data
-
-dummy state
-
-direct storage dependency
-
-unused methods
-
-dead code
-
-duplicate logic
+~2956 lines
 
 ---
 
-Output:
+Refactor menjadi domain context.
 
-appcontext-production-audit-v1.md
+Contoh:
+
+AuthContext
+
+FinanceContext
+
+ProductivityContext
+
+TravelContext
+
+WishlistContext
+
+CollaborationContext
+
+AIContext
+
+SubscriptionContext
+
+NotificationContext
+
+AdminContext
 
 ---
 
-Berikan:
+Tujuan:
 
-Current Size
+Menghilangkan monolithic context.
 
-Dead Code
+---
 
-Unused State
+Target:
 
-Unused Methods
-
-Refactor Priority
+Tidak ada AppContext raksasa.
 
 ---
 
 # MODULE 4
 
-## Endpoint Verification Audit
+## Database Source Of Truth Enforcement
 
-Buat audit nyata.
-
----
-
-Untuk setiap domain:
-
-Auth
-
-User Core
+Verifikasi seluruh domain:
 
 Finance
 
@@ -292,43 +266,9 @@ Admin
 
 ---
 
-Verifikasi:
+Pastikan:
 
-Endpoint tersedia
-
-Endpoint dipanggil frontend
-
-Endpoint digunakan
-
-Endpoint berhasil build
-
-Endpoint memiliki validator
-
-Endpoint memiliki repository
-
-Endpoint memiliki service
-
----
-
-Output:
-
-endpoint-verification-report-v1.md
-
----
-
-# MODULE 5
-
-## API Coverage Validation
-
-Jangan hanya menghitung endpoint.
-
-Verifikasi juga:
-
-Frontend Component
-
-↓
-
-Context Method
+UI
 
 ↓
 
@@ -336,7 +276,195 @@ ApiClient
 
 ↓
 
-API Route
+Backend
+
+↓
+
+Prisma
+
+↓
+
+MySQL
+
+---
+
+Bukan:
+
+UI
+
+↓
+
+JSON
+
+atau
+
+UI
+
+↓
+
+localStorage
+
+---
+
+Database harus menjadi:
+
+Single Source Of Truth
+
+---
+
+# MODULE 5
+
+## User Migration Audit
+
+Audit Prisma migration.
+
+Verifikasi:
+
+User table benar-benar dibuat.
+
+Role table dibuat.
+
+Permission table dibuat.
+
+Session table dibuat.
+
+RefreshToken table dibuat.
+
+TrustedDevice table dibuat.
+
+---
+
+Jika migration hilang:
+
+buat migration resmi.
+
+---
+
+Target:
+
+Fresh install database berhasil.
+
+---
+
+# MODULE 6
+
+## Security Cleanup
+
+Audit ulang:
+
+JWT_SECRET
+
+JWT_REFRESH_SECRET
+
+AI API Keys
+
+Gemini Keys
+
+DeepSeek Keys
+
+Grok Keys
+
+OpenRouter Keys
+
+Environment Variables
+
+---
+
+Pastikan:
+
+Tidak ada hardcoded secret.
+
+Tidak ada client-side API key.
+
+Tidak ada fallback secret.
+
+---
+
+Target:
+
+100% environment driven.
+
+---
+
+# MODULE 7
+
+## Storage Cleanup
+
+Audit:
+
+localStorage
+
+sessionStorage
+
+storageService
+
+Dexie
+
+IndexedDB
+
+---
+
+Pastikan:
+
+Business data tidak lagi menjadi source of truth.
+
+---
+
+Dexie hanya:
+
+Cache Layer
+
+Offline Layer
+
+---
+
+Target:
+
+Database tetap menjadi sumber utama.
+
+---
+
+# MODULE 8
+
+## Dead Code Elimination
+
+Audit:
+
+unused functions
+
+unused imports
+
+unused state
+
+dead providers
+
+dead hooks
+
+duplicate methods
+
+---
+
+Target:
+
+Semua dead code dihapus.
+
+---
+
+# MODULE 9
+
+## Architecture Consistency Audit
+
+Verifikasi:
+
+Frontend
+
+↓
+
+ApiClient
+
+↓
+
+Route
 
 ↓
 
@@ -360,433 +488,83 @@ MySQL
 
 ---
 
-Output:
+Pastikan tidak ada shortcut:
 
-api-coverage-validation-v1.md
+Component → Prisma
 
----
+Component → localStorage
 
-Target:
-
-Coverage nyata.
-
-Bukan coverage asumsi.
-
----
-
-# MODULE 6
-
-## Database Reality Check
-
-Audit Prisma.
-
----
-
-Verifikasi:
-
-Schema
-
-Relations
-
-Indexes
-
-Constraints
-
-Migrations
-
-Seeds
-
----
-
-Pastikan:
-
-Fresh install berhasil.
-
----
-
-Output:
-
-database-reality-audit-v1.md
-
----
-
-# MODULE 7
-
-## Docker Reality Audit
-
-Verifikasi:
-
-Dockerfile
-
-docker-compose.yml
-
-docker-compose.production.yml
-
----
-
-Lakukan:
-
-docker build
-
-docker compose up
-
-health check
-
----
-
-Output:
-
-docker-reality-report-v1.md
-
----
-
-Jangan hanya membaca file.
-
-Harus benar-benar diuji.
-
----
-
-# MODULE 8
-
-## Authentication Flow Verification
-
-Verifikasi:
-
-Register
-
-Login
-
-Refresh
-
-Logout
-
-Session
-
-Remember Device
-
-Trusted Device
-
-PIN
-
-Biometric Metadata
-
----
-
-Output:
-
-auth-flow-verification-v1.md
-
----
-
-# MODULE 9
-
-## Domain CRUD Verification
-
-Untuk seluruh domain.
-
-Verifikasi:
-
-Create
-
-Read
-
-Update
-
-Delete
-
-Pagination
-
-Search
-
-Filter
-
-Statistics
-
----
-
-Output:
-
-domain-crud-verification-v1.md
+Component → JSON
 
 ---
 
 # MODULE 10
 
-## Analytics Verification
+## Fresh Install Validation
 
-Verifikasi:
+Lakukan simulasi:
 
-Event benar-benar tercatat.
+Fresh Clone
+
+↓
+
+npm install
+
+↓
+
+docker compose up
+
+↓
+
+prisma migrate deploy
+
+↓
+
+seed
+
+↓
+
+npm run build
+
+↓
+
+npm start
 
 ---
 
-Test:
+Target:
 
-Create Task
-
-↓
-
-Analytics Event
-
-↓
-
-Database
-
-↓
-
-Analytics Dashboard
-
----
-
-Output:
-
-analytics-verification-v1.md
+Project berjalan tanpa setup manual tambahan.
 
 ---
 
 # MODULE 11
 
-## Notification Verification
+## Production Readiness Re-Audit
 
-Verifikasi:
+Audit ulang:
 
-Notification
+Mock Data
 
-Reminder
-
-Campaign Reminder
-
-Feedback Reminder
-
-Testimonial Reminder
-
----
-
-Output:
-
-notification-verification-v1.md
-
----
-
-# MODULE 12
-
-## Offline Reality Audit
-
-Audit Dexie.
-
-Audit StorageService.
-
-Audit ApiClient.
-
----
-
-Verifikasi:
-
-Apa yang benar-benar berjalan.
-
-Apa yang hanya dokumentasi.
-
-Apa yang belum diimplementasikan.
-
----
-
-Output:
-
-offline-reality-audit-v1.md
-
----
-
-# MODULE 13
-
-## Production Environment Audit
-
-Verifikasi:
-
-.env
-
-.env.local
-
-.env.production
-
-.env.example
-
----
-
-Pastikan:
-
-Tidak ada secret hardcoded.
-
-Tidak ada credential hardcoded.
-
----
-
-Output:
-
-environment-audit-v1.md
-
----
-
-# MODULE 14
-
-## Security Audit
-
-Audit:
-
-JWT
-
-RBAC
-
-Guards
-
-Rate Limiting
-
-Headers
-
-Trust Center
-
-Consent
-
-Admin Access
-
----
-
-Output:
-
-security-audit-v1.md
-
----
-
-# MODULE 15
-
-## Performance Audit
-
-Audit:
-
-Bundle Size
-
-Large Components
-
-Large Context
-
-Unused Imports
-
-Unused State
-
-Unnecessary Re-renders
-
-Heavy Pages
-
----
-
-Output:
-
-performance-audit-v1.md
-
----
-
-# MODULE 16
-
-## Production Scorecard
-
-Buat scorecard objektif.
-
----
-
-Kategori:
-
-Frontend
-
-Backend
+JSON
 
 Security
 
 Database
 
-Infrastructure
-
 Docker
 
-Analytics
+Migration
 
-Notification
+Context Architecture
 
-Offline
+Storage
 
-Documentation
-
-Deployment
+Environment
 
 ---
 
-Nilai:
-
-0–100
-
----
-
-Output:
-
-production-scorecard-v1.md
-
----
-
-# MODULE 17
-
-## Deployment Blocker Report
-
-Cari seluruh blocker.
-
----
-
-Contoh:
-
-JSON masih digunakan
-
-Mock data masih ada
-
-Endpoint belum digunakan
-
-Missing validation
-
-Broken build
-
-Missing migration
-
----
-
-Output:
-
-deployment-blocker-report-v1.md
-
----
-
-# MODULE 18
-
-## Final Production Readiness Report
-
-Buat:
-
-production-readiness-report-v1.md
-
----
-
-Isi:
-
-What Works
-
-What Doesn't Work
-
-Known Risks
-
-Technical Debt
-
-Deployment Risks
-
-Security Risks
-
-Performance Risks
-
-Recommended Actions
+Buat score baru.
 
 ---
 
@@ -794,41 +572,27 @@ Recommended Actions
 
 WAJIB MEMBUAT:
 
-docs-backend/mock-data-final-audit-v1.md
+docs-backend/technical-debt-elimination-report-v1.md
 
-docs-backend/json-removal-final-audit-v1.md
+docs-backend/mock-data-removal-final-v1.md
 
-docs-backend/appcontext-production-audit-v1.md
+docs-backend/json-source-removal-final-v1.md
 
-docs-backend/endpoint-verification-report-v1.md
+docs-backend/appcontext-decomposition-report-v1.md
 
-docs-backend/api-coverage-validation-v1.md
+docs-backend/database-source-of-truth-report-v1.md
 
-docs-backend/database-reality-audit-v1.md
+docs-backend/user-migration-audit-v1.md
 
-docs-backend/docker-reality-report-v1.md
+docs-backend/security-cleanup-report-v1.md
 
-docs-backend/auth-flow-verification-v1.md
+docs-backend/storage-cleanup-report-v1.md
 
-docs-backend/domain-crud-verification-v1.md
+docs-backend/dead-code-removal-report-v1.md
 
-docs-backend/analytics-verification-v1.md
+docs-backend/fresh-install-validation-v1.md
 
-docs-backend/notification-verification-v1.md
-
-docs-backend/offline-reality-audit-v1.md
-
-docs-backend/environment-audit-v1.md
-
-docs-backend/security-audit-v1.md
-
-docs-backend/performance-audit-v1.md
-
-docs-backend/production-scorecard-v1.md
-
-docs-backend/deployment-blocker-report-v1.md
-
-docs-backend/production-readiness-report-v1.md
+docs-backend/production-readiness-reaudit-v1.md
 
 ---
 
@@ -838,11 +602,13 @@ Perbarui:
 
 README.md
 
-backend-nextai-vol-1.md
-
 AGENTS.md
 
 agent.md
+
+backend-nextai-vol-1.md
+
+frontend-nextai-vol-1.md
 
 ---
 
@@ -850,76 +616,78 @@ agent.md
 
 WAJIB MEMBUAT:
 
-docs-backend/progress-log-backend-0013-6.md
+docs-backend/progress-log-backend-0013-7.md
 
 ---
 
 Isi:
 
-Audit Scope
+Files Changed
 
-Files Audited
+Mock Data Removed
 
-Tests Executed
+JSON Removed
 
-Coverage Results
+Contexts Split
 
-Risks Found
+Security Fixes
 
-Blockers Found
+Migration Fixes
+
+Dead Code Removed
+
+Validation Results
+
+Remaining Technical Debt
 
 Production Score
 
-Go/No-Go Recommendation
+Go / No-Go
 
 ---
 
 # SUCCESS CRITERIA
 
-✔ Tidak ada mock data
+✔ Tidak ada mock data runtime
 
 ✔ Tidak ada JSON source of truth
 
-✔ Endpoint coverage tervalidasi
+✔ AppContext sudah dipecah
 
-✔ CRUD tervalidasi
+✔ User migration tervalidasi
 
-✔ Docker tervalidasi
+✔ JWT secret aman
 
-✔ Build tervalidasi
+✔ AI keys aman
 
-✔ Analytics tervalidasi
+✔ Database menjadi single source of truth
 
-✔ Notification tervalidasi
+✔ Dead code dibersihkan
 
-✔ Security tervalidasi
+✔ Fresh install berhasil
 
-✔ Database tervalidasi
+✔ Build berhasil
 
-✔ Environment tervalidasi
+✔ Docker berhasil
 
-✔ Blocker terdokumentasi
+✔ Dokumentasi diperbarui
 
-✔ Scorecard dibuat
-
-✔ Production Readiness Report dibuat
-
-✔ Progress Report dibuat
+✔ Progress report dibuat
 
 ---
 
 TARGET AKHIR
 
-Agent harus menghasilkan salah satu dari dua kesimpulan:
+Agent harus menghasilkan salah satu kesimpulan:
 
-GO FOR DEPLOYMENT
+GO FOR VPS DEPLOYMENT
 
 atau
 
-NO-GO FOR DEPLOYMENT
+NO-GO FOR VPS DEPLOYMENT
 
-berdasarkan audit nyata, bukan asumsi.
+berdasarkan implementasi dan audit nyata, bukan asumsi.
 
-Jika hasilnya GO FOR DEPLOYMENT, maka fase berikutnya adalah:
+Jika seluruh technical debt berhasil dihilangkan, maka NEXAI dapat masuk ke:
 
-Phase 14 — VPS Deployment & Go Live
+Phase 14 — VPS Deployment & Production Go-Live

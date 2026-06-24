@@ -5,8 +5,8 @@ import { useApp } from "@/context/AppContext"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
-  Users, FolderKanban, ListTodo, FileText, Upload, Plus, Trash2, ArrowLeft, 
-  Lock, Unlock, Shield, UserPlus, Info, CheckSquare, Calendar, ChevronRight, Activity
+  Users, FolderKanban, ListTodo, FileText, Upload, ArrowLeft, 
+  Lock, Unlock, UserPlus, Calendar
 } from "lucide-react"
 
 export default function TeamWorkspacePage({ params }: { params: Promise<{ id: string }> }) {

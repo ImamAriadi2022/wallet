@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { CheckCircle2, Download, Smartphone, ArrowRight, Loader2, X, Share2, Plus } from "lucide-react"
 import { detectDevice } from "@/lib/deviceDetector"

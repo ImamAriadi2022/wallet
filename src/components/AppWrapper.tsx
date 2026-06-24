@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
-import { storageService } from "@/lib/storageService"
 import { motion, AnimatePresence } from "framer-motion"
 import Image from "next/image"
 import Navbar from "@/components/Navbar"
@@ -13,9 +12,9 @@ import EngagementPopup from "@/components/EngagementPopup"
 import CampaignBanner from "@/components/CampaignBanner"
 import Footer from "@/components/Footer"
 import { 
-  Shield, Lock, Eye, EyeOff, User, Mail, UserCheck, 
+  Lock, Eye, EyeOff, User, Mail, UserCheck, 
   Key, Fingerprint, Sparkles, Plane, Layers, Smartphone, 
-  CheckCircle, ArrowRight, ShieldCheck, ShieldAlert
+  ArrowRight, ShieldCheck, ShieldAlert
 } from "lucide-react"
 
 interface RegisteredUser {
@@ -32,7 +31,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   const { 
     isLoggedIn, isUnlocked, login, unlockScreen, 
     currentUser, customPin, setCustomPin,
-    aiQuotaModal, setAIQuotaModal, addAdminUser,
+    aiQuotaModal, setAIQuotaModal,
     getNextCampaignForUser, logCampaignView, logReminderAction,
     registerUser, loginUser
   } = useApp()
@@ -124,60 +123,10 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       return
     }
     
-    const staticAdminEmail = "imamariadi77@gmail.com"
-    const staticUserEmail = "gamerapin139@gmail.com"
-    const correctPassword = "persib1933"
-
-    // Check static credentials first (offline fallback)
-    if (email === staticAdminEmail && password === correctPassword) {
-      setRole("admin")
-      setAuthenticatedUser({
-        name: "Imam Ariadi (Admin)",
-        email: staticAdminEmail,
-        username: "imam_admin",
-        plan: "AI Premium"
-      })
-      setStep("pin_setup")
-      return
-    }
-
-    if (email === staticUserEmail && password === correctPassword) {
-      setRole("user")
-      setAuthenticatedUser({
-        name: "Imam Ariadi",
-        email: staticUserEmail,
-        username: "gamerapin139",
-        plan: "Pro"
-      })
-      setStep("pin_setup")
-      return
-    }
-
-    // Try backend API login
     const res = await loginUser(email, password)
     if (res.success) {
       setRole("user")
       setAuthenticatedUser(null)
-      setStep("pin_setup")
-      return
-    }
-
-    // Fallback to localStorage registered users (offline-first)
-    let savedUsers: RegisteredUser[] = []
-    if (typeof window !== "undefined") {
-      const saved = storageService.getItem("nexai_registered_users")
-      if (saved) savedUsers = JSON.parse(saved)
-    }
-
-    const matchedUser = savedUsers.find(u => u.email === email && u.password === password)
-    if (matchedUser) {
-      setRole(matchedUser.role || "user")
-      setAuthenticatedUser({
-        name: matchedUser.name,
-        email: matchedUser.email,
-        username: matchedUser.username,
-        plan: matchedUser.plan || "FREE"
-      })
       setStep("pin_setup")
       return
     }
@@ -201,58 +150,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       return
     }
 
-    const staticAdminEmail = "imamariadi77@gmail.com"
-    const staticUserEmail = "gamerapin139@gmail.com"
-
-    // Fallback to localStorage (offline-first)
-    let savedUsers: RegisteredUser[] = []
-    if (typeof window !== "undefined") {
-      const saved = storageService.getItem("nexai_registered_users")
-      if (saved) savedUsers = JSON.parse(saved)
-    }
-
-    if (email === staticAdminEmail || email === staticUserEmail || savedUsers.some(u => u.email === email)) {
-      setAuthError("Email sudah terdaftar!")
-      return
-    }
-
-    // Save new user
-    const newUser: RegisteredUser = {
-      id: `u-${Date.now()}`,
-      name,
-      email,
-      username,
-      password,
-      plan: "FREE",
-      role: "user"
-    }
-    savedUsers.push(newUser)
-    storageService.setItem("nexai_registered_users", JSON.stringify(savedUsers))
-
-    // Add to adminUsers context
-    addAdminUser({
-      id: newUser.id || `u-${Date.now()}`,
-      name: newUser.name,
-      email: newUser.email,
-      username: newUser.username,
-      joined: new Date().toISOString().split("T")[0],
-      plan: "FREE",
-      status: "ACTIVE",
-      startedAt: new Date().toISOString().split("T")[0],
-      expiredAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
-      dailyAiQuota: 3,
-      storageLimit: "50 MB"
-    })
-
-    // Authenticate
-    setRole("user")
-    setAuthenticatedUser({
-      name: newUser.name,
-      email: newUser.email,
-      username: newUser.username,
-      plan: "FREE"
-    })
-    setStep("pin_setup")
+    setAuthError(res.error || "Registrasi gagal!")
   }
 
   const handleForgotSubmit = (e: React.FormEvent) => {
@@ -309,7 +207,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   }
 
   // Biometrics setup completion
-  const handleCompleteBiometric = (enabled: boolean) => {
+  const handleCompleteBiometric = () => {
     login(role, authenticatedUser || undefined)
     if (role === "admin") {
       router.push("/admin")
@@ -870,14 +768,14 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
                 <div className="space-y-2 pt-2">
                   <button
-                    onClick={() => handleCompleteBiometric(true)}
+                    onClick={() => handleCompleteBiometric()}
                     className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2"
                   >
                     <Smartphone className="w-4 h-4" />
                     <span>Aktifkan & Masuk ke Workspace</span>
                   </button>
                   <button
-                    onClick={() => handleCompleteBiometric(false)}
+                    onClick={() => handleCompleteBiometric()}
                     className="w-full bg-transparent hover:bg-white/5 border border-zinc-800 text-zinc-400 hover:text-white rounded-xl py-3 text-xs font-black transition-all"
                   >
                     Lewati Setup Biometrik

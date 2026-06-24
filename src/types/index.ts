@@ -709,6 +709,14 @@ export type LandingTestimonialHighlight = {
   rating: number
 }
 
+export interface AIFeedbackLog {
+  id: string;
+  timestamp: string;
+  promptType: string;
+  originalOutput: unknown;
+  revisedOutput: unknown;
+}
+
 export interface LandingContent {
   hero: LandingHero
   features: LandingFeature[]

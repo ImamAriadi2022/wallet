@@ -2,7 +2,7 @@
 
 import React, { useRef } from "react"
 import { useApp } from "@/context/AppContext"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { BarChart3, MessageSquareQuote, Vote, Sparkles, ArrowRight } from "lucide-react"
 import type { CampaignType } from "@/types"

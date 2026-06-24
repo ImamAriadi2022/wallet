@@ -6,7 +6,7 @@ import { handleError } from '@/server/utils/error-handler';
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await authGuard(req);
+    await authGuard(req);
     const service = new CampaignService();
     const campaigns = await service.getActive();
     return NextResponse.json(successResponse(campaigns, 'Active campaigns retrieved successfully'));

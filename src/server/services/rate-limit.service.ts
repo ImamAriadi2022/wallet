@@ -37,7 +37,7 @@ export class RateLimitService {
     return { allowed: true, remaining: maxRequests - entry.count, resetAt: entry.resetAt };
   }
 
-  async getRemaining(key: string, maxRequests: number, _windowMs: number) {
+  async getRemaining(key: string, maxRequests: number) {
     const now = Date.now();
     const entry = this.store.get(key);
     if (!entry || entry.resetAt <= now) return maxRequests;

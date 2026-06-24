@@ -5,15 +5,15 @@ import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   MessageSquareQuote, Star, ThumbsUp, ThumbsDown, BarChart3,
-  Plus, Trash2, Check, X, Eye, EyeOff, Archive, RotateCcw,
-  Sparkles, Target, TrendingUp, Users, Shield,
+  Trash2, Check, Eye, Archive,
+  Sparkles, Target, TrendingUp, Users,
 } from "lucide-react"
 import type { Testimonial, TestimonialStatus } from "@/types"
 
 type TbTab = "overview" | "pending" | "published" | "featured" | "analytics" | "success-stories"
 
 export default function TestimonialCenter() {
-  const { testimonials, updateTestimonialStatus, updateTestimonial, deleteTestimonial } = useApp()
+  const { testimonials, updateTestimonialStatus, updateTestimonial, deleteTestimonial, adminUsers } = useApp()
 
   const [activeTab, setActiveTab] = useState<TbTab>("overview")
   const [modalingTestimonial, setModalingTestimonial] = useState<string | null>(null)
@@ -31,9 +31,8 @@ export default function TestimonialCenter() {
 
   const uniqueUserIds = new Set(testimonials.map(t => t.userId))
   const usersAlreadySubmitted = testimonials.filter(t => t.status !== "ARCHIVED").length > 0 ? uniqueUserIds.size : 0
-  const mockTotalUsers = 8
-  const eligibleUsers = mockTotalUsers - usersAlreadySubmitted
-  const participationRate = mockTotalUsers > 0 ? Math.round((usersAlreadySubmitted / mockTotalUsers) * 100) : 0
+  const eligibleUsers = Math.max(0, adminUsers.length - usersAlreadySubmitted)
+  const participationRate = adminUsers.length > 0 ? Math.round((usersAlreadySubmitted / adminUsers.length) * 100) : 0
 
   const categoryCounts: Record<string, number> = {}
   testimonials.forEach(t => { categoryCounts[t.category] = (categoryCounts[t.category] || 0) + 1 })
@@ -191,7 +190,7 @@ export default function TestimonialCenter() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-5">
                 <Users className="w-5 h-5 text-sky-400" />
-                <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Total User</span><h3 className="text-2xl font-black text-white mt-1">{mockTotalUsers}</h3></div>
+                <div className="mt-3"><span className="text-[9px] uppercase font-black text-zinc-500">Total User</span><h3 className="text-2xl font-black text-white mt-1">{adminUsers.length}</h3></div>
               </div>
               <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-5">
                 <Check className="w-5 h-5 text-emerald-400" />

@@ -8,7 +8,7 @@ import { CampaignSchema } from '@/server/validators/collaboration.validator';
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await authGuard(req);
+    await authGuard(req);
     const service = new CampaignService();
     const campaigns = await service.getAll();
     return NextResponse.json(successResponse(campaigns, 'Campaigns retrieved successfully'));

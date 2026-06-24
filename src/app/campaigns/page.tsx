@@ -2,9 +2,8 @@
 
 import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
-import { motion } from "framer-motion"
 import Link from "next/link"
-import { BarChart3, MessageSquareQuote, Vote, Sparkles, Calendar, Check, Clock, ArrowRight } from "lucide-react"
+import { BarChart3, MessageSquareQuote, Vote, Sparkles, Calendar, Check, ArrowRight } from "lucide-react"
 import type { CampaignType } from "@/types"
 
 const campaignInfo: Record<CampaignType, { icon: React.ElementType; emoji: string; color: string }> = {

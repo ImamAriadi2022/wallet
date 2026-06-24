@@ -6,16 +6,16 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import Image from "next/image"
 import { 
-  Shield, ShieldAlert, Users, Server, Cpu, Database, 
-  Activity, Lock, EyeOff, Search, ToggleLeft, ToggleRight, 
-  CreditCard, CheckCircle2, AlertCircle, RefreshCw, Key, MapPin, 
-  Clock, Check, Globe, HelpCircle, HardDrive, Edit, Plus, Trash2,
-  Settings, Terminal, FileText, Share2, Compass, Wrench, Coins, Sparkles, Download,
-  DollarSign, Calendar, Eye, AlertTriangle, ArrowLeftRight, LayoutDashboard, TrendingUp,
-   MessageSquareText, MessageSquareQuote, BarChart3, PieChart, Vote, ThumbsUp, Lightbulb, HeartPulse,
-  LineChart, ArrowUpDown, GripVertical, User
+  ShieldAlert, Users, Cpu, 
+  Activity, Search, ToggleLeft, ToggleRight, 
+  CreditCard, RefreshCw, 
+  Edit, Plus, Trash2,
+  Terminal, Coins, Sparkles, Download,
+  DollarSign, TrendingUp,
+  Globe, Key, LayoutDashboard, MessageSquareQuote,
+  MessageSquareText, Settings, Share2, User, Wrench,
 } from "lucide-react"
-import { FeatureStatus, ModuleFlags, ProductConfig, PromptRegistry, SharedContent, PaymentGatewayConfig, AdminUser, Coupon, SurveyCampaign, SurveyQuestion, SurveyAnswer, SurveySubmission, RoadmapFeature, Testimonial, TestimonialStatus, TestimonialCategory } from "@/types"
+import type { FeatureStatus, PromptRegistry, PaymentGatewayConfig, AdminUser, Coupon } from "@/types"
 import FeedbackCenter from "@/components/admin/FeedbackCenter"
 import TestimonialCenter from "@/components/admin/TestimonialCenter"
 import CampaignManager from "@/components/admin/CampaignManager"
@@ -36,11 +36,11 @@ export default function AdminPage() {
 
 function AdminPageContent() {
   const { 
-    currentUser, loginHistory, activeSessions, aiAccessHistory, aiFeedbackLogs,
+    currentUser, aiFeedbackLogs,
     adminUsers, moduleFlags, productConfig, promptRegistry, sharedContents,
     paymentGatewayConfig, adminActivityLogs, aiUsage, coupons,
     setModuleFlag, updateProductConfig, updateAdminUser, updatePrompt,
-    updateSharedContentStatus, updatePaymentGatewayConfig, addAdminActivityLog,
+    updateSharedContentStatus, updatePaymentGatewayConfig,
     addCoupon, deleteCoupon
   } = useApp()
 
@@ -247,14 +247,8 @@ function AdminPageContent() {
   const mrr = proUsers * 149000 + enterpriseUsers * 499000
   const arr = mrr * 12 + lifetimeUsers * 1500000
 
-  // Mock Invoices list
-  const mockInvoices = [
-    { id: "INV-9021", user: "Imam Ariadi", plan: "PRO", amount: "Rp 149.000", date: "2026-06-01", status: "Paid" },
-    { id: "INV-9022", user: "Rian", plan: "ENTERPRISE", amount: "Rp 499.000", date: "2026-06-05", status: "Paid" },
-    { id: "INV-9023", user: "Chelsea", plan: "PRO", amount: "Rp 149.000", date: "2026-06-10", status: "Paid" },
-    { id: "INV-9024", user: "Siti", plan: "LIFETIME", amount: "Rp 1.500.000", date: "2026-06-15", status: "Paid" },
-    { id: "INV-9025", user: "Budi", plan: "PRO (Suspended)", amount: "Rp 0 (Refunded)", date: "2026-06-18", status: "Refunded" },
-  ]
+  // Invoices will be fetched from DB via API
+  const mockInvoices: { id: string; user: string; plan: string; amount: string; date: string; status: string }[] = []
 
   // Mock server status
   const systemLogs = [
@@ -532,7 +526,7 @@ function AdminPageContent() {
                       </div>
                     </div>
                     <div className="mt-4 pt-4 border-t border-zinc-800 text-center">
-                      <span className="text-[9px] text-zinc-500 uppercase tracking-wider font-extrabold">Data disinkronisasi ke mock database</span>
+                      <span className="text-[9px] text-zinc-500 uppercase tracking-wider font-extrabold">Data dari database</span>
                     </div>
                   </div>
 

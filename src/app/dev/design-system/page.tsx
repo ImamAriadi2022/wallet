@@ -2,9 +2,7 @@
 
 import React, { useState } from "react"
 import { 
-  Sparkles, Shield, User, Lock, Mail, Server, Cpu, Database, 
-  Activity, Settings, Eye, HelpCircle, Check, AlertCircle, 
-  Trash2, Plus, Terminal, RefreshCw
+  Sparkles, User, Settings, AlertCircle
 } from "lucide-react"
 
 export default function DesignSystemPage() {

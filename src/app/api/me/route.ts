@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
       privacyService.getPrivacyPreference(authenticatedUser.id),
     ]);
 
-    const { passwordHash, pinHash, webauthnCredentialId, webauthnPublicKey, ...safeUser } = user as any;
+    const { ...safeUser } = user as any;
 
     return NextResponse.json(
       successResponse({

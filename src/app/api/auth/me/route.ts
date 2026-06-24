@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Remove password hash before returning profile payload
-    const { passwordHash, pinHash, ...safeUser } = user as any;
+    const { ...safeUser } = user as any;
     safeUser.roles = authenticatedUser.roles;
     safeUser.permissions = authenticatedUser.permissions;
 

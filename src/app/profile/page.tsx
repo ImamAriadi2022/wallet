@@ -2,8 +2,7 @@
 
 import React from "react"
 import { useApp } from "@/context/AppContext"
-import { motion } from "framer-motion"
-import { User, Mail, Shield, ShieldCheck, HardDrive, Smartphone, MapPin, Clock, Calendar, CheckCircle2, Target, PiggyBank, Edit3, Star, MessageSquareQuote } from "lucide-react"
+import { User, Mail, HardDrive, Smartphone, MapPin, Clock, Calendar, CheckCircle2, Target, PiggyBank, Star, MessageSquareQuote } from "lucide-react"
 
 export default function ProfilePage() {
   const { currentUser, trustedDevices, tasks, goals, accounts, getUserTestimonialStatus } = useApp()

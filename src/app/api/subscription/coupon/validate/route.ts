@@ -7,7 +7,7 @@ import { CouponValidateSchema } from '@/server/validators/ai-subscription.valida
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await authGuard(req);
+    await authGuard(req);
     const body = await req.json();
     const data = CouponValidateSchema.parse(body);
     const service = new CouponService();

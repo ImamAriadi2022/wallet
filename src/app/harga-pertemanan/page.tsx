@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import eventsData from "@/data/events.json";
 import { SocialEvent } from "@/types";
 import { getFriendshipMetrics } from "@/lib/analytics";
 import { formatCurrency } from "@/lib/formatter";
@@ -16,7 +15,7 @@ import {
 } from "lucide-react";
 
 export default function HargaPertemananPage() {
-  const events = eventsData as SocialEvent[];
+  const events: SocialEvent[] = [];
   
   // Calculate metrics
   const { 

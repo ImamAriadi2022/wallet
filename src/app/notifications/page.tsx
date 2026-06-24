@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bell, Check, Trash2, ListTodo, Target, Users, AlertTriangle, Brain, Sparkles } from "lucide-react"
+import { Bell, Check, Trash2, ListTodo, Target, Users, AlertTriangle, Brain } from "lucide-react"
 
 interface NotificationItem {
   id: string

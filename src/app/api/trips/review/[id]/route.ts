@@ -8,7 +8,7 @@ import { TripReviewUpdateSchema } from '@/server/validators/travel-wishlist.vali
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await authGuard(req);
-    const { id } = await params;
+    await params;
     const tripId = req.nextUrl.searchParams.get('tripId');
     if (!tripId) return NextResponse.json({ success: false, message: 'tripId query parameter is required' }, { status: 400 });
     const body = await req.json();

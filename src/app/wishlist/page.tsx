@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { useApp } from "@/context/AppContext"
 import {
   Gift, Plus, X, ShoppingBag, ExternalLink, Store, Tag, 
-  TrendingDown, Trash2, CheckCircle, Sparkles, Send, Coins
+  TrendingDown, Trash2, CheckCircle, Sparkles, Send
 } from "lucide-react"
 import { WishlistItem } from "@/types"
 import { formatCurrency } from "@/lib/formatter"
@@ -13,12 +13,6 @@ import { formatCurrency } from "@/lib/formatter"
 const backdrop = {
   hidden: { opacity: 0 },
   visible: { opacity: 1 },
-}
-
-const modalVariants = {
-  hidden: { opacity: 0, scale: 0.95, y: 20 },
-  visible: { opacity: 1, scale: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 25 } },
-  exit: { opacity: 0, scale: 0.95, y: 20, transition: { duration: 0.15 } },
 }
 
 export default function WishlistPage() {

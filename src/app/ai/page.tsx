@@ -2,8 +2,9 @@
 
 import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
+import { apiClient } from "@/lib/api-client"
 import { motion, AnimatePresence } from "framer-motion"
-import { Brain, Sparkles, AlertCircle, ArrowRight, ShieldAlert, CheckCircle, Plus, Send, RefreshCw, BarChart2, DollarSign } from "lucide-react"
+import { Brain, Sparkles, AlertCircle, ShieldAlert, CheckCircle, Plus, Send, RefreshCw, BarChart2, DollarSign } from "lucide-react"
 
 interface RoadmapPhase {
   title: string
@@ -27,8 +28,8 @@ export default function AICenterPage() {
   // Advisor States
   const [selectedAdvisor, setSelectedAdvisor] = useState<"finance" | "goals">("finance")
 
-  // Generate mock roadmap based on user prompt
-  const handleGenerateRoadmap = (e: React.FormEvent) => {
+  // Generate roadmap via AI API
+  const handleGenerateRoadmap = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!prompt.trim()) return
 
@@ -40,56 +41,17 @@ export default function AICenterPage() {
     setImportSuccess(false)
     setGeneratedRoadmap([])
 
-    // Simulate AI generation time
-    setTimeout(() => {
-      const projName = prompt.length > 30 ? prompt.slice(0, 30) + "..." : prompt
-      setGeneratedProjectName(projName)
-      
-      const mockPhases: RoadmapPhase[] = [
-        {
-          title: "Fase 1: Perencanaan & Arsitektur",
-          description: "Mendefinisikan spesifikasi kebutuhan teknis dan skema basis data.",
-          tasks: [
-            `Analisis kompetitor untuk produk: ${projName}`,
-            "Perancangan database relasional & skema entitas",
-            "Penyusunan API Contract & dokumentasi sistem"
-          ]
-        },
-        {
-          title: "Fase 2: Pembuatan Desain UI/UX",
-          description: "Mendesain high-fidelity mockup untuk alur kerja pengguna utama.",
-          tasks: [
-            "Pembuatan User Flow & Wireframe layout utama",
-            "Desain UI bertema Glassmorphism di Figma",
-            "Pengujian usability prototipe interaktif"
-          ]
-        },
-        {
-          title: "Fase 3: Implementasi Inti (Core)",
-          description: "Pengembangan front-end dan integrasi logika modular.",
-          tasks: [
-            "Inisialisasi project & pembuatan design system dasar",
-            "Implementasi State Management global",
-            "Pembuatan UI Dashboard utama yang responsif"
-          ]
-        },
-        {
-          title: "Fase 4: Verifikasi & Rilis",
-          description: "Pengujian kualitas produk dan setup rilis.",
-          tasks: [
-            "Pengujian fungsionalitas & perbaikan bug",
-            "Uji coba performa dan kompilasi statis",
-            "Deploy aplikasi ke cloud & rilis versi Alpha"
-          ]
-        }
-      ]
+    const projName = prompt.length > 30 ? prompt.slice(0, 30) + "..." : prompt
+    setGeneratedProjectName(projName)
 
-      setGeneratedRoadmap(mockPhases)
-      setIsGenerating(false)
-    }, 2000)
+    const res = await apiClient.post<{ phases: RoadmapPhase[] }>('/api/ai/roadmap', { prompt })
+    if (res.success && res.data) {
+      setGeneratedRoadmap(res.data.phases)
+    }
+    setIsGenerating(false)
   }
 
-  // Import mock roadmap tasks to AppContext
+  // Import roadmap tasks to Workspace
   const handleImportToWorkspace = () => {
     if (!generatedProjectName || generatedRoadmap.length === 0) return
 

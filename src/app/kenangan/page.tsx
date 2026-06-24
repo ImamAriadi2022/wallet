@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import eventsData from "@/data/events.json";
 import { SocialEvent } from "@/types";
 import { formatCurrency, formatDate } from "@/lib/formatter";
 import { 
@@ -15,7 +14,7 @@ import {
 } from "lucide-react";
 
 export default function KenanganPage() {
-  const events = eventsData as SocialEvent[];
+  const events: SocialEvent[] = [];
   
   // Sort events chronologically (latest first)
   const sortedEvents = [...events].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());

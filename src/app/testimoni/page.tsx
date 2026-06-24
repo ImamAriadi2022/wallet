@@ -7,7 +7,7 @@ import {
   Star, Send, MessageSquareQuote, Shield, Check, Eye, Edit3,
   Camera, Link, Code, Globe, AtSign 
 } from "lucide-react"
-import type { Testimonial, TestimonialCategory, SocialMediaProfile, IdentityPreferences } from "@/types"
+import type { Testimonial, TestimonialCategory, SocialMediaProfile } from "@/types"
 
 const categories: TestimonialCategory[] = [
   "Finance", "Goals", "Travel", "Tasks", "Projects", "Wishlist", "Teams", "General Experience",

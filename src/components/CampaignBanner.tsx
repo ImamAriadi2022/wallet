@@ -1,10 +1,10 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
-import { BarChart3, MessageSquareQuote, Vote, Sparkles, X, ArrowRight } from "lucide-react"
+import { X, ArrowRight } from "lucide-react"
 import type { CampaignType } from "@/types"
 
 const bannerConfig: Record<CampaignType, { emoji: string; label: string; color: string }> = {

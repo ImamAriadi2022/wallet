@@ -5,8 +5,8 @@ import { useApp } from "@/context/AppContext"
 import { usePathname, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
-  Bell, Lock, Check, Trash2, Shield, User, 
-  ListTodo, Target, Users, AlertTriangle, Brain, Sparkles, FolderKanban,
+  Bell, Lock, Check, Trash2, 
+  ListTodo, Target, Users, AlertTriangle, Brain, 
   LogOut
 } from "lucide-react"
 

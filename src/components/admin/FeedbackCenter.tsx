@@ -4,12 +4,11 @@ import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  MessageSquareText, BarChart3, PieChart, Vote, ThumbsUp, Lightbulb,
-  HeartPulse, LineChart, Plus, Trash2, Edit, Check, X, GripVertical,
-  ArrowUpDown, Calendar, Users, TrendingUp, Activity, Sparkles,
-  Target, FileText, Clock, Star, HelpCircle, Download,
+  MessageSquareText, BarChart3, Vote, ThumbsUp, Lightbulb,
+  HeartPulse, Plus, Trash2, X, Activity, Sparkles,
+  Target, Star, HelpCircle, FileText, TrendingUp,
 } from "lucide-react"
-import type { SurveyCampaign, SurveyQuestion, SurveyAnswer, SurveySubmission, RoadmapFeature } from "@/types"
+import type { SurveyCampaign, SurveyQuestion, RoadmapFeature } from "@/types"
 
 type FbTab = "overview" | "surveys" | "responses" | "analytics" | "roadmap"
 
@@ -17,15 +16,14 @@ export default function FeedbackCenter() {
   const {
     surveyCampaigns, surveySubmissions, roadmapFeatures,
     addSurveyCampaign, updateSurveyCampaign, deleteSurveyCampaign,
-    addSurveyQuestion, updateSurveyQuestion, deleteSurveyQuestion,
-    reorderSurveyQuestions, submitSurvey, deleteSurveySubmission,
+    addSurveyQuestion, deleteSurveyQuestion,
+    deleteSurveySubmission,
     addRoadmapFeature, updateRoadmapFeature, deleteRoadmapFeature,
     castRoadmapVote, currentUser,
   } = useApp()
 
   const [activeTab, setActiveTab] = useState<FbTab>("overview")
   const [showAddCampaign, setShowAddCampaign] = useState(false)
-  const [editingCampaign, setEditingCampaign] = useState<string | null>(null)
   const [showAddQuestion, setShowAddQuestion] = useState<string | null>(null)
 
   const [newCampaign, setNewCampaign] = useState<{ title: string; description: string; startDate: string; endDate: string; status: SurveyCampaign["status"] }>({
@@ -72,8 +70,6 @@ export default function FeedbackCenter() {
   const handleCampaignStatus = (campaignId: string, status: SurveyCampaign["status"]) => {
     updateSurveyCampaign(campaignId, { status })
   }
-
-  const campaignToEdit = editingCampaign ? surveyCampaigns.find(c => c.id === editingCampaign) : null
 
   const subTabs: { id: FbTab; label: string; icon: React.ElementType }[] = [
     { id: "overview", label: "Overview", icon: BarChart3 },

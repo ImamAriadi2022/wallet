@@ -5,16 +5,16 @@ import { useApp } from "@/context/AppContext"
 import type { SurveyCampaign, SurveyAnswer, SurveySubmission } from "@/types"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
-  Settings, User, Shield, Lock, Eye, EyeOff, Smartphone, ShieldCheck, 
-  MapPin, Clock, Calendar, Database, FileOutput, FileInput, HelpCircle, 
-  ToggleLeft, ToggleRight, Sparkles, Brain, Check, Info, ArrowUpRight,
-  MessageSquareText, Star, ThumbsUp, Send
+  Settings, User, Shield, Eye, EyeOff, Smartphone, 
+  MapPin, Database, FileOutput, FileInput, 
+  ToggleLeft, ToggleRight, Sparkles, Brain, Check, Info,
+  MessageSquareText, Star, Send
 } from "lucide-react"
 
 export default function PengaturanPage() {
   const { 
     currentUser, featureFlags, setFeatureFlag, aiConsents, setAIConsent,
-    trustedDevices, loginHistory, activeSessions, accounts, transactions,
+    loginHistory, activeSessions, accounts, transactions,
     goals, tasks, projects, wishlist,
     surveyCampaigns, surveySubmissions, submitSurvey, moduleFlags
   } = useApp()

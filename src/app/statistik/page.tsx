@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import eventsData from "@/data/events.json";
 import { SocialEvent } from "@/types";
 import { 
   getSpendingByYear, 
@@ -36,7 +35,7 @@ import {
 } from "recharts";
 
 export default function StatistikPage() {
-  const events = eventsData as SocialEvent[];
+  const events: SocialEvent[] = [];
   const [mounted, setMounted] = useState(false);
   
   // Available years in dataset

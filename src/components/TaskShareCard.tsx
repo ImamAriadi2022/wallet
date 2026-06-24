@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { Clock, CheckCircle2, Zap, Flame, Trophy, Sparkles, Check } from "lucide-react"
+import { Clock, CheckCircle2, Zap, Flame, Trophy, Sparkles } from "lucide-react"
 
 export interface TaskShareCardProps {
   dateStr: string

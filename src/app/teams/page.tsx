@@ -3,8 +3,7 @@
 import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
 import { useRouter } from "next/navigation"
-import { motion } from "framer-motion"
-import { Users, Plus, Shield, ArrowRight, Lock, Unlock, UserPlus, Info } from "lucide-react"
+import { Users, Plus, ArrowRight, Lock, Unlock } from "lucide-react"
 
 export default function TeamsPage() {
   const { teams, addTeam, featureFlags, setFeatureFlag } = useApp()

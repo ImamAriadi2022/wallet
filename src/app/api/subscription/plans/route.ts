@@ -6,7 +6,7 @@ import { handleError } from '@/server/utils/error-handler';
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await authGuard(req);
+    await authGuard(req);
     const service = new PlanService();
     const plans = await service.getActive();
     return NextResponse.json(successResponse(plans, 'Active plans retrieved successfully'));

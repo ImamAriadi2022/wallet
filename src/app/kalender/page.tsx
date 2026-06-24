@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import eventsData from "@/data/events.json";
 import { SocialEvent } from "@/types";
 import { formatCurrency, formatDate } from "@/lib/formatter";
 import { 
@@ -17,7 +16,7 @@ import {
 } from "lucide-react";
 
 export default function KalenderPage() {
-  const events = eventsData as SocialEvent[];
+  const events: SocialEvent[] = [];
 
   // Find the date of the latest event in events.json to initialize calendar view
   const getLatestEventDate = () => {

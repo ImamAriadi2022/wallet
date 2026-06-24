@@ -3,7 +3,7 @@
 import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
-import { CreditCard, Check, ShieldCheck, Download, ExternalLink, Lock, Unlock, AlertCircle, HelpCircle } from "lucide-react"
+import { CreditCard, Check, ShieldCheck, Download, Lock, Unlock, AlertCircle } from "lucide-react"
 
 export default function BillingPage() {
   const { currentUser, featureFlags, setFeatureFlag, addActivityLog } = useApp()
@@ -81,7 +81,7 @@ export default function BillingPage() {
         timestamp: new Date().toISOString().replace("T", " ").slice(0, 16)
       })
 
-      // Add to mock invoice history
+      // Add to invoice history
       const price = selectedPlan === "Pro" ? "$9.00" : selectedPlan === "Team" ? "$19.00" : selectedPlan === "AI Premium" ? "$29.00" : "$0.00"
       setInvoices((prev) => [
         {
@@ -312,7 +312,7 @@ export default function BillingPage() {
                 <motion.form onSubmit={handlePaymentSubmit} className="space-y-4">
                   <div className="bg-zinc-50 dark:bg-zinc-950/60 p-3 rounded-2xl border border-zinc-150 dark:border-zinc-850 text-xs font-semibold text-zinc-600 dark:text-zinc-450 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-violet-500 shrink-0" />
-                    <span>Anda membeli plan <span className="text-zinc-900 dark:text-white font-bold">{selectedPlan}</span>. Masukkan mock data kartu kredit untuk memproses.</span>
+                    <span>Anda membeli plan <span className="text-zinc-900 dark:text-white font-bold">{selectedPlan}</span>. Masukkan data kartu kredit untuk memproses.</span>
                   </div>
 
                   <div className="space-y-1.5">

@@ -3,7 +3,7 @@
 import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
-import { History, Shield, Info, Database, Calendar, Clock, Filter, Brain, Sparkles, Wallet, ListTodo, FolderKanban } from "lucide-react"
+import { History, Info, Clock } from "lucide-react"
 
 interface UnifiedLog {
   id: string
@@ -56,16 +56,6 @@ export default function ActivityPage() {
       case "TRAVEL": return "bg-amber-500 text-amber-500"
       case "AI_ACCESS": return "bg-fuchsia-500 text-fuchsia-500"
       default: return "bg-zinc-500 text-zinc-500"
-    }
-  }
-
-  const getLogIcon = (type: string) => {
-    switch (type) {
-      case "FINANCE": return <Wallet className="w-3.5 h-3.5" />
-      case "TASK": return <ListTodo className="w-3.5 h-3.5" />
-      case "PROJECT": return <FolderKanban className="w-3.5 h-3.5" />
-      case "AI_ACCESS": return <Brain className="w-3.5 h-3.5" />
-      default: return <Database className="w-3.5 h-3.5" />
     }
   }
 

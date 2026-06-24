@@ -8,7 +8,7 @@ const service = new AnnouncementService();
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await authGuard(req);
+    await authGuard(req);
     const result = await service.getAll();
     return NextResponse.json(successResponse(result));
   } catch (error) {

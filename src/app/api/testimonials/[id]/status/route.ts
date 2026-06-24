@@ -8,7 +8,7 @@ import { NotFoundError } from '@/server/errors/app-error';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const user = await authGuard(req);
+    await authGuard(req);
     const { id } = await params;
     const body = await req.json();
     const data = TestimonialAdminUpdateSchema.parse(body);

@@ -7,7 +7,7 @@ import {
   BarChart3, TrendingUp, Target, MessageSquareQuote, Vote, Sparkles,
   Plus, Trash2, Check, X, Eye, EyeOff, Users, Calendar, Clock,
 } from "lucide-react"
-import type { Campaign, CampaignType, CampaignStatus, CampaignPriority, CampaignAudience, CampaignFrequency, ResubmissionPolicy } from "@/types"
+import type { Campaign, CampaignType, CampaignPriority, CampaignAudience, CampaignFrequency, ResubmissionPolicy } from "@/types"
 
 type CmTab = "active" | "scheduled" | "completed" | "analytics"
 
@@ -27,8 +27,7 @@ const campaignTypeColors: Record<CampaignType, string> = {
 
 export default function CampaignManager() {
   const {
-    campaigns, campaignAnalytics, addCampaign, updateCampaign, deleteCampaign,
-    getActiveCampaigns
+    campaigns, campaignAnalytics, addCampaign, updateCampaign, deleteCampaign
   } = useApp()
 
   const [activeTab, setActiveTab] = useState<CmTab>("active")
