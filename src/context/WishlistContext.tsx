@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from "react"
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react"
 import { apiClient } from "@/lib/api-client"
+import { useAuth } from "./AuthContext"
 import type { WishlistItem } from "@/types"
 
 interface WishlistContextType {
@@ -15,7 +16,28 @@ interface WishlistContextType {
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined)
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
+  const { isLoggedIn } = useAuth()
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setWishlist([])
+      return
+    }
+
+    const loadWishlist = async () => {
+      try {
+        const res = await apiClient.get<WishlistItem[]>('/api/wishlist')
+        if (res.success && res.data) {
+          setWishlist(res.data)
+        }
+      } catch (err) {
+        console.error("Failed to load wishlist:", err)
+      }
+    }
+
+    loadWishlist()
+  }, [isLoggedIn])
 
   const addWishlist = useCallback(async (item: WishlistItem) => {
     const res = await apiClient.post<WishlistItem>('/api/wishlist', item)

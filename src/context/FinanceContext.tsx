@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from "react"
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react"
 import { apiClient } from "@/lib/api-client"
+import { useAuth } from "./AuthContext"
 import type { Account, Transaction, Goal, Holding, Debt } from "@/types"
 
 interface FinanceContextType {
@@ -39,11 +40,45 @@ interface FinanceContextType {
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined)
 
 export function FinanceProvider({ children }: { children: ReactNode }) {
+  const { isLoggedIn } = useAuth()
   const [accounts, setAccounts] = useState<Account[]>([])
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
   const [holdings, setHoldings] = useState<Holding[]>([])
   const [debts, setDebts] = useState<Debt[]>([])
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setAccounts([])
+      setTransactions([])
+      setGoals([])
+      setHoldings([])
+      setDebts([])
+      return
+    }
+
+    const loadFinanceData = async () => {
+      try {
+        const [accRes, txRes, goalRes, holdingRes, debtRes] = await Promise.all([
+          apiClient.get<Account[]>('/api/finance/accounts'),
+          apiClient.get<Transaction[]>('/api/finance/transactions?limit=100'),
+          apiClient.get<Goal[]>('/api/goals'),
+          apiClient.get<Holding[]>('/api/finance/holdings'),
+          apiClient.get<Debt[]>('/api/finance/debts')
+        ])
+
+        if (accRes.success && accRes.data) setAccounts(accRes.data)
+        if (txRes.success && txRes.data) setTransactions(txRes.data)
+        if (goalRes.success && goalRes.data) setGoals(goalRes.data)
+        if (holdingRes.success && holdingRes.data) setHoldings(holdingRes.data)
+        if (debtRes.success && debtRes.data) setDebts(debtRes.data)
+      } catch (err) {
+        console.error("Failed to load finance data:", err)
+      }
+    }
+
+    loadFinanceData()
+  }, [isLoggedIn])
 
   const addTransaction = useCallback(async (t: Transaction) => {
     const res = await apiClient.post<Transaction>('/api/finance/transactions', t)

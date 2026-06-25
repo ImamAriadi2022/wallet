@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from "react"
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react"
 import { apiClient } from "@/lib/api-client"
+import { useAuth } from "./AuthContext"
 import type { Team, TeamMember, WeddingEvent } from "@/types"
 
 interface SocialContextType {
@@ -20,8 +21,48 @@ interface SocialContextType {
 const SocialContext = createContext<SocialContextType | undefined>(undefined)
 
 export function SocialProvider({ children }: { children: ReactNode }) {
+  const { isLoggedIn } = useAuth()
   const [teams, setTeams] = useState<Team[]>([])
   const [weddingEvents, setWeddingEvents] = useState<WeddingEvent[]>([])
+
+  // Load weddingEvents from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("nexai_wedding_events")
+      if (saved) {
+        setWeddingEvents(JSON.parse(saved))
+      }
+    } catch (e) {
+      console.error("Failed to load wedding events:", e)
+    }
+  }, [])
+
+  // Save weddingEvents to localStorage when it changes
+  useEffect(() => {
+    if (weddingEvents.length > 0) {
+      localStorage.setItem("nexai_wedding_events", JSON.stringify(weddingEvents))
+    }
+  }, [weddingEvents])
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setTeams([])
+      return
+    }
+
+    const loadTeams = async () => {
+      try {
+        const res = await apiClient.get<Team[]>('/api/teams')
+        if (res.success && res.data) {
+          setTeams(res.data)
+        }
+      } catch (err) {
+        console.error("Failed to load teams:", err)
+      }
+    }
+
+    loadTeams()
+  }, [isLoggedIn])
 
   const addTeam = useCallback(async (team: Team) => {
     const res = await apiClient.post<Team>('/api/teams', team)

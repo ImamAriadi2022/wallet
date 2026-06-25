@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from "react"
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react"
 import { apiClient } from "@/lib/api-client"
+import { useAuth } from "./AuthContext"
 import type {
   SurveyCampaign, SurveyQuestion, SurveyAnswer, SurveySubmission,
   RoadmapFeature, Testimonial, TestimonialStatus, TestimonialParticipationStatus,
@@ -62,6 +63,7 @@ interface CampaignContextType {
 const CampaignContext = createContext<CampaignContextType | undefined>(undefined)
 
 export function CampaignProvider({ children }: { children: ReactNode }) {
+  const { isLoggedIn } = useAuth()
   const [surveyCampaigns, setSurveyCampaigns] = useState<SurveyCampaign[]>([])
   const [surveySubmissions, setSurveySubmissions] = useState<SurveySubmission[]>([])
   const [roadmapFeatures, setRoadmapFeatures] = useState<RoadmapFeature[]>([])
@@ -71,6 +73,80 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
   const [userCampaignInteractions, setUserCampaignInteractions] = useState<UserCampaignInteraction[]>([])
   const [userTestimonialStatuses, setUserTestimonialStatuses] = useState<UserTestimonialStatus[]>([])
   const [reminderLogs, setReminderLogs] = useState<ReminderLog[]>([])
+
+  // Load local-only states from localStorage on mount
+  useEffect(() => {
+    try {
+      const analytics = localStorage.getItem("nexai_campaign_analytics")
+      if (analytics) setCampaignAnalytics(JSON.parse(analytics))
+
+      const interactions = localStorage.getItem("nexai_user_campaign_interactions")
+      if (interactions) setUserCampaignInteractions(JSON.parse(interactions))
+
+      const statuses = localStorage.getItem("nexai_user_testimonial_statuses")
+      if (statuses) setUserTestimonialStatuses(JSON.parse(statuses))
+
+      const logs = localStorage.getItem("nexai_reminder_logs")
+      if (logs) setReminderLogs(JSON.parse(logs))
+    } catch (e) {
+      console.error("Failed to load local campaign states:", e)
+    }
+  }, [])
+
+  // Save local-only states to localStorage when they change
+  useEffect(() => {
+    if (campaignAnalytics.length > 0) {
+      localStorage.setItem("nexai_campaign_analytics", JSON.stringify(campaignAnalytics))
+    }
+  }, [campaignAnalytics])
+
+  useEffect(() => {
+    if (userCampaignInteractions.length > 0) {
+      localStorage.setItem("nexai_user_campaign_interactions", JSON.stringify(userCampaignInteractions))
+    }
+  }, [userCampaignInteractions])
+
+  useEffect(() => {
+    if (userTestimonialStatuses.length > 0) {
+      localStorage.setItem("nexai_user_testimonial_statuses", JSON.stringify(userTestimonialStatuses))
+    }
+  }, [userTestimonialStatuses])
+
+  useEffect(() => {
+    if (reminderLogs.length > 0) {
+      localStorage.setItem("nexai_reminder_logs", JSON.stringify(reminderLogs))
+    }
+  }, [reminderLogs])
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setSurveyCampaigns([])
+      setRoadmapFeatures([])
+      setTestimonials([])
+      setCampaigns([])
+      return
+    }
+
+    const loadCampaignData = async () => {
+      try {
+        const [surveyRes, roadmapRes, testiRes, campRes] = await Promise.all([
+          apiClient.get<SurveyCampaign[]>('/api/surveys'),
+          apiClient.get<RoadmapFeature[]>('/api/roadmap'),
+          apiClient.get<Testimonial[]>('/api/testimonials'),
+          apiClient.get<Campaign[]>('/api/campaigns')
+        ])
+
+        if (surveyRes.success && surveyRes.data) setSurveyCampaigns(surveyRes.data)
+        if (roadmapRes.success && roadmapRes.data) setRoadmapFeatures(roadmapRes.data)
+        if (testiRes.success && testiRes.data) setTestimonials(testiRes.data)
+        if (campRes.success && campRes.data) setCampaigns(campRes.data)
+      } catch (err) {
+        console.error("Failed to load campaigns and testimonials:", err)
+      }
+    }
+
+    loadCampaignData()
+  }, [isLoggedIn])
 
   const campaignTypePriority: Record<CampaignType, number> = { FEEDBACK: 1, TESTIMONIAL: 2, ROADMAP_VOTING: 3, FUTURE: 4 }
 

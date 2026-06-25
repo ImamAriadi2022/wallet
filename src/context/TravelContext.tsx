@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from "react"
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react"
 import { apiClient } from "@/lib/api-client"
+import { useAuth } from "./AuthContext"
 import type { Trip } from "@/types"
 
 interface TravelContextType {
@@ -17,7 +18,28 @@ interface TravelContextType {
 const TravelContext = createContext<TravelContextType | undefined>(undefined)
 
 export function TravelProvider({ children }: { children: ReactNode }) {
+  const { isLoggedIn } = useAuth()
   const [trips, setTrips] = useState<Trip[]>([])
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setTrips([])
+      return
+    }
+
+    const loadTrips = async () => {
+      try {
+        const res = await apiClient.get<Trip[]>('/api/trips')
+        if (res.success && res.data) {
+          setTrips(res.data)
+        }
+      } catch (err) {
+        console.error("Failed to load trips:", err)
+      }
+    }
+
+    loadTrips()
+  }, [isLoggedIn])
 
   const addTrip = useCallback(async (t: Trip) => {
     const res = await apiClient.post<Trip>('/api/trips', t)

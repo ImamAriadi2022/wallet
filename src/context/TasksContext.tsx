@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from "react"
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react"
 import { apiClient } from "@/lib/api-client"
+import { useAuth } from "./AuthContext"
 import type { Task, Project } from "@/types"
 
 interface TasksContextType {
@@ -24,8 +25,37 @@ interface TasksContextType {
 const TasksContext = createContext<TasksContextType | undefined>(undefined)
 
 export function TasksProvider({ children }: { children: ReactNode }) {
+  const { isLoggedIn } = useAuth()
   const [tasks, setTasks] = useState<Task[]>([])
   const [projects, setProjects] = useState<Project[]>([])
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setTasks([])
+      setProjects([])
+      return
+    }
+
+    const loadTasksData = async () => {
+      try {
+        const [taskRes, projRes] = await Promise.all([
+          apiClient.get<Task[]>('/api/tasks?limit=200'),
+          apiClient.get<Project[]>('/api/projects')
+        ])
+
+        if (taskRes.success && taskRes.data) {
+          setTasks(taskRes.data)
+        }
+        if (projRes.success && projRes.data) {
+          setProjects(projRes.data)
+        }
+      } catch (err) {
+        console.error("Failed to load tasks and projects:", err)
+      }
+    }
+
+    loadTasksData()
+  }, [isLoggedIn])
 
   const addTask = useCallback(async (task: Task) => {
     const res = await apiClient.post<Task>('/api/tasks', task)

@@ -1,28 +1,42 @@
 import { z } from 'zod';
 
+const DateTransformSchema = z.string().optional().nullable().transform(val => {
+  if (!val) return val;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+    return `${val}T00:00:00.000Z`;
+  }
+  return val;
+});
+
 export const TripSchema = z.object({
-  title: z.string().min(1, 'Title is required').max(200),
+  title: z.string().min(1, 'Title is required').max(200).optional(),
+  name: z.string().min(1).max(200).optional(),
   destination: z.string().max(200).optional().nullable(),
   description: z.string().max(1000).optional().nullable(),
-  status: z.enum(['PLANNING', 'SAVING', 'READY', 'ACTIVE', 'COMPLETED', 'CANCELLED']).default('PLANNING'),
-  startDate: z.string().datetime().optional().nullable(),
-  endDate: z.string().datetime().optional().nullable(),
+  status: z.enum(['PLANNING', 'SAVING', 'READY', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'Planning', 'Saving', 'Ready', 'Active', 'Completed', 'Archived', 'ARCHIVED']).default('PLANNING'),
+  startDate: DateTransformSchema,
+  endDate: DateTransformSchema,
   budget: z.number().min(0).default(0),
   savedAmount: z.number().min(0).default(0),
+  savings: z.number().min(0).optional(),
   actualExpense: z.number().min(0).default(0),
+  spent: z.number().min(0).optional(),
   notes: z.string().max(1000).optional().nullable(),
 });
 
 export const TripUpdateSchema = z.object({
   title: z.string().min(1).max(200).optional(),
+  name: z.string().min(1).max(200).optional(),
   destination: z.string().max(200).optional().nullable(),
   description: z.string().max(1000).optional().nullable(),
-  status: z.enum(['PLANNING', 'SAVING', 'READY', 'ACTIVE', 'COMPLETED', 'CANCELLED']).optional(),
-  startDate: z.string().datetime().optional().nullable(),
-  endDate: z.string().datetime().optional().nullable(),
+  status: z.enum(['PLANNING', 'SAVING', 'READY', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'Planning', 'Saving', 'Ready', 'Active', 'Completed', 'Archived', 'ARCHIVED']).optional(),
+  startDate: DateTransformSchema,
+  endDate: DateTransformSchema,
   budget: z.number().min(0).optional(),
   savedAmount: z.number().min(0).optional(),
+  savings: z.number().min(0).optional(),
   actualExpense: z.number().min(0).optional(),
+  spent: z.number().min(0).optional(),
   notes: z.string().max(1000).optional().nullable(),
 });
 
@@ -93,33 +107,45 @@ export const TripReviewUpdateSchema = z.object({
 });
 
 export const WishlistSchema = z.object({
-  title: z.string().min(1, 'Title is required').max(200),
+  title: z.string().min(1, 'Title is required').max(200).optional(),
+  name: z.string().min(1).max(200).optional(),
   description: z.string().max(1000).optional().nullable(),
   targetPrice: z.number().min(0).default(0),
+  estimatedPrice: z.number().min(0).optional(),
   currentPrice: z.number().min(0).default(0),
   savedAmount: z.number().min(0).default(0),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
   status: z.enum(['PLANNING', 'SAVING', 'READY_TO_BUY', 'PURCHASED', 'CANCELLED']).default('PLANNING'),
-  purchaseTargetDate: z.string().datetime().optional().nullable(),
+  isPurchased: z.boolean().optional(),
+  purchaseTargetDate: DateTransformSchema,
   storeName: z.string().max(200).optional().nullable(),
   storeType: z.string().max(100).optional().nullable(),
+  category: z.string().max(100).optional().nullable(),
   storeLocation: z.string().max(200).optional().nullable(),
   notes: z.string().max(1000).optional().nullable(),
+  marketplaceLinks: z.any().optional(),
+  offlineStore: z.any().optional(),
 });
 
 export const WishlistUpdateSchema = z.object({
   title: z.string().min(1).max(200).optional(),
+  name: z.string().min(1).max(200).optional(),
   description: z.string().max(1000).optional().nullable(),
   targetPrice: z.number().min(0).optional(),
+  estimatedPrice: z.number().min(0).optional(),
   currentPrice: z.number().min(0).optional(),
   savedAmount: z.number().min(0).optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
   status: z.enum(['PLANNING', 'SAVING', 'READY_TO_BUY', 'PURCHASED', 'CANCELLED']).optional(),
-  purchaseTargetDate: z.string().datetime().optional().nullable(),
+  isPurchased: z.boolean().optional(),
+  purchaseTargetDate: DateTransformSchema,
   storeName: z.string().max(200).optional().nullable(),
   storeType: z.string().max(100).optional().nullable(),
+  category: z.string().max(100).optional().nullable(),
   storeLocation: z.string().max(200).optional().nullable(),
   notes: z.string().max(1000).optional().nullable(),
+  marketplaceLinks: z.any().optional(),
+  offlineStore: z.any().optional(),
 });
 
 export const WishlistLinkSchema = z.object({
