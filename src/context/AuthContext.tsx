@@ -15,8 +15,10 @@ import type {
 } from "@/types"
 
 interface AuthContextType {
+  isAuthReady: boolean
   isLoggedIn: boolean
   isUnlocked: boolean
+  hasLocalUnlockSetup: boolean
   customPin: string
   currentUser: UserProfile
   featureFlags: FeatureFlags
@@ -45,9 +47,11 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [isAuthReady, setIsAuthReady] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [isUnlocked, setIsUnlocked] = useState(false)
-  const [customPin, setCustomPin] = useState("1234")
+  const [hasLocalUnlockSetup, setHasLocalUnlockSetup] = useState(false)
+  const [customPin, setCustomPinState] = useState("")
   const [currentUser, setCurrentUser] = useState<UserProfile>({
     name: "Imam Ariadi",
     email: "imam@example.com",
@@ -90,6 +94,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const addActivityLog = useCallback((log: ActivityLog) => {
     setActivities((prev) => [log, ...prev])
+  }, [])
+
+  const setCustomPin = useCallback((pin: string) => {
+    setCustomPinState(pin)
+    storageService.setItem("nexai_custom_pin", pin)
+    storageService.setItem("nexai_local_unlock_ready", "true")
+    setHasLocalUnlockSetup(true)
   }, [])
 
   const login = useCallback((role: "admin" | "user", userDetails?: { name: string; email: string; username: string; plan: string }) => {
@@ -192,27 +203,58 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const initAuth = async () => {
-      const token = storageService.getItem('nexai_access_token')
-      if (token) {
-        apiClient.setTokens(token, storageService.getItem('nexai_refresh_token') || '')
-        const res = await apiClient.get<{ user?: UserProfile }>('/api/me')
-        if (res.success && res.data?.user) {
-          setCurrentUser(res.data.user)
-          setIsLoggedIn(true)
-        } else {
-          storageService.removeItem('nexai_access_token')
-          storageService.removeItem('nexai_refresh_token')
-          apiClient.clearTokens()
+      try {
+        await storageService.init()
+
+        const savedPin = storageService.getItem('nexai_custom_pin') || ''
+        const localUnlockReady = storageService.getItem('nexai_local_unlock_ready') === 'true' && savedPin.length === 4
+        setCustomPinState(savedPin)
+        setHasLocalUnlockSetup(localUnlockReady)
+
+        const token = storageService.getItem('nexai_access_token')
+        if (token) {
+          apiClient.setTokens(token, storageService.getItem('nexai_refresh_token') || '')
+
+          if (!localUnlockReady) {
+            storageService.removeItem('nexai_access_token')
+            storageService.removeItem('nexai_refresh_token')
+            apiClient.clearTokens()
+            return
+          }
+
+          const res = await apiClient.get<{ user?: UserProfile }>('/api/me')
+          if (res.success && res.data?.user) {
+            setCurrentUser(res.data.user)
+            setIsLoggedIn(true)
+            setIsUnlocked(false)
+          } else {
+            storageService.removeItem('nexai_access_token')
+            storageService.removeItem('nexai_refresh_token')
+            apiClient.clearTokens()
+          }
         }
+      } finally {
+        setIsAuthReady(true)
       }
     }
     initAuth()
   }, [])
 
+  useEffect(() => {
+    apiClient.setTokenRefreshHandler((accessToken, refreshToken) => {
+      storageService.setItem('nexai_access_token', accessToken)
+      storageService.setItem('nexai_refresh_token', refreshToken)
+    })
+
+    return () => {
+      apiClient.setTokenRefreshHandler(undefined)
+    }
+  }, [])
+
   return (
     <AuthContext.Provider
       value={{
-        isLoggedIn, isUnlocked, customPin, setCustomPin,
+        isAuthReady, isLoggedIn, isUnlocked, hasLocalUnlockSetup, customPin, setCustomPin,
         currentUser, featureFlags, aiConsents,
         trustedDevices, loginHistory, activeSessions, aiAccessHistory,
         activities, addActivityLog,

@@ -45,6 +45,10 @@ class ApiClient {
     this.config.refreshToken = undefined;
   }
 
+  setTokenRefreshHandler(handler?: (accessToken: string, refreshToken: string) => void) {
+    this.config.onTokenRefresh = handler;
+  }
+
   private async request<T>(
     method: HttpMethod,
     path: string,

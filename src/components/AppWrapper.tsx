@@ -29,7 +29,7 @@ interface RegisteredUser {
 
 export default function AppWrapper({ children }: { children: React.ReactNode }) {
   const { 
-    isLoggedIn, isUnlocked, login, unlockScreen, 
+    isAuthReady, isLoggedIn, isUnlocked, hasLocalUnlockSetup, login, unlockScreen, 
     currentUser, customPin, setCustomPin,
     aiQuotaModal, setAIQuotaModal,
     getNextCampaignForUser, logCampaignView, logReminderAction,
@@ -37,6 +37,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   } = useApp()
   const pathname = usePathname()
   const router = useRouter()
+  const currentUsername = currentUser?.username || ""
 
   // Onboarding Workflow Step
   // "onboarding" -> "auth" -> "pin_setup" -> "biometric_setup"
@@ -73,9 +74,12 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   const [pinUnlockError, setPinUnlockError] = useState(false)
   const [bioScanning, setBioScanning] = useState(false)
   const [bioSuccess, setBioSuccess] = useState(false)
+  const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password"
 
   // Align internal auth view with URL if direct access
   useEffect(() => {
+    if (!isAuthReady || isLoggedIn) return
+
     if (pathname === "/login") {
       setStep("auth")
       setAuthView("login")
@@ -86,7 +90,14 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       setStep("auth")
       setAuthView("forgot")
     }
-  }, [pathname])
+  }, [isAuthReady, isLoggedIn, pathname])
+
+  // Returning PWA users may launch from /login. Keep their restored session and
+  // move them to the workspace shell, where the PIN lock can be shown if needed.
+  useEffect(() => {
+    if (!isAuthReady || !isLoggedIn || !isAuthRoute) return
+    router.replace("/workspace")
+  }, [isAuthReady, isLoggedIn, isAuthRoute, router])
 
   // Reset errors when changing step/authView
   useEffect(() => {
@@ -99,13 +110,13 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
   // Reset onboarding flow when logged out (any source: admin, user, or auto-logout)
   useEffect(() => {
-    if (!isLoggedIn) {
+    if (isAuthReady && !isLoggedIn) {
       setStep("onboarding")
       setAuthView("login")
       setOnboardingSlide(0)
       setAuthenticatedUser(null)
     }
-  }, [isLoggedIn])
+  }, [isAuthReady, isLoggedIn])
 
   // Handlers
   const handleNextSlide = () => {
@@ -218,6 +229,8 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
   // Unlock pad click handler
   const handleUnlockPinClick = (num: string) => {
+    if (!customPin) return
+
     if (pinUnlockVal.length < 4) {
       const nextUnlock = pinUnlockVal + num
       setPinUnlockVal(nextUnlock)
@@ -242,6 +255,8 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   }
 
   const handleBiometricUnlock = () => {
+    if (!hasLocalUnlockSetup) return
+
     setBioScanning(true)
     setPinUnlockError(false)
     setTimeout(() => {
@@ -295,7 +310,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   }, [isLoggedIn, isUnlocked, pathname])
 
   useEffect(() => {
-    if (!isLoggedIn || !isUnlocked || pathname === "/admin") return
+    if (!isLoggedIn || !isUnlocked || pathname === "/admin" || !currentUsername) return
     const checkSchedule = () => {
       const now = new Date()
       const h = now.getHours().toString().padStart(2, "0")
@@ -303,18 +318,18 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       const time = `${h}:${m}`
       const reminderTimes = ["12:00", "21:00"]
       if (reminderTimes.includes(time) && !hasShownPopupThisSession.current) {
-        const campaign = getNextCampaignForUser(currentUser.username)
+        const campaign = getNextCampaignForUser(currentUsername)
         if (campaign) {
           hasShownPopupThisSession.current = true
           logCampaignView(campaign.id)
-          logReminderAction(campaign.id, currentUser.username, "SENT")
+          logReminderAction(campaign.id, currentUsername, "SENT")
           setShowCampaignPopup(true)
         }
       }
     }
     const interval = setInterval(checkSchedule, 60000)
     return () => clearInterval(interval)
-  }, [isLoggedIn, isUnlocked, pathname, currentUser.username, getNextCampaignForUser, logCampaignView, logReminderAction])
+  }, [isLoggedIn, isUnlocked, pathname, currentUsername, getNextCampaignForUser, logCampaignView, logReminderAction])
 
   // PWA redirect: if running as installed PWA, landing pages redirect to /login
   useEffect(() => {
@@ -322,7 +337,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       const nav = window.navigator as Navigator & { standalone?: boolean }
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true
       if (isStandalone && pathname?.startsWith("/landing")) {
-        router.push("/login")
+        router.replace("/workspace")
       }
     }
   }, [pathname, router])
@@ -335,6 +350,17 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300 flex flex-col">
         {children}
         <Footer />
+      </div>
+    )
+  }
+
+  if (!isAuthReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 font-sans">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
+          <p className="text-xs font-bold text-zinc-400">Menyiapkan sesi NEXAI...</p>
+        </div>
       </div>
     )
   }
@@ -790,7 +816,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     )}
 
     {/* RENDER: Logged In but Locked Screen (Decrypt UI view) */}
-    {isLoggedIn && !isUnlocked && (
+    {isLoggedIn && !isUnlocked && hasLocalUnlockSetup && (
       <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 font-sans relative overflow-hidden select-none">
         {/* Glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[70%] rounded-full bg-violet-900/10 blur-[130px] pointer-events-none" />
@@ -808,7 +834,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                 <div className="absolute inset-0 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
               )}
             </div>
-            <h2 className="text-xl font-bold text-white">{currentUser.name}</h2>
+            <h2 className="text-xl font-bold text-white">{currentUser?.name || "NEXAI User"}</h2>
             <p className="text-xs text-zinc-500 mt-1">Sistem Terkunci • Masukkan PIN Anda</p>
           </motion.div>
 
@@ -907,10 +933,8 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     )}
 
     {/* RENDER: Logged In and Unlocked (Show normal system workspace with TopNavbar and Sidebar) */}
-    <div 
-      className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300"
-      style={{ display: (isLoggedIn && isUnlocked) ? "flex" : "none" }}
-    >
+    {isLoggedIn && isUnlocked && (
+    <div className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
       {pathname !== "/admin" && (
         <React.Suspense fallback={null}>
           <Navbar />
@@ -938,6 +962,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
         )}
       </AnimatePresence>
     </div>
+    )}
 
     {/* GLOBAL AI QUOTA EXHAUSTED MODAL */}
     <AnimatePresence>
