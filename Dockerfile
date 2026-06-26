@@ -2,6 +2,8 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+RUN apk add --no-cache openssl
+
 COPY package*.json ./
 # Retries make the production build resilient to transient registry resets.
 RUN npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000 && npm cache clean --force
@@ -22,6 +24,8 @@ FROM builder AS migrate
 CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
 
 FROM node:22-alpine AS runner
+
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 

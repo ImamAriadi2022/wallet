@@ -348,6 +348,9 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     }
   }, [pathname, router])
 
+  // RENDER: Not Logged In (Onboarding -> Login -> PIN Setup -> Biometric Setup)
+  const isPublicRoute = pathname?.startsWith("/travel/share") || pathname?.startsWith("/trust") || pathname?.startsWith("/landing") || pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname?.startsWith("/admin/login")
+
   // Redirect to login pages when not logged in
   useEffect(() => {
     if (!isAuthReady || isLoggedIn || isPublicRoute) return
@@ -357,9 +360,6 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       router.replace("/login")
     }
   }, [isAuthReady, isLoggedIn, pathname, isPublicRoute, router])
-
-  // RENDER: Not Logged In (Onboarding -> Login -> PIN Setup -> Biometric Setup)
-  const isPublicRoute = pathname?.startsWith("/travel/share") || pathname?.startsWith("/trust") || pathname?.startsWith("/landing") || pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname?.startsWith("/admin/login")
 
   if (isPublicRoute) {
     return (

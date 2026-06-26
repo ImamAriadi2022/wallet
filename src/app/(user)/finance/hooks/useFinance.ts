@@ -4,8 +4,8 @@ import { useMemo } from "react"
 import { useApp } from "@/context/AppContext"
 import { formatCurrency } from "@/lib/formatter"
 
-const currentYear = 2026
-const currentMonth = 6
+const currentYear: number = 2026
+const currentMonth: number = 6
 
 export function useFinance() {
   const { accounts, transactions, goals, holdings } = useApp()
