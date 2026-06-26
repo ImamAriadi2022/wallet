@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { AppError, ValidationError } from '../errors/app-error';
 import { errorResponse } from './response';
+import { logger } from './logger';
 import { z } from 'zod';
 
 function scrubSecrets(obj: any): any {
@@ -37,11 +38,9 @@ export function handleError(error: unknown, req?: any, payload?: any) {
       code: issue.code
     }));
 
-    console.error('[Zod Validation Error]:', {
-      endpoint,
-      method,
+    logger.error('VALIDATION', `${method} ${endpoint}`, {
+      issues,
       payload: scrubbedPayload,
-      issues
     });
 
     const validationErr = new ValidationError(error);
@@ -51,7 +50,14 @@ export function handleError(error: unknown, req?: any, payload?: any) {
     );
   }
 
-  console.error('[API Error]:', error);
+  const statusCode = error instanceof AppError ? error.statusCode : 500;
+  const message = error instanceof Error ? error.message : 'An unexpected error occurred';
+
+  logger.error('API', `${statusCode} ${message}`, {
+    error: error instanceof Error ? { name: error.name, message: error.message, stack: error.stack?.substring(0, 300) } : error,
+    endpoint: req ? (typeof req === 'string' ? req : req.url) : undefined,
+    method: req && typeof req !== 'string' ? req.method : undefined,
+  });
 
   if (error instanceof AppError) {
     return NextResponse.json(
@@ -60,8 +66,6 @@ export function handleError(error: unknown, req?: any, payload?: any) {
     );
   }
 
-  // Fallback for native errors or unhandled exceptions
-  const message = error instanceof Error ? error.message : 'An unexpected error occurred';
   return NextResponse.json(
     errorResponse('Internal Server Error', { details: message }),
     { status: 500 }

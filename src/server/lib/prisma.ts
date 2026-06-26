@@ -16,7 +16,7 @@ const getPrismaInstance = () => {
   });
 
   return new PrismaClient({
-    log: process.env.APP_ENV === 'local' ? ['query', 'error', 'warn'] : ['error'],
+    log: ['query', 'info', 'warn', 'error'],
     adapter,
   });
 };

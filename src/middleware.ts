@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { logger } from '@/server/utils/logger';
 
 const CSP_HEADER = [
   "default-src 'self'",
@@ -26,11 +27,21 @@ export function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-request-id', requestId);
 
+  const { pathname, search } = new URL(request.url);
+  const method = request.method;
+  const ua = request.headers.get('user-agent') || '';
+  const referer = request.headers.get('referer') || '';
+
+  logger.info('HTTP', `${method} ${pathname}${search}`, {
+    requestId,
+    userAgent: ua.substring(0, 80),
+    referer: referer.substring(0, 120),
+  });
+
   const response = NextResponse.next({
     request: { headers: requestHeaders },
   });
 
-  // Apply security headers
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(key, value);
   }
