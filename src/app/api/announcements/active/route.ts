@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { AnnouncementService } from '@/server/services/announcement.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { AnnouncementService } from '@/server/admin/campaigns/AnnouncementService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 const service = new AnnouncementService();
 

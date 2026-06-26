@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { SettingsService } from '@/server/services/settings.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { SettingsUpdateSchema } from '@/server/validators/settings.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { SettingsService } from '@/server/user/settings/SettingsService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { SettingsUpdateSchema } from '@/server/user/settings/SettingsValidator';
 
 export async function PUT(req: NextRequest) {
   try {

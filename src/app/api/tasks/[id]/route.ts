@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { TaskService } from '@/server/services/task.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { TaskUpdateSchema } from '@/server/validators/productivity.validator';
-import { NotFoundError } from '@/server/errors/app-error';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { TaskService } from '@/server/user/tasks/TaskService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { TaskUpdateSchema } from '@/server/user/tasks/ProductivityValidator';
+import { NotFoundError } from '@/server/shared/errors/AppError';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

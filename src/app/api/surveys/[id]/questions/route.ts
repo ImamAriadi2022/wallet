@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { adminGuard } from '@/server/guards/admin.guard';
-import { SurveyService } from '@/server/services/survey.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { SurveyQuestionSchema } from '@/server/validators/collaboration.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { adminGuard } from '@/server/shared/permissions/AdminGuard';
+import { SurveyService } from '@/server/admin/campaigns/SurveyService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { SurveyQuestionSchema } from '@/server/user/teams/CollaborationValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { adminGuard } from '@/server/guards/admin.guard';
-import { TestimonialService } from '@/server/services/testimonial.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { adminGuard } from '@/server/shared/permissions/AdminGuard';
+import { TestimonialService } from '@/server/admin/campaigns/TestimonialService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 const service = new TestimonialService();
 

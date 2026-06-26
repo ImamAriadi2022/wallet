@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { GoalService } from '@/server/services/goal.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { GoalService } from '@/server/user/goals/GoalService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 import { z } from 'zod';
-import { NotFoundError } from '@/server/errors/app-error';
+import { NotFoundError } from '@/server/shared/errors/AppError';
 
 const ProgressSchema = z.object({
   amount: z.number().min(0, 'Amount must be non-negative'),

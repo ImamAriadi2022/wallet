@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { adminGuard } from '@/server/guards/admin.guard';
-import { NotificationTemplateService } from '@/server/services/notification-template.service';
-import { NotificationTemplateSchema } from '@/server/validators/template.validator';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { adminGuard } from '@/server/shared/permissions/AdminGuard';
+import { NotificationTemplateService } from '@/server/admin/system/NotificationTemplateService';
+import { NotificationTemplateSchema } from '@/server/admin/system/TemplateValidator';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 const service = new NotificationTemplateService();
 

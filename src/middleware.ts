@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { logger } from '@/server/utils/logger';
+import { logger } from '@/server/shared/logger/Logger';
 
 const CSP_HEADER = [
   "default-src 'self'",

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { PrivacyService } from '@/server/services/privacy.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { PrivacyUpdateSchema } from '@/server/validators/privacy.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { PrivacyService } from '@/server/user/settings/PrivacyService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { PrivacyUpdateSchema } from '@/server/user/settings/PrivacyValidator';
 
 export async function PUT(req: NextRequest) {
   try {

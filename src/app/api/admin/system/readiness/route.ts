@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { adminGuard } from '@/server/guards/admin.guard';
-import { ProductionReadinessService } from '@/server/services/production-readiness.service';
-import { handleError } from '@/server/utils/error-handler';
-import { successResponse } from '@/server/utils/response';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { adminGuard } from '@/server/shared/permissions/AdminGuard';
+import { ProductionReadinessService } from '@/server/admin/system/ProductionReadinessService';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { successResponse } from '@/server/shared/utils/Response';
 
 const readinessService = new ProductionReadinessService();
 

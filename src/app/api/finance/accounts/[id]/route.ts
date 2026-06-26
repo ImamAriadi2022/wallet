@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { AccountService } from '@/server/services/account.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { AccountUpdateSchema } from '@/server/validators/finance.validator';
-import { NotFoundError } from '@/server/errors/app-error';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { AccountService } from '@/server/user/accounts/AccountService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { AccountUpdateSchema } from '@/server/user/finance/FinanceValidator';
+import { NotFoundError } from '@/server/shared/errors/AppError';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

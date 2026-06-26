@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { ProjectService } from '@/server/services/project.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { ProjectSchema } from '@/server/validators/productivity.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { ProjectService } from '@/server/user/projects/ProjectService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { ProjectSchema } from '@/server/user/tasks/ProductivityValidator';
 
 export async function GET(req: NextRequest) {
   try {

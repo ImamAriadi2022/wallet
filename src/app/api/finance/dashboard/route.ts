@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { FinanceSummaryService } from '@/server/services/finance-summary.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { FinanceSummaryService } from '@/server/user/finance/FinanceSummaryService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 export async function GET(req: NextRequest) {
   try {

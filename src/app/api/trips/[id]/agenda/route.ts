@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { TripAgendaService } from '@/server/services/trip-agenda.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { TripAgendaSchema } from '@/server/validators/travel-wishlist.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { TripAgendaService } from '@/server/user/travel/TripAgendaService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { TripAgendaSchema } from '@/server/user/travel/TravelWishlistValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

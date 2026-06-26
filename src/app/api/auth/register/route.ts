@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { RegisterInputSchema } from '@/server/validators/auth.validator';
-import { AuthService } from '@/server/services/auth.service';
-import { rateLimitGuard } from '@/server/guards/rate-limit.guard';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { RegisterInputSchema } from '@/server/shared/auth/AuthValidator';
+import { AuthService } from '@/server/shared/auth/AuthService';
+import { rateLimitGuard } from '@/server/shared/middlewares/RateLimitGuard';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 export async function POST(req: NextRequest) {
   try {

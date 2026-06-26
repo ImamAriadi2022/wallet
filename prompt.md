@@ -1,434 +1,297 @@
-# Phase 16 — Next.js App Router Architecture Refactor & Component Decomposition
+# Additional Backend Requirement — Domain Separation (User, Admin, Shared)
 
-## Objective
+## Backend Domain Separation
 
-Refactor the entire frontend architecture into a scalable, maintainable, enterprise-grade structure while preserving **100% existing functionality**.
+Refactor the backend so that every business module clearly belongs to one of the following domains:
 
-This phase focuses on architectural improvements only.
+* Shared
+* User
+* Admin
 
-No feature behavior may change.
-
-The application must produce the exact same output before and after refactoring.
-
----
-
-# Primary Goals
-
-1. Refactor the App Router directory structure using Next.js Route Groups.
-2. Separate Marketing, User, and Admin modules into independent application domains.
-3. Decompose oversized `page.tsx` files into reusable components.
-4. Reduce coupling.
-5. Improve readability.
-6. Improve maintainability.
-7. Improve scalability.
-8. Standardize folder conventions across the project.
-9. Prepare the project for future feature growth.
+The ownership of every module must be obvious from its folder location.
 
 ---
 
-# Critical Rules
-
-## DO NOT
-
-* Do NOT change application behavior.
-* Do NOT modify business logic.
-* Do NOT modify Prisma.
-* Do NOT modify database schema.
-* Do NOT modify API contracts.
-* Do NOT modify Zod validators.
-* Do NOT modify backend architecture.
-* Do NOT rename API endpoints.
-* Do NOT change URL paths.
-* Do NOT change authentication flow.
-* Do NOT change permissions.
-* Do NOT introduce breaking changes.
-* Do NOT remove existing functionality.
-* Do NOT delete pages.
-* Do NOT build Docker.
-* Do NOT execute Docker Compose.
-* Do NOT run production builds.
-* Do NOT modify GitHub Actions.
-
-Only refactor frontend architecture and folder organization.
-
----
-
-# Phase 1 — App Router Restructuring
-
-Refactor `src/app` using Route Groups.
-
-Current application should become:
+# Target Backend Structure
 
 ```text
 src/
-└── app/
-    ├── (marketing)/
-    │   ├── page.tsx
-    │   ├── about/
-    │   ├── pricing/
-    │   ├── docs/
-    │   ├── download/
-    │   └── contact/
-    │
-    ├── (user)/
-    │   ├── dashboard/
-    │   ├── finance/
-    │   ├── accounts/
-    │   ├── billing/
-    │   ├── budgets/
-    │   ├── savings/
-    │   ├── goals/
-    │   ├── investments/
-    │   ├── debts/
-    │   ├── receivables/
-    │   ├── wallet/
-    │   ├── reports/
-    │   ├── profile/
-    │   ├── settings/
-    │   └── notifications/
-    │
-    ├── (admin)/
-    │   ├── dashboard/
-    │   ├── users/
-    │   ├── roles/
-    │   ├── permissions/
-    │   ├── campaigns/
-    │   ├── analytics/
-    │   └── settings/
-    │
-    ├── api/
-    └── layout.tsx
+
+server/
+
+├── shared/
+│   ├── auth/
+│   ├── cache/
+│   ├── constants/
+│   ├── database/
+│   ├── dto/
+│   ├── errors/
+│   ├── lib/
+│   ├── logger/
+│   ├── middlewares/
+│   ├── permissions/
+│   ├── types/
+│   ├── utils/
+│   └── validators/
+│
+├── user/
+│   ├── accounts/
+│   ├── wallet/
+│   ├── finance/
+│   ├── budgets/
+│   ├── goals/
+│   ├── investments/
+│   ├── debts/
+│   ├── reports/
+│   ├── profile/
+│   ├── notifications/
+│   └── settings/
+│
+└── admin/
+    ├── dashboard/
+    ├── users/
+    ├── roles/
+    ├── permissions/
+    ├── campaigns/
+    ├── analytics/
+    ├── audit/
+    ├── settings/
+    └── system/
 ```
-
-Use Route Groups only.
-
-Do not change public URLs.
 
 ---
 
-# Phase 2 — Component Decomposition
+# Feature Module Structure
 
-Large page files are prohibited.
-
-Every feature should follow this architecture.
+Every feature must have the exact same internal architecture.
 
 Example:
 
 ```text
-billing/
-│
-├── page.tsx
-├── BillingView.tsx
-├── hooks/
-├── services/
-├── utils/
-├── constants/
-├── types/
-└── components/
-    ├── BillingHeader.tsx
-    ├── BillingTable.tsx
-    ├── BillingSummary.tsx
-    ├── BillingFilters.tsx
-    ├── BillingForm.tsx
-    ├── BillingChart.tsx
-    ├── BillingEmpty.tsx
-    ├── BillingLoading.tsx
-    └── BillingDialogs.tsx
+wallet/
+
+WalletController.ts
+
+WalletValidator.ts
+
+WalletUseCase.ts
+
+WalletService.ts
+
+WalletRepository.ts
+
+WalletMapper.ts
+
+WalletDTO.ts
 ```
-
----
-
-# page.tsx Rules
-
-Every `page.tsx` must become extremely small.
 
 Example:
 
-```tsx
-import BillingView from "./BillingView";
+```text
+admin/users/
 
-export default function BillingPage() {
-    return <BillingView />;
-}
+AdminUserController.ts
+
+AdminUserValidator.ts
+
+AdminUserUseCase.ts
+
+AdminUserService.ts
+
+AdminUserRepository.ts
+
+AdminUserMapper.ts
+
+AdminUserDTO.ts
 ```
 
-No business logic should remain inside `page.tsx`.
+Every module must follow the same convention.
 
 ---
 
-# View Layer
+# Shared Layer
 
-Create one View component per feature.
+Shared is infrastructure only.
+
+Allowed:
+
+* Authentication
+* Authorization
+* Database
+* Prisma
+* Logger
+* Error Handling
+* Constants
+* Utilities
+* Common Types
+* Shared Validators
+* Shared DTO
+* Middleware
+* Cache
+
+Forbidden:
+
+* Wallet business logic
+* Finance business logic
+* Campaign business logic
+* Report business logic
+* User business logic
+* Admin business logic
+
+Business logic must never exist inside Shared.
+
+---
+
+# Module Isolation Rules
+
+Allowed:
+
+User Module
+
+↓
+
+Shared
+
+Allowed:
+
+Admin Module
+
+↓
+
+Shared
+
+Forbidden:
+
+User Module
+
+↓
+
+Admin Module
+
+Forbidden:
+
+Admin Module
+
+↓
+
+User Module
+
+If communication is required, it must happen through Shared abstractions rather than direct imports.
+
+---
+
+# API Ownership
+
+Every endpoint must have a clear owner.
 
 Examples:
 
-```
-FinanceView.tsx
-AccountsView.tsx
-BudgetView.tsx
-WalletView.tsx
-DashboardView.tsx
-```
-
-The View component becomes the feature entry point.
-
-Responsibilities:
-
-* compose UI
-* manage local state
-* orchestrate hooks
-* call feature services
-
----
-
-# Component Rules
-
-Split every major UI element into independent components.
-
-Examples:
-
-Tables
-
-Forms
-
-Cards
-
-Charts
-
-Dialogs
-
-Modals
-
-Toolbars
-
-Filters
-
-Headers
-
-Pagination
-
-Statistics
-
-Empty States
-
-Loading States
-
-Action Buttons
-
-Side Panels
-
-Tabs
-
-Never leave 1000+ line JSX inside one file.
-
----
-
-# Hooks
-
-Move reusable logic into hooks.
-
-Examples:
-
-```
-hooks/
-    useBilling.ts
-    useFinance.ts
-    useDashboard.ts
-    useWallet.ts
-```
-
-Hooks should contain:
-
-* fetching
-* pagination
-* filters
-* sorting
-* mutations
-* derived state
-
----
-
-# Services
-
-Feature-specific API calls should be isolated.
-
-```
-services/
-    billing.service.ts
-```
-
-Components should never call fetch directly.
-
----
-
-# Types
-
-Create feature-local types.
-
-```
-types/
-```
-
-Avoid duplicated interfaces.
-
----
-
-# Constants
-
-Move all constants into:
-
-```
-constants/
-```
-
-Examples:
-
-* table columns
-* default filters
-* default values
-* menu items
-
----
-
-# Utilities
-
-Move helper functions into:
-
-```
-utils/
-```
-
-Avoid utility functions inside React components.
-
----
-
-# Import Cleanup
-
-Replace deep relative imports when possible.
-
-Avoid:
-
-```
-../../../../components
-```
-
-Prefer project aliases.
-
----
-
-# Component Quality
-
-Each component should have a single responsibility.
-
-Avoid giant components.
-
-Keep component complexity low.
-
----
-
-# Code Quality
-
-Reduce:
-
-* duplicated JSX
-* duplicated hooks
-* duplicated utility functions
-* duplicated constants
-
-Extract reusable UI whenever appropriate.
+User API
+
+* Accounts
+* Wallet
+* Finance
+* Budgets
+* Goals
+* Investments
+* Debts
+* Reports
+* Profile
+
+Admin API
+
+* User Management
+* Role Management
+* Permission Management
+* Analytics
+* Campaign Management
+* Audit
+* System Configuration
+
+Shared API
+
+* Authentication
+* Health Check
+* Upload
+* Notification Infrastructure
+
+No endpoint should have ambiguous ownership.
 
 ---
 
 # Naming Convention
 
-Use PascalCase.
+Admin classes:
 
-Examples:
+AdminUserController
 
-```
-DashboardView.tsx
-FinanceTable.tsx
-AccountDialog.tsx
-WalletCard.tsx
-GoalProgress.tsx
-```
+AdminDashboardService
 
-Avoid generic names like:
+AdminAnalyticsRepository
 
-```
-Component.tsx
-Data.tsx
-Index.tsx
-```
+AdminCampaignUseCase
 
----
+User classes:
 
-# Folder Consistency
+WalletController
 
-Every feature should have a consistent internal architecture.
+FinanceService
 
-Do not create different folder structures between modules.
+BudgetRepository
+
+GoalUseCase
+
+Avoid generic names that hide ownership.
 
 ---
 
-# Routing Compatibility
+# Authorization
 
-Maintain complete backward compatibility.
+Authorization must be centralized.
 
-Existing URLs must continue working.
+Admin modules must enforce admin permissions.
 
-No route should break.
+User modules must enforce user permissions.
+
+Avoid scattered role checks throughout services.
 
 ---
 
 # Documentation
 
-Generate documentation:
+Generate:
 
-```
-docs-frontend/
-```
-
-Create:
-
-```
-frontend-architecture-refactor-v1.md
-```
+docs-backend/backend-domain-separation.md
 
 Document:
 
-* previous structure
-* new structure
-* Route Groups
-* folder hierarchy
-* decomposition strategy
-* component responsibilities
-* hooks created
-* services extracted
-* reusable components introduced
-* architectural improvements
-* remaining technical debt
-* migration summary
+* Shared architecture
+* User architecture
+* Admin architecture
+* Folder hierarchy
+* Dependency rules
+* Module ownership
+* API ownership
+* Authorization flow
+* Technical debt removed
 
 ---
 
 # Completion Criteria
 
-The phase is complete only when:
+This phase is complete only when:
 
-* All features are organized using Route Groups.
-* Marketing, User, and Admin are fully separated.
-* Every oversized `page.tsx` has been decomposed.
-* Every `page.tsx` is a lightweight routing entry.
-* Feature views are isolated.
-* Components follow single responsibility.
-* Hooks, services, constants, types, and utilities are properly organized.
-* No business logic remains inside `page.tsx`.
-* No functionality changes.
-* No routing changes.
-* No API changes.
+* User backend is fully isolated.
+* Admin backend is fully isolated.
+* Shared contains infrastructure only.
+* No business logic exists inside Shared.
+* Every module has clear ownership.
+* Cross-imports between User and Admin business modules are eliminated.
+* Every feature follows the same architecture.
+* No API behavior changes.
+* No API contract changes.
 * No Prisma changes.
 * No database changes.
 * No Docker build executed.
 * No production build executed.
-* Complete documentation has been generated.
+* Documentation has been generated.

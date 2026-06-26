@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { HoldingService } from '@/server/services/holding.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { HoldingSchema } from '@/server/validators/finance.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { HoldingService } from '@/server/user/investments/HoldingService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { HoldingSchema } from '@/server/user/finance/FinanceValidator';
 
 export async function GET(req: NextRequest) {
   try {

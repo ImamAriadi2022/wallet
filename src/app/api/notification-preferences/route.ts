@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import prisma from '@/server/lib/prisma';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import prisma from '@/server/shared/database/Prisma';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 const ALLOWED_FIELDS = [
   'enableSystem', 'enableFinance', 'enableGoals', 'enableProjects',

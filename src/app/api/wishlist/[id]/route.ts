@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { WishlistService } from '@/server/services/wishlist.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { WishlistUpdateSchema } from '@/server/validators/travel-wishlist.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { WishlistService } from '@/server/user/wishlist/WishlistService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { WishlistUpdateSchema } from '@/server/user/travel/TravelWishlistValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

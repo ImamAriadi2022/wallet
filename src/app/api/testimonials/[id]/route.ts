@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { TestimonialService } from '@/server/services/testimonial.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { TestimonialUpdateSchema, TestimonialAdminUpdateSchema } from '@/server/validators/collaboration.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { TestimonialService } from '@/server/admin/campaigns/TestimonialService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { TestimonialUpdateSchema, TestimonialAdminUpdateSchema } from '@/server/user/teams/CollaborationValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

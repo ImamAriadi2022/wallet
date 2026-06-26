@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/server/lib/prisma';
+import prisma from '@/server/shared/database/Prisma';
 
 export async function GET() {
   const start = Date.now();

@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { UserRepository } from '@/server/repositories/user.repository';
-import { ProfileService } from '@/server/services/profile.service';
-import { SettingsService } from '@/server/services/settings.service';
-import { PrivacyService } from '@/server/services/privacy.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { NotFoundError } from '@/server/errors/app-error';
-import { ProfileUpdateSchema } from '@/server/validators/profile.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { UserRepository } from '@/server/shared/auth/UserRepository';
+import { ProfileService } from '@/server/user/profile/ProfileService';
+import { SettingsService } from '@/server/user/settings/SettingsService';
+import { PrivacyService } from '@/server/user/settings/PrivacyService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { NotFoundError } from '@/server/shared/errors/AppError';
+import { ProfileUpdateSchema } from '@/server/user/profile/ProfileValidator';
 
 export async function GET(req: NextRequest) {
   try {

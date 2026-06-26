@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { GoalMilestoneService } from '@/server/services/goal-milestone.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { GoalMilestoneSchema } from '@/server/validators/productivity.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { GoalMilestoneService } from '@/server/user/goals/GoalMilestoneService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { GoalMilestoneSchema } from '@/server/user/tasks/ProductivityValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

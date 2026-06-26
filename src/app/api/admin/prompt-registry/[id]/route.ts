@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { adminGuard } from '@/server/guards/admin.guard';
-import { PromptRegistryService } from '@/server/services/prompt-registry.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { PromptRegistryUpdateSchema } from '@/server/validators/ai-subscription.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { adminGuard } from '@/server/shared/permissions/AdminGuard';
+import { PromptRegistryService } from '@/server/admin/system/PromptRegistryService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { PromptRegistryUpdateSchema } from '@/server/shared/validators/AISubscriptionValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

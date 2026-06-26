@@ -1,0 +1,75 @@
+"use client"
+
+import React, { useState } from "react"
+import { useApp } from "@/context/AppContext"
+import { Check } from "lucide-react"
+
+export default function SettingsProfile() {
+  const { currentUser } = useApp()
+  const [name, setName] = useState(currentUser.name)
+  const [username, setUsername] = useState(currentUser.username)
+  const [bio, setBio] = useState(currentUser.bio)
+  const [saveProfileSuccess, setSaveProfileSuccess] = useState(false)
+
+  const handleSaveProfile = (e: React.FormEvent) => {
+    e.preventDefault()
+    currentUser.name = name
+    currentUser.username = username
+    currentUser.bio = bio
+    setSaveProfileSuccess(true)
+    setTimeout(() => setSaveProfileSuccess(false), 2000)
+  }
+
+  return (
+    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
+      <h3 className="text-xs font-bold text-zinc-900 dark:text-white mb-4">Informasi Profil</h3>
+
+      <form onSubmit={handleSaveProfile} className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Nama Lengkap</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Username</label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Bio Singkat</label>
+          <textarea
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            rows={3}
+            className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none resize-none"
+          />
+        </div>
+
+        <div className="flex justify-between items-center pt-2">
+          {saveProfileSuccess && (
+            <span className="text-[10px] font-bold text-emerald-500 flex items-center gap-1">
+              <Check className="w-3.5 h-3.5" /> Profil berhasil diperbarui!
+            </span>
+          )}
+          <button
+            type="submit"
+            className="ml-auto nx-btn-primary-solid text-white rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-sm"
+          >
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}

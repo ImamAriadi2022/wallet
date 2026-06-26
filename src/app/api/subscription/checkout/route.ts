@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { rateLimitGuard } from '@/server/guards/rate-limit.guard';
-import { InvoiceService } from '@/server/services/invoice.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { SubscriptionUpgradeSchema } from '@/server/validators/ai-subscription.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { rateLimitGuard } from '@/server/shared/middlewares/RateLimitGuard';
+import { InvoiceService } from '@/server/user/billing/InvoiceService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { SubscriptionUpgradeSchema } from '@/server/shared/validators/AISubscriptionValidator';
 
 export async function POST(req: NextRequest) {
   try {

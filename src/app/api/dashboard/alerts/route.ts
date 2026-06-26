@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { DashboardAlertService } from '@/server/services/dashboard-alert.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { DashboardAlertService } from '@/server/user/profile/DashboardAlertService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 const alertService = new DashboardAlertService();
 

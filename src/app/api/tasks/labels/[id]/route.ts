@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { TaskLabelService } from '@/server/services/task-label.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { TaskLabelUpdateSchema } from '@/server/validators/productivity.validator';
-import { NotFoundError } from '@/server/errors/app-error';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { TaskLabelService } from '@/server/user/tasks/TaskLabelService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { TaskLabelUpdateSchema } from '@/server/user/tasks/ProductivityValidator';
+import { NotFoundError } from '@/server/shared/errors/AppError';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

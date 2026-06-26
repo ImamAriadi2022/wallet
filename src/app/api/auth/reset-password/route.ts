@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ResetPasswordInputSchema } from '@/server/validators/auth.validator';
-import { AuthService } from '@/server/services/auth.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { ResetPasswordInputSchema } from '@/server/shared/auth/AuthValidator';
+import { AuthService } from '@/server/shared/auth/AuthService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 export async function POST(req: NextRequest) {
   try {

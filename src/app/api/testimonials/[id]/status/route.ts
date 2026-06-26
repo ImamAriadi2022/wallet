@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { TestimonialService } from '@/server/services/testimonial.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { TestimonialAdminUpdateSchema } from '@/server/validators/collaboration.validator';
-import { NotFoundError } from '@/server/errors/app-error';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { TestimonialService } from '@/server/admin/campaigns/TestimonialService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { TestimonialAdminUpdateSchema } from '@/server/user/teams/CollaborationValidator';
+import { NotFoundError } from '@/server/shared/errors/AppError';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

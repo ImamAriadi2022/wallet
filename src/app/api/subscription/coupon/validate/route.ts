@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { CouponService } from '@/server/services/coupon.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { CouponValidateSchema } from '@/server/validators/ai-subscription.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { CouponService } from '@/server/admin/settings/CouponService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { CouponValidateSchema } from '@/server/shared/validators/AISubscriptionValidator';
 
 export async function POST(req: NextRequest) {
   try {

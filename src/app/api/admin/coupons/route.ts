@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { adminGuard } from '@/server/guards/admin.guard';
-import { CouponService } from '@/server/services/coupon.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { CouponSchema } from '@/server/validators/ai-subscription.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { adminGuard } from '@/server/shared/permissions/AdminGuard';
+import { CouponService } from '@/server/admin/settings/CouponService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { CouponSchema } from '@/server/shared/validators/AISubscriptionValidator';
 
 export async function GET(req: NextRequest) {
   try {

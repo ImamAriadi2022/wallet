@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { TestimonialService } from '@/server/services/testimonial.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { TestimonialService } from '@/server/admin/campaigns/TestimonialService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 export async function GET() {
   try {

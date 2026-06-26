@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { FeedbackService } from '@/server/services/feedback.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
-import { FeedbackSchema } from '@/server/validators/collaboration.validator';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { FeedbackService } from '@/server/admin/campaigns/FeedbackService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
+import { FeedbackSchema } from '@/server/user/teams/CollaborationValidator';
 
 export async function GET(req: NextRequest) {
   try {

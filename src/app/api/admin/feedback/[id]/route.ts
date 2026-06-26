@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authGuard } from '@/server/guards/auth.guard';
-import { adminGuard } from '@/server/guards/admin.guard';
-import { FeedbackService } from '@/server/services/feedback.service';
-import { AuditLogService } from '@/server/services/audit-log.service';
-import { successResponse } from '@/server/utils/response';
-import { handleError } from '@/server/utils/error-handler';
+import { authGuard } from '@/server/shared/auth/AuthGuard';
+import { adminGuard } from '@/server/shared/permissions/AdminGuard';
+import { FeedbackService } from '@/server/admin/campaigns/FeedbackService';
+import { AuditLogService } from '@/server/admin/audit/AuditLogService';
+import { successResponse } from '@/server/shared/utils/Response';
+import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 const service = new FeedbackService();
 const auditLog = new AuditLogService();
