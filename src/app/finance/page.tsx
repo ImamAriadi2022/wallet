@@ -132,10 +132,10 @@ export default function FinanceDashboard() {
     .slice(0, 5)
 
   console.log('[FINANCE] Building account map', { count: accounts.length })
-  const accountMap = new Map(accounts.map((a) => {
-    if (!a || !a.id) { console.log('[FINANCE] Account missing id in map', { account: a }); return [null, null] as any }
-    return [a.id, a] as [string, typeof a]
-  }))
+  accounts.forEach((a, idx) => {
+    if (!a || !a.id) console.log('[FINANCE] Account missing id', { index: idx, account: a })
+  })
+  const accountMap = new Map(accounts.map((a): [string, typeof a] => [a.id, a]))
 
   console.log('[FINANCE] Processing holdings', { count: holdings.length })
   const totalInvestmentValue = holdings.reduce(

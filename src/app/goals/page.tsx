@@ -132,8 +132,10 @@ export default function GoalsPage() {
 
   // Resolve Synced Goals Values
   console.log('[GOALS] Page mounted', { goalsCount: goals?.length, accountsCount: accounts?.length, tripsCount: trips?.length, wishlistCount: wishlist?.length })
-  const resolvedGoals = goals.map((goal, idx) => {
-    if (!goal) { console.log('[GOALS] Undefined goal in resolvedGoals map', { index: idx }); return null }
+  goals.forEach((goal, idx) => {
+    if (!goal) console.log('[GOALS] Undefined goal in array', { index: idx })
+  })
+  const resolvedGoals = goals.filter((g): g is NonNullable<typeof g> => g != null).map((goal) => {
     let currentAmount = goal.currentAmount
     let targetAmount = goal.targetAmount
 

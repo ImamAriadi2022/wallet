@@ -1,1 +1,2 @@
-belum ada bug yang terdeteksi
+ERROR: failed to build: failed to solve: process "/bin/sh -c NODE_OPTIONS=\"--max-old-space-size=1024\" npx prisma generate &&     DATABASE_URL=***localhost:3306/nexai     JWT_SECRET=build-only-placeholder-not-a-production-secret-0001     JWT_REFRESH_SECRET=build-only-placeholder-not-a-production-secret-0002     NODE_OPTIONS=\"--max-old-space-size=1024\" npm run build" did not complete successfully: exit code: 1
+Error: Process completed with exit code 1.
