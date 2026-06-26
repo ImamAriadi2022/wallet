@@ -75,7 +75,29 @@ export default function LaporanPage() {
   const { transactions } = useApp()
   const [mounted, setMounted] = useState(false)
 
-  const years = Array.from(new Set(transactions.map(t => t.date.split("-")[0]))).sort().reverse()
+  console.log('[LAPORAN] Page mounted', { transactionsCount: transactions?.length })
+
+  if (typeof console !== 'undefined') {
+    const yearsSet = new Set<string>()
+    transactions?.forEach(t => {
+      if (!t || !t.date) {
+        console.log('[LAPORAN] Transaction missing date in years extraction', { id: t?.id })
+        return
+      }
+      const parts = t.date.split('-')
+      if (parts[0]) yearsSet.add(parts[0])
+    })
+    const years = Array.from(yearsSet).sort().reverse()
+    console.log('[LAPORAN] Years extracted', { years, count: years.length })
+  }
+
+  const years = Array.from(new Set(transactions.map(t => {
+    if (!t || !t.date) {
+      console.log('[LAPORAN] Transaction missing date in years map', { id: t?.id })
+      return '2026'
+    }
+    return t.date.split("-")[0]
+  }))).sort().reverse()
   const [selectedYear, setSelectedYear] = useState(years[0] || "2026")
 
   useEffect(() => {
@@ -83,32 +105,52 @@ export default function LaporanPage() {
   }, [])
 
   // Monthly income vs expense for bar chart
+  console.log('[LAPORAN] Building monthlyData', { selectedYear, totalTransactions: transactions.length })
   const monthlyData = MONTHS.map((month, idx) => {
     const m = idx + 1
+    const mStr = String(m).padStart(2, "0")
+    const prefix = `${selectedYear}-${mStr}`
     const income = transactions
-      .filter(t => t.type === "INCOME" && t.date.startsWith(`${selectedYear}-${String(m).padStart(2, "0")}`))
-      .reduce((sum, t) => sum + t.amount, 0)
+      .filter(t => {
+        if (!t || !t.date) { console.log('[LAPORAN] Transaction missing date in income filter', { id: t?.id }); return false }
+        return t.type === "INCOME" && t.date.startsWith(prefix)
+      })
+      .reduce((sum, t) => sum + (t?.amount || 0), 0)
     const expense = transactions
-      .filter(t => t.type === "EXPENSE" && t.date.startsWith(`${selectedYear}-${String(m).padStart(2, "0")}`))
-      .reduce((sum, t) => sum + t.amount, 0)
+      .filter(t => {
+        if (!t || !t.date) return false
+        return t.type === "EXPENSE" && t.date.startsWith(prefix)
+      })
+      .reduce((sum, t) => sum + (t?.amount || 0), 0)
     return { month, income, expense }
   }).filter(d => d.income > 0 || d.expense > 0)
 
   // Category breakdown for pie chart (expense)
-  const expenseTransactions = transactions.filter(t => t.type === "EXPENSE")
+  console.log('[LAPORAN] Processing category breakdown')
+  const expenseTransactions = transactions.filter(t => {
+    if (!t) { console.log('[LAPORAN] Undefined transaction in expense filter'); return false }
+    return t.type === "EXPENSE"
+  })
   const categoryMap = new Map<string, number>()
   expenseTransactions.forEach(t => {
+    if (!t) return
     const cat = t.category || "Lainnya"
-    categoryMap.set(cat, (categoryMap.get(cat) || 0) + t.amount)
+    categoryMap.set(cat, (categoryMap.get(cat) || 0) + (t.amount || 0))
   })
   const categoryData = Array.from(categoryMap.entries()).map(([name, value]) => ({ name, value }))
+  console.log('[LAPORAN] Category data', { entries: categoryData.length, categories: categoryData.map(c => c.name) })
 
   // Monthly income trend for line chart
+  console.log('[LAPORAN] Building incomeTrendData')
   const incomeTrendData = MONTHS.map((month, idx) => {
     const m = idx + 1
+    const prefix = `${selectedYear}-${String(m).padStart(2, "0")}`
     const total = transactions
-      .filter(t => t.type === "INCOME" && t.date.startsWith(`${selectedYear}-${String(m).padStart(2, "0")}`))
-      .reduce((sum, t) => sum + t.amount, 0)
+      .filter(t => {
+        if (!t || !t.date) return false
+        return t.type === "INCOME" && t.date.startsWith(prefix)
+      })
+      .reduce((sum, t) => sum + (t?.amount || 0), 0)
     return { month, income: total }
   }).filter(d => d.income > 0)
 

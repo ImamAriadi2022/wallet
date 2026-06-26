@@ -89,7 +89,7 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
       const logs = localStorage.getItem("nexai_reminder_logs")
       if (logs) setReminderLogs(JSON.parse(logs))
     } catch (e) {
-      console.error("Failed to load local campaign states:", e)
+      console.error("[JSON_PARSE] Failed to parse campaign local state:", { error: e, keys: ['nexai_campaign_analytics', 'nexai_user_campaign_interactions', 'nexai_user_testimonial_statuses', 'nexai_reminder_logs'] })
     }
   }, [])
 

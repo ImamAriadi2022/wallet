@@ -22,6 +22,8 @@ export default function WishlistPage() {
     verifyAIQuota, incrementAIUsage
   } = useApp()
 
+  console.log('[WISHLIST] Page mounted', { wishlistCount: wishlist?.length })
+
   const [showAddModal, setShowAddModal] = useState(false)
   const [filterCategory, setFilterCategory] = useState("Semua")
   const [filterPurchased, setFilterPurchased] = useState<"ALL" | "PENDING" | "PURCHASED">("ALL")
@@ -56,10 +58,19 @@ export default function WishlistPage() {
   const [newNotes, setNewNotes] = useState("")
 
   // Unique categories for filter dropdown
-  const categories = ["Semua", ...Array.from(new Set(wishlist.map((w) => w.category)))]
+  console.log('[WISHLIST] Processing categories', { total: wishlist.length })
+  const categories = ["Semua", ...Array.from(new Set(wishlist.map((w) => {
+    if (!w || !w.category) {
+      console.log('[WISHLIST] Wishlist item missing category', { id: w?.id, name: w?.name })
+      return 'Lainnya'
+    }
+    return w.category
+  })))]
 
   // Filter logic
+  console.log('[WISHLIST] Filtering wishlist', { total: wishlist.length, filterCategory, filterPurchased })
   const filteredWishlist = wishlist.filter((w) => {
+    if (!w) { console.log('[WISHLIST] Undefined wishlist item in filter'); return false }
     const matchesCategory = filterCategory === "Semua" || w.category === filterCategory
     const matchesPurchased =
       filterPurchased === "ALL" ||
@@ -302,10 +313,12 @@ export default function WishlistPage() {
         variants={itemVariants}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
       >
-        {filteredWishlist.map((w) => {
-          const discount = w.estimatedPrice - w.currentPrice
+        {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Wishlist items', { count: filteredWishlist.length }); return null })()}
+        {filteredWishlist.map((w, idx) => {
+          if (typeof console !== 'undefined') console.log('[RENDER] WishlistItem', { index: idx, id: w?.id, name: w?.name, category: w?.category, currentPrice: w?.currentPrice, estimatedPrice: w?.estimatedPrice, isPurchased: w?.isPurchased })
+          const discount = (w?.estimatedPrice || 0) - (w?.currentPrice || 0)
           const discountPercent =
-            w.estimatedPrice > 0 ? (discount / w.estimatedPrice) * 100 : 0
+            (w?.estimatedPrice || 0) > 0 ? (discount / (w?.estimatedPrice || 1)) * 100 : 0
 
           return (
             <div

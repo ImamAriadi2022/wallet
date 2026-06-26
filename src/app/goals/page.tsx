@@ -131,7 +131,9 @@ export default function GoalsPage() {
   const [newQuote, setNewQuote] = useState("")
 
   // Resolve Synced Goals Values
-  const resolvedGoals = goals.map(goal => {
+  console.log('[GOALS] Page mounted', { goalsCount: goals?.length, accountsCount: accounts?.length, tripsCount: trips?.length, wishlistCount: wishlist?.length })
+  const resolvedGoals = goals.map((goal, idx) => {
+    if (!goal) { console.log('[GOALS] Undefined goal in resolvedGoals map', { index: idx }); return null }
     let currentAmount = goal.currentAmount
     let targetAmount = goal.targetAmount
 
@@ -835,15 +837,19 @@ export default function GoalsPage() {
                                   className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-850 rounded-lg px-2 py-1 text-[10px] font-medium outline-none text-zinc-800 dark:text-white"
                                 >
                                   <option value="">Pilih Sumber...</option>
-                                  {goal.syncType === "ACCOUNT" && accounts.map(a => (
-                                    <option key={a.id} value={a.id}>{a.name} ({formatCurrency(a.balance)})</option>
-                                  ))}
-                                  {goal.syncType === "TRIP" && trips.map(t => (
-                                    <option key={t.id} value={t.id}>{t.name} ({formatCurrency(t.savings || 0)})</option>
-                                  ))}
-                                  {goal.syncType === "WISHLIST" && wishlist.map(w => (
-                                    <option key={w.id} value={w.id}>{w.name} ({formatCurrency(w.estimatedPrice)})</option>
-                                  ))}
+                                  {goal.syncType === "ACCOUNT" && (() => { if (typeof console !== 'undefined') console.log('[RENDER] Goals account dropdown', { count: accounts.length }); return null })()}
+                                  {goal.syncType === "ACCOUNT" && accounts.map((a, idx) => {
+                                    if (typeof console !== 'undefined') console.log('[RENDER] GoalSyncAccount', { index: idx, id: a?.id, name: a?.name, balance: a?.balance })
+                                    return <option key={a?.id || idx} value={a?.id || ''}>{a?.name || '—'} ({formatCurrency(a?.balance || 0)})</option>
+                                  })}
+                                  {goal.syncType === "TRIP" && trips.map((t, idx) => {
+                                    if (typeof console !== 'undefined') console.log('[RENDER] GoalSyncTrip', { index: idx, id: t?.id, name: t?.name, savings: t?.savings })
+                                    return <option key={t?.id || idx} value={t?.id || ''}>{t?.name || '—'} ({formatCurrency(t?.savings || 0)})</option>
+                                  })}
+                                  {goal.syncType === "WISHLIST" && wishlist.map((w, idx) => {
+                                    if (typeof console !== 'undefined') console.log('[RENDER] GoalSyncWishlist', { index: idx, id: w?.id, name: w?.name, estPrice: w?.estimatedPrice })
+                                    return <option key={w?.id || idx} value={w?.id || ''}>{w?.name || '—'} ({formatCurrency(w?.estimatedPrice || 0)})</option>
+                                  })}
                                 </select>
                               </div>
                             )}
@@ -1083,15 +1089,19 @@ export default function GoalsPage() {
                             className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-855 dark:text-white outline-none"
                           >
                             <option value="">Pilih...</option>
-                            {newSyncType === "ACCOUNT" && accounts.map(a => (
-                              <option key={a.id} value={a.id}>{a.name} ({formatCurrency(a.balance)})</option>
-                            ))}
-                            {newSyncType === "TRIP" && trips.map(t => (
-                              <option key={t.id} value={t.id}>{t.name} ({formatCurrency(t.savings || 0)})</option>
-                            ))}
-                            {newSyncType === "WISHLIST" && wishlist.map(w => (
-                              <option key={w.id} value={w.id}>{w.name} ({formatCurrency(w.estimatedPrice)})</option>
-                            ))}
+                            {newSyncType === "ACCOUNT" && (() => { if (typeof console !== 'undefined') console.log('[RENDER] NewGoal account dropdown', { count: accounts.length }); return null })()}
+                            {newSyncType === "ACCOUNT" && accounts.map((a, idx) => {
+                              if (typeof console !== 'undefined') console.log('[RENDER] NewGoalAccount', { index: idx, id: a?.id, name: a?.name, balance: a?.balance })
+                              return <option key={a?.id || idx} value={a?.id || ''}>{a?.name || '—'} ({formatCurrency(a?.balance || 0)})</option>
+                            })}
+                            {newSyncType === "TRIP" && trips.map((t, idx) => {
+                              if (typeof console !== 'undefined') console.log('[RENDER] NewGoalTrip', { index: idx, id: t?.id, name: t?.name, savings: t?.savings })
+                              return <option key={t?.id || idx} value={t?.id || ''}>{t?.name || '—'} ({formatCurrency(t?.savings || 0)})</option>
+                            })}
+                            {newSyncType === "WISHLIST" && wishlist.map((w, idx) => {
+                              if (typeof console !== 'undefined') console.log('[RENDER] NewGoalWishlist', { index: idx, id: w?.id, name: w?.name, estPrice: w?.estimatedPrice })
+                              return <option key={w?.id || idx} value={w?.id || ''}>{w?.name || '—'} ({formatCurrency(w?.estimatedPrice || 0)})</option>
+                            })}
                           </select>
                         </div>
                       )}

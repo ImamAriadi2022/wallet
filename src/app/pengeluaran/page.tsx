@@ -79,6 +79,11 @@ const modalContentVariants = {
 const PengeluaranPage = () => {
   const { accounts, transactions, addTransaction, updateAccountBalance } = useApp()
 
+  console.log('[PENGELUARAN] Page mounted', {
+    accountsCount: accounts?.length,
+    transactionsCount: transactions?.length,
+  })
+
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [showScanModal, setShowScanModal] = useState(false)
@@ -103,41 +108,65 @@ const PengeluaranPage = () => {
   const currentYear = 2026
   const currentMonth = 6
 
-  const expenseTransactions = useMemo(
-    () => transactions.filter((t) => t.type === 'EXPENSE'),
-    [transactions]
-  )
+  const expenseTransactions = useMemo(() => {
+    const result = transactions.filter((t) => {
+      if (!t) { console.log('[PENGELUARAN] Undefined transaction in expense filter'); return false }
+      return t.type === 'EXPENSE'
+    })
+    console.log('[PENGELUARAN] expenseTransactions useMemo', { total: transactions.length, expenseCount: result.length, firstDate: result[0]?.date, lastDate: result[result.length - 1]?.date })
+    return result
+  }, [transactions])
 
   const filteredTransactions = useMemo(
-    () => selectedCategory
-      ? expenseTransactions.filter((t) => t.category === selectedCategory)
-      : expenseTransactions,
+    () => {
+      const result = selectedCategory
+        ? expenseTransactions.filter((t) => {
+            if (!t) return false
+            return t.category === selectedCategory
+          })
+        : expenseTransactions
+      console.log('[PENGELUARAN] filteredTransactions useMemo', { selectedCategory, before: expenseTransactions.length, after: result.length })
+      return result
+    },
     [expenseTransactions, selectedCategory]
   )
 
-  const totalYear = useMemo(
-    () => expenseTransactions
-      .filter((t) => t.date.startsWith(`${currentYear}-`))
-      .reduce((sum, t) => sum + t.amount, 0),
-    [expenseTransactions, currentYear]
-  )
+  const totalYear = useMemo(() => {
+    const result = expenseTransactions
+      .filter((t) => {
+        if (!t || !t.date) {
+          console.log('[PENGELUARAN] Transaction missing date in totalYear', { id: t?.id })
+          return false
+        }
+        return t.date.startsWith(`${currentYear}-`)
+      })
+      .reduce((sum, t) => sum + (t?.amount || 0), 0)
+    console.log('[PENGELUARAN] totalYear calculated', { result })
+    return result
+  }, [expenseTransactions, currentYear])
 
-  const totalMonth = useMemo(
-    () => expenseTransactions
-      .filter((t) => t.date.startsWith(
-        `${currentYear}-${String(currentMonth).padStart(2, '0')}-`
-      ))
-      .reduce((sum, t) => sum + t.amount, 0),
-    [expenseTransactions, currentYear, currentMonth]
-  )
+  const totalMonth = useMemo(() => {
+    const result = expenseTransactions
+      .filter((t) => {
+        if (!t || !t.date) return false
+        return t.date.startsWith(`${currentYear}-${String(currentMonth).padStart(2, '0')}-`)
+      })
+      .reduce((sum, t) => sum + (t?.amount || 0), 0)
+    return result
+  }, [expenseTransactions, currentYear, currentMonth])
 
   const monthsWithData = useMemo(() => {
     const months = new Set(
       expenseTransactions
-        .filter((t) => t.date.startsWith(`${currentYear}-`))
+        .filter((t) => {
+          if (!t || !t.date) return false
+          return t.date.startsWith(`${currentYear}-`)
+        })
         .map((t) => t.date.slice(0, 7))
     )
-    return months.size || 1
+    const result = months.size || 1
+    console.log('[PENGELUARAN] monthsWithData', { result })
+    return result
   }, [expenseTransactions, currentYear])
 
   const monthlyAvg = useMemo(
@@ -145,10 +174,14 @@ const PengeluaranPage = () => {
     [totalYear, monthsWithData]
   )
 
-  const sortedTransactions = useMemo(
-    () => [...filteredTransactions].sort((a, b) => b.date.localeCompare(a.date)),
-    [filteredTransactions]
-  )
+  const sortedTransactions = useMemo(() => {
+    const result = [...filteredTransactions].sort((a, b) => {
+      if (!a?.date || !b?.date) return 0
+      return b.date.localeCompare(a.date)
+    })
+    console.log('[PENGELUARAN] sortedTransactions useMemo', { before: filteredTransactions.length, after: result.length })
+    return result
+  }, [filteredTransactions])
 
   const handleAddExpense = (e: React.FormEvent) => {
     e.preventDefault()
@@ -430,11 +463,15 @@ const PengeluaranPage = () => {
                     <option value="" disabled>
                       Pilih akun...
                     </option>
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.name} ({formatCurrency(acc.balance)})
+                    {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Pengeluaran accounts dropdown', { count: accounts.length }); return null })()}
+                    {accounts.map((acc, idx) => {
+                      if (typeof console !== 'undefined') console.log('[RENDER] AccountOption', { index: idx, id: acc?.id, name: acc?.name, balance: acc?.balance })
+                      return (
+                      <option key={acc?.id || idx} value={acc?.id || ''}>
+                        {acc?.name || '—'} ({formatCurrency(acc?.balance || 0)})
                       </option>
-                    ))}
+                      )
+                    })}
                   </select>
                 </div>
 
@@ -682,8 +719,10 @@ const PengeluaranPage = () => {
               </tr>
             </thead>
             <tbody>
-              {sortedTransactions.map((t) => {
-                const cat = expenseCategoryList.find((c) => c.name === t.category)
+              {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Pengeluaran transactions', { count: sortedTransactions.length }); return null })()}
+              {sortedTransactions.map((t, idx) => {
+                if (typeof console !== 'undefined') console.log('[RENDER] PengeluaranTransaction', { index: idx, id: t?.id, title: t?.title, amount: t?.amount, category: t?.category, date: t?.date, hasNotes: t?.notes != null })
+                const cat = expenseCategoryList.find((c) => c.name === t?.category)
                 return (
                   <tr
                     key={t.id}

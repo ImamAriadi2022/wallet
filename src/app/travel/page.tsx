@@ -675,7 +675,12 @@ const TravelPage = () => {
       { name: "Obat Maag & Tolak Angin", category: "Obat-obatan", estimatedCost: 20000, notes: "Antisipasi sakit di jalan" }
     ]
     setAiOutput(items)
-    setAiOutputEdited(JSON.parse(JSON.stringify(items)))
+    try {
+      setAiOutputEdited(JSON.parse(JSON.stringify(items)))
+    } catch (e) {
+      console.error('[JSON_PARSE] Failed to deep clone AI checklist output', { error: e })
+      setAiOutputEdited(items)
+    }
     setAiRevisionReason("")
   }
 
@@ -700,7 +705,12 @@ const TravelPage = () => {
       other: Math.round(selectedTrip.budget * 0.02)
     }
     setAiOutput(allocation)
-    setAiOutputEdited(JSON.parse(JSON.stringify(allocation)))
+    try {
+      setAiOutputEdited(JSON.parse(JSON.stringify(allocation)))
+    } catch (e) {
+      console.error('[JSON_PARSE] Failed to deep clone AI budget breakdown', { error: e })
+      setAiOutputEdited(allocation)
+    }
     setAiRevisionReason("")
   }
 

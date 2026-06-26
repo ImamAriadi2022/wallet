@@ -35,6 +35,17 @@ export default function WorkspacePage() {
     addActivityLog,
   } = useApp()
 
+  console.log('[WORKSPACE] Page mounted', {
+    tasksCount: tasks?.length,
+    goalsCount: goals?.length,
+    wishlistCount: wishlist?.length,
+    tripsCount: trips?.length,
+    accountsCount: accounts?.length,
+    transactionsCount: transactions?.length,
+    weddingEventsCount: weddingEvents?.length,
+    activitiesCount: activities?.length,
+  })
+
   const [currentTime, setCurrentTime] = useState('')
 
   useEffect(() => {
@@ -54,15 +65,34 @@ export default function WorkspacePage() {
   }, [])
 
   // 1. Tasks Stats
-  const activeTasks = tasks.filter((t) => t.status !== 'Done')
+  const activeTasks = tasks.filter((t) => {
+    if (!t) { console.log('[WORKSPACE] Undefined task in array'); return false }
+    return t.status !== 'Done'
+  })
+  console.log('[WORKSPACE] Tasks processed', { total: tasks.length, active: activeTasks.length })
   const highPriorityTasks = activeTasks.filter((t) => t.priority === 'HIGH')
 
   // 2. Financial Stats
-  const netWorth = accounts.reduce((s, a) => s + a.balance, 0)
+  console.log('[WORKSPACE] Processing accounts reduce', { accountsCount: accounts.length })
+  const netWorth = accounts.reduce((s, a) => {
+    if (!a) { console.log('[WORKSPACE] Undefined account in reduce', { index: s }); return s }
+    return s + (typeof a.balance === 'number' ? a.balance : 0)
+  }, 0)
+  console.log('[WORKSPACE] Net worth calculated', { netWorth })
   const currentMonthTransactions = transactions.filter((t) => {
-    const [y, m] = t.date.split('-')
+    if (!t || !t.date) {
+      console.log('[WORKSPACE] Transaction missing date', { id: t?.id })
+      return false
+    }
+    const parts = t.date.split('-')
+    if (parts.length < 2) {
+      console.log('[WORKSPACE] Invalid date format', { id: t.id, date: t.date })
+      return false
+    }
+    const [y, m] = parts
     return Number(y) === 2026 && Number(m) === 6
   })
+  console.log('[WORKSPACE] Current month transactions', { total: transactions.length, currentMonth: currentMonthTransactions.length })
   const monthlyIncome = currentMonthTransactions
     .filter((t) => t.type === 'INCOME')
     .reduce((s, t) => s + t.amount, 0)
@@ -71,16 +101,35 @@ export default function WorkspacePage() {
     .reduce((s, t) => s + t.amount, 0)
 
   // 3. Social Stats
-  const totalKondanganSpent = weddingEvents.reduce((s, w) => s + w.amount, 0)
+  console.log('[WORKSPACE] Wedding events', { count: weddingEvents.length })
+  const totalKondanganSpent = weddingEvents.reduce((s, w) => {
+    if (!w) return s
+    return s + (typeof w.amount === 'number' ? w.amount : 0)
+  }, 0)
 
   // 4. Travel Stats
-  const activeTrips = trips.filter((t) => t.spent < t.budget)
+  console.log('[WORKSPACE] Trips processing', { total: trips.length })
+  const activeTrips = trips.filter((t) => {
+    if (!t || typeof t.spent !== 'number' || typeof t.budget !== 'number') {
+      console.log('[WORKSPACE] Trip missing spent/budget', { id: t?.id, name: t?.name })
+      return false
+    }
+    return t.spent < t.budget
+  })
 
   // 5. Goals Stats
+  console.log('[WORKSPACE] Goals processing', { total: goals.length })
   const activeGoals = goals.slice(0, 3)
 
   // 6. Wishlist Stats
-  const pendingWishlist = wishlist.filter((w) => !w.isPurchased).slice(0, 3)
+  console.log('[WORKSPACE] Wishlist processing', { total: wishlist.length })
+  const pendingWishlist = wishlist.filter((w) => {
+    if (!w) { console.log('[WORKSPACE] Undefined wishlist item'); return false }
+    if (typeof w.isPurchased !== 'boolean') {
+      console.log('[WORKSPACE] Wishlist item missing isPurchased', { id: w.id, name: w.name })
+    }
+    return !w.isPurchased
+  }).slice(0, 3)
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -197,7 +246,9 @@ export default function WorkspacePage() {
 
             {activeTasks.length > 0 ? (
               <div className="space-y-2">
-                {activeTasks.slice(0, 5).map((t) => (
+                {activeTasks.slice(0, 5).map((t, idx) => {
+                  if (typeof console !== 'undefined') console.log('[RENDER] Task', { index: idx, id: t?.id, title: t?.title, status: t?.status, priority: t?.priority, hasDueDate: !!t?.dueDate })
+                  return (
                   <div
                     key={t.id}
                     className="flex items-start justify-between bg-zinc-50 dark:bg-zinc-900/40 p-3 rounded-xl border border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-100/50 dark:hover:bg-zinc-900/80 transition-all group"
@@ -239,7 +290,8 @@ export default function WorkspacePage() {
                       </div>
                     </div>
                   </div>
-                ))}
+                  )
+                })}
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-8 text-zinc-400">
@@ -270,7 +322,8 @@ export default function WorkspacePage() {
 
             {pendingWishlist.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {pendingWishlist.map((w) => {
+                {pendingWishlist.map((w, idx) => {
+                  if (typeof console !== 'undefined') console.log('[RENDER] Wishlist', { index: idx, id: w?.id, name: w?.name, category: w?.category, isPurchased: w?.isPurchased, hasCurrentPrice: typeof w?.currentPrice === 'number', hasEstPrice: typeof w?.estimatedPrice === 'number' })
                   const hasDiscount = w.currentPrice < w.estimatedPrice
                   return (
                     <div
@@ -330,8 +383,10 @@ export default function WorkspacePage() {
 
             {activities.length > 0 ? (
               <div className="space-y-3">
-                {activities.slice(0, 5).map((act) => (
-                  <div key={act.id} className="flex items-start justify-between">
+                {activities.slice(0, 5).map((act, idx) => {
+                  if (typeof console !== 'undefined') console.log('[RENDER] Activity', { index: idx, id: act?.id, type: act?.type, title: act?.title, hasTimestamp: !!act?.timestamp })
+                  return (
+                  <div key={act?.id || idx} className="flex items-start justify-between">
                     <div className="flex items-start gap-3">
                       <div
                         className={`w-7 h-7 rounded-lg flex items-center justify-center mt-0.5 ${
@@ -367,7 +422,8 @@ export default function WorkspacePage() {
                       })}
                     </span>
                   </div>
-                ))}
+                  )
+                })}
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-6 text-zinc-400">
@@ -453,7 +509,8 @@ export default function WorkspacePage() {
 
             {activeGoals.length > 0 ? (
               <div className="space-y-4">
-                {activeGoals.map((g) => {
+                {activeGoals.map((g, idx) => {
+                  if (typeof console !== 'undefined') console.log('[RENDER] Goal', { index: idx, id: g?.id, name: g?.name, category: g?.category, currentAmount: g?.currentAmount, targetAmount: g?.targetAmount, hasColor: !!g?.color })
                   const isFinancial = !g.category || g.category === 'FINANCIAL'
                   const progress = isFinancial
                     ? g.targetAmount > 0
@@ -525,7 +582,8 @@ export default function WorkspacePage() {
 
             {activeTrips.length > 0 ? (
               <div className="space-y-3">
-                {activeTrips.slice(0, 2).map((trip) => {
+                {activeTrips.slice(0, 2).map((trip, idx) => {
+                  if (typeof console !== 'undefined') console.log('[RENDER] Trip', { index: idx, id: trip?.id, name: trip?.name, destination: trip?.destination, spent: trip?.spent, budget: trip?.budget, startDate: trip?.startDate })
                   const spentPercent = trip.budget > 0 ? (trip.spent / trip.budget) * 100 : 0
                   return (
                     <div

@@ -49,7 +49,8 @@ export default function AICenterPage() {
       try {
         const parsed = JSON.parse(res.data.result)
         if (Array.isArray(parsed)) setGeneratedRoadmap(parsed)
-      } catch {
+      } catch (parseError) {
+        console.error('[JSON_PARSE] Failed to parse AI roadmap result', { error: parseError, rawPreview: res.data.result?.substring(0, 200) })
         setGeneratedRoadmap([])
       }
     }

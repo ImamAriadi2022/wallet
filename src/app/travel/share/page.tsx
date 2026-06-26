@@ -45,7 +45,7 @@ function SharePageContent() {
         try {
           parsed = JSON.parse(stored)
         } catch (e) {
-          console.error("Failed to parse stored trip data", e)
+          console.error("[JSON_PARSE] Failed to parse stored trip data", { error: e, key: `shared_trip_${idParam}`, rawPreview: stored?.substring(0, 200) })
         }
       }
     }
@@ -56,7 +56,7 @@ function SharePageContent() {
         const decodedJson = decodeURIComponent(escape(atob(dataParam)))
         parsed = JSON.parse(decodedJson)
       } catch (e) {
-        console.error("Failed to decode data parameter", e)
+        console.error("[JSON_PARSE] Failed to decode trip data parameter", { error: e, dataPreview: dataParam?.substring(0, 100) })
       }
     }
 

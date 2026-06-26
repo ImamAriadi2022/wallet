@@ -38,6 +38,8 @@ export default function ProjectsPage() {
     logAIFeedback,
   } = useApp()
 
+  console.log('[PROJECTS] Page mounted', { projectsCount: projects?.length, tasksCount: tasks?.length })
+
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingProgressId, setEditingProgressId] = useState<string | null>(null)
   const [tempProgress, setTempProgress] = useState<number>(0)
@@ -220,10 +222,12 @@ export default function ProjectsPage() {
         variants={itemVariants}
         className="grid grid-cols-1 md:grid-cols-2 gap-6"
       >
-        {projects.map((p) => {
-          const projTasks = getProjectTasks(p.id)
+        {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Projects list', { count: projects.length }); return null })()}
+        {projects.map((p, idx) => {
+          if (typeof console !== 'undefined') console.log('[RENDER] Project', { index: idx, id: p?.id, title: p?.title, status: p?.status, progress: p?.progress })
+          const projTasks = getProjectTasks(p?.id || '')
           const completedProjTasks = projTasks.filter((t) => t.status === 'Done')
-          const isExpanded = expandedProjectId === p.id
+          const isExpanded = expandedProjectId === p?.id
 
           return (
             <div

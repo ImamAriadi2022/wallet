@@ -25,19 +25,34 @@ export default function FinanceDashboard() {
   const currentYear: number = 2026
   const currentMonth: number = 6
 
-  const netWorth = accounts.reduce((s, a) => s + a.balance, 0)
+  console.log('[FINANCE] Page mounted', {
+    accountsCount: accounts?.length,
+    transactionsCount: transactions?.length,
+    goalsCount: goals?.length,
+    holdingsCount: holdings?.length,
+  })
+
+  console.log('[FINANCE] Processing account aggregations', { totalAccounts: accounts.length })
+  const netWorth = accounts.reduce((s, a) => {
+    if (!a) { console.log('[FINANCE] Undefined account in netWorth reduce'); return s }
+    return s + (typeof a.balance === 'number' ? a.balance : 0)
+  }, 0)
+  console.log('[FINANCE] Net worth calculated', { netWorth })
   const cashFisik = accounts
-    .filter((a) => a.type === 'PHYSICAL_CASH')
-    .reduce((s, a) => s + a.balance, 0)
+    .filter((a) => {
+      if (!a) { console.log('[FINANCE] Undefined account in cashFisik filter'); return false }
+      return a.type === 'PHYSICAL_CASH'
+    })
+    .reduce((s, a) => s + (a?.balance || 0), 0)
   const saldoDigital = accounts
-    .filter((a) => a.type === 'DIGITAL_BALANCE')
-    .reduce((s, a) => s + a.balance, 0)
+    .filter((a) => a?.type === 'DIGITAL_BALANCE')
+    .reduce((s, a) => s + (a?.balance || 0), 0)
   const tabungan = accounts
-    .filter((a) => a.type === 'DIGITAL_SAVINGS')
-    .reduce((s, a) => s + a.balance, 0)
+    .filter((a) => a?.type === 'DIGITAL_SAVINGS')
+    .reduce((s, a) => s + (a?.balance || 0), 0)
   const investasi = accounts
-    .filter((a) => a.type === 'CRYPTO' || a.type === 'US_STOCK')
-    .reduce((s, a) => s + a.balance, 0)
+    .filter((a) => a?.type === 'CRYPTO' || a?.type === 'US_STOCK')
+    .reduce((s, a) => s + (a?.balance || 0), 0)
 
   const isCurrentMonth = (date: string) => {
     const [y, m] = date.split('-')
@@ -50,21 +65,34 @@ export default function FinanceDashboard() {
     return Number(y) === currentYear && Number(m) === currentMonth - 1
   }
 
+  console.log('[FINANCE] Processing transactions', { total: transactions.length })
   const monthlyIncome = transactions
-    .filter((t) => t.type === 'INCOME' && isCurrentMonth(t.date))
-    .reduce((s, t) => s + t.amount, 0)
+    .filter((t) => {
+      if (!t || !t.date) { console.log('[FINANCE] Transaction missing date in monthlyIncome', { id: t?.id }); return false }
+      return t.type === 'INCOME' && isCurrentMonth(t.date)
+    })
+    .reduce((s, t) => s + (t?.amount || 0), 0)
 
   const monthlyExpense = transactions
-    .filter((t) => t.type === 'EXPENSE' && isCurrentMonth(t.date))
-    .reduce((s, t) => s + t.amount, 0)
+    .filter((t) => {
+      if (!t || !t.date) { console.log('[FINANCE] Transaction missing date in monthlyExpense', { id: t?.id }); return false }
+      return t.type === 'EXPENSE' && isCurrentMonth(t.date)
+    })
+    .reduce((s, t) => s + (t?.amount || 0), 0)
 
   const monthlyIncomePrev = transactions
-    .filter((t) => t.type === 'INCOME' && isPrevMonth(t.date))
-    .reduce((s, t) => s + t.amount, 0)
+    .filter((t) => {
+      if (!t || !t.date) return false
+      return t.type === 'INCOME' && isPrevMonth(t.date)
+    })
+    .reduce((s, t) => s + (t?.amount || 0), 0)
 
   const monthlyExpensePrev = transactions
-    .filter((t) => t.type === 'EXPENSE' && isPrevMonth(t.date))
-    .reduce((s, t) => s + t.amount, 0)
+    .filter((t) => {
+      if (!t || !t.date) return false
+      return t.type === 'EXPENSE' && isPrevMonth(t.date)
+    })
+    .reduce((s, t) => s + (t?.amount || 0), 0)
 
   const incomeChange =
     monthlyIncomePrev > 0
@@ -77,28 +105,52 @@ export default function FinanceDashboard() {
       : 0
 
   // Filter only financial goals for the finance dashboard
+  console.log('[FINANCE] Processing goals for dashboard', { total: goals.length })
   const sortedGoals = goals
-    .filter(g => !g.category || g.category === 'FINANCIAL')
-    .map((g) => ({
-      ...g,
-      progress: g.targetAmount > 0 ? (g.currentAmount / g.targetAmount) * 100 : 0,
-    }))
+    .filter(g => {
+      if (!g) { console.log('[FINANCE] Undefined goal in filter'); return false }
+      return !g.category || g.category === 'FINANCIAL'
+    })
+    .map((g) => {
+      if (typeof g.targetAmount !== 'number') {
+        console.log('[FINANCE] Goal missing targetAmount', { id: g.id, name: g.name })
+      }
+      return {
+        ...g,
+        progress: g.targetAmount > 0 ? (g.currentAmount / g.targetAmount) * 100 : 0,
+      }
+    })
     .sort((a, b) => b.progress - a.progress)
     .slice(0, 3)
 
+  console.log('[FINANCE] Sorting recent transactions', { count: transactions.length })
   const recentTransactions = [...transactions]
-    .sort((a, b) => b.date.localeCompare(a.date))
+    .sort((a, b) => {
+      if (!a?.date || !b?.date) return 0
+      return b.date.localeCompare(a.date)
+    })
     .slice(0, 5)
 
-  const accountMap = new Map(accounts.map((a) => [a.id, a]))
+  console.log('[FINANCE] Building account map', { count: accounts.length })
+  const accountMap = new Map(accounts.map((a) => {
+    if (!a || !a.id) { console.log('[FINANCE] Account missing id in map', { account: a }); return [null, null] as any }
+    return [a.id, a] as [string, typeof a]
+  }))
 
+  console.log('[FINANCE] Processing holdings', { count: holdings.length })
   const totalInvestmentValue = holdings.reduce(
-    (s, h) => s + h.quantity * h.currentPrice,
+    (s, h) => {
+      if (!h) { console.log('[FINANCE] Undefined holding in reduce'); return s }
+      return s + (typeof h.quantity === 'number' && typeof h.currentPrice === 'number' ? h.quantity * h.currentPrice : 0)
+    },
     0
   )
 
   const totalInvestmentPL = holdings.reduce(
-    (s, h) => s + (h.currentPrice - h.averageBuyPrice) * h.quantity,
+    (s, h) => {
+      if (!h) return s
+      return s + (typeof h.currentPrice === 'number' && typeof h.averageBuyPrice === 'number' && typeof h.quantity === 'number' ? (h.currentPrice - h.averageBuyPrice) * h.quantity : 0)
+    },
     0
   )
 
@@ -342,8 +394,9 @@ export default function FinanceDashboard() {
             </div>
             {sortedGoals.length > 0 ? (
               <div className="space-y-4">
-                {sortedGoals.map((g) => {
-                  const progress = Math.min(g.progress, 100)
+                {sortedGoals.map((g, idx) => {
+                  if (typeof console !== 'undefined') console.log('[RENDER] FinanceGoal', { index: idx, id: g?.id, name: g?.name, progress: g?.progress, currentAmount: g?.currentAmount, targetAmount: g?.targetAmount, hasColor: !!g?.color })
+                  const progress = Math.min(g?.progress ?? 0, 100)
                   return (
                     <div key={g.id} className="space-y-1.5">
                       <div className="flex justify-between text-xs">
@@ -387,8 +440,9 @@ export default function FinanceDashboard() {
             </h3>
             {recentTransactions.length > 0 ? (
               <div className="space-y-3">
-                {recentTransactions.map((t) => {
-                  const accountName = accountMap.get(t.accountId)?.name || '—'
+                {recentTransactions.map((t, idx) => {
+                  if (typeof console !== 'undefined') console.log('[RENDER] RecentTransaction', { index: idx, id: t?.id, accountId: t?.accountId, type: t?.type, amount: t?.amount, category: t?.category, title: t?.title, hasNotes: t?.notes != null })
+                  const accountName = accountMap.get(t?.accountId || '')?.name || '—'
                   return (
                     <div key={t.id} className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -446,34 +500,38 @@ export default function FinanceDashboard() {
         <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4">
           Semua Akun
         </h3>
-        {accounts.length > 0 ? (
+            {accounts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {accounts.map((a) => (
+            {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Finance accounts', { count: accounts.length }); return null })()}
+            {accounts.map((a, idx) => {
+              if (typeof console !== 'undefined') console.log('[RENDER] Account', { index: idx, id: a?.id, name: a?.name, type: a?.type, balance: a?.balance, hasColor: !!a?.color, hasInstitution: !!a?.institution })
+              return (
               <div
-                key={a.id}
+                key={a?.id || idx}
                 className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-900/50 rounded-xl px-4 py-3 border border-zinc-100 dark:border-zinc-800/50"
               >
                 <div className="flex items-center gap-3">
                   <div
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold"
-                    style={{ backgroundColor: a.color || '#7c3aed' }}
+                    style={{ backgroundColor: a?.color || '#7c3aed' }}
                   >
-                    {a.name.charAt(0)}
+                    {a?.name ? a.name.charAt(0) : '?'}
                   </div>
                   <div>
                     <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
-                      {a.name}
+                      {a?.name || '—'}
                     </p>
                     <p className="text-[9px] text-zinc-400">
-                      {a.institution || '—'}
+                      {a?.institution || '—'}
                     </p>
                   </div>
                 </div>
                 <span className="text-xs font-extrabold text-zinc-900 dark:text-white">
-                  {formatCurrency(a.balance)}
+                  {formatCurrency(a?.balance || 0)}
                 </span>
               </div>
-            ))}
+              )
+            })}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 py-6 text-zinc-400">

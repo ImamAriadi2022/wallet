@@ -83,6 +83,8 @@ export default function TasksPage() {
     verifyAIQuota, incrementAIUsage
   } = useApp()
 
+  console.log('[TASKS] Page mounted', { tasksCount: tasks?.length, projectsCount: projects?.length })
+
   const [viewMode, setViewMode] = useState<"board" | "list">("board")
 
   // Focus & Productivity states
@@ -138,7 +140,7 @@ export default function TasksPage() {
         try {
           setRecentShares(JSON.parse(savedShares))
         } catch (e) {
-          console.error("Failed to parse recent shares", e)
+          console.error("[JSON_PARSE] Failed to parse recent shares tasks", { error: e, rawPreview: savedShares?.substring(0, 200) })
         }
       }
     }
@@ -976,11 +978,11 @@ export default function TasksPage() {
             >
               <option value="ALL">Semua Proyek</option>
               <option value="NONE">Tanpa Proyek</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
+              {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Tasks project filter dropdown', { count: projects.length }); return null })()}
+              {projects.map((p, idx) => {
+                if (typeof console !== 'undefined') console.log('[RENDER] ProjectOption', { index: idx, id: p?.id, title: p?.title })
+                return <option key={p?.id || idx} value={p?.id || ''}>{p?.title || '—'}</option>
+              })}
             </select>
           </div>
         </div>
@@ -990,6 +992,7 @@ export default function TasksPage() {
       {viewMode === "board" ? (
         /* KANBAN BOARD VIEW */
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-start">
+          {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Tasks kanban statuses', { count: filteredTasks.length }); return null })()}
           {statuses.map((status) => {
             const statusTasks = filteredTasks.filter((t) => t.status === status)
 
@@ -1012,6 +1015,7 @@ export default function TasksPage() {
 
                 {/* Cards Container */}
                 <div className="flex-1 space-y-2.5 overflow-y-auto max-h-[700px] pr-0.5 no-scrollbar">
+                  {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Kanban tasks', { status, count: statusTasks.length }); return null })()}
                   {statusTasks.map((t) => (
                     <div
                       key={t.id}

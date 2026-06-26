@@ -33,7 +33,7 @@ export function SocialProvider({ children }: { children: ReactNode }) {
         setWeddingEvents(JSON.parse(saved))
       }
     } catch (e) {
-      console.error("Failed to load wedding events:", e)
+      console.error("[JSON_PARSE] Failed to parse wedding events from localStorage", { error: e })
     }
   }, [])
 

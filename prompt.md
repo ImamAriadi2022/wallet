@@ -1,372 +1,329 @@
-# Phase 15 — Frontend ↔ Backend Contract Integrity Audit & CRUD Stabilization
+# TASK: Instrumentasi Logging untuk Menemukan React Crash pada Workspace
 
-## Objective
+## Tujuan
 
-This phase is **NOT** about fixing only the currently visible errors.
+Jangan melakukan refactor besar.
 
-The objective is to perform a **complete contract integrity audit** across the entire application and eliminate every frontend ↔ backend mismatch that can cause runtime errors, Zod validation failures, invalid payloads, inconsistent CRUD behavior, or production instability.
+Jangan mengubah business logic.
 
-All CRUD operations throughout the application must work correctly using the existing Prisma schema and database.
+Jangan mengubah database.
 
----
+Jangan menjalankan build, test, ataupun development server.
 
-# Critical Rules
-
-## DO NOT
-
-* Do NOT modify Prisma schema.
-* Do NOT modify database structure.
-* Do NOT create new migrations.
-* Do NOT change database relationships.
-* Do NOT reset the database.
-* Do NOT introduce mock data.
-* Do NOT introduce fake payloads.
-* Do NOT bypass validation.
-* Do NOT disable Zod validation.
-* Do NOT skip validation just to make requests pass.
-* Do NOT build Docker images.
-* Do NOT run Docker locally.
-* Do NOT execute production builds.
-* Do NOT modify GitHub Actions workflow.
-
-Build and deployment are handled separately through GitHub Actions and GHCR.
+Tugas utama adalah **menambahkan logging yang sangat detail** agar penyebab React crash dapat terlihat pada docker logs setelah deployment.
 
 ---
 
-# Primary Mission
+## Gejala
 
-Perform a complete audit of every CRUD module inside the application.
-
-For every feature:
-
-Frontend
-↓
-API Client
-↓
-Route Handler
-↓
-Validator (Zod)
-↓
-Service
-↓
-Repository
-↓
-Prisma
-↓
-Database
-
-must represent one consistent contract.
+* Login berhasil.
+* Refresh token berhasil.
+* Semua endpoint backend berjalan normal.
+* Query Prisma berhasil.
+* Crash hanya terjadi pada akun tertentu.
+* Crash mulai muncul setelah user memiliki beberapa transaksi/catatan.
+* Browser hanya menampilkan React Error #310 (production).
+* Docker log tidak menunjukkan exception pada backend.
+* Dugaan kuat: exception terjadi saat frontend me-render data.
 
 ---
 
-# Audit Scope
+# PRIORITAS 1
 
-Audit ALL modules.
+Cari seluruh halaman yang dirender setelah login.
 
-Including but not limited to:
+Kemungkinan berada pada:
 
-* Authentication
-* Dashboard
-* Accounts
-* Wallet
-* Finance
-* Categories
-* Transactions
-* Savings
-* Debt
-* Receivables
-* Goals
-* Investments
-* Budgets
-* Reports
-* Activities
-* Calendar
-* Team
-* Profile
-* Settings
-* Notifications
-* Admin
-* Any remaining CRUD endpoint
+* app/workspace/**
+* app/dashboard/**
+* components/workspace/**
+* components/finance/**
+* components/dashboard/**
 
-Do NOT stop after fixing only the pages that currently throw errors.
+Temukan komponen root yang pertama kali dirender setelah login.
+
+Tambahkan logging:
+
+```ts
+console.log("[WORKSPACE] Workspace mounted");
+
+console.log("[WORKSPACE] Current pathname", pathname);
+
+console.log("[WORKSPACE] User loaded", user?.id);
+```
 
 ---
 
-# Contract Audit
+# PRIORITAS 2
 
-For every API endpoint verify:
+Cari seluruh pemanggilan endpoint:
 
-## Request Payload
+/api/finance/transactions
 
-Compare
+/api/finance/accounts
 
-Frontend payload
+/api/dashboard
 
-against
+/api/workspace
 
-Zod validator
+/api/me
 
-Field by field.
+Tambahkan logging sebelum dan sesudah request.
 
-Verify:
+Contoh:
 
-* field names
-* optional fields
-* nullable fields
-* required fields
-* string
-* number
-* boolean
-* decimal
-* bigint
-* enum
-* UUID
-* datetime
-* arrays
-* nested objects
+```ts
+logger.info("Fetching transactions");
 
-No mismatch is allowed.
+const result = ...
+
+logger.info("Transactions received", {
+    count: result.length,
+});
+```
+
+Apabila response bukan array, log seluruh struktur response.
 
 ---
 
-## Response Payload
+# PRIORITAS 3
 
-Compare
+Cari seluruh:
 
-Service output
+transactions.map(...)
 
-against
+accounts.map(...)
 
-Frontend expectation.
+projects.map(...)
 
-Remove every inconsistency.
+goals.map(...)
 
----
+wishlist.map(...)
 
-# UUID Audit
+debts.map(...)
 
-Every field validated as UUID must originate from an actual UUID column.
+holdings.map(...)
 
-Reject any place where frontend sends:
+tasks.map(...)
 
-* integer
-* empty string
-* slug
-* undefined
-* null (when UUID required)
+Tambahkan logging sebelum proses render.
 
-Trace UUID from:
+Contoh:
 
-Database
+```ts
+console.log("[RENDER] Transactions", {
+    total: transactions.length,
+});
+```
 
-↓
+Kemudian di dalam map:
 
-Prisma
+```ts
+transactions.forEach((transaction, index) => {
+    console.log("[TRANSACTION]", {
+        index,
+        id: transaction.id,
+        accountId: transaction.accountId,
+        type: transaction.type,
+        amount: transaction.amount,
+        category: transaction.category,
+        hasNotes: transaction.notes != null,
+    });
+});
+```
 
-↓
+Jangan hanya log jumlah data.
 
-Repository
-
-↓
-
-Service
-
-↓
-
-Route
-
-↓
-
-Frontend
-
-Fix the entire flow.
+Log isi field penting.
 
 ---
 
-# Enum Audit
+# PRIORITAS 4
 
-All enums must originate from a single source of truth.
+Cari seluruh akses properti yang berpotensi null.
 
-There must NOT exist duplicated enum definitions between:
+Misalnya:
 
-* frontend
-* validators
-* services
-* Prisma
+```
+category.name
+account.name
+icon.name
+currency.code
+profile.avatar.url
+```
 
-Examples:
+Sebelum properti tersebut digunakan, tambahkan logging:
 
-Account Type
+```ts
+console.log("Rendering category", category);
+```
 
-Transaction Type
-
-Debt Type
-
-Goal Status
-
-Investment Type
-
-Notification Type
-
-etc.
-
-If duplicate enums exist,
-replace them with shared definitions.
+Tujuannya untuk mengetahui object mana yang undefined atau null.
 
 ---
 
-# Zod Validation Audit
+# PRIORITAS 5
 
-Audit every validator.
+Cari seluruh proses decrypt.
 
-Remove all mismatches between:
+Misalnya:
 
-Frontend
+decrypt()
 
-↓
+decryptTransaction()
 
-Validator
+decryptAccount()
 
-↓
+decryptData()
 
-Prisma
+crypto.decrypt()
 
-Every validator should accurately represent the underlying model.
+Tambahkan:
 
-Never weaken validation.
+```ts
+try {
+    ...
+}
+catch (error) {
+    logger.error("Decrypt failed", {
+        transactionId,
+        accountId,
+        userId,
+        error,
+    });
 
-Correct the payload instead.
-
----
-
-# CRUD Verification
-
-Verify every operation.
-
-Create
-
-Read
-
-Update
-
-Delete
-
-Every CRUD path must be executable without:
-
-* ZodError
-* invalid enum
-* invalid UUID
-* invalid datetime
-* undefined payload
-* missing required fields
-* type mismatch
+    throw error;
+}
+```
 
 ---
 
-# Authentication Audit
+# PRIORITAS 6
 
-Verify:
+Cari seluruh:
 
-Login
+JSON.parse()
 
-Register
+Tambahkan:
 
-Refresh Token
+```ts
+try {
+    ...
+}
+catch(error){
+    logger.error("JSON parse failed", {
+        rawValue,
+        error,
+    });
 
-JWT
-
-Session
-
-Authorization
-
-Permissions
-
-Role Guards
-
-Profile loading
-
-Ensure no background authentication request continuously produces 401 responses unless expected.
+    throw error;
+}
+```
 
 ---
 
-# Source of Truth
+# PRIORITAS 7
 
-Database remains the only source of truth.
+Cari seluruh:
 
-Frontend must never invent:
+useMemo
 
-* IDs
-* enums
-* timestamps
-* defaults
+useEffect
 
-Everything must originate from backend contracts.
+useCallback
 
----
+yang memproses transaksi.
 
-# Logging
-
-Improve server logs.
-
-When validation fails, log:
-
-Endpoint
-
-Incoming payload
-
-Validation result
-
-Expected schema
-
-Received schema
-
-Reason for rejection
-
-without exposing secrets.
+Tambahkan logging sebelum callback dijalankan.
 
 ---
 
-# Deliverables
+# PRIORITAS 8
 
-Create documentation inside:
+Cari seluruh operasi seperti:
 
-docs-backend/
+sort()
 
-Generate:
+filter()
 
-phase-15-contract-audit.md
+reduce()
 
-Include:
+groupBy()
 
-* audited modules
-* endpoints checked
-* payload mismatches found
-* UUID issues
-* enum issues
-* validator issues
-* CRUD issues
-* fixes performed
-* architectural improvements
-* remaining issues (if any)
-* final completion summary
+aggregate()
+
+yang menggunakan transaksi.
+
+Tambahkan logging terhadap input sebelum diproses.
 
 ---
 
-# Completion Criteria
+# PRIORITAS 9
 
-This phase is complete only when:
+Tambahkan Error Boundary pada level Workspace.
 
-* All CRUD operations use consistent contracts.
-* No frontend/backend payload mismatch exists.
-* No duplicate enum definitions remain.
-* UUID flow is fully consistent.
-* Zod validation passes with correct payloads.
-* CRUD works without validation errors.
-* Database remains unchanged.
-* Prisma schema remains unchanged.
-* Documentation is complete.
-* No Docker build is executed.
-* No production build is executed.
-* GitHub Actions workflow is untouched.
+Apabila belum ada Error Boundary, buat satu.
 
-Focus on producing a stable, production-ready contract layer across the entire application instead of fixing isolated runtime errors.
+Ketika terjadi error render:
+
+* tampilkan fallback UI sederhana
+* log:
+
+```
+Component name
+Stack trace
+Error message
+React component stack
+```
+
+Menggunakan:
+
+```
+componentDidCatch()
+```
+
+atau
+
+```
+error.tsx
+```
+
+sesuai App Router Next.js.
+
+---
+
+# PRIORITAS 10
+
+Jangan menutupi error.
+
+Jangan menggunakan:
+
+```
+optional chaining
+?? ""
+|| ""
+```
+
+hanya supaya aplikasi tidak crash.
+
+Tujuan saat ini adalah menemukan akar penyebabnya, bukan menyembunyikan gejalanya.
+
+---
+
+# OUTPUT
+
+Berikan daftar seluruh file yang dimodifikasi.
+
+Untuk setiap file jelaskan:
+
+* mengapa file tersebut dipilih
+* logging apa yang ditambahkan
+* kondisi apa yang ingin diverifikasi
+
+Jangan melakukan build.
+
+Jangan menjalankan test.
+
+Jangan menjalankan aplikasi.
+
+Hanya lakukan perubahan source code sehingga setelah deployment melalui GitHub Actions, docker logs akan memberikan informasi yang cukup untuk menemukan penyebab crash.

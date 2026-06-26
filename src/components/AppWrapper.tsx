@@ -11,6 +11,7 @@ import PWARegister from "@/components/PWARegister"
 import EngagementPopup from "@/components/EngagementPopup"
 import CampaignBanner from "@/components/CampaignBanner"
 import Footer from "@/components/Footer"
+import ErrorBoundary from "@/components/ErrorBoundary"
 import { 
   Lock, Eye, EyeOff, User, Mail, UserCheck, 
   Key, Fingerprint, Sparkles, Plane, Layers, Smartphone, 
@@ -117,6 +118,16 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       setAuthenticatedUser(null)
     }
   }, [isAuthReady, isLoggedIn])
+
+  // Workspace mount log
+  useEffect(() => {
+    if (isLoggedIn && isUnlocked) {
+      console.log('[WORKSPACE] Workspace mounted', {
+        pathname,
+        user: currentUser?.username,
+      })
+    }
+  }, [isLoggedIn, isUnlocked, pathname, currentUser?.username])
 
   // Handlers
   const handleNextSlide = () => {
@@ -947,7 +958,9 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
         {pathname !== "/admin" && <CampaignBanner />}
         <main className="flex-1 pb-28 md:pb-8">
           <div className={pathname !== "/admin" ? "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10" : "w-full"}>
-            {children}
+            <ErrorBoundary>
+              {children}
+            </ErrorBoundary>
           </div>
         </main>
         {pathname !== "/admin" && <Footer />}
