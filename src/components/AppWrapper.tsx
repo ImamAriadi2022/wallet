@@ -75,30 +75,16 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   const [pinUnlockError, setPinUnlockError] = useState(false)
   const [bioScanning, setBioScanning] = useState(false)
   const [bioSuccess, setBioSuccess] = useState(false)
-  const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password"
+  const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname === "/admin/login"
 
-  // Align internal auth view with URL if direct access
-  useEffect(() => {
-    if (!isAuthReady || isLoggedIn) return
-
-    if (pathname === "/login") {
-      setStep("auth")
-      setAuthView("login")
-    } else if (pathname === "/register") {
-      setStep("auth")
-      setAuthView("register")
-    } else if (pathname === "/forgot-password") {
-      setStep("auth")
-      setAuthView("forgot")
-    }
-  }, [isAuthReady, isLoggedIn, pathname])
-
-  // Returning PWA users may launch from /login. Keep their restored session and
-  // move them to the workspace shell, where the PIN lock can be shown if needed.
   useEffect(() => {
     if (!isAuthReady || !isLoggedIn || !isAuthRoute) return
-    router.replace("/workspace")
-  }, [isAuthReady, isLoggedIn, isAuthRoute, router])
+    if (pathname === "/admin/login") {
+      router.replace("/admin")
+    } else {
+      router.replace("/workspace")
+    }
+  }, [isAuthReady, isLoggedIn, isAuthRoute, pathname, router])
 
   // Reset errors when changing step/authView
   useEffect(() => {
@@ -362,8 +348,18 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     }
   }, [pathname, router])
 
+  // Redirect to login pages when not logged in
+  useEffect(() => {
+    if (!isAuthReady || isLoggedIn || isPublicRoute) return
+    if (pathname === "/admin" || pathname === "/admin/") {
+      router.replace("/admin/login")
+    } else if (pathname === "/workspace" || pathname === "/workspace/" || pathname === "/") {
+      router.replace("/login")
+    }
+  }, [isAuthReady, isLoggedIn, pathname, isPublicRoute, router])
+
   // RENDER: Not Logged In (Onboarding -> Login -> PIN Setup -> Biometric Setup)
-  const isPublicRoute = pathname?.startsWith("/travel/share") || pathname?.startsWith("/trust") || pathname?.startsWith("/landing")
+  const isPublicRoute = pathname?.startsWith("/travel/share") || pathname?.startsWith("/trust") || pathname?.startsWith("/landing") || pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname?.startsWith("/admin/login")
 
   if (isPublicRoute) {
     return (
