@@ -276,7 +276,7 @@ const TravelPage = () => {
                       ? "bg-amber-500" 
                       : "bg-sky-500"
               }`} 
-              style={{ width: `${Math.min(progress, 100)}%` }} 
+              style={{ width: `${Math.max(0, Math.min(progress, 100))}%` }} 
             />
           </div>
         </div>
@@ -1164,8 +1164,8 @@ Hari 3:
                               </span>
                               <p className={`text-lg font-black ${selectedTrip.status === "Active" || selectedTrip.status === "Completed" ? "text-emerald-500" : "text-red-500"}`}>
                                 {selectedTrip.status === "Active" || selectedTrip.status === "Completed" 
-                                  ? formatCurrency(Math.max(0, (selectedTrip.savings || 0) - selectedTrip.spent)) 
-                                  : formatCurrency(Math.max(0, selectedTrip.budget - (selectedTrip.savings || 0)))
+                                  ? formatCurrency((selectedTrip.savings || 0) - selectedTrip.spent) 
+                                  : formatCurrency(selectedTrip.budget - (selectedTrip.savings || 0))
                                 }
                               </p>
                             </div>
@@ -2382,7 +2382,7 @@ Hari 3:
                 </div>
                 <div className="flex justify-between pt-1.5 border-t border-red-500/10 mt-1">
                   <span>Sisa Anggaran:</span>
-                  <span>{formatCurrency(selectedTrip ? Math.max(0, selectedTrip.budget - selectedTrip.spent) : 0)}</span>
+                  <span>{formatCurrency(selectedTrip ? selectedTrip.budget - selectedTrip.spent : 0)}</span>
                 </div>
               </div>
 

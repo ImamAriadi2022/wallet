@@ -2,7 +2,9 @@
  * Format dynamic values to Indonesian Rupiah representation (e.g. Rp150.000)
  */
 export const formatCurrency = (value: number): string => {
-  return `Rp${Math.round(value).toLocaleString("id-ID")}`;
+  const abs = Math.abs(Math.round(value));
+  const formatted = abs.toLocaleString("id-ID");
+  return value < 0 ? `-Rp${formatted}` : `Rp${formatted}`;
 };
 
 /**

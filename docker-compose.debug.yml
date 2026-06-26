@@ -1,0 +1,38 @@
+# =============================================================================
+# NEXAI OS — Debug/Development Docker Compose
+# =============================================================================
+# Hanya menjalankan MySQL 8.0.36 untuk local development.
+# Next.js dijalankan via `npm run dev` langsung di host (hot-reload aktif).
+#
+# Cara pakai:
+#   docker compose -f docker-compose.debug.yml up -d
+#   docker compose -f docker-compose.debug.yml down
+# =============================================================================
+
+services:
+  mysql:
+    image: mysql:8.0.36
+    container_name: nexai-mysql-debug
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: nexai
+      MYSQL_ROOT_PASSWORD: nexai_root
+      MYSQL_USER: nexai
+      MYSQL_PASSWORD: nexai
+    volumes:
+      - mysql-data-debug:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "nexai", "-pnexai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    mem_limit: 1g
+    mem_reservation: 512m
+    cpus: '1.0'
+
+volumes:
+  mysql-data-debug:
+    driver: local

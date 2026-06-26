@@ -175,7 +175,7 @@ export default function HutangPiutangPage() {
         <div className="p-4 rounded-2xl bg-white/50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 space-y-1">
           <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">Selisih</p>
           <p className={`text-lg font-black ${stats.net >= 0 ? "text-emerald-500" : "text-red-500"}`}>
-            {formatCurrency(Math.abs(stats.net))}
+            {formatCurrency(stats.net)}
           </p>
           <p className="text-[10px] text-zinc-400">{stats.net >= 0 ? "Piutang lebih besar" : "Hutang lebih besar"}</p>
         </div>

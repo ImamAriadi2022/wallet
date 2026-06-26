@@ -536,7 +536,7 @@ export default function WorkspacePage() {
                       <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
                         <motion.div
                           initial={{ width: 0 }}
-                          animate={{ width: `${Math.min(progress, 100)}%` }}
+                          animate={{ width: `${Math.max(0, Math.min(progress, 100))}%` }}
                           transition={{ duration: 1, ease: 'easeOut' }}
                           className="h-full rounded-full"
                           style={{ backgroundColor: g.color || '#8b5cf6' }}

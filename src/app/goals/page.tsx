@@ -201,7 +201,7 @@ export default function GoalsPage() {
       }
     }
 
-    const remaining = Math.max(0, goal.targetAmount - goal.currentAmount)
+    const remaining = goal.targetAmount - goal.currentAmount
 
     return { isFinancial, progress, remaining }
   }
@@ -667,7 +667,7 @@ export default function GoalsPage() {
               <div className="w-full h-2 bg-zinc-100 dark:bg-zinc-950/60 rounded-full overflow-hidden border border-zinc-200/5">
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(progress, 100)}%` }}
+                  animate={{ width: `${Math.max(0, Math.min(progress, 100))}%` }}
                   transition={{ duration: 1, ease: "easeOut" }}
                   className="h-full rounded-full"
                   style={{ backgroundColor: goal.color || "#7c3aed" }}

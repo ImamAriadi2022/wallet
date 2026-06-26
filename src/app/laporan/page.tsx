@@ -293,7 +293,7 @@ export default function LaporanPage() {
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(val) => val === 0 ? "0" : `Rp${val / 1000}k`}
+                  tickFormatter={(val) => val === 0 ? "0" : val < 0 ? `-Rp${Math.abs(val) / 1000}k` : `Rp${val / 1000}k`}
                   />
                   <Tooltip content={<CustomTooltip formatter={formatCurrency} />} />
                   <Line

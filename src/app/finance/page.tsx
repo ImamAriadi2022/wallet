@@ -168,8 +168,10 @@ export default function FinanceDashboard() {
   }
 
   const formatCompactCurrency = (value: number) => {
-    if (value >= 1000000) return `Rp${(value / 1000000).toFixed(1)}jt`
-    if (value >= 1000) return `Rp${(value / 1000).toFixed(0)}rb`
+    const abs = Math.abs(value)
+    const prefix = value < 0 ? '-' : ''
+    if (abs >= 1000000) return `${prefix}Rp${(abs / 1000000).toFixed(1)}jt`
+    if (abs >= 1000) return `${prefix}Rp${(abs / 1000).toFixed(0)}rb`
     return formatCurrency(value)
   }
 
