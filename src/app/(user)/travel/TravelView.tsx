@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { useApp } from "@/context/AppContext"
 import { formatCurrency } from "@/lib/formatter"
-import { Plane, Plus } from "lucide-react"
+import { Plane, Plus, Info, Wallet, CalendarRange, CheckSquare, Search, Award, BookOpen } from "lucide-react"
 import { Trip, TravelChecklistItem, TravelResearchItem, TravelReview, TravelKnowledgeItem, TravelAgendaItem } from "@/types"
 import TripEmptyState from "./components/TripEmptyState"
 import StatsCards from "./components/StatsCards"
@@ -642,7 +642,8 @@ Hari 3:
                     { id: "review", label: "Trip Review", icon: "Award" },
                     { id: "knowledge", label: "Knowledge Base", icon: "BookOpen" }
                   ].map((tab) => {
-                    const Icon = require("lucide-react")[tab.icon]
+                    const tabIcons: Record<string, React.ElementType> = { Info, Wallet, CalendarRange, CheckSquare, Search, Award, BookOpen }
+                    const Icon = tabIcons[tab.icon]
                     const isCompletedTab = tab.id === "review"
                     const isDisabled = isCompletedTab && selectedTrip.status !== "Completed"
                     return (

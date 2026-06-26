@@ -5,24 +5,21 @@ import { useApp } from "@/context/AppContext"
 import { useSearchParams, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { ShieldAlert } from "lucide-react"
-import FeedbackCenter from "./components/FeedbackCenter"
-import TestimonialCenter from "./components/TestimonialCenter"
-import CampaignManager from "./components/CampaignManager"
-import AdminProfile from "./components/AdminProfile"
-import CMSPage from "./components/CMSPage"
 import AdminSidebar from "./components/AdminSidebar"
-import AdminDashboard from "./components/AdminDashboard"
-import AdminFeatureFlags from "./components/AdminFeatureFlags"
-import AdminUserDirectory from "./components/AdminUserDirectory"
-import AdminAIConfig from "./components/AdminAIConfig"
-import AdminPrompts from "./components/AdminPrompts"
-import AdminLearningDataset from "./components/AdminLearningDataset"
-import AdminPaymentGateway from "./components/AdminPaymentGateway"
-import AdminCoupons from "./components/AdminCoupons"
-import AdminSharedContents from "./components/AdminSharedContents"
-import AdminSystemHealth from "./components/AdminSystemHealth"
-import AdminApiTest from "./components/AdminApiTest"
-import AdminActivityLogs from "./components/AdminActivityLogs"
+import AdminDashboard from "./dashboard/DashboardView"
+import AdminFeatureFlags from "./feature-flags/FeatureFlagsView"
+import AdminUserDirectory from "./users/UsersView"
+import AICostRegistryView from "./ai-cost-registry/AICostRegistryView"
+import MonetizationView from "./monetization/MonetizationView"
+import AdminSharedContents from "./moderation/ModerationView"
+import AdminSystemHealth from "./product-settings/ProductSettingsView"
+import AdminApiTest from "./api-management/ApiManagementView"
+import FeedbackCenter from "./feedback-center/FeedbackCenterView"
+import TestimonialCenter from "./testimonial-center/TestimonialCenterView"
+import CampaignManager from "./campaigns/CampaignsView"
+import CMSPage from "./cms/CMSView"
+import AdminProfile from "./profile/ProfileView"
+import AdminActivityLogs from "./audit-logs/AuditLogsView"
 
 export default function AdminView() {
   return (
@@ -158,31 +155,16 @@ function AdminPageContent() {
             )}
 
             {currentTab === "ai-cost-registry" && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-xl font-black text-white uppercase tracking-wider">AI Governance Console</h2>
-                  <p className="text-xs text-zinc-400 mt-1">Mengelola Prompt Registry (tanpa hardcoding) dan monitoring AI Cost Center.</p>
-                </div>
-                <AdminAIConfig />
-                <AdminPrompts />
-                <AdminLearningDataset />
-              </div>
+              <AICostRegistryView />
             )}
 
             {currentTab === "monetization" && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-xl font-black text-white uppercase tracking-wider">Monetization Operating Center</h2>
-                  <p className="text-xs text-zinc-400 mt-1">Mengelola coupon diskon, invoice terdaftar, simulasi gateway pembayaran, dan estimasi revenue.</p>
-                </div>
-                <AdminPaymentGateway
-                  mrr={mrr}
-                  arr={arr}
-                  totalSubscribers={totalSubscribers}
-                  adminUsers={adminUsers}
-                />
-                <AdminCoupons />
-              </div>
+              <MonetizationView
+                mrr={mrr}
+                arr={arr}
+                totalSubscribers={totalSubscribers}
+                adminUsers={adminUsers}
+              />
             )}
 
             {currentTab === "moderation" && (
