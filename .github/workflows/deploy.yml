@@ -1,0 +1,109 @@
+# =============================================================================
+# NEXAI OS — Production Deployment Workflow
+# =============================================================================
+# Builds three Docker images and deploys to the VPS via Docker Compose.
+#
+# Images:
+#   ghcr.io/imamariadi2022/nexai          — Next.js app (runner stage)
+#   ghcr.io/imamariadi2022/nexai-migrate  — Prisma migration (migrate stage)
+#   ghcr.io/imamariadi2022/nexai-nginx    — Nginx reverse proxy
+#
+# No host-level nginx configuration is required on the VPS.
+# Everything runs inside Docker containers.
+# =============================================================================
+
+name: Deploy NEXAI OS
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: imamariadi2022
+  IMAGE_NEXTJS: nexai
+  IMAGE_MIGRATE: nexai-migrate
+  IMAGE_NGINX: nexai-nginx
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # =====================================================================
+      # Build & Push Nginx Image
+      # =====================================================================
+      - name: Build and push Nginx image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile.nginx
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.IMAGE_NGINX }}:latest
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.IMAGE_NGINX }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # =====================================================================
+      # Build & Push Next.js + Migrate Images (multi-stage)
+      # =====================================================================
+      - name: Build and push Next.js image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          target: runner
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.IMAGE_NEXTJS }}:latest
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.IMAGE_NEXTJS }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push Migrate image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          target: migrate
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.IMAGE_MIGRATE }}:latest
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ env.IMAGE_MIGRATE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # =====================================================================
+      # Deploy to VPS
+      # =====================================================================
+      - name: Deploy to VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script: |
+            cd ${{ secrets.VPS_COMPOSE_DIR || '/opt/nexai' }}
+            docker compose pull
+            docker compose up -d
+            docker image prune -f

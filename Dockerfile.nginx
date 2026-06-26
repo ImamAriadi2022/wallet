@@ -1,0 +1,23 @@
+# =============================================================================
+# NEXAI OS — Nginx Docker Image
+# =============================================================================
+# Embeds the complete nginx configuration into the image so that the container
+# has zero runtime dependency on host files or bind mounts.
+# =============================================================================
+
+FROM nginx:alpine
+
+# Copy the production nginx configuration.
+# The config is placed in conf.d/default.conf so the base nginx.conf includes it.
+COPY docker/nginx/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Remove default nginx site configuration
+RUN rm -f /etc/nginx/conf.d/default
+
+# Health check: verify nginx is serving requests
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:80/api/health/live || exit 1
+
+EXPOSE 80
+
+# nginx:alpine base image already has the default CMD ["nginx", "-g", "daemon off;"]

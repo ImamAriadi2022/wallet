@@ -71,6 +71,27 @@ services:
     mem_reservation: 256m
     cpus: '0.40'
 
+  nginx:
+    image: ghcr.io/imamariadi2022/nexai-nginx:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      nextjs:
+        condition: service_healthy
+    networks:
+      - nexai-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:80/api/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    mem_limit: 64m
+    mem_reservation: 32m
+    cpus: '0.25'
+
 networks:
   nexai-network:
     driver: bridge

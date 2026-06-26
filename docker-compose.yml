@@ -26,14 +26,15 @@ services:
       - nexai-network
 
   nginx:
-    image: nginx:alpine
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    image: ghcr.io/imamariadi2022/nexai-nginx:latest
     container_name: nexai-nginx
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
-    volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       nextjs:
         condition: service_healthy
