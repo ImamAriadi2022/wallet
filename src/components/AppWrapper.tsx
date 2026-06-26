@@ -147,8 +147,18 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     
     const res = await loginUser(email, password)
     if (res.success) {
-      setRole("user")
-      setAuthenticatedUser(null)
+      const loggedInUser = 'user' in res ? (res as { success: true; user: { name: string; email: string; username: string; plan: string } }).user : null
+      setRole(loggedInUser?.username === "admin" ? "admin" : "user")
+      if (loggedInUser) {
+        setAuthenticatedUser({
+          name: loggedInUser.name,
+          email: loggedInUser.email,
+          username: loggedInUser.username,
+          plan: loggedInUser.plan || "Free",
+        })
+      } else {
+        setAuthenticatedUser(null)
+      }
       setStep("pin_setup")
       return
     }
@@ -166,7 +176,6 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     // Try backend API register
     const res = await registerUser(email, username, password)
     if (res.success) {
-      setRole("user")
       setAuthenticatedUser(null)
       setStep("pin_setup")
       return
@@ -595,31 +604,6 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                           onChange={(e) => setPassword(e.target.value)}
                           className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
                         />
-                      </div>
-                    </div>
-
-                    {/* Role select */}
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Pilih Role Awal</label>
-                      <div className="grid grid-cols-2 gap-2 bg-zinc-950/60 p-1 rounded-xl border border-zinc-800">
-                        <button
-                          type="button"
-                          onClick={() => setRole("user")}
-                          className={`py-2 text-[10px] font-black rounded-lg transition-all ${
-                            role === "user" ? "bg-violet-600 text-white" : "text-zinc-400 hover:text-zinc-200"
-                          }`}
-                        >
-                          User Workspace
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setRole("admin")}
-                          className={`py-2 text-[10px] font-black rounded-lg transition-all ${
-                            role === "admin" ? "bg-emerald-600 text-white" : "text-zinc-400 hover:text-zinc-200"
-                          }`}
-                        >
-                          System Admin
-                        </button>
                       </div>
                     </div>
 

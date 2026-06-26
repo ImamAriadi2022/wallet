@@ -1,62 +1,434 @@
-TASK: Implement Full Support for Negative Balances in Finance Module
+# Phase 16 — Next.js App Router Architecture Refactor & Component Decomposition
 
-Implement dukungan penuh terhadap nilai saldo negatif pada seluruh modul Finance.
+## Objective
 
-Mulai saat ini, saldo negatif merupakan kondisi bisnis yang valid dan harus diperlakukan sebagai data normal.
+Refactor the entire frontend architecture into a scalable, maintainable, enterprise-grade structure while preserving **100% existing functionality**.
 
-Contoh:
+This phase focuses on architectural improvements only.
 
-Dana = Rp500
-Pengeluaran = Rp600.000
-Saldo = -Rp599.500
+No feature behavior may change.
 
-Nilai tersebut harus tetap dihitung, diproses, disimpan, dan dirender apa adanya.
+The application must produce the exact same output before and after refactoring.
 
-Requirements
-Seluruh halaman Finance harus dapat merender saldo negatif tanpa React crash.
-Seluruh komponen Finance harus menerima nilai negatif sebagai input yang valid.
-Seluruh formatter mata uang harus dapat menampilkan nilai negatif dengan benar (misalnya -Rp599.500).
-Seluruh kalkulasi (summary, balance, total asset, net worth, statistik, dan komponen keuangan lainnya) harus tetap menggunakan nilai negatif yang sebenarnya.
-Progress bar, chart, gauge, atau komponen visual lainnya tidak boleh melempar exception ketika menerima nilai negatif. Jika suatu visual memang tidak mendukung nilai negatif, tampilkan fallback UI tanpa mengubah nilai bisnis.
-Seluruh integrasi Finance (termasuk Kondangan, Digital Wallet, Cash, Savings, Investment, Debt, Income, Expense, dan modul terkait lainnya) harus tetap bekerja dengan saldo negatif.
-Jangan lakukan hal berikut
+---
 
-Jangan mengubah business logic.
+# Primary Goals
 
-Jangan mengubah hasil perhitungan.
+1. Refactor the App Router directory structure using Next.js Route Groups.
+2. Separate Marketing, User, and Admin modules into independent application domains.
+3. Decompose oversized `page.tsx` files into reusable components.
+4. Reduce coupling.
+5. Improve readability.
+6. Improve maintainability.
+7. Improve scalability.
+8. Standardize folder conventions across the project.
+9. Prepare the project for future feature growth.
 
-Jangan mengubah data transaksi.
+---
 
-Jangan mengubah isi database.
+# Critical Rules
 
-Jangan menggunakan pendekatan seperti:
+## DO NOT
 
-Math.abs(balance)
+* Do NOT change application behavior.
+* Do NOT modify business logic.
+* Do NOT modify Prisma.
+* Do NOT modify database schema.
+* Do NOT modify API contracts.
+* Do NOT modify Zod validators.
+* Do NOT modify backend architecture.
+* Do NOT rename API endpoints.
+* Do NOT change URL paths.
+* Do NOT change authentication flow.
+* Do NOT change permissions.
+* Do NOT introduce breaking changes.
+* Do NOT remove existing functionality.
+* Do NOT delete pages.
+* Do NOT build Docker.
+* Do NOT execute Docker Compose.
+* Do NOT run production builds.
+* Do NOT modify GitHub Actions.
 
-Math.max(balance, 0)
+Only refactor frontend architecture and folder organization.
 
-balance = 0
+---
 
-if (balance < 0) throw new Error(...)
+# Phase 1 — App Router Restructuring
 
-Saldo negatif bukan error dan tidak boleh dinormalisasi menjadi nol atau positif.
+Refactor `src/app` using Route Groups.
 
-Target Akhir
+Current application should become:
 
-Seluruh modul Finance harus tetap berfungsi normal meskipun terdapat kondisi seperti:
+```text
+src/
+└── app/
+    ├── (marketing)/
+    │   ├── page.tsx
+    │   ├── about/
+    │   ├── pricing/
+    │   ├── docs/
+    │   ├── download/
+    │   └── contact/
+    │
+    ├── (user)/
+    │   ├── dashboard/
+    │   ├── finance/
+    │   ├── accounts/
+    │   ├── billing/
+    │   ├── budgets/
+    │   ├── savings/
+    │   ├── goals/
+    │   ├── investments/
+    │   ├── debts/
+    │   ├── receivables/
+    │   ├── wallet/
+    │   ├── reports/
+    │   ├── profile/
+    │   ├── settings/
+    │   └── notifications/
+    │
+    ├── (admin)/
+    │   ├── dashboard/
+    │   ├── users/
+    │   ├── roles/
+    │   ├── permissions/
+    │   ├── campaigns/
+    │   ├── analytics/
+    │   └── settings/
+    │
+    ├── api/
+    └── layout.tsx
+```
 
-Dana = -Rp599.500
-OVO = -Rp10.000
-GoPay = -Rp250.000
-Cash = -Rp5.000
-Net Worth = -Rp2.500.000
-Total Asset = -Rp100.000
+Use Route Groups only.
 
-Tidak boleh terjadi:
+Do not change public URLs.
 
-React Error
-White Screen
-Runtime Exception
-Rendering Failure
+---
 
-Lakukan implementasi langsung pada source code tanpa menjalankan build, test, atau aplikasi. Berikan ringkasan file yang diubah beserta perubahan yang dilakukan setelah implementasi selesai.
+# Phase 2 — Component Decomposition
+
+Large page files are prohibited.
+
+Every feature should follow this architecture.
+
+Example:
+
+```text
+billing/
+│
+├── page.tsx
+├── BillingView.tsx
+├── hooks/
+├── services/
+├── utils/
+├── constants/
+├── types/
+└── components/
+    ├── BillingHeader.tsx
+    ├── BillingTable.tsx
+    ├── BillingSummary.tsx
+    ├── BillingFilters.tsx
+    ├── BillingForm.tsx
+    ├── BillingChart.tsx
+    ├── BillingEmpty.tsx
+    ├── BillingLoading.tsx
+    └── BillingDialogs.tsx
+```
+
+---
+
+# page.tsx Rules
+
+Every `page.tsx` must become extremely small.
+
+Example:
+
+```tsx
+import BillingView from "./BillingView";
+
+export default function BillingPage() {
+    return <BillingView />;
+}
+```
+
+No business logic should remain inside `page.tsx`.
+
+---
+
+# View Layer
+
+Create one View component per feature.
+
+Examples:
+
+```
+FinanceView.tsx
+AccountsView.tsx
+BudgetView.tsx
+WalletView.tsx
+DashboardView.tsx
+```
+
+The View component becomes the feature entry point.
+
+Responsibilities:
+
+* compose UI
+* manage local state
+* orchestrate hooks
+* call feature services
+
+---
+
+# Component Rules
+
+Split every major UI element into independent components.
+
+Examples:
+
+Tables
+
+Forms
+
+Cards
+
+Charts
+
+Dialogs
+
+Modals
+
+Toolbars
+
+Filters
+
+Headers
+
+Pagination
+
+Statistics
+
+Empty States
+
+Loading States
+
+Action Buttons
+
+Side Panels
+
+Tabs
+
+Never leave 1000+ line JSX inside one file.
+
+---
+
+# Hooks
+
+Move reusable logic into hooks.
+
+Examples:
+
+```
+hooks/
+    useBilling.ts
+    useFinance.ts
+    useDashboard.ts
+    useWallet.ts
+```
+
+Hooks should contain:
+
+* fetching
+* pagination
+* filters
+* sorting
+* mutations
+* derived state
+
+---
+
+# Services
+
+Feature-specific API calls should be isolated.
+
+```
+services/
+    billing.service.ts
+```
+
+Components should never call fetch directly.
+
+---
+
+# Types
+
+Create feature-local types.
+
+```
+types/
+```
+
+Avoid duplicated interfaces.
+
+---
+
+# Constants
+
+Move all constants into:
+
+```
+constants/
+```
+
+Examples:
+
+* table columns
+* default filters
+* default values
+* menu items
+
+---
+
+# Utilities
+
+Move helper functions into:
+
+```
+utils/
+```
+
+Avoid utility functions inside React components.
+
+---
+
+# Import Cleanup
+
+Replace deep relative imports when possible.
+
+Avoid:
+
+```
+../../../../components
+```
+
+Prefer project aliases.
+
+---
+
+# Component Quality
+
+Each component should have a single responsibility.
+
+Avoid giant components.
+
+Keep component complexity low.
+
+---
+
+# Code Quality
+
+Reduce:
+
+* duplicated JSX
+* duplicated hooks
+* duplicated utility functions
+* duplicated constants
+
+Extract reusable UI whenever appropriate.
+
+---
+
+# Naming Convention
+
+Use PascalCase.
+
+Examples:
+
+```
+DashboardView.tsx
+FinanceTable.tsx
+AccountDialog.tsx
+WalletCard.tsx
+GoalProgress.tsx
+```
+
+Avoid generic names like:
+
+```
+Component.tsx
+Data.tsx
+Index.tsx
+```
+
+---
+
+# Folder Consistency
+
+Every feature should have a consistent internal architecture.
+
+Do not create different folder structures between modules.
+
+---
+
+# Routing Compatibility
+
+Maintain complete backward compatibility.
+
+Existing URLs must continue working.
+
+No route should break.
+
+---
+
+# Documentation
+
+Generate documentation:
+
+```
+docs-frontend/
+```
+
+Create:
+
+```
+frontend-architecture-refactor-v1.md
+```
+
+Document:
+
+* previous structure
+* new structure
+* Route Groups
+* folder hierarchy
+* decomposition strategy
+* component responsibilities
+* hooks created
+* services extracted
+* reusable components introduced
+* architectural improvements
+* remaining technical debt
+* migration summary
+
+---
+
+# Completion Criteria
+
+The phase is complete only when:
+
+* All features are organized using Route Groups.
+* Marketing, User, and Admin are fully separated.
+* Every oversized `page.tsx` has been decomposed.
+* Every `page.tsx` is a lightweight routing entry.
+* Feature views are isolated.
+* Components follow single responsibility.
+* Hooks, services, constants, types, and utilities are properly organized.
+* No business logic remains inside `page.tsx`.
+* No functionality changes.
+* No routing changes.
+* No API changes.
+* No Prisma changes.
+* No database changes.
+* No Docker build executed.
+* No production build executed.
+* Complete documentation has been generated.

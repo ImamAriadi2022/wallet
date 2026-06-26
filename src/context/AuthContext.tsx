@@ -107,27 +107,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(true)
     setIsUnlocked(true)
     if (userDetails) {
-      let planVal: "Free" | "Pro" | "Team" | "AI Premium" = "Free"
-      if (userDetails.plan === "AI Premium" || userDetails.plan === "LIFETIME") planVal = "AI Premium"
-      else if (userDetails.plan === "Team" || userDetails.plan === "ENTERPRISE") planVal = "Team"
-      else if (userDetails.plan === "Pro" || userDetails.plan === "PRO") planVal = "Pro"
-      setCurrentUser({
-        name: userDetails.name,
-        email: userDetails.email,
-        username: userDetails.username,
-        bio: "Tech Enthusiast & Software Engineer.",
-        avatar: userDetails.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase() || "UX",
-        plan: planVal
-      })
-    } else {
       setCurrentUser((prev) => {
+        // If prev was already set by loginUser/registerUser from API, keep it
         if (prev.email && prev.email !== "imam@example.com" && prev.name !== "Imam Ariadi") {
           return prev
         }
-        if (role === "admin") {
-          return { ...prev, name: "Imam Ariadi (Admin)", email: "imamariadi77@gmail.com", username: "imam_admin", plan: "AI Premium" }
+        const safeName = userDetails.name || userDetails.username || "User"
+        let planVal: "Free" | "Pro" | "Team" | "AI Premium" = "Free"
+        if (userDetails.plan === "AI Premium" || userDetails.plan === "LIFETIME") planVal = "AI Premium"
+        else if (userDetails.plan === "Team" || userDetails.plan === "ENTERPRISE") planVal = "Team"
+        else if (userDetails.plan === "Pro" || userDetails.plan === "PRO") planVal = "Pro"
+        return {
+          ...prev,
+          name: safeName,
+          email: userDetails.email || prev.email,
+          username: userDetails.username || prev.username,
+          bio: prev.bio || "Tech Enthusiast & Software Engineer.",
+          avatar: prev.avatar || safeName.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase() || "UX",
+          plan: planVal,
         }
-        return { ...prev, name: "Imam Ariadi", email: "gamerapin139@gmail.com", username: "gamerapin139", plan: "Pro" }
       })
     }
   }, [])
@@ -139,7 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       storageService.setItem('nexai_refresh_token', res.data.refreshToken)
       apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
       setCurrentUser(res.data.user)
-      return { success: true }
+      return { success: true, user: res.data.user }
     }
     return res
   }, [])

@@ -70,7 +70,7 @@ async function main() {
   }
 
   // Demo users are intentionally opt-in and must never be created in production.
-  const adminPasswordHash = await bcrypt.hash('admin123', 10);
+  const adminPasswordHash = await bcrypt.hash('persib1933', 10);
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@nexai.os' },
     update: {

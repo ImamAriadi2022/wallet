@@ -7,9 +7,3 @@ export function adminGuard(user: { roles: string[] }) {
     throw new ForbiddenError('Admin privileges required');
   }
 }
-
-export function superAdminGuard(user: { roles: string[] }) {
-  if (!user.roles.includes('SUPER_ADMIN')) {
-    throw new ForbiddenError('Super admin privileges required');
-  }
-}
