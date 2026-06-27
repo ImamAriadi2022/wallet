@@ -9,6 +9,11 @@ import {
   ListTodo, Target, Users, AlertTriangle, Brain, 
   LogOut
 } from "lucide-react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { radius } from "@/design-system/user/theme/radius"
+import { typography } from "@/design-system/user/theme/typography"
+import { shadows } from "@/design-system/user/theme/shadows"
 
 export default function TopNavbar() {
   const { 
@@ -120,7 +125,7 @@ export default function TopNavbar() {
       case "AI":
         return <Brain className="w-3.5 h-3.5 text-pink-500" />
       default:
-        return <Bell className="w-3.5 h-3.5 text-zinc-500" />
+        return <Bell className={cn("w-3.5 h-3.5", colors.text.secondary)} />
     }
   }
 
@@ -130,7 +135,7 @@ export default function TopNavbar() {
       {/* Route Title Breadcrumbs */}
       <div>
         <span className="text-[10px] font-black uppercase text-zinc-405 dark:text-zinc-550 tracking-wider">NEXAI OS</span>
-        <h2 className="text-sm font-black text-zinc-900 dark:text-white leading-tight mt-0.5">
+        <h2 className={cn(typography.body.medium, colors.text.primary, "font-black leading-tight mt-0.5")}>
           {getRouteTitle()}
         </h2>
       </div>
@@ -142,12 +147,12 @@ export default function TopNavbar() {
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setShowNotifMenu(!showNotifMenu)}
-            className="w-8.5 h-8.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-850 flex items-center justify-center text-zinc-600 dark:text-zinc-350 transition-all border border-zinc-200/20 relative outline-none focus:ring-2 focus:ring-violet-500/40"
+            className={cn(radius.xl, "w-8.5 h-8.5 bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-850 flex items-center justify-center text-zinc-600 dark:text-zinc-350 transition-all border border-zinc-200/20 relative outline-none focus:ring-2 focus:ring-violet-500/40")}
             aria-label="Notification Center"
           >
             <Bell className="w-4.5 h-4.5" />
             {unreadCount > 0 && (
-              <span className="absolute top-[-2px] right-[-2px] bg-red-500 text-white text-[8px] font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center border-2 border-white dark:border-zinc-950 shadow-md">
+              <span className={cn(colors.danger.bg, radius.full, shadows.md, "absolute top-[-2px] right-[-2px] text-white text-[8px] font-black px-1.5 py-0.2 min-w-[14px] text-center border-2 border-white dark:border-zinc-950")}>
                 {unreadCount}
               </span>
             )}
@@ -160,12 +165,12 @@ export default function TopNavbar() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 12, scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                className="absolute right-0 mt-3 w-80 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xl z-50 space-y-3"
+                className={cn(colors.surface.DEFAULT, radius.card, shadows.modal, "absolute right-0 mt-3 w-80 border border-zinc-200 dark:border-zinc-800 p-4 z-50 space-y-3")}
               >
                 <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-2.5">
                   <div>
-                    <h4 className="text-xs font-black text-zinc-900 dark:text-white">Notifikasi ({unreadCount} baru)</h4>
-                    <p className="text-[9px] text-zinc-400">Pusat pembaruan sistem OS</p>
+                    <h4 className={cn(typography.body.small, colors.text.primary, "font-black")}>Notifikasi ({unreadCount} baru)</h4>
+                    <p className={cn(colors.text.muted, "text-[9px]")}>Pusat pembaruan sistem OS</p>
                   </div>
                   {unreadCount > 0 && (
                     <button
@@ -187,11 +192,11 @@ export default function TopNavbar() {
                     notifications.map((notif) => (
                       <div
                         key={notif.id}
-                        className={`flex items-start justify-between gap-2 p-2 rounded-xl transition-all border ${
+                        className={cn(radius.xl, "flex items-start justify-between gap-2 p-2 transition-all border", 
                           notif.unread
                             ? "bg-violet-50/20 dark:bg-violet-950/5 border-violet-100/40 dark:border-violet-900/10"
                             : "bg-zinc-50/40 dark:bg-zinc-950/20 border-transparent"
-                        }`}
+                        )}
                       >
                         <div className="flex gap-2 items-start">
                           <div className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-850 flex items-center justify-center shrink-0 border border-zinc-200/20">
@@ -199,7 +204,7 @@ export default function TopNavbar() {
                           </div>
                           <div>
                             <div className="flex items-center gap-1">
-                              <span className={`text-[10px] font-bold leading-snug ${notif.unread ? "text-zinc-900 dark:text-white" : "text-zinc-500"}`}>
+                              <span className={cn("text-[10px] font-bold leading-snug", notif.unread ? colors.text.primary : colors.text.secondary)}>
                                 {notif.title}
                               </span>
                             </div>
@@ -212,14 +217,14 @@ export default function TopNavbar() {
                         <div className="flex gap-1 shrink-0 self-center">
                           <button
                             onClick={() => toggleNotificationRead(notif.id)}
-                            className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded text-zinc-400 hover:text-violet-500 transition-colors"
+                            className={cn(colors.text.muted, "p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded hover:text-violet-500 transition-colors")}
                             title={notif.unread ? "Tandai Terbaca" : "Tandai Belum Terbaca"}
                           >
                             <Check className={`w-3.5 h-3.5 ${notif.unread ? "text-violet-500" : ""}`} />
                           </button>
                           <button
                             onClick={() => deleteNotification(notif.id)}
-                            className="p-1 hover:bg-red-500/5 rounded text-zinc-400 hover:text-red-500 transition-colors"
+                            className={cn(colors.text.muted, "p-1 hover:bg-red-500/5 rounded hover:text-red-500 transition-colors")}
                             title="Hapus"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -236,7 +241,7 @@ export default function TopNavbar() {
                       setShowNotifMenu(false)
                       router.push("/activity")
                     }}
-                    className="text-[9px] font-black uppercase tracking-wider text-zinc-400 hover:text-zinc-850 dark:hover:text-white transition-colors"
+                    className={cn(colors.text.muted, "text-[9px] font-black uppercase tracking-wider hover:text-zinc-850 dark:hover:text-white transition-colors")}
                   >
                     Buka Riwayat Audit Log &rarr;
                   </button>
@@ -249,7 +254,7 @@ export default function TopNavbar() {
         {/* Lock Screen */}
         <button
           onClick={lockScreen}
-          className="w-8.5 h-8.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-850 flex items-center justify-center text-zinc-650 dark:text-zinc-350 border border-zinc-200/20 outline-none focus:ring-2 focus:ring-violet-500/40"
+          className={cn(radius.xl, "w-8.5 h-8.5 bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-850 flex items-center justify-center text-zinc-650 dark:text-zinc-350 border border-zinc-200/20 outline-none focus:ring-2 focus:ring-violet-500/40")}
           title="Kunci Layar OS"
         >
           <Lock className="w-4.5 h-4.5" />
@@ -259,7 +264,7 @@ export default function TopNavbar() {
         {isAdmin && (
           <button
             onClick={() => setShowLogoutModal(true)}
-            className="w-8.5 h-8.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 flex items-center justify-center text-red-400 border border-red-500/20 outline-none focus:ring-2 focus:ring-red-500/40"
+            className={cn(radius.xl, "w-8.5 h-8.5 bg-red-500/10 hover:bg-red-500/20 flex items-center justify-center text-red-400 border border-red-500/20 outline-none focus:ring-2 focus:ring-red-500/40")}
             title="Logout Admin"
           >
             <LogOut className="w-4.5 h-4.5" />
@@ -269,7 +274,7 @@ export default function TopNavbar() {
         {/* User profile Initials icon */}
         <button
           onClick={() => router.push("/profile")}
-          className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-650 text-white font-extrabold text-xs flex items-center justify-center shadow-sm border border-white/10 outline-none focus:ring-2 focus:ring-violet-500/40"
+          className={cn(radius.xl, typography.body.small, shadows.sm, "w-8.5 h-8.5 bg-gradient-to-br from-violet-600 to-indigo-650 text-white font-extrabold flex items-center justify-center border border-white/10 outline-none focus:ring-2 focus:ring-violet-500/40")}
           title="Menu Profil Saya"
         >
           {currentUser.avatar}
@@ -285,27 +290,27 @@ export default function TopNavbar() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6"
+              className={cn(colors.surface.DEFAULT, radius["3xl"], shadows.modal, "w-full max-w-sm border border-zinc-200 dark:border-zinc-800 p-6 space-y-6")}
             >
               <div className="text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-red-500/10 text-red-400 flex items-center justify-center mx-auto">
+                <div className={cn(radius.card, "w-12 h-12 bg-red-500/10 text-red-400 flex items-center justify-center mx-auto")}>
                   <LogOut className="w-6 h-6" />
                 </div>
-                <h3 className="text-sm font-black text-zinc-900 dark:text-white">Konfirmasi Logout</h3>
-                <p className="text-xs text-zinc-500 leading-relaxed">
+                <h3 className={cn(typography.body.medium, colors.text.primary, "font-black")}>Konfirmasi Logout</h3>
+                <p className={cn(typography.body.small, colors.text.secondary)}>
                   Apakah Anda yakin ingin keluar? Anda akan diarahkan ke halaman login.
                 </p>
               </div>
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={() => setShowLogoutModal(false)}
-                  className="flex-1 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl py-3 text-xs font-bold transition-all"
+                  className={cn(radius.xl, typography.body.small, "flex-1 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 py-3 font-bold transition-all")}
                 >
                   Batal
                 </button>
                 <button
                   onClick={() => { setShowLogoutModal(false); logout() }} 
-                  className="flex-1 bg-red-600 hover:bg-red-500 text-white rounded-xl py-3 text-xs font-bold transition-all"
+                  className={cn(colors.danger.bg, radius.xl, typography.body.small, "flex-1 hover:bg-red-500 text-white py-3 font-bold transition-all")}
                 >
                   Logout
                 </button>

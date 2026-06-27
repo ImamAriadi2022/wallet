@@ -6,6 +6,9 @@ import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { X, ArrowRight } from "lucide-react"
 import type { CampaignType } from "@/types"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { radius } from "@/design-system/user/theme/radius"
 
 const bannerConfig: Record<CampaignType, { emoji: string; label: string; color: string }> = {
   FEEDBACK: { emoji: "📝", label: "Survey Sedang Berlangsung", color: "border-blue-500/20 bg-blue-950/20" },
@@ -39,21 +42,21 @@ export default function CampaignBanner() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`flex items-center justify-between px-4 py-2.5 rounded-xl border ${config.color} backdrop-blur-sm`}
+        className={cn("flex items-center justify-between px-4 py-2.5 border backdrop-blur-sm", radius.xl, config.color)}
       >
         <button onClick={handleClick} className="flex items-center gap-2 text-left flex-1">
           <span className="text-sm">{config.emoji}</span>
-          <span className="text-xs font-bold text-zinc-200">
+          <span className={cn("text-xs font-bold", colors.text.inverse)}>
             {config.label} — {campaign.title}
           </span>
-          <ArrowRight className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+          <ArrowRight className={cn("w-3.5 h-3.5 shrink-0", colors.text.muted)} />
         </button>
         <button
           onClick={() => {
             setDismissed(prev => [...prev, campaign.id])
             setUserCampaignInteraction(campaign.id, currentUser.username, "DISMISSED")
           }}
-          className="text-zinc-500 hover:text-white transition-colors shrink-0 ml-2"
+          className={cn("hover:text-white transition-colors shrink-0 ml-2", colors.text.secondary)}
         >
           <X className="w-4 h-4" />
         </button>

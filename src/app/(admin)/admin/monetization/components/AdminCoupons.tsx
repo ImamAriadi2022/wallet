@@ -3,6 +3,11 @@ import React from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { useApp } from "@/context/AppContext"
 import type { Coupon } from "@/types"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 
 export default function AdminCoupons() {
   const { coupons, addCoupon, deleteCoupon } = useApp()
@@ -29,31 +34,31 @@ export default function AdminCoupons() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm space-y-4">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider">Coupon Code Directory</h3>
+      <div className={cn("p-6 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+        <h3 className={cn("text-xs font-black uppercase tracking-wider", colors.text.inverse)}>Coupon Code Directory</h3>
 
         <div className="divide-y divide-zinc-800">
           {coupons.map((c) => (
             <div key={c.code} className="py-3.5 flex items-center justify-between text-xs">
               <div>
-                <span className="font-extrabold text-white bg-zinc-800 border border-zinc-700 px-2 py-1 rounded-xl font-mono text-[10px]">
+                <span className={cn("font-extrabold px-2 py-1 font-mono text-[10px]", colors.text.inverse, "bg-zinc-800 border border-zinc-700", radius.button)}>
                   {c.code}
                 </span>
-                <span className="text-zinc-550 ml-2 font-bold">{c.discountPercent}% discount</span>
+                <span className={cn("ml-2 font-bold", "text-zinc-550")}>{c.discountPercent}% discount</span>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className={`px-1.5 py-0.5 rounded text-[8px] font-black uppercase ${
+                <span className={cn("px-1.5 py-0.5 text-[8px] font-black uppercase", radius.badge,
                   c.status === "ACTIVE"
-                    ? "bg-emerald-500/10 text-emerald-400"
-                    : "bg-zinc-800 text-zinc-500"
-                }`}>
+                    ? cn("bg-emerald-500/10", colors.success.text)
+                    : cn("bg-zinc-800", colors.text.muted)
+                )}>
                   {c.status}
                 </span>
 
                 <button
                   onClick={() => deleteCoupon(c.code)}
-                  className="text-red-400 hover:text-red-300 p-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-750 transition-colors outline-none"
+                  className={cn("p-1.5 transition-colors outline-none", colors.danger.text, "hover:text-red-300", "bg-zinc-800 hover:bg-zinc-750", radius.button)}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -63,47 +68,47 @@ export default function AdminCoupons() {
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm space-y-4">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider">Create Promotional Coupon</h3>
+      <div className={cn("p-6 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+        <h3 className={cn("text-xs font-black uppercase tracking-wider", colors.text.inverse)}>Create Promotional Coupon</h3>
 
         <form onSubmit={handleCreateCoupon} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase text-zinc-500 tracking-wider">Coupon Code</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider", colors.text.muted)}>Coupon Code</label>
               <input
                 type="text"
                 placeholder="e.g. SUMMER50"
                 value={newCouponCode}
                 onChange={(e) => setNewCouponCode(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none focus:border-emerald-500"
+                className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase text-zinc-500 tracking-wider">Discount (%)</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider", colors.text.muted)}>Discount (%)</label>
               <input
                 type="number"
                 min="1"
                 max="100"
                 value={newCouponDiscount}
                 onChange={(e) => setNewCouponDiscount(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none focus:border-emerald-500"
+                className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase text-zinc-500 tracking-wider">Expiry Date</label>
+            <label className={cn("text-[9px] font-black uppercase tracking-wider", colors.text.muted)}>Expiry Date</label>
             <input
               type="date"
               value={newCouponExpiry}
               onChange={(e) => setNewCouponExpiry(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none focus:border-emerald-500"
+              className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
             />
           </div>
 
           <button
             type="submit"
-            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl py-2.5 text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5"
+            className={cn("w-full py-2.5 text-xs font-bold transition-all flex items-center justify-center gap-1.5", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button, shadows.md)}
           >
             <Plus className="w-4 h-4" />
             Tambah Kupon Baru

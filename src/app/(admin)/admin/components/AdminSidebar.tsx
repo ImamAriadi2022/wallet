@@ -5,6 +5,11 @@ import {
   MessageSquareText, MessageSquareQuote, TrendingUp, Globe, User,
 } from "lucide-react"
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 
 interface AdminSidebarProps {
   currentTab: string
@@ -13,20 +18,20 @@ interface AdminSidebarProps {
 
 export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) {
   return (
-    <aside className="w-full md:w-64 bg-zinc-900 border-r border-zinc-800 p-6 flex flex-col justify-between shrink-0">
+    <aside className={cn("w-full md:w-64 p-6 flex flex-col justify-between shrink-0 border-r", colors.background.sidebar, colors.border.DEFAULT)}>
       <div className="space-y-8">
         <div className="flex items-center gap-2.5">
-          <div className="w-8.5 h-8.5 rounded-xl bg-zinc-900 flex items-center justify-center shadow-lg overflow-hidden">
+          <div className={cn("w-8.5 h-8.5 flex items-center justify-center overflow-hidden", shadows.lg, radius.xl, colors.background.sidebar)}>
             <Image src="/assets/logonexai.webp" alt="Nexai" width={34} height={34} className="w-full h-full object-cover" />
           </div>
           <div>
-            <h1 className="font-black text-sm tracking-tight text-white uppercase leading-none">NEXAI ADMIN</h1>
-            <span className="text-[9px] font-black tracking-wider text-emerald-400 uppercase mt-1 block">Console v3.0</span>
+            <h1 className={cn("font-black text-sm tracking-tight uppercase leading-none", colors.text.inverse)}>NEXAI ADMIN</h1>
+            <span className={cn("text-[9px] font-black tracking-wider uppercase mt-1 block", colors.success.text)}>Console v3.0</span>
           </div>
         </div>
 
         <nav className="flex flex-col gap-1">
-          <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Operasional</span>
+          <span className={cn("text-[9px] font-black uppercase tracking-wider px-3 mb-2 block", colors.text.secondary)}>Operasional</span>
           {[
             { id: "dashboard", label: "Dashboard Hub", icon: LayoutDashboard },
             { id: "feature-flags", label: "Feature Flags", icon: Wrench },
@@ -44,13 +49,16 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
               <button
                 key={tab.id}
                 onClick={() => router.push(`/admin?tab=${tab.id}`)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left outline-none ${
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 transition-all text-left outline-none",
+                  radius.xl,
+                  typography.label.large,
                   active
-                    ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shadow-md shadow-emerald-500/5"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
-                }`}
+                    ? cn("border", colors.success.border, `bg-${colors.success.light}`, colors.success.text, shadows.md)
+                    : cn(colors.text.muted, colors.surface.hover, colors.text.primary)
+                )}
               >
-                <Icon className={`w-4 h-4 ${active ? "text-emerald-400" : "text-zinc-500"}`} />
+                <Icon className={cn("w-4 h-4", active ? colors.success.text : colors.text.secondary)} />
                 <span>{tab.label}</span>
               </button>
             )
@@ -58,7 +66,7 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
         </nav>
 
         <nav className="flex flex-col gap-1 mt-6">
-          <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Feedback Center</span>
+          <span className={cn("text-[9px] font-black uppercase tracking-wider px-3 mb-2 block", colors.text.secondary)}>Feedback Center</span>
           {[
             { id: "feedback-center", label: "Feedback Overview", icon: MessageSquareText },
             { id: "testimonial-center", label: "Testimonial Center", icon: MessageSquareQuote },
@@ -69,13 +77,16 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
               <button
                 key={tab.id}
                 onClick={() => router.push(`/admin?tab=${tab.id}`)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left outline-none ${
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 transition-all text-left outline-none",
+                  radius.xl,
+                  typography.label.large,
                   active
-                    ? "bg-amber-500/10 border border-amber-500/20 text-amber-400 shadow-md shadow-amber-500/5"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
-                }`}
+                    ? cn("border", colors.warning.border, `bg-${colors.warning.light}`, colors.warning.text, shadows.md)
+                    : cn(colors.text.muted, colors.surface.hover, colors.text.primary)
+                )}
               >
-                <Icon className={`w-4 h-4 ${active ? "text-amber-400" : "text-zinc-500"}`} />
+                <Icon className={cn("w-4 h-4", active ? colors.warning.text : colors.text.secondary)} />
                 <span>{tab.label}</span>
               </button>
             )
@@ -83,7 +94,7 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
         </nav>
 
         <nav className="flex flex-col gap-1 mt-6">
-          <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Campaigns</span>
+          <span className={cn("text-[9px] font-black uppercase tracking-wider px-3 mb-2 block", colors.text.secondary)}>Campaigns</span>
           {[
             { id: "campaigns", label: "Campaign Manager", icon: TrendingUp },
           ].map((tab) => {
@@ -93,13 +104,16 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
               <button
                 key={tab.id}
                 onClick={() => router.push(`/admin?tab=${tab.id}`)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left outline-none ${
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 transition-all text-left outline-none",
+                  radius.xl,
+                  typography.label.large,
                   active
-                    ? "bg-sky-500/10 border border-sky-500/20 text-sky-400 shadow-md shadow-sky-500/5"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
-                }`}
+                    ? cn("border", colors.info.border, `bg-${colors.info.light}`, colors.info.text, shadows.md)
+                    : cn(colors.text.muted, colors.surface.hover, colors.text.primary)
+                )}
               >
-                <Icon className={`w-4 h-4 ${active ? "text-sky-400" : "text-zinc-500"}`} />
+                <Icon className={cn("w-4 h-4", active ? colors.info.text : colors.text.secondary)} />
                 <span>{tab.label}</span>
               </button>
             )
@@ -107,7 +121,7 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
         </nav>
 
         <nav className="flex flex-col gap-1 mt-6">
-          <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Marketing</span>
+          <span className={cn("text-[9px] font-black uppercase tracking-wider px-3 mb-2 block", colors.text.secondary)}>Marketing</span>
           {[
             { id: "cms", label: "Landing Page CMS", icon: Globe },
           ].map((tab) => {
@@ -117,13 +131,16 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
               <button
                 key={tab.id}
                 onClick={() => router.push(`/admin?tab=${tab.id}`)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left outline-none ${
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 transition-all text-left outline-none",
+                  radius.xl,
+                  typography.label.large,
                   active
-                    ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shadow-md shadow-emerald-500/5"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
-                }`}
+                    ? cn("border", colors.success.border, `bg-${colors.success.light}`, colors.success.text, shadows.md)
+                    : cn(colors.text.muted, colors.surface.hover, colors.text.primary)
+                )}
               >
-                <Icon className={`w-4 h-4 ${active ? "text-emerald-400" : "text-zinc-500"}`} />
+                <Icon className={cn("w-4 h-4", active ? colors.success.text : colors.text.secondary)} />
                 <span>{tab.label}</span>
               </button>
             )
@@ -131,7 +148,7 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
         </nav>
 
         <nav className="flex flex-col gap-1 mt-6">
-          <span className="text-[9px] font-black uppercase text-zinc-500 tracking-wider px-3 mb-2 block">Profile & Security</span>
+          <span className={cn("text-[9px] font-black uppercase tracking-wider px-3 mb-2 block", colors.text.secondary)}>Profile & Security</span>
           {[
             { id: "profile", label: "Admin Profile", icon: User },
           ].map((tab) => {
@@ -141,13 +158,16 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
               <button
                 key={tab.id}
                 onClick={() => router.push(`/admin?tab=${tab.id}`)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left outline-none ${
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 transition-all text-left outline-none",
+                  radius.xl,
+                  typography.label.large,
                   active
-                    ? "bg-violet-500/10 border border-violet-500/20 text-violet-400 shadow-md shadow-violet-500/5"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
-                }`}
+                    ? cn("border", colors.primary.border, `bg-${colors.primary.light}`, colors.primary.text, shadows.md)
+                    : cn(colors.text.muted, colors.surface.hover, colors.text.primary)
+                )}
               >
-                <Icon className={`w-4 h-4 ${active ? "text-violet-400" : "text-zinc-500"}`} />
+                <Icon className={cn("w-4 h-4", active ? colors.primary.text : colors.text.secondary)} />
                 <span>{tab.label}</span>
               </button>
             )

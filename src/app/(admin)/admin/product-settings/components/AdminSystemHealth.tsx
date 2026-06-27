@@ -2,6 +2,11 @@
 import React from "react"
 import { ToggleLeft, ToggleRight, Sparkles, RefreshCw, Activity } from "lucide-react"
 import { useApp } from "@/context/AppContext"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import AdminHeader from "../../components/AdminHeader"
 
 export default function AdminSystemHealth() {
@@ -66,11 +71,11 @@ export default function AdminSystemHealth() {
         <button
           onClick={() => runApiTest(name, testFn)}
           disabled={state.loading}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
-            state.result === "success" ? "bg-emerald-500/10 text-emerald-400" :
-            state.result === "error" ? "bg-red-500/10 text-red-400" :
-            "bg-zinc-800 hover:bg-zinc-700 text-zinc-300"
-          } disabled:opacity-50`}
+          className={cn("flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold transition-all", radius.button,
+            state.result === "success" ? cn("bg-emerald-500/10", colors.success.text) :
+            state.result === "error" ? cn("bg-red-500/10", colors.danger.text) :
+            cn("bg-zinc-800 hover:bg-zinc-700", "text-zinc-300"),
+          "disabled:opacity-50")}
         >
           {state.loading ? (
             <RefreshCw className="w-3 h-3 animate-spin" />
@@ -80,7 +85,7 @@ export default function AdminSystemHealth() {
           {state.loading ? "Menguji..." : "Test Koneksi"}
         </button>
         {state.message && (
-          <span className={`text-[10px] font-semibold ${state.result === "success" ? "text-emerald-400" : state.result === "error" ? "text-red-400" : "text-zinc-500"}`}>
+          <span className={cn("text-[10px] font-semibold", state.result === "success" ? colors.success.text : state.result === "error" ? colors.danger.text : colors.text.muted)}>
             {state.message}
           </span>
         )}
@@ -95,8 +100,8 @@ export default function AdminSystemHealth() {
         description="Mengonfigurasi parameters dan mode operasional global platform NEXAI OS."
       />
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm space-y-6">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider">System Toggles</h3>
+      <div className={cn("p-6 space-y-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+        <h3 className={cn("text-xs font-black uppercase tracking-wider", colors.text.inverse)}>System Toggles</h3>
 
         <div className="divide-y divide-zinc-800">
           {[
@@ -111,16 +116,16 @@ export default function AdminSystemHealth() {
           ].map((item) => (
             <div key={item.key} className="flex items-center justify-between py-4">
               <div className="space-y-0.5">
-                <h4 className="text-xs font-black text-white">{item.name}</h4>
-                <p className="text-[10px] text-zinc-400 font-semibold">{item.desc}</p>
+                <h4 className={cn("text-xs font-black", colors.text.inverse)}>{item.name}</h4>
+                <p className={cn("text-[10px] font-semibold", colors.text.secondary)}>{item.desc}</p>
               </div>
 
               <button
                 onClick={() => updateProductConfig({ [item.key]: !productConfig[item.key] })}
-                className="text-zinc-500 hover:text-white transition-colors outline-none font-bold"
+                className={cn("outline-none font-bold", colors.text.muted, "hover:text-white transition-colors")}
               >
                 {productConfig[item.key] ? (
-                  <ToggleRight className="w-9 h-9 text-emerald-400" />
+                  <ToggleRight className={cn("w-9 h-9", colors.success.text)} />
                 ) : (
                   <ToggleLeft className="w-9 h-9 text-zinc-800" />
                 )}
@@ -130,32 +135,32 @@ export default function AdminSystemHealth() {
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm space-y-6">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-purple-400" />
+      <div className={cn("p-6 space-y-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+        <h3 className={cn("text-xs font-black uppercase tracking-wider flex items-center gap-2", colors.text.inverse)}>
+          <Sparkles className={cn("w-4 h-4", "text-purple-400")} />
           AI Engine API Configuration
         </h3>
 
-        <div className="space-y-6 divide-y divide-zinc-800">
+        <div className={cn("space-y-6 divide-y", "divide-zinc-800")}>
           <div className="space-y-4">
-            <span className="text-[10px] font-black uppercase text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">Gemini AI Engine</span>
+            <span className={cn("text-[10px] font-black uppercase px-2 py-0.5", "bg-emerald-500/10", colors.success.text, radius.badge)}>Gemini AI Engine</span>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-black text-white block uppercase tracking-wider text-[10px]">API Endpoint</label>
+                <label className={cn("text-[10px] font-black block uppercase tracking-wider", colors.text.inverse)}>API Endpoint</label>
                 <input
                   type="text"
                   value={geminiEndpoint}
                   onChange={(e) => setGeminiEndpoint(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-500 transition-colors font-mono"
+                  className={cn("w-full px-4 py-3 text-xs font-bold outline-none font-mono", colors.background.secondary, colors.border.DEFAULT, radius.dialog, colors.text.inverse, colors.border.focus)}
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-black text-white block uppercase tracking-wider text-[10px]">API Key</label>
+                <label className={cn("text-[10px] font-black block uppercase tracking-wider", colors.text.inverse)}>API Key</label>
                 <input
                   type="password"
                   value={geminiKey}
                   onChange={(e) => setGeminiKey(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-500 transition-colors"
+                  className={cn("w-full px-4 py-3 text-xs font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.dialog, colors.text.inverse, colors.border.focus)}
                 />
               </div>
             </div>
@@ -175,24 +180,24 @@ export default function AdminSystemHealth() {
           </div>
 
           <div className="space-y-4 pt-6">
-            <span className="text-[10px] font-black uppercase text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded">Deepseek AI Engine</span>
+            <span className={cn("text-[10px] font-black uppercase px-2 py-0.5", "bg-blue-500/10", colors.info.text, radius.badge)}>Deepseek AI Engine</span>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-black text-white block uppercase tracking-wider text-[10px]">API Endpoint</label>
+                <label className={cn("text-[10px] font-black block uppercase tracking-wider", colors.text.inverse)}>API Endpoint</label>
                 <input
                   type="text"
                   value={deepseekEndpoint}
                   onChange={(e) => setDeepseekEndpoint(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-500 transition-colors font-mono"
+                  className={cn("w-full px-4 py-3 text-xs font-bold outline-none font-mono", colors.background.secondary, colors.border.DEFAULT, radius.dialog, colors.text.inverse, colors.border.focus)}
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-black text-white block uppercase tracking-wider text-[10px]">API Key</label>
+                <label className={cn("text-[10px] font-black block uppercase tracking-wider", colors.text.inverse)}>API Key</label>
                 <input
                   type="password"
                   value={deepseekKey}
                   onChange={(e) => setDeepseekKey(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-500 transition-colors"
+                  className={cn("w-full px-4 py-3 text-xs font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.dialog, colors.text.inverse, colors.border.focus)}
                 />
               </div>
             </div>
@@ -211,24 +216,24 @@ export default function AdminSystemHealth() {
           </div>
 
           <div className="space-y-4 pt-6">
-            <span className="text-[10px] font-black uppercase text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">Grok AI Engine (xAI)</span>
+            <span className={cn("text-[10px] font-black uppercase px-2 py-0.5", "bg-orange-500/10", "text-orange-400", radius.badge)}>Grok AI Engine (xAI)</span>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-black text-white block uppercase tracking-wider text-[10px]">API Endpoint</label>
+                <label className={cn("text-[10px] font-black block uppercase tracking-wider", colors.text.inverse)}>API Endpoint</label>
                 <input
                   type="text"
                   value={grokEndpoint}
                   onChange={(e) => setGrokEndpoint(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-500 transition-colors font-mono"
+                  className={cn("w-full px-4 py-3 text-xs font-bold outline-none font-mono", colors.background.secondary, colors.border.DEFAULT, radius.dialog, colors.text.inverse, colors.border.focus)}
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-black text-white block uppercase tracking-wider text-[10px]">API Key</label>
+                <label className={cn("text-[10px] font-black block uppercase tracking-wider", colors.text.inverse)}>API Key</label>
                 <input
                   type="password"
                   value={grokKey}
                   onChange={(e) => setGrokKey(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-500 transition-colors"
+                  className={cn("w-full px-4 py-3 text-xs font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.dialog, colors.text.inverse, colors.border.focus)}
                 />
               </div>
             </div>
@@ -250,7 +255,7 @@ export default function AdminSystemHealth() {
         <div className="flex justify-end pt-4">
           <button
             onClick={handleSaveApiSettings}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-6 py-3 rounded-2xl transition-all shadow-md active:scale-95"
+            className={cn("text-xs px-6 py-3 transition-all active:scale-95", colors.success.bg, colors.success.hover, colors.text.inverse, "font-extrabold", radius.dialog, shadows.md)}
           >
             Save AI Engines API Settings
           </button>

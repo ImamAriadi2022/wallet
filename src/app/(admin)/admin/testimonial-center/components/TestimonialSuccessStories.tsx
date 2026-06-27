@@ -1,6 +1,11 @@
 "use client"
 
 import React from "react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import type { Testimonial } from "@/types"
 
 interface Props {
@@ -12,8 +17,8 @@ export default function TestimonialSuccessStories({ successStories, renderTestim
   return (
     <div className="space-y-4">
       {successStories.length === 0 ? (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 text-center">
-          <p className="text-xs text-zinc-500 font-bold">Belum ada success story.</p>
+        <div className={cn(colors.background.card, colors.border.DEFAULT, radius["2xl"], "p-8 text-center")}>
+          <p className={cn(typography.body.small, colors.text.muted, "font-bold")}>Belum ada success story.</p>
         </div>
       ) : successStories.map(t => renderTestimonialCard(t))}
     </div>

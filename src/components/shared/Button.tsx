@@ -2,6 +2,10 @@
 
 import React from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { radius } from "@/design-system/user/theme/radius"
+import { typography } from "@/design-system/user/theme/typography"
+import { shadows } from "@/design-system/user/theme/shadows"
 
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "success" | "warning"
 type ButtonSize = "sm" | "md" | "lg" | "xl"
@@ -16,20 +20,20 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: "bg-violet-600 text-white hover:bg-violet-700 focus:ring-violet-500",
-  secondary: "bg-zinc-600 text-white hover:bg-zinc-700 focus:ring-zinc-500",
-  outline: "border-2 border-violet-600 text-violet-600 hover:bg-violet-600 hover:text-white",
-  ghost: "text-violet-600 hover:bg-violet-50 dark:hover:bg-zinc-800",
-  danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
-  success: "bg-green-600 text-white hover:bg-green-700 focus:ring-green-500",
-  warning: "bg-amber-600 text-white hover:bg-amber-700 focus:ring-amber-500",
+  primary: `${colors.primary.bg} ${colors.text.inverse} ${colors.primary.hover} ${colors.primary.ring}`,
+  secondary: `${colors.secondary.bg} ${colors.text.inverse} ${colors.secondary.hover} ${colors.secondary.ring}`,
+  outline: `border-2 ${colors.primary.border} ${colors.primary.text} hover:${colors.primary.bg} hover:${colors.text.inverse}`,
+  ghost: `${colors.primary.text} ${colors.surface.hover}`,
+  danger: `${colors.danger.bg} ${colors.text.inverse} ${colors.danger.hover} ${colors.danger.ring}`,
+  success: `${colors.success.bg} ${colors.text.inverse} ${colors.success.hover} ${colors.success.ring}`,
+  warning: `${colors.warning.bg} ${colors.text.inverse} ${colors.warning.hover} ${colors.warning.ring}`,
 }
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-xs h-8",
-  md: "px-4 py-2 text-sm h-10",
-  lg: "px-6 py-3 text-base h-12",
-  xl: "px-8 py-4 text-lg h-14",
+  sm: `px-3 py-1.5 text-xs h-8 ${radius.button}`,
+  md: `px-4 py-2 text-sm h-10 ${radius.button}`,
+  lg: `px-6 py-3 text-base h-12 ${radius.button}`,
+  xl: `px-8 py-4 text-lg h-14 ${radius.button}`,
 }
 
 export function Button({
@@ -46,7 +50,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 font-medium transition-all duration-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed",
         variantStyles[variant],
         sizeStyles[size],
         icon && !children && "p-2",

@@ -32,6 +32,10 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { radius } from "@/design-system/user/theme/radius"
+import { shadows } from "@/design-system/user/theme/shadows"
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -81,12 +85,12 @@ export default function Navbar() {
   return (
     <>
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 z-30 transition-colors duration-300">
+      <aside className={cn("hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 border-r p-6 z-30 transition-colors duration-300", colors.border.light, colors.background.card)}>
         {/* Header/Branding */}
         <div className="mb-6 select-none">
           {isAdmin ? (
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center shadow-md overflow-hidden">
+              <div className={cn("w-8 h-8 bg-zinc-900 flex items-center justify-center overflow-hidden", radius.lg, shadows.md)}>
                 <Image src="/assets/logonexai.webp" alt="Nexai" width={32} height={32} className="w-full h-full object-cover" />
               </div>
               <h1 className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-zinc-50 to-zinc-400">
@@ -95,7 +99,7 @@ export default function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center shadow-md overflow-hidden">
+              <div className={cn("w-8 h-8 bg-zinc-900 flex items-center justify-center overflow-hidden", radius.lg, shadows.md)}>
                 <Image src="/assets/logonexai.webp" alt="Nexai" width={32} height={32} className="w-full h-full object-cover" />
               </div>
               <h1 className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-zinc-50 to-zinc-400">
@@ -135,11 +139,13 @@ export default function Navbar() {
                   <Link
                     key={tab.id}
                     href={tab.href}
-                    className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    className={cn(
+                      "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                      radius.xl,
                       active
                         ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20"
                         : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                    }`}
+                    )}
                   >
                     {active && (
                       <motion.div
@@ -169,11 +175,13 @@ export default function Navbar() {
                   <Link
                     key={tab.id}
                     href={tab.href}
-                    className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    className={cn(
+                      "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                      radius.xl,
                       active
                         ? "text-amber-600 dark:text-amber-400 bg-amber-50/50 dark:bg-amber-950/20"
                         : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                    }`}
+                    )}
                   >
                     {active && (
                       <motion.div
@@ -202,11 +210,13 @@ export default function Navbar() {
                   <Link
                     key={tab.id}
                     href={tab.href}
-                    className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    className={cn(
+                      "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                      radius.xl,
                       active
                         ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                         : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                    }`}
+                    )}
                   >
                     {active && (
                       <motion.div
@@ -230,11 +240,13 @@ export default function Navbar() {
 
               <Link
                 href="/workspace"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/workspace" || pathname === "/"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {(pathname === "/workspace" || pathname === "/") && (
                   <motion.div
@@ -249,11 +261,13 @@ export default function Navbar() {
 
               <Link
                 href="/tasks"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/tasks"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/tasks" && (
                   <motion.div
@@ -268,11 +282,13 @@ export default function Navbar() {
 
               <Link
                 href="/projects"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/projects"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/projects" && (
                   <motion.div
@@ -287,11 +303,13 @@ export default function Navbar() {
 
               <Link
                 href="/goals"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/goals"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/goals" && (
                   <motion.div
@@ -306,11 +324,13 @@ export default function Navbar() {
 
               <Link
                 href="/wishlist"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/wishlist"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/wishlist" && (
                   <motion.div
@@ -332,11 +352,13 @@ export default function Navbar() {
               <div className="flex flex-col">
                 <button
                   onClick={() => setExpandedFinance(!expandedFinance)}
-                  className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all w-full ${
+                  className={cn(
+                    "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all w-full",
+                    radius.xl,
                     isFinanceActive
                       ? "text-violet-600 dark:text-violet-400 bg-violet-50/55 dark:bg-violet-950/10"
                       : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                  }`}
+                  )}
                 >
                   {isFinanceActive && (
                     <motion.div
@@ -348,9 +370,9 @@ export default function Navbar() {
                   <Wallet className="w-4 h-4 text-current" />
                   <span className="flex-1 text-left">Finance</span>
                   {expandedFinance ? (
-                    <ChevronDown className="w-3 h-3 text-zinc-400" />
+                    <ChevronDown className={cn("w-3 h-3", colors.text.muted)} />
                   ) : (
-                    <ChevronRight className="w-3 h-3 text-zinc-400" />
+                    <ChevronRight className={cn("w-3 h-3", colors.text.muted)} />
                   )}
                 </button>
                 <AnimatePresence>
@@ -360,69 +382,53 @@ export default function Navbar() {
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.18 }}
-                      className="overflow-hidden pl-7 flex flex-col gap-0.5 border-l border-zinc-100 dark:border-zinc-850 ml-6 mt-1"
+                      className={cn("overflow-hidden pl-7 flex flex-col gap-0.5 border-l ml-6 mt-1", "border-zinc-100 dark:border-zinc-850")}
                     >
                       <Link
                         href="/finance"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/finance" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/finance" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Dashboard Keuangan
                       </Link>
                       <Link
                         href="/pemasukan"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/pemasukan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/pemasukan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Pemasukan
                       </Link>
                       <Link
                         href="/pengeluaran"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/pengeluaran" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/pengeluaran" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Pengeluaran
                       </Link>
                       <Link
                         href="/cash-fisik"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/cash-fisik" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/cash-fisik" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Cash Fisik
                       </Link>
                       <Link
                         href="/saldo-digital"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/saldo-digital" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/saldo-digital" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Saldo Digital
                       </Link>
                       <Link
                         href="/tabungan"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/tabungan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/tabungan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Tabungan
                       </Link>
                       <Link
                         href="/hutang-piutang"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/hutang-piutang" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/hutang-piutang" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Hutang Piutang
                       </Link>
                       <Link
                         href="/investasi"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/investasi" || pathname === "/investasi/crypto" || pathname === "/investasi/saham-us" ? "text-violet-600 dark:text-violet-400 font-bold bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/investasi" || pathname === "/investasi/crypto" || pathname === "/investasi/saham-us" ? "text-violet-600 dark:text-violet-400 font-bold bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Investasi
                       </Link>
@@ -435,11 +441,13 @@ export default function Navbar() {
               <div className="flex flex-col">
                 <button
                   onClick={() => setExpandedSocial(!expandedSocial)}
-                  className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all w-full ${
+                  className={cn(
+                    "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all w-full",
+                    radius.xl,
                     isSocialActive
                       ? "text-violet-600 dark:text-violet-400 bg-violet-50/55 dark:bg-violet-955/10"
                       : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                  }`}
+                  )}
                 >
                   {isSocialActive && (
                     <motion.div
@@ -451,9 +459,9 @@ export default function Navbar() {
                   <HeartHandshake className="w-4 h-4 text-current" />
                   <span className="flex-1 text-left">Social</span>
                   {expandedSocial ? (
-                    <ChevronDown className="w-3 h-3 text-zinc-400" />
+                    <ChevronDown className={cn("w-3 h-3", colors.text.muted)} />
                   ) : (
-                    <ChevronRight className="w-3 h-3 text-zinc-400" />
+                    <ChevronRight className={cn("w-3 h-3", colors.text.muted)} />
                   )}
                 </button>
                 <AnimatePresence>
@@ -463,29 +471,23 @@ export default function Navbar() {
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.15 }}
-                      className="overflow-hidden pl-7 flex flex-col gap-0.5 border-l border-zinc-100 dark:border-zinc-850 ml-6 mt-1"
+                      className={cn("overflow-hidden pl-7 flex flex-col gap-0.5 border-l ml-6 mt-1", "border-zinc-100 dark:border-zinc-850")}
                     >
                       <Link
                         href="/kondangan"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/kondangan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/kondangan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Amplop Kondangan
                       </Link>
                       <Link
                         href="/kenangan"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/kenangan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/kenangan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Kenangan Sosial
                       </Link>
                       <Link
                         href="/harga-pertemanan"
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                          pathname === "/harga-pertemanan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                        }`}
+                        className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg, pathname === "/harga-pertemanan" ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900" : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405")}
                       >
                         Harga Pertemanan
                       </Link>
@@ -496,11 +498,13 @@ export default function Navbar() {
 
               <Link
                 href="/travel"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/travel"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/travel" && (
                   <motion.div
@@ -520,11 +524,13 @@ export default function Navbar() {
 
               <Link
                 href="/teams"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname?.startsWith("/teams")
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname?.startsWith("/teams") && (
                   <motion.div
@@ -539,11 +545,13 @@ export default function Navbar() {
 
               <Link
                 href="/activity"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/activity"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/activity" && (
                   <motion.div
@@ -559,11 +567,13 @@ export default function Navbar() {
               {/* CAMPAIGNS */}
               <Link
                 href="/campaigns"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/campaigns"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/campaigns" && (
                   <motion.div
@@ -579,11 +589,13 @@ export default function Navbar() {
               {/* TESTIMONI */}
               <Link
                 href="/testimoni"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/testimoni"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/testimoni" && (
                   <motion.div
@@ -599,11 +611,13 @@ export default function Navbar() {
               {/* TRUST CENTER */}
               <Link
                 href="/trust"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/trust"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/trust" && (
                   <motion.div
@@ -619,11 +633,13 @@ export default function Navbar() {
               {/* SETTINGS */}
               <Link
                 href="/pengaturan"
-                className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                className={cn(
+                  "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all",
+                  radius.xl,
                   pathname === "/pengaturan"
                     ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20"
                     : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-                }`}
+                )}
               >
                 {pathname === "/pengaturan" && (
                   <motion.div
@@ -640,13 +656,13 @@ export default function Navbar() {
         </nav>
 
         {/* Footer with dynamic profile popup */}
-        <div className="relative pt-4 border-t border-zinc-100 dark:border-zinc-900 flex items-center justify-between mt-2" ref={menuRef}>
+        <div className={cn("relative pt-4 border-t flex items-center justify-between mt-2", "border-zinc-100 dark:border-zinc-900")} ref={menuRef}>
           {/* User profile detail trigger */}
           <div 
             onClick={() => setShowProfileMenu(!showProfileMenu)}
             className="flex items-center gap-2 select-none cursor-pointer group flex-1"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-650 flex items-center justify-center font-bold text-xs text-white shadow-sm">
+            <div className={cn("w-8 h-8 bg-gradient-to-br from-violet-600 to-indigo-650 flex items-center justify-center font-bold text-xs text-white", radius.full, shadows.sm)}>
               {currentUser.avatar}
             </div>
             <div className="truncate max-w-[120px]">
@@ -667,14 +683,14 @@ export default function Navbar() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 15 }}
                 transition={{ duration: 0.15 }}
-                className="absolute bottom-14 left-0 w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-2.5 shadow-2xl z-55 space-y-1"
+                className={cn("absolute bottom-14 left-0 w-full p-2.5 z-55 space-y-1", "bg-white dark:bg-zinc-900", "border border-zinc-200 dark:border-zinc-800", radius["2xl"], shadows.modal)}
               >
                 <Link
                   href="/profile"
                   onClick={() => setShowProfileMenu(false)}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-bold text-zinc-650 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-950/60 transition-colors"
+                  className={cn("w-full flex items-center gap-2 px-3 py-2 text-[11px] font-bold transition-colors", radius.xl, "text-zinc-650 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-950/60")}
                 >
-                  <Users className="w-3.5 h-3.5 text-zinc-400" />
+                  <Users className={cn("w-3.5 h-3.5", colors.text.muted)} />
                   <span>Lihat Profil</span>
                 </Link>
 
@@ -683,20 +699,20 @@ export default function Navbar() {
                     setShowProfileMenu(false);
                     lockScreen();
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-bold text-zinc-650 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-955/60 transition-colors text-left"
+                  className={cn("w-full flex items-center gap-2 px-3 py-2 text-[11px] font-bold transition-colors text-left", radius.xl, "text-zinc-650 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-955/60")}
                 >
                   <Lock className="w-3.5 h-3.5 text-amber-500" />
                   <span>Kunci Sistem</span>
                 </button>
 
-                <div className="border-t border-zinc-100 dark:border-zinc-850 my-1" />
+                <div className={cn("border-t my-1", "border-zinc-100 dark:border-zinc-850")} />
 
                 <button
                   onClick={() => {
                     setShowProfileMenu(false);
                     logout();
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-bold text-red-500 hover:bg-red-500/5 transition-colors text-left"
+                  className={cn("w-full flex items-center gap-2 px-3 py-2 text-[11px] font-bold text-red-500 transition-colors text-left", radius.xl, "hover:bg-red-500/5")}
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Log Out (Keluar)</span>
@@ -709,7 +725,7 @@ export default function Navbar() {
 
       {/* MOBILE FLOATING BOTTOM NAV BAR */}
       <div className="md:hidden fixed bottom-4 left-4 right-4 z-40">
-        <div className="bg-white/80 dark:bg-zinc-950/85 backdrop-blur-xl border border-zinc-200/50 dark:border-zinc-800/80 shadow-2xl rounded-2xl p-2 flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth">
+        <div className={cn("backdrop-blur-xl p-2 flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth", colors.background.header, "border border-zinc-200/50 dark:border-zinc-800/80", shadows.modal, radius["2xl"])}>
           {isAdmin ? (
             /* ADMIN MOBILE BUTTONS */
             [
@@ -727,18 +743,21 @@ export default function Navbar() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className={`flex flex-col items-center justify-center gap-1 min-w-[56px] flex-1 py-1.5 rounded-xl transition-all ${
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1 min-w-[56px] flex-1 py-1.5 transition-all",
+                    radius.xl,
                     active
                       ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-955/30"
                       : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-850 dark:hover:text-zinc-200"
-                  }`}
+                  )}
                 >
                   <Icon
-                    className={`w-3.5 h-3.5 ${
+                    className={cn(
+                      "w-3.5 h-3.5",
                       active
                         ? "text-emerald-600 dark:text-emerald-400"
                         : "text-zinc-450 dark:text-zinc-500"
-                    }`}
+                    )}
                   />
                   <span className="text-[8px] font-bold tracking-tight whitespace-nowrap">
                     {item.label}
@@ -766,18 +785,21 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex flex-col items-center justify-center gap-1 min-w-[56px] flex-1 py-1.5 rounded-xl transition-all ${
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1 min-w-[56px] flex-1 py-1.5 transition-all",
+                    radius.xl,
                     active
                       ? "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-955/30"
                       : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-850 dark:hover:text-zinc-200"
-                  }`}
+                  )}
                 >
                   <Icon
-                    className={`w-3.5 h-3.5 ${
+                    className={cn(
+                      "w-3.5 h-3.5",
                       active
                         ? "text-violet-600 dark:text-violet-400"
                         : "text-zinc-450 dark:text-zinc-500"
-                    }`}
+                    )}
                   />
                   <span className="text-[8px] font-bold tracking-tight whitespace-nowrap">
                     {item.label}

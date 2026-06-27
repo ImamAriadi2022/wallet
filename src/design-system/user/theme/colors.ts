@@ -55,9 +55,38 @@ export const colors = {
   },
   accent: {
     DEFAULT: "purple-500",
-    bg: "bg-purple-500",
-    text: "text-purple-500",
-    border: "border-purple-500",
+    purple: {
+      bg: "bg-purple-500",
+      text: "text-purple-500",
+      border: "border-purple-500",
+      soft: "bg-purple-500/10 border-purple-500/20 text-purple-500",
+    },
+    pink: {
+      bg: "bg-pink-500",
+      text: "text-pink-600 dark:text-pink-400",
+      border: "border-pink-500",
+      soft: "bg-pink-500/10 border-pink-500/20 text-pink-500",
+    },
+    sky: {
+      bg: "bg-sky-500",
+      text: "text-sky-600 dark:text-sky-400",
+      border: "border-sky-500",
+      soft: "bg-sky-500/10 border-sky-500/20 text-sky-500",
+    },
+    rose: {
+      bg: "bg-rose-500",
+      text: "text-rose-600 dark:text-rose-400",
+      border: "border-rose-500",
+      soft: "bg-rose-500/10 border-rose-500/20 text-rose-500",
+    },
+    emerald: {
+      text: "text-emerald-600 dark:text-emerald-400",
+      soft: "bg-emerald-500/10 border-emerald-500/20 text-emerald-500",
+    },
+    amber: {
+      text: "text-amber-600 dark:text-amber-400",
+      soft: "bg-amber-500/10 border-amber-500/20 text-amber-500",
+    },
   },
   surface: {
     DEFAULT: "bg-white dark:bg-zinc-900",

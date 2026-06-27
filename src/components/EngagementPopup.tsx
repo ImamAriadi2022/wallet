@@ -6,6 +6,11 @@ import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { BarChart3, MessageSquareQuote, Vote, Sparkles, ArrowRight } from "lucide-react"
 import type { CampaignType } from "@/types"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { radius } from "@/design-system/user/theme/radius"
+import { shadows } from "@/design-system/user/theme/shadows"
+import { zIndex } from "@/design-system/user/theme/z-index"
 
 const campaignIcons: Record<CampaignType, { icon: React.ElementType; emoji: string; color: string }> = {
   FEEDBACK: { icon: BarChart3, emoji: "📝", color: "from-blue-600 to-indigo-600" },
@@ -55,43 +60,43 @@ export default function EngagementPopup({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className={cn("fixed inset-0 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm", zIndex.modal)}>
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-5"
+        className={cn("w-full max-w-md bg-zinc-900 border border-zinc-800 p-6 space-y-5", radius["3xl"], shadows.modal)}
       >
         <div className="flex items-center gap-3">
-          <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${info.color} flex items-center justify-center text-white shadow-lg`}>
+          <div className={cn("w-12 h-12 flex items-center justify-center bg-gradient-to-br", radius.xl, shadows.lg, colors.text.inverse, info.color)}>
             <Icon className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-sm font-black text-white">
+            <h3 className={cn("text-sm font-black", colors.text.inverse)}>
               {info.emoji} {campaign.type === "FEEDBACK" ? "Kami Ingin Mendengar Pendapat Anda" : campaign.type === "TESTIMONIAL" ? "Bagikan Pengalaman Anda" : "Vote Fitur Selanjutnya"}
             </h3>
           </div>
         </div>
 
-        <p className="text-xs text-zinc-400 leading-relaxed">{campaign.description}</p>
+        <p className={cn("text-xs leading-relaxed", colors.text.muted)}>{campaign.description}</p>
 
-        <div className="flex items-center gap-2 text-[10px] text-zinc-500">
+        <div className={cn("flex items-center gap-2 text-[10px]", colors.text.secondary)}>
           <span className="bg-zinc-800 px-2 py-0.5 rounded font-bold">{campaign.type.replace(/_/g, " ")}</span>
           <span>Berakhir {new Date(campaign.endsAt).toLocaleDateString("id-ID")}</span>
         </div>
 
         <div className="flex gap-2 pt-1">
-          <button onClick={handleNow} className="flex-1 bg-sky-600 hover:bg-sky-500 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-lg shadow-sky-600/20">
+          <button onClick={handleNow} className={cn("flex-1 bg-sky-600 hover:bg-sky-500 py-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sky-600/20", radius.xl, shadows.lg, colors.text.inverse)}>
             <span>{campaign.type === "FEEDBACK" ? "Isi Sekarang" : campaign.type === "TESTIMONIAL" ? "Beri Testimoni" : "Vote Sekarang"}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
-          <button onClick={handleLater} className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 py-3 rounded-xl text-xs font-bold transition-all">
+          <button onClick={handleLater} className={cn("flex-1 bg-zinc-800 hover:bg-zinc-700 py-3 text-xs font-bold transition-all", radius.xl, colors.text.muted)}>
             Mungkin Nanti
           </button>
         </div>
 
         <div className="text-center">
-          <button onClick={handleDismiss} className="text-[10px] text-zinc-600 hover:text-zinc-400 font-bold transition-colors">
+          <button onClick={handleDismiss} className={cn("text-[10px] hover:text-zinc-400 font-bold transition-colors", colors.text.secondary)}>
             Jangan tampilkan lagi
           </button>
         </div>

@@ -1,4 +1,9 @@
 "use client"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import AdminPaymentGateway from "./components/AdminPaymentGateway"
 import AdminCoupons from "./components/AdminCoupons"
 
@@ -13,8 +18,8 @@ export default function MonetizationView({ mrr, arr, totalSubscribers, adminUser
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-black text-white uppercase tracking-wider">Monetization Operating Center</h2>
-        <p className="text-xs text-zinc-400 mt-1">Mengelola coupon diskon, invoice terdaftar, simulasi gateway pembayaran, dan estimasi revenue.</p>
+        <h2 className={cn("text-xl font-black uppercase tracking-wider", colors.text.inverse)}>Monetization Operating Center</h2>
+        <p className={cn("text-xs mt-1", colors.text.muted)}>Mengelola coupon diskon, invoice terdaftar, simulasi gateway pembayaran, dan estimasi revenue.</p>
       </div>
       <AdminPaymentGateway mrr={mrr} arr={arr} totalSubscribers={totalSubscribers} adminUsers={adminUsers} />
       <AdminCoupons />

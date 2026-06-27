@@ -2,6 +2,11 @@
 
 import { motion, AnimatePresence } from "framer-motion"
 import { User, Save } from "lucide-react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 
 interface ProfileAccountSettingsProps {
   showSettings: boolean
@@ -45,25 +50,24 @@ export default function ProfileAccountSettings({
           exit={{ opacity: 0, height: 0 }}
           className="overflow-hidden"
         >
-          <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm space-y-6">
-            <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <User className="w-4 h-4 text-violet-400" />
+          <div className={cn("p-6 space-y-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+            <h3 className={cn("text-xs font-black uppercase tracking-wider flex items-center gap-2", colors.text.inverse)}>
+              <User className={cn("w-4 h-4", colors.primary.text)} />
               Account Settings
             </h3>
 
-            {/* Change Name */}
-            <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
-              <label className="text-[9px] font-black uppercase text-zinc-500 tracking-wider">Display Name</label>
+            <div className={cn("p-4 space-y-3", colors.surface.secondary, colors.border.DEFAULT, radius.dialog)}>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider", colors.text.muted)}>Display Name</label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="flex-1 bg-zinc-900 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none"
+                  className={cn("flex-1 px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
                 />
                 <button
                   onClick={handleSaveDisplayName}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-[10px] font-bold transition-all flex items-center gap-1"
+                  className={cn("px-3 py-2 text-[10px] font-bold transition-all flex items-center gap-1", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button)}
                 >
                   <Save className="w-3.5 h-3.5" />
                   Simpan
@@ -71,19 +75,18 @@ export default function ProfileAccountSettings({
               </div>
             </div>
 
-            {/* Change Username */}
-            <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
-              <label className="text-[9px] font-black uppercase text-zinc-500 tracking-wider">Username</label>
+            <div className={cn("p-4 space-y-3", colors.surface.secondary, colors.border.DEFAULT, radius.dialog)}>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider", colors.text.muted)}>Username</label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="flex-1 bg-zinc-900 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none"
+                  className={cn("flex-1 px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
                 />
                 <button
                   onClick={() => alert("Username berhasil diperbarui! (Mock)")}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-[10px] font-bold transition-all flex items-center gap-1"
+                  className={cn("px-3 py-2 text-[10px] font-bold transition-all flex items-center gap-1", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button)}
                 >
                   <Save className="w-3.5 h-3.5" />
                   Simpan
@@ -91,60 +94,59 @@ export default function ProfileAccountSettings({
               </div>
             </div>
 
-            {/* Change Email */}
-            <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
+            <div className={cn("p-4 space-y-3", colors.surface.secondary, colors.border.DEFAULT, radius.dialog)}>
               <div className="flex items-center justify-between">
-                <label className="text-[9px] font-black uppercase text-zinc-500 tracking-wider">Email</label>
+                <label className={cn("text-[9px] font-black uppercase tracking-wider", colors.text.muted)}>Email</label>
                 {!showChangeEmail && (
                   <button
                     onClick={() => setShowChangeEmail(true)}
-                    className="text-[9px] font-black text-emerald-400 hover:text-emerald-300"
+                    className={cn("text-[9px] font-black", colors.success.text, "hover:text-emerald-300")}
                   >
                     Change Email
                   </button>
                 )}
               </div>
-              <p className="text-xs font-bold text-white">{currentEmail}</p>
+              <p className={cn("text-xs font-bold", colors.text.inverse)}>{currentEmail}</p>
 
               {showChangeEmail && (
-                <div className="space-y-3 pt-2 border-t border-zinc-800">
+                <div className={cn("space-y-3 pt-2 border-t", colors.border.DEFAULT)}>
                   <div>
-                    <label className="text-[9px] text-zinc-500 font-semibold block mb-1">Current Email</label>
+                    <label className={cn("text-[9px] font-semibold block mb-1", colors.text.muted)}>Current Email</label>
                     <input
                       type="email"
                       value={currentEmail}
                       onChange={(e) => setCurrentEmail(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none"
+                      className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] text-zinc-500 font-semibold block mb-1">New Email</label>
+                    <label className={cn("text-[9px] font-semibold block mb-1", colors.text.muted)}>New Email</label>
                     <input
                       type="email"
                       value={newEmail}
                       onChange={(e) => setNewEmail(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none"
+                      className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] text-zinc-500 font-semibold block mb-1">Confirm Email</label>
+                    <label className={cn("text-[9px] font-semibold block mb-1", colors.text.muted)}>Confirm Email</label>
                     <input
                       type="email"
                       value={confirmEmail}
                       onChange={(e) => setConfirmEmail(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none"
+                      className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
                     />
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={handleVerifyEmail}
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-[10px] font-bold transition-all"
+                      className={cn("px-4 py-2 text-[10px] font-bold transition-all", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button)}
                     >
                       {emailVerified ? "Email Terverifikasi ✓" : "Verifikasi Email"}
                     </button>
                     <button
                       onClick={() => setShowChangeEmail(false)}
-                      className="bg-zinc-800 hover:bg-zinc-700 text-zinc-400 px-4 py-2 rounded-xl text-[10px] font-bold transition-all"
+                      className={cn("px-4 py-2 text-[10px] font-bold transition-all", "bg-zinc-800 hover:bg-zinc-700", colors.text.secondary, radius.button)}
                     >
                       Batal
                     </button>

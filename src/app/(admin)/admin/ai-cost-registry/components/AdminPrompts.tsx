@@ -3,6 +3,11 @@ import React from "react"
 import { Terminal } from "lucide-react"
 import { useApp } from "@/context/AppContext"
 import type { PromptRegistry } from "@/types"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 
 export default function AdminPrompts() {
   const { promptRegistry, updatePrompt } = useApp()
@@ -15,9 +20,9 @@ export default function AdminPrompts() {
   }
 
   return (
-    <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm space-y-6">
-      <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
-        <Terminal className="w-4 h-4 text-emerald-400" />
+    <div className={cn("p-6 space-y-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+      <h3 className={cn("text-xs font-black uppercase tracking-wider flex items-center gap-2", colors.text.inverse)}>
+        <Terminal className={cn("w-4 h-4", colors.success.text)} />
         Prompt Registry Configuration
       </h3>
 
@@ -31,24 +36,24 @@ export default function AdminPrompts() {
         ].map((p) => {
           const isEditing = editingPromptKey === p.key
           return (
-            <div key={p.key} className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4.5 space-y-3">
+            <div key={p.key} className={cn("p-4.5 space-y-3", colors.surface.secondary, colors.border.DEFAULT, radius.dialog)}>
               <div className="flex justify-between items-center">
                 <div>
-                  <h4 className="text-xs font-black text-white">{p.name}</h4>
-                  <p className="text-[9px] text-zinc-550 font-semibold">{p.desc}</p>
+                  <h4 className={cn("text-xs font-black", colors.text.inverse)}>{p.name}</h4>
+                  <p className={cn("text-[9px] font-semibold", "text-zinc-550")}>{p.desc}</p>
                 </div>
 
                 {isEditing ? (
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleSavePrompt(p.key)}
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-xl text-[10px] font-black transition-all"
+                      className={cn("px-3 py-1 text-[10px] font-black transition-all", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button)}
                     >
                       Simpan
                     </button>
                     <button
                       onClick={() => setEditingPromptKey(null)}
-                      className="bg-zinc-800 hover:bg-zinc-700 text-zinc-405 px-3 py-1 rounded-xl text-[10px] font-black transition-all"
+                      className={cn("px-3 py-1 text-[10px] font-black transition-all", "bg-zinc-800 hover:bg-zinc-700", "text-zinc-405", radius.button)}
                     >
                       Batal
                     </button>
@@ -59,7 +64,7 @@ export default function AdminPrompts() {
                       setEditingPromptKey(p.key)
                       setEditingPromptValue(promptRegistry[p.key] || "")
                     }}
-                    className="bg-zinc-800 hover:bg-zinc-750 text-zinc-300 px-3 py-1 rounded-xl text-[10px] font-black transition-all"
+                    className={cn("px-3 py-1 text-[10px] font-black transition-all", "bg-zinc-800 hover:bg-zinc-750", "text-zinc-300", radius.button)}
                   >
                     Edit Prompt
                   </button>
@@ -71,10 +76,10 @@ export default function AdminPrompts() {
                   value={editingPromptValue}
                   onChange={(e) => setEditingPromptValue(e.target.value)}
                   rows={3}
-                  className="w-full bg-zinc-900 border border-zinc-800 focus:border-emerald-500 rounded-xl p-3 text-xs font-semibold outline-none text-white font-mono"
+                  className={cn("w-full p-3 text-xs font-semibold outline-none font-mono", colors.background.card, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
                 />
               ) : (
-                <pre className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl text-[10px] font-mono text-zinc-400 max-h-24 overflow-y-auto whitespace-pre-wrap">
+                <pre className={cn("p-3 text-[10px] font-mono max-h-24 overflow-y-auto whitespace-pre-wrap", colors.background.card, colors.border.DEFAULT, radius.input, colors.text.secondary)}>
                   {promptRegistry[p.key]}
                 </pre>
               )}

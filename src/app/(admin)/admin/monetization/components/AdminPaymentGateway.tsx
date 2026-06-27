@@ -2,6 +2,11 @@
 import { DollarSign, CreditCard } from "lucide-react"
 import { useApp } from "@/context/AppContext"
 import type { PaymentGatewayConfig } from "@/types"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 
 interface AdminPaymentGatewayProps {
   mrr: number
@@ -17,36 +22,36 @@ export default function AdminPaymentGateway({ mrr, arr, totalSubscribers, adminU
 
   return (
     <>
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm space-y-6">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
-          <DollarSign className="w-4 h-4 text-emerald-400" />
+      <div className={cn("p-6 space-y-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+        <h3 className={cn("text-xs font-black uppercase tracking-wider flex items-center gap-2", colors.text.inverse)}>
+          <DollarSign className={cn("w-4 h-4", colors.success.text)} />
           Revenue Projections Simulation
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="p-4 bg-zinc-950 border border-zinc-800 rounded-2xl">
-            <span className="text-[9px] uppercase font-black text-zinc-500">Projected MRR</span>
-            <h4 className="text-lg font-black text-white mt-1">Rp {(mrr).toLocaleString("id-ID")}</h4>
-            <p className="text-[9px] text-zinc-500 mt-0.5">Recurring SaaS revenue basis</p>
+          <div className={cn("p-4", colors.surface.secondary, colors.border.DEFAULT, radius.dialog)}>
+            <span className={cn("text-[9px] uppercase font-black", colors.text.muted)}>Projected MRR</span>
+            <h4 className={cn("text-lg font-black mt-1", colors.text.inverse)}>Rp {(mrr).toLocaleString("id-ID")}</h4>
+            <p className={cn("text-[9px] mt-0.5", colors.text.muted)}>Recurring SaaS revenue basis</p>
           </div>
-          <div className="p-4 bg-zinc-950 border border-zinc-800 rounded-2xl">
-            <span className="text-[9px] uppercase font-black text-zinc-500">Projected ARR</span>
-            <h4 className="text-lg font-black text-emerald-400 mt-1">Rp {(arr).toLocaleString("id-ID")}</h4>
-            <p className="text-[9px] text-zinc-500 mt-0.5">Projected annual billing with lifetime fees</p>
+          <div className={cn("p-4", colors.surface.secondary, colors.border.DEFAULT, radius.dialog)}>
+            <span className={cn("text-[9px] uppercase font-black", colors.text.muted)}>Projected ARR</span>
+            <h4 className={cn("text-lg font-black mt-1", colors.success.text)}>Rp {(arr).toLocaleString("id-ID")}</h4>
+            <p className={cn("text-[9px] mt-0.5", colors.text.muted)}>Projected annual billing with lifetime fees</p>
           </div>
-          <div className="p-4 bg-zinc-950 border border-zinc-800 rounded-2xl">
-            <span className="text-[9px] uppercase font-black text-zinc-500">Subscriber Conversion</span>
-            <h4 className="text-lg font-black text-white mt-1">
+          <div className={cn("p-4", colors.surface.secondary, colors.border.DEFAULT, radius.dialog)}>
+            <span className={cn("text-[9px] uppercase font-black", colors.text.muted)}>Subscriber Conversion</span>
+            <h4 className={cn("text-lg font-black mt-1", colors.text.inverse)}>
               {Math.round(totalSubscribers / adminUsers.length * 100)}%
             </h4>
-            <p className="text-[9px] text-zinc-500 mt-0.5">Ratio of active paid users</p>
+            <p className={cn("text-[9px] mt-0.5", colors.text.muted)}>Ratio of active paid users</p>
           </div>
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm space-y-6">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
-          <CreditCard className="w-4 h-4 text-blue-400" />
+      <div className={cn("p-6 space-y-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+        <h3 className={cn("text-xs font-black uppercase tracking-wider flex items-center gap-2", colors.text.inverse)}>
+          <CreditCard className={cn("w-4 h-4", colors.info.text)} />
           Payment Gateway Config (Mock)
         </h3>
 
@@ -56,21 +61,21 @@ export default function AdminPaymentGateway({ mrr, arr, totalSubscribers, adminU
             { key: "midtrans" as const, name: "Midtrans Payment Indonesia", disabled: false, note: "Fixed/Active Gateway" },
             { key: "xendit" as const, name: "Xendit Gateway Asia", disabled: true, note: "Deprecated / Locked" },
           ].map((g) => (
-            <div key={g.key} className={`p-4.5 border rounded-2xl space-y-3 transition-colors ${
-              g.disabled ? "bg-zinc-950/40 border-zinc-900 opacity-60" : "bg-zinc-950 border-zinc-800"
-            }`}>
+            <div key={g.key} className={cn("p-4.5 border space-y-3 transition-colors", radius.dialog,
+              g.disabled ? cn("bg-zinc-950/40 border-zinc-900 opacity-60") : cn(colors.surface.secondary, colors.border.DEFAULT)
+            )}>
               <div className="flex justify-between items-center">
                 <div>
-                  <span className="text-xs font-black text-white block">{g.name}</span>
-                  <span className="text-[8px] text-zinc-500 font-bold">{g.note}</span>
+                  <span className={cn("text-xs font-black block", colors.text.inverse)}>{g.name}</span>
+                  <span className={cn("text-[8px] font-bold", colors.text.muted)}>{g.note}</span>
                 </div>
-                <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wide ${
+                <span className={cn("px-2 py-0.5 text-[8px] font-black uppercase tracking-wide", radius.badge,
                   paymentGatewayConfig[g.key] === "ACTIVE"
-                    ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+                    ? cn("bg-emerald-500/10 border border-emerald-500/20", colors.success.text)
                     : paymentGatewayConfig[g.key] === "COMING_SOON"
-                    ? "bg-violet-500/10 border border-violet-500/20 text-violet-400"
-                    : "bg-zinc-800 text-zinc-500"
-                }`}>
+                    ? cn("bg-violet-500/10 border border-violet-500/20", colors.primary.text)
+                    : cn("bg-zinc-800", colors.text.muted)
+                )}>
                   {paymentGatewayConfig[g.key]}
                 </span>
               </div>
@@ -79,7 +84,7 @@ export default function AdminPaymentGateway({ mrr, arr, totalSubscribers, adminU
                 value={paymentGatewayConfig[g.key]}
                 disabled={g.disabled}
                 onChange={(e) => updatePaymentGatewayConfig(g.key, e.target.value as PaymentGatewayConfig[typeof g.key])}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-white outline-none focus:border-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className={cn("w-full px-2.5 py-1.5 text-[10px] font-bold outline-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed", colors.background.card, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
               >
                 <option value="OFF">OFF</option>
                 <option value="COMING_SOON">COMING SOON</option>
@@ -91,12 +96,12 @@ export default function AdminPaymentGateway({ mrr, arr, totalSubscribers, adminU
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider mb-4">Billing History Invoices</h3>
+      <div className={cn("p-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+        <h3 className={cn("text-xs font-black uppercase tracking-wider mb-4", colors.text.inverse)}>Billing History Invoices</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-zinc-800 text-zinc-500 uppercase font-black text-[9px] pb-2">
+              <tr className={cn("border-b uppercase font-black text-[9px] pb-2", colors.border.DEFAULT, colors.text.muted)}>
                 <th className="pb-2">Invoice ID</th>
                 <th className="pb-2">User</th>
                 <th className="pb-2">Plan</th>
@@ -105,20 +110,20 @@ export default function AdminPaymentGateway({ mrr, arr, totalSubscribers, adminU
                 <th className="pb-2 text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800 font-semibold text-zinc-400">
+            <tbody className={cn("divide-y font-semibold", colors.border.DEFAULT, colors.text.secondary)}>
               {mockInvoices.map((inv) => (
                 <tr key={inv.id}>
-                  <td className="py-3 font-bold text-white">{inv.id}</td>
+                  <td className={cn("py-3 font-bold", colors.text.inverse)}>{inv.id}</td>
                   <td className="py-3">{inv.user}</td>
                   <td className="py-3">
-                    <span className="bg-zinc-800 border border-zinc-700 text-zinc-300 px-2 py-0.5 rounded text-[10px]">
+                    <span className={cn("px-2 py-0.5 text-[10px]", "bg-zinc-800 border border-zinc-700", "text-zinc-300", radius.badge)}>
                       {inv.plan}
                     </span>
                   </td>
-                  <td className="py-3 font-bold text-white">{inv.amount}</td>
-                  <td className="py-3 text-zinc-500">{inv.date}</td>
+                  <td className={cn("py-3 font-bold", colors.text.inverse)}>{inv.amount}</td>
+                  <td className={cn("py-3", colors.text.muted)}>{inv.date}</td>
                   <td className="py-3 text-right">
-                    <span className="px-2 py-0.5 rounded text-[8px] font-black bg-emerald-500/10 text-emerald-400">
+                    <span className={cn("px-2 py-0.5 text-[8px] font-black bg-emerald-500/10", colors.success.text, radius.badge)}>
                       {inv.status}
                     </span>
                   </td>

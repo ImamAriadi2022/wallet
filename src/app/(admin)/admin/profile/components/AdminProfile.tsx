@@ -2,6 +2,11 @@
 
 import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import ProfileInfoCard from "./ProfileInfoCard"
 import ProfileAccountSettings from "./ProfileAccountSettings"
 import ProfileChangePassword from "./ProfileChangePassword"
@@ -11,20 +16,17 @@ import ProfileLogoutSection from "./ProfileLogoutSection"
 export default function AdminProfile() {
   const { currentUser, loginHistory, logout } = useApp()
 
-  // Logout confirmation
   const [showLogoutModal, setShowLogoutModal] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [displayName, setDisplayName] = useState(currentUser.name)
   const [username, setUsername] = useState(currentUser.username)
 
-  // Change email
   const [showChangeEmail, setShowChangeEmail] = useState(false)
   const [currentEmail, setCurrentEmail] = useState(currentUser.email)
   const [newEmail, setNewEmail] = useState("")
   const [confirmEmail, setConfirmEmail] = useState("")
   const [emailVerified, setEmailVerified] = useState(false)
 
-  // Change password
   const [showChangePassword, setShowChangePassword] = useState(false)
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
@@ -76,11 +78,10 @@ export default function AdminProfile() {
     : { timestamp: new Date().toISOString(), device: "Chrome pada Windows", location: "Jakarta, Indonesia" }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className={cn("space-y-6")}>
       <div>
-        <h2 className="text-xl font-black text-white uppercase tracking-wider">Admin Profile</h2>
-        <p className="text-xs text-zinc-400 mt-1">Informasi akun administrator dan pengaturan keamanan.</p>
+        <h2 className={cn("text-xl font-black uppercase tracking-wider", colors.text.inverse)}>Admin Profile</h2>
+        <p className={cn("text-xs mt-1", colors.text.muted)}>Informasi akun administrator dan pengaturan keamanan.</p>
       </div>
 
       <ProfileInfoCard

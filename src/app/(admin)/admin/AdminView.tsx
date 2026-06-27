@@ -5,6 +5,11 @@ import { useApp } from "@/context/AppContext"
 import { useSearchParams, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { ShieldAlert } from "lucide-react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import AdminSidebar from "./components/AdminSidebar"
 import AdminDashboard from "./dashboard/DashboardView"
 import AdminFeatureFlags from "./feature-flags/FeatureFlagsView"
@@ -24,8 +29,8 @@ import AdminActivityLogs from "./audit-logs/AuditLogsView"
 export default function AdminView() {
   return (
     <React.Suspense fallback={
-      <div className="min-h-screen flex flex-col items-center justify-center text-center p-6 bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
-        <div className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold animate-pulse">Loading Admin Console...</div>
+      <div className={cn("min-h-screen flex flex-col items-center justify-center text-center p-6", colors.background.DEFAULT, "transition-colors duration-300")}>
+        <div className={cn(typography.body.small, colors.text.secondary, "font-semibold animate-pulse")}>Loading Admin Console...</div>
       </div>
     }>
       <AdminPageContent />
@@ -72,19 +77,19 @@ function AdminPageContent() {
 
   if (currentUser.username !== "admin") {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-center p-6 bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
-        <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 text-red-500 flex items-center justify-center shadow-xl mb-6">
+      <div className={cn("min-h-screen flex flex-col items-center justify-center text-center p-6", colors.background.DEFAULT, "transition-colors duration-300")}>
+        <div className={cn("w-16 h-16", radius.full, colors.danger.bg, colors.danger.border, colors.danger.text, "flex items-center justify-center", shadows.xl, "mb-6")}>
           <ShieldAlert className="w-8 h-8" />
         </div>
-        <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight">
+        <h1 className={cn("text-xl font-black", colors.text.primary, "tracking-tight")}>
           Akses Ditolak (Akses Terbatas)
         </h1>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2 max-w-sm leading-relaxed">
+        <p className={cn(typography.body.small, colors.text.secondary, "mt-2 max-w-sm leading-relaxed")}>
           Anda tidak memiliki hak istimewa administrator untuk mengakses halaman konsol ini. Silakan kembali ke area kerja utama Anda.
         </p>
         <button
           onClick={() => router.push("/workspace")}
-          className="mt-6 nx-btn-primary-solid text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md"
+          className={cn("mt-6 nx-btn-primary-solid", colors.text.inverse, "px-5 py-2.5", radius.xl, typography.body.small, "font-bold transition-all", shadows.md)}
         >
           Kembali ke Workspace &rarr;
         </button>
@@ -100,14 +105,14 @@ function AdminPageContent() {
       <main className="flex-1 p-6 sm:p-8 overflow-y-auto min-h-screen">
 
         <div className="bg-emerald-950/20 border border-emerald-800/20 rounded-3xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+          <div className={cn("w-12 h-12", radius["2xl"], colors.success.bg, colors.success.text, "flex items-center justify-center shrink-0")}>
             <ShieldAlert className="w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <h4 className="text-xs font-black text-emerald-400 flex items-center gap-1.5 uppercase tracking-wide">
+            <h4 className={cn(typography.body.small, "font-black", colors.success.text, "flex items-center gap-1.5 uppercase tracking-wide")}>
               Privacy-First Database Protocol Active
             </h4>
-            <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed font-semibold">
+            <p className={cn("text-[11px]", colors.text.muted, "mt-1 leading-relaxed font-semibold")}>
               Kunci enkripsi end-to-end lokal melindungi data pribadi pengguna (tugas, catatan transaksi, budget travel). Konsol administrator hanya memfasilitasi rollout fitur global, manajemen quota AI, audit metadata akses, moderasi share, dan record simulasi subscription.
             </p>
           </div>

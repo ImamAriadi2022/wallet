@@ -1,6 +1,11 @@
 "use client"
 
 import React, { useState } from "react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import { useApp } from "@/context/AppContext"
 import {
   BarChart3, TrendingUp, Calendar, Check, Plus,
@@ -35,24 +40,24 @@ export default function CampaignManager() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-black text-white uppercase tracking-wider">Campaign Manager</h2>
-          <p className="text-xs text-zinc-400 mt-1">Kelola engagement campaign, aktifkan atau jadwalkan campaign feedback, testimonial, dan voting.</p>
+          <h2 className={cn(typography.headline.medium, colors.text.inverse, "font-black uppercase tracking-wider")}>Campaign Manager</h2>
+          <p className={cn(typography.body.small, colors.text.muted, "mt-1")}>Kelola engagement campaign, aktifkan atau jadwalkan campaign feedback, testimonial, dan voting.</p>
         </div>
-        <button onClick={() => setShowCreate(true)} className="flex items-center gap-2 bg-sky-600 hover:bg-sky-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all">
+        <button onClick={() => setShowCreate(true)} className={cn("flex items-center gap-2 bg-sky-600 hover:bg-sky-500", colors.text.inverse, "px-4 py-2.5", radius.xl, typography.body.small, "font-bold transition-all")}>
           <Plus className="w-4 h-4" />
           New Campaign
         </button>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar border-b border-zinc-800 pb-3">
+      <div className={cn("flex gap-1.5 overflow-x-auto no-scrollbar border-b pb-3", colors.border.DEFAULT)}>
         {subTabs.map((tab) => {
           const active = activeTab === tab.id
           const Icon = tab.icon
           return (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${active ? "bg-sky-500/10 border border-sky-500/20 text-sky-400" : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"}`}>
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={cn("flex items-center gap-2 px-4 py-2", radius.xl, typography.body.small, "font-bold transition-all whitespace-nowrap", active ? "bg-sky-500/10 border border-sky-500/20 text-sky-400" : `${colors.text.muted} hover:text-white hover:bg-zinc-800/50`)}>
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
-              {tab.badge !== undefined && tab.badge > 0 && <span className="bg-red-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">{tab.badge}</span>}
+              {tab.badge !== undefined && tab.badge > 0 && <span className={cn("bg-red-500", colors.text.inverse, "text-[8px] font-black px-1.5 py-0.5", radius.badge)}>{tab.badge}</span>}
             </button>
           )
         })}

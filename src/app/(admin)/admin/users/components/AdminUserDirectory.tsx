@@ -4,6 +4,11 @@ import { Search, Edit } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useApp } from "@/context/AppContext"
 import type { AdminUser } from "@/types"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import AdminHeader from "../../components/AdminHeader"
 
 interface AdminUserDirectoryProps {
@@ -45,21 +50,21 @@ export default function AdminUserDirectory({ adminUsers, filteredUsers, searchQu
           />
 
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-2.5 w-4 h-4 text-zinc-500" />
+            <Search className={cn("absolute left-3 top-2.5 w-4 h-4", colors.text.muted)} />
             <input
               type="text"
               placeholder="Cari nama, email, username..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-800 focus:border-emerald-500 rounded-xl pl-9 pr-4 py-2 text-xs font-semibold outline-none transition-colors text-white"
+              className={cn("w-full pl-9 pr-4 py-2 text-xs font-semibold outline-none transition-colors", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
             />
           </div>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-sm overflow-x-auto">
+        <div className={cn("p-6 overflow-x-auto", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-800 text-zinc-500 font-black uppercase text-[9px] tracking-wider pb-3">
+              <tr className={cn("border-b pb-3 text-[9px] font-black uppercase tracking-wider", colors.border.DEFAULT, colors.text.muted)}>
                 <th className="pb-3">User</th>
                 <th className="pb-3">Subscription</th>
                 <th className="pb-3">AI Quota</th>
@@ -69,36 +74,36 @@ export default function AdminUserDirectory({ adminUsers, filteredUsers, searchQu
                 <th className="pb-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800 font-semibold text-zinc-400">
+            <tbody className={cn("divide-y font-semibold", colors.border.DEFAULT, colors.text.secondary)}>
               {filteredUsers.map((u) => {
-                const planColor = u.plan === "FREE" ? "text-zinc-500" : u.plan === "PRO" ? "text-blue-400" : u.plan === "LIFETIME" ? "text-violet-400" : "text-emerald-400"
+                const planColor = u.plan === "FREE" ? colors.text.muted : u.plan === "PRO" ? "text-blue-400" : u.plan === "LIFETIME" ? colors.primary.text : colors.success.text
                 return (
                   <tr key={u.id} className="hover:bg-zinc-800/20 transition-colors">
                     <td className="py-3.5">
-                      <span className="text-white font-bold block">{u.name}</span>
-                      <span className="text-[10px] text-zinc-550 block">@{u.username} • {u.email}</span>
+                      <span className={cn("font-bold block", colors.text.inverse)}>{u.name}</span>
+                      <span className={cn("text-[10px] block", "text-zinc-550")}>@{u.username} • {u.email}</span>
                     </td>
                     <td className="py-3.5">
-                      <span className={`text-[10px] font-black uppercase tracking-wider ${planColor}`}>
+                      <span className={cn("text-[10px] font-black uppercase tracking-wider", planColor)}>
                         {u.plan}
                       </span>
                     </td>
                     <td className="py-3.5">
-                      <span className="text-white font-bold">{u.dailyAiQuota === 9999 ? "Unlimited" : `${u.dailyAiQuota} req/day`}</span>
+                      <span className={cn("font-bold", colors.text.inverse)}>{u.dailyAiQuota === 9999 ? "Unlimited" : `${u.dailyAiQuota} req/day`}</span>
                     </td>
-                    <td className="py-3.5 text-zinc-400">{u.storageLimit}</td>
-                    <td className="py-3.5 text-zinc-400 text-[10px]">
+                    <td className={cn("py-3.5", colors.text.secondary)}>{u.storageLimit}</td>
+                    <td className={cn("py-3.5 text-[10px]", colors.text.secondary)}>
                       <span>{u.startedAt}</span>
-                      <span className="block text-zinc-550">{u.expiredAt}</span>
+                      <span className={cn("block", "text-zinc-550")}>{u.expiredAt}</span>
                     </td>
                     <td className="py-3.5">
-                      <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wide ${
+                      <span className={cn("px-2 py-0.5 text-[8px] font-black uppercase tracking-wide", radius.badge,
                         u.status === "ACTIVE" || u.status === "LIFETIME"
-                          ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+                          ? cn("bg-emerald-500/10 border border-emerald-500/20", colors.success.text)
                           : u.status === "SUSPENDED"
-                          ? "bg-red-500/10 border border-red-500/20 text-red-400"
-                          : "bg-zinc-500/10 border border-zinc-800 text-zinc-500"
-                      }`}>
+                          ? cn("bg-red-500/10 border border-red-500/20", colors.danger.text)
+                          : cn("bg-zinc-500/10 border", "border-zinc-800", colors.text.muted)
+                      )}>
                         {u.status}
                       </span>
                     </td>
@@ -110,7 +115,7 @@ export default function AdminUserDirectory({ adminUsers, filteredUsers, searchQu
                           setEditStatus(u.status)
                           setEditExpiredAt(u.expiredAt)
                         }}
-                        className="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white px-3 py-1.5 rounded-xl text-[10px] font-black transition-all outline-none inline-flex items-center gap-1"
+                        className={cn("px-3 py-1.5 text-[10px] font-black transition-all outline-none inline-flex items-center gap-1", "bg-zinc-800 hover:bg-zinc-700", "text-zinc-300 hover:text-white", radius.button)}
                       >
                         <Edit className="w-3 h-3" />
                         Manage
@@ -131,16 +136,16 @@ export default function AdminUserDirectory({ adminUsers, filteredUsers, searchQu
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6"
+              className={cn("w-full max-w-md p-6 space-y-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.modal)}
             >
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+              <div className={cn("flex items-center justify-between border-b pb-4", colors.border.DEFAULT)}>
                 <div>
-                  <h3 className="text-sm font-black text-white uppercase tracking-wider">Manage User Subscription</h3>
-                  <p className="text-[10px] text-zinc-500 font-semibold mt-0.5">User: {editingUser.name} (@{editingUser.username})</p>
+                  <h3 className={cn("text-sm font-black uppercase tracking-wider", colors.text.inverse)}>Manage User Subscription</h3>
+                  <p className={cn("text-[10px] font-semibold mt-0.5", colors.text.muted)}>User: {editingUser.name} (@{editingUser.username})</p>
                 </div>
                 <button
                   onClick={() => setEditingUser(null)}
-                  className="text-zinc-500 hover:text-white transition-colors outline-none font-bold text-xs"
+                  className={cn("outline-none font-bold text-xs", colors.text.muted, "hover:text-white transition-colors")}
                 >
                   Tutup
                 </button>
@@ -148,11 +153,11 @@ export default function AdminUserDirectory({ adminUsers, filteredUsers, searchQu
 
               <form onSubmit={handleSaveUserEdit} className="space-y-4 text-xs">
                 <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase text-zinc-450 tracking-wider">Subscription Plan</label>
+                  <label className={cn("text-[9px] font-black uppercase tracking-wider", "text-zinc-450")}>Subscription Plan</label>
                   <select
                     value={editPlan}
                     onChange={(e) => setEditPlan(e.target.value as AdminUser["plan"])}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 font-bold text-white outline-none focus:border-emerald-500"
+                    className={cn("w-full px-3 py-2.5 font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
                   >
                     <option value="FREE">FREE tier (3 requests/day, 50MB storage)</option>
                     <option value="PRO">PRO plan (50 requests/day, 2GB storage)</option>
@@ -162,11 +167,11 @@ export default function AdminUserDirectory({ adminUsers, filteredUsers, searchQu
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase text-zinc-450 tracking-wider">Subscription Status</label>
+                  <label className={cn("text-[9px] font-black uppercase tracking-wider", "text-zinc-450")}>Subscription Status</label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as AdminUser["status"])}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 font-bold text-white outline-none focus:border-emerald-500"
+                    className={cn("w-full px-3 py-2.5 font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
                   >
                     <option value="ACTIVE">ACTIVE</option>
                     <option value="EXPIRED">EXPIRED</option>
@@ -177,26 +182,26 @@ export default function AdminUserDirectory({ adminUsers, filteredUsers, searchQu
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase text-zinc-450 tracking-wider">Expiration Date</label>
+                  <label className={cn("text-[9px] font-black uppercase tracking-wider", "text-zinc-450")}>Expiration Date</label>
                   <input
                     type="date"
                     value={editExpiredAt}
                     onChange={(e) => setEditExpiredAt(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 font-bold text-white outline-none focus:border-emerald-500"
+                    className={cn("w-full px-3 py-2.5 font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
                   />
                 </div>
 
                 <div className="pt-4 flex gap-2">
                   <button
                     type="submit"
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md animate-pulse"
+                    className={cn("flex-1 py-3 text-xs font-bold transition-all animate-pulse", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button, shadows.md)}
                   >
                     Simpan Perubahan
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingUser(null)}
-                    className="flex-1 bg-zinc-850 hover:bg-zinc-800 text-zinc-400 rounded-xl py-3 text-xs font-bold transition-all"
+                    className={cn("flex-1 py-3 text-xs font-bold transition-all", "bg-zinc-850 hover:bg-zinc-800", colors.text.secondary, radius.button)}
                   >
                     Batal
                   </button>

@@ -1,6 +1,11 @@
 "use client"
 
 import React from "react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import { Sparkles } from "lucide-react"
 import type { Testimonial } from "@/types"
 
@@ -15,63 +20,63 @@ export default function TestimonialAnalytics({
 }: Props) {
   return (
     <div className="space-y-6">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider">Rating Distribution</h3>
+      <div className={cn(colors.background.card, colors.border.DEFAULT, radius["2xl"], "p-6 space-y-4")}>
+        <h3 className={cn(typography.body.small, colors.text.inverse, "font-black uppercase tracking-wider")}>Rating Distribution</h3>
         <div className="space-y-2">
           {[5, 4, 3, 2, 1].map(star => {
             const count = ratingDistribution[star - 1]
             const pct = testimonials.length > 0 ? (count / testimonials.length) * 100 : 0
             return (
               <div key={star} className="flex items-center gap-3">
-                <span className="text-xs font-bold text-zinc-400 w-8">{star} Star</span>
-                <div className="flex-1 h-5 bg-zinc-950 rounded-full overflow-hidden">
-                  <div className="h-full bg-yellow-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
+                <span className={cn(typography.body.small, colors.text.secondary, "font-bold w-8")}>{star} Star</span>
+                <div className={cn("flex-1 h-5 bg-zinc-950", radius.full, "overflow-hidden")}>
+                  <div className={cn("h-full bg-yellow-500", radius.full, "transition-all")} style={{ width: `${pct}%` }} />
                 </div>
-                <span className="text-xs font-bold text-zinc-400 w-10 text-right">{count}</span>
+                <span className={cn(typography.body.small, colors.text.secondary, "font-bold w-10 text-right")}>{count}</span>
               </div>
             )
           })}
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider">Module Mentions</h3>
+      <div className={cn(colors.background.card, colors.border.DEFAULT, radius["2xl"], "p-6 space-y-4")}>
+        <h3 className={cn(typography.body.small, colors.text.inverse, "font-black uppercase tracking-wider")}>Module Mentions</h3>
         <div className="space-y-2">
           {Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).map(([cat, count]) => {
             const pct = testimonials.length > 0 ? (count / testimonials.length) * 100 : 0
             return (
               <div key={cat} className="flex items-center gap-3">
-                <span className="text-xs font-bold text-zinc-400 w-28">{cat}</span>
-                <div className="flex-1 h-5 bg-zinc-950 rounded-full overflow-hidden">
-                  <div className="h-full bg-sky-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
+                <span className={cn(typography.body.small, colors.text.secondary, "font-bold w-28")}>{cat}</span>
+                <div className={cn("flex-1 h-5 bg-zinc-950", radius.full, "overflow-hidden")}>
+                  <div className={cn("h-full bg-sky-500", radius.full, "transition-all")} style={{ width: `${pct}%` }} />
                 </div>
-                <span className="text-xs font-bold text-zinc-400 w-10 text-right">{count}</span>
+                <span className={cn(typography.body.small, colors.text.secondary, "font-bold w-10 text-right")}>{count}</span>
               </div>
             )
           })}
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider">Sentiment Analysis (Mock)</h3>
+      <div className={cn(colors.background.card, colors.border.DEFAULT, radius["2xl"], "p-6 space-y-4")}>
+        <h3 className={cn(typography.body.small, colors.text.inverse, "font-black uppercase tracking-wider")}>Sentiment Analysis (Mock)</h3>
         <div className="grid grid-cols-3 gap-4">
           {[
             { label: "Positive", pct: 82, color: "bg-emerald-500" },
             { label: "Neutral", pct: 13, color: "bg-amber-500" },
             { label: "Negative", pct: 5, color: "bg-red-500" },
           ].map(s => (
-            <div key={s.label} className="p-4 bg-zinc-950 border border-zinc-800 rounded-xl text-center">
-              <div className={`w-16 h-16 rounded-full ${s.color} mx-auto flex items-center justify-center`}>
-                <span className="text-xl font-black text-white">{s.pct}%</span>
+            <div key={s.label} className={cn("p-4 bg-zinc-950", colors.border.DEFAULT, radius.xl, "text-center")}>
+              <div className={cn("w-16 h-16", radius.full, s.color, "mx-auto flex items-center justify-center")}>
+                <span className={cn(typography.headline.large, colors.text.inverse)}>{s.pct}%</span>
               </div>
-              <span className="text-xs font-bold text-zinc-400 mt-2 block">{s.label}</span>
+              <span className={cn(typography.body.small, colors.text.secondary, "font-bold mt-2 block")}>{s.label}</span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
-        <h3 className="text-xs font-black text-white uppercase tracking-wider">Admin Insights</h3>
+      <div className={cn(colors.background.card, colors.border.DEFAULT, radius["2xl"], "p-6 space-y-4")}>
+        <h3 className={cn(typography.body.small, colors.text.inverse, "font-black uppercase tracking-wider")}>Admin Insights</h3>
         <div className="space-y-2">
           {(() => {
             const sorted = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1])
@@ -85,9 +90,9 @@ export default function TestimonialAnalytics({
             const successCount = testimonials.filter(t => t.isSuccessStory).length
             insights.push(`Success Stories: ${successCount} stories`)
             return insights.map((insight, idx) => (
-              <div key={idx} className="p-3 bg-zinc-950 border border-zinc-800 rounded-xl flex items-start gap-3">
+              <div key={idx} className={cn("p-3 bg-zinc-950", colors.border.DEFAULT, radius.xl, "flex items-start gap-3")}>
                 <Sparkles className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                <p className="text-xs text-white">{insight}</p>
+                <p className={cn(typography.body.small, colors.text.inverse)}>{insight}</p>
               </div>
             ))
           })()}

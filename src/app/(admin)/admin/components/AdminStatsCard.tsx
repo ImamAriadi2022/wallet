@@ -1,5 +1,10 @@
 "use client"
 import type { ReactNode } from "react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 
 interface AdminStatsCardProps {
   icon: ReactNode
@@ -12,15 +17,15 @@ interface AdminStatsCardProps {
 
 export default function AdminStatsCard({ icon, badge, badgeColor, label, value, subtext }: AdminStatsCardProps) {
   return (
-    <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+    <div className={cn(colors.background.sidebar, "border", colors.border.light, "rounded-3xl p-5", shadows.sm, "space-y-4")}>
       <div className="flex items-center justify-between">
         {icon}
-        <span className={`text-[8px] font-black uppercase ${badgeColor} px-1.5 py-0.5 rounded`}>{badge}</span>
+        <span className={cn("text-[8px] font-black uppercase", badgeColor, "px-1.5 py-0.5 rounded")}>{badge}</span>
       </div>
       <div>
-        <span className="text-[9px] uppercase font-black text-zinc-500 tracking-wider">{label}</span>
-        <h3 className="text-xl font-black text-white mt-1">{value}</h3>
-        <p className="text-[9px] text-zinc-500 mt-1">{subtext}</p>
+        <span className={cn("text-[9px] uppercase font-black", colors.text.secondary, "tracking-wider")}>{label}</span>
+        <h3 className={cn("text-xl font-black", colors.text.inverse, "mt-1")}>{value}</h3>
+        <p className={cn("text-[9px]", colors.text.secondary, "mt-1")}>{subtext}</p>
       </div>
     </div>
   )

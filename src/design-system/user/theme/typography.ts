@@ -28,4 +28,7 @@ export const typography = {
   link: "text-sm text-violet-600 hover:text-violet-800 dark:text-violet-400 underline-offset-2 hover:underline",
   code: "font-mono text-sm",
   numeric: "font-mono text-base tabular-nums",
+  overline: "text-[10px] uppercase font-bold tracking-wider",
+  tag: "text-[8px] font-black uppercase",
+  timestamp: "text-[9px] font-bold text-zinc-400 dark:text-zinc-500",
 }

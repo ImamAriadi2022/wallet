@@ -2,6 +2,10 @@
 
 import React from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { radius } from "@/design-system/user/theme/radius"
+import { typography } from "@/design-system/user/theme/typography"
+import { shadows } from "@/design-system/user/theme/shadows"
 
 type CardVariant = "elevated" | "outlined" | "flat" | "interactive"
 
@@ -16,10 +20,10 @@ interface CardProps {
 }
 
 const variantStyles: Record<CardVariant, string> = {
-  elevated: "shadow-lg",
-  outlined: "border border-zinc-200 dark:border-zinc-700",
-  flat: "shadow-none",
-  interactive: "shadow-sm hover:shadow-md cursor-pointer transition-all duration-200 hover:-translate-y-0.5",
+  elevated: `${shadows.lg}`,
+  outlined: `border ${colors.border.DEFAULT}`,
+  flat: `${shadows.none}`,
+  interactive: `${shadows.sm} hover:${shadows.md} cursor-pointer transition-all duration-200 hover:-translate-y-0.5`,
 }
 
 const paddingStyles = {
@@ -42,7 +46,8 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-white dark:bg-zinc-900 rounded-xl overflow-hidden",
+        colors.background.card,
+        radius.card,
         variantStyles[variant],
         className,
       )}
@@ -51,11 +56,13 @@ export function Card({
       tabIndex={onClick ? 0 : undefined}
     >
       {header && (
-        <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-700">{header}</div>
+        <div className={`px-6 py-4 border-b ${colors.border.DEFAULT}`}>
+          {header}
+        </div>
       )}
       {padding === "none" ? children : <div className={paddingStyles[padding]}>{children}</div>}
       {footer && (
-        <div className="px-6 py-4 border-t border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50">
+        <div className={`px-6 py-4 border-t ${colors.border.DEFAULT} ${colors.surface.secondary}`}>
           {footer}
         </div>
       )}
@@ -67,8 +74,8 @@ export function CardStat({ value, label, className }: { value: string; label: st
   return (
     <div className={cn("flex items-center gap-4 p-4", className)}>
       <div>
-        <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">{value}</p>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{label}</p>
+        <p className={`text-2xl font-bold tracking-tight ${colors.text.primary}`}>{value}</p>
+        <p className={`text-sm ${colors.text.secondary}`}>{label}</p>
       </div>
     </div>
   )

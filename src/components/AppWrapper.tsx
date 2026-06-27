@@ -17,6 +17,11 @@ import {
   Key, Fingerprint, Sparkles, Plane, Layers, Smartphone, 
   ArrowRight, ShieldCheck, ShieldAlert
 } from "lucide-react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { radius } from "@/design-system/user/theme/radius"
+import { typography } from "@/design-system/user/theme/typography"
+import { shadows } from "@/design-system/user/theme/shadows"
 
 interface RegisteredUser {
   id?: string;
@@ -363,7 +368,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
   if (isPublicRoute) {
     return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300 flex flex-col">
+      <div className={cn("min-h-screen transition-colors duration-300 flex flex-col", colors.background.DEFAULT)}>
         {children}
         <Footer />
       </div>
@@ -374,8 +379,8 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     return (
       <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 font-sans">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
-          <p className="text-xs font-bold text-zinc-400">Menyiapkan sesi NEXAI...</p>
+          <div className={cn("w-10 h-10 border-2 border-violet-500 border-t-transparent animate-spin", radius.full)} />
+          <p className={cn("text-xs font-bold", colors.text.muted)}>Menyiapkan sesi NEXAI...</p>
         </div>
       </div>
     )
@@ -386,10 +391,10 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       {!isLoggedIn && (
       <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 font-sans relative overflow-hidden select-none">
         {/* Glow BG */}
-        <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] rounded-full bg-violet-600/10 blur-[130px] pointer-events-none" />
-        <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-indigo-600/10 blur-[130px] pointer-events-none" />
+        <div className={cn("absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-violet-600/10 blur-[130px] pointer-events-none", radius.full)} />
+        <div className={cn("absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] bg-indigo-600/10 blur-[130px] pointer-events-none", radius.full)} />
 
-        <div className="w-full max-w-md bg-white/5 dark:bg-zinc-900/40 backdrop-blur-2xl border border-white/10 dark:border-zinc-800/80 rounded-3xl p-8 shadow-2xl relative z-10">
+        <div className={cn("w-full max-w-md bg-white/5 dark:bg-zinc-900/40 backdrop-blur-2xl border border-white/10 dark:border-zinc-800/80 relative z-10", radius["3xl"], shadows["2xl"])}>
           
           <AnimatePresence mode="wait">
             
@@ -404,17 +409,17 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                 className="text-center space-y-6"
               >
                 <div className="flex justify-center">
-                  <div className="w-24 h-24 rounded-3xl bg-zinc-900/80 border border-zinc-850 flex items-center justify-center shadow-xl">
+                  <div className={cn("w-24 h-24 bg-zinc-900/80 border border-zinc-850 flex items-center justify-center", radius["3xl"], shadows.xl)}>
                     {onboardingSlides[onboardingSlide].icon}
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <span className="text-[10px] font-black uppercase text-violet-400 tracking-wider">FITUR UTAMA</span>
-                  <h2 className="text-xl font-black text-white leading-tight">
+                  <h2 className={cn("text-xl font-black leading-tight", colors.text.inverse)}>
                     {onboardingSlides[onboardingSlide].title}
                   </h2>
-                  <p className="text-xs text-zinc-400 font-semibold leading-relaxed px-4">
+                  <p className={cn("text-xs font-semibold leading-relaxed px-4", colors.text.muted)}>
                     {onboardingSlides[onboardingSlide].desc}
                   </p>
                 </div>
@@ -424,16 +429,18 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                   {[0, 1, 2].map((idx) => (
                     <div
                       key={idx}
-                      className={`h-1.5 rounded-full transition-all duration-200 ${
+                      className={cn(
+                        "h-1.5 transition-all duration-200",
+                        radius.full,
                         idx === onboardingSlide ? "w-6 bg-violet-500" : "w-1.5 bg-zinc-800"
-                      }`}
+                      )}
                     />
                   ))}
                 </div>
 
                 <button
                   onClick={handleNextSlide}
-                  className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2"
+                  className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2", radius.xl, colors.text.inverse)}
                 >
                   <span>{onboardingSlide === 2 ? "Setup Akun Sekarang" : "Lanjutkan"}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -452,40 +459,40 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
               >
                 {/* Branding */}
                 <div className="flex flex-col items-center mb-6">
-                  <div className="w-10 h-10 rounded-2xl bg-zinc-900 flex items-center justify-center shadow-md mb-2 overflow-hidden">
+                  <div className={cn("w-10 h-10 bg-zinc-900 flex items-center justify-center mb-2 overflow-hidden", radius["2xl"], shadows.md)}>
                     <Image src="/assets/logonexai.webp" alt="Nexai" width={40} height={40} className="w-full h-full object-cover" />
                   </div>
-                  <h2 className="text-lg font-black tracking-tight text-white">NEXAI OS</h2>
-                  <p className="text-[10px] text-zinc-500 mt-0.5">Personal Intelligent Operating System</p>
+                  <h2 className={cn("text-lg font-black tracking-tight", colors.text.inverse)}>NEXAI OS</h2>
+                  <p className={cn("text-[10px] mt-0.5", colors.text.secondary)}>Personal Intelligent Operating System</p>
                 </div>
 
                 {authView === "login" && (
                   <form onSubmit={handleLoginSubmit} className="space-y-4">
-                    <h3 className="text-sm font-bold text-white mb-2">Masuk ke Sistem</h3>
+                    <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Masuk ke Sistem</h3>
                     
                     {authError && (
-                      <div className="text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl font-semibold">
+                      <div className={cn("text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 font-semibold", radius.xl)}>
                         {authError}
                       </div>
                     )}
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Alamat Email</label>
+                      <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Alamat Email</label>
                       <div className="relative">
-                        <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
                         <input
                           type="email"
                           placeholder="nama@email.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none transition-colors"
+                          className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:ring-1 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none transition-colors", radius.input, colors.border.focus, colors.text.inverse)}
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex justify-between items-center">
-                        <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Password</label>
+                        <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Password</label>
                         <button
                           type="button"
                           onClick={() => setAuthView("forgot")}
@@ -495,13 +502,13 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                         </button>
                       </div>
                       <div className="relative">
-                        <Key className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <Key className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
                         <input
                           type={showPassword ? "text" : "password"}
                           placeholder="••••••••"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 rounded-xl py-3 pl-11 pr-11 text-xs font-semibold text-white placeholder-zinc-650 outline-none transition-colors"
+                          className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:ring-1 py-3 pl-11 pr-11 text-xs font-semibold placeholder-zinc-650 outline-none transition-colors", radius.input, colors.border.focus, colors.text.inverse)}
                         />
                         <button
                           type="button"
@@ -515,7 +522,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
                     <button
                       type="submit"
-                      className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all duration-200"
+                      className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all duration-200", radius.xl, colors.text.inverse)}
                     >
                       Verifikasi Akun
                     </button>
@@ -523,7 +530,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
 
                     <div className="text-center mt-5">
-                      <p className="text-xs text-zinc-405 font-semibold">
+                      <p className={cn("text-xs font-semibold", colors.text.secondary)}>
                         Belum punya akun?{" "}
                         <button
                           type="button"
@@ -539,79 +546,79 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
                 {authView === "register" && (
                   <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                    <h3 className="text-sm font-bold text-white mb-2">Buat Akun Baru</h3>
+                    <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Buat Akun Baru</h3>
 
                     {authError && (
-                      <div className="text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-xl font-semibold">
+                      <div className={cn("text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 font-semibold", radius.xl)}>
                         {authError}
                       </div>
                     )}
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Nama Lengkap</label>
+                      <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Nama Lengkap</label>
                       <div className="relative">
-                        <User className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <User className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
                         <input
                           type="text"
                           placeholder="Nama Lengkap"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                          className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)}
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Email</label>
+                      <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Email</label>
                       <div className="relative">
-                        <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
                         <input
                           type="email"
                           placeholder="nama@email.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                          className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)}
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Username</label>
+                      <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Username</label>
                       <div className="relative">
-                        <UserCheck className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <UserCheck className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
                         <input
                           type="text"
                           placeholder="username_kamu"
                           value={username}
                           onChange={(e) => setUsername(e.target.value)}
-                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                          className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)}
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Password</label>
+                      <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Password</label>
                       <div className="relative">
-                        <Key className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                        <Key className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
                         <input
                           type="password"
                           placeholder="••••••••"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                          className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)}
                         />
                       </div>
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all"
+                      className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all", radius.xl, colors.text.inverse)}
                     >
                       Daftar Akun Baru
                     </button>
 
                     <div className="text-center mt-5">
-                      <p className="text-xs text-zinc-405 font-semibold">
+                      <p className={cn("text-xs font-semibold", colors.text.secondary)}>
                         Sudah punya akun?{" "}
                         <button
                           type="button"
@@ -627,40 +634,40 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
                 {authView === "forgot" && (
                   <form onSubmit={handleForgotSubmit} className="space-y-4">
-                    <h3 className="text-sm font-bold text-white mb-2">Lupa Password</h3>
-                    <p className="text-xs text-zinc-400 font-semibold leading-relaxed">Masukkan email terdaftar. Kami akan mengirimkan mock link pemulihan akun Anda.</p>
+                    <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Lupa Password</h3>
+                    <p className={cn("text-xs font-semibold leading-relaxed", colors.text.muted)}>Masukkan email terdaftar. Kami akan mengirimkan mock link pemulihan akun Anda.</p>
 
                     {!forgotSent ? (
                       <>
                         <div className="space-y-1.5">
-                          <label className="text-[10px] font-black uppercase tracking-wider text-zinc-400">Email Address</label>
+                          <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Email Address</label>
                           <div className="relative">
-                            <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
+                            <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
                             <input
                               type="email"
                               placeholder="nama@email.com"
                               value={forgotEmail}
                               onChange={(e) => setForgotEmail(e.target.value)}
-                              className="w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white placeholder-zinc-650 outline-none"
+                              className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)}
                             />
                           </div>
                         </div>
 
                         <button
                           type="submit"
-                          className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all"
+                          className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all", radius.xl, colors.text.inverse)}
                         >
                           Kirim Kode Reset
                         </button>
                       </>
                     ) : (
                       <div className="text-center space-y-4 py-2">
-                        <div className="w-12 h-12 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center justify-center mx-auto">
+                        <div className={cn("w-12 h-12 bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center justify-center mx-auto", radius.full)}>
                           <Mail className="w-6 h-6" />
                         </div>
-                        <h4 className="text-xs font-bold text-white">Email Terkirim</h4>
-                        <p className="text-[11px] text-zinc-400 font-semibold max-w-xs mx-auto">
-                          Mock link instruksi pemulihan telah dikirim ke <span className="text-white font-bold">{forgotEmail}</span>.
+                        <h4 className={cn("text-xs font-bold", colors.text.inverse)}>Email Terkirim</h4>
+                        <p className={cn("text-[11px] font-semibold max-w-xs mx-auto", colors.text.muted)}>
+                          Mock link instruksi pemulihan telah dikirim ke <span className={cn("font-bold", colors.text.inverse)}>{forgotEmail}</span>.
                         </p>
                       </div>
                     )}
@@ -672,7 +679,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                           setForgotSent(false)
                           setAuthView("login")
                         }}
-                        className="text-xs font-black text-zinc-400 hover:text-zinc-200"
+                        className={cn("text-xs font-black hover:text-zinc-200", colors.text.muted)}
                       >
                         Batal & Kembali ke Login
                       </button>
@@ -692,21 +699,21 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                 transition={{ duration: 0.25 }}
                 className="flex flex-col items-center"
               >
-                <div className="w-12 h-12 rounded-full bg-violet-650/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-4">
+                <div className={cn("w-12 h-12 bg-violet-650/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-4", radius.full)}>
                   <ShieldCheck className="w-6 h-6" />
                 </div>
 
-                <h3 className="text-sm font-black text-white uppercase tracking-wider text-center">
+                <h3 className={cn("text-sm font-black uppercase tracking-wider text-center", colors.text.inverse)}>
                   {pinSetupStep === "enter" ? "Buat PIN Keamanan Baru" : "Konfirmasi PIN Keamanan Baru"}
                 </h3>
-                <p className="text-[10px] text-zinc-400 font-semibold text-center mt-1 max-w-xs leading-relaxed">
+                <p className={cn("text-[10px] font-semibold text-center mt-1 max-w-xs leading-relaxed", colors.text.muted)}>
                   {pinSetupStep === "enter"
                     ? "Sistem NEXAI mewajibkan kode PIN 4-digit untuk mengamankan data terenkripsi lokal Anda."
                     : "Masukkan kembali 4-digit PIN Anda untuk memverifikasi kecocokan."}
                 </p>
 
                 {pinSetupError && (
-                  <div className="text-[10px] font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-xl mt-3 text-center">
+                  <div className={cn("text-[10px] font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 mt-3 text-center", radius.xl)}>
                     {pinSetupError}
                   </div>
                 )}
@@ -718,11 +725,13 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                     return (
                       <div
                         key={idx}
-                        className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
+                        className={cn(
+                          "w-3.5 h-3.5 transition-all duration-150",
+                          radius.full,
                           filled
                             ? "bg-violet-500 scale-110 shadow-lg shadow-violet-500/50"
                             : "bg-zinc-800"
-                        }`}
+                        )}
                       />
                     )
                   })}
@@ -735,7 +744,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                       key={num}
                       type="button"
                       onClick={() => handleSetupPinClick(num)}
-                      className="w-14 h-14 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-sm font-bold transition-all text-white outline-none"
+                      className={cn("w-14 h-14 bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-sm font-bold transition-all outline-none", radius.full, colors.text.inverse)}
                     >
                       {num}
                     </button>
@@ -744,14 +753,14 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                   <button
                     type="button"
                     onClick={() => handleSetupPinClick("0")}
-                    className="w-14 h-14 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-sm font-bold transition-all text-white outline-none"
+                    className={cn("w-14 h-14 bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-sm font-bold transition-all outline-none", radius.full, colors.text.inverse)}
                   >
                     0
                   </button>
                   <button
                     type="button"
                     onClick={handleSetupPinClear}
-                    className="w-14 h-14 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-[10px] font-black text-zinc-400 outline-none"
+                    className={cn("w-14 h-14 bg-white/5 hover:bg-white/10 flex items-center justify-center text-[10px] font-black outline-none", radius.full, colors.text.muted)}
                   >
                     Clear
                   </button>
@@ -770,15 +779,15 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                 className="text-center space-y-6"
               >
                 <div className="flex justify-center">
-                  <div className="w-16 h-16 rounded-full bg-violet-600/10 border border-violet-500/20 text-violet-400 flex items-center justify-center shadow-xl">
+                  <div className={cn("w-16 h-16 bg-violet-600/10 border border-violet-500/20 text-violet-400 flex items-center justify-center", radius.full, shadows.xl)}>
                     <Fingerprint className="w-8 h-8" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <span className="text-[10px] font-black uppercase text-emerald-400 tracking-wider">MANDATORY PIN BERHASIL DISIAPKAN</span>
-                  <h3 className="text-sm font-black text-white uppercase tracking-wider">Aktifkan Kunci Biometrik?</h3>
-                  <p className="text-xs text-zinc-400 font-semibold leading-relaxed px-4">
+                  <h3 className={cn("text-sm font-black uppercase tracking-wider", colors.text.inverse)}>Aktifkan Kunci Biometrik?</h3>
+                  <p className={cn("text-xs font-semibold leading-relaxed px-4", colors.text.muted)}>
                     Gunakan simulasi sensor wajah (Face ID) atau sidik jari (Touch ID) WebAuthn untuk login cepat berikutnya.
                   </p>
                 </div>
@@ -786,14 +795,14 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                 <div className="space-y-2 pt-2">
                   <button
                     onClick={() => handleCompleteBiometric()}
-                    className="w-full nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2"
+                    className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2", radius.xl, colors.text.inverse)}
                   >
                     <Smartphone className="w-4 h-4" />
                     <span>Aktifkan & Masuk ke Workspace</span>
                   </button>
                   <button
                     onClick={() => handleCompleteBiometric()}
-                    className="w-full bg-transparent hover:bg-white/5 border border-zinc-800 text-zinc-400 hover:text-white rounded-xl py-3 text-xs font-black transition-all"
+                    className={cn("w-full bg-transparent hover:bg-white/5 border border-zinc-800 hover:text-white py-3 text-xs font-black transition-all", radius.xl, colors.text.muted)}
                   >
                     Lewati Setup Biometrik
                   </button>
@@ -810,7 +819,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     {isLoggedIn && !isUnlocked && hasLocalUnlockSetup && (
       <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 font-sans relative overflow-hidden select-none">
         {/* Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[70%] rounded-full bg-violet-900/10 blur-[130px] pointer-events-none" />
+        <div className={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[70%] bg-violet-900/10 blur-[130px] pointer-events-none", radius.full)} />
 
         <div className="w-full max-w-sm flex flex-col items-center">
           {/* Top Lock Indicator */}
@@ -819,14 +828,14 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
             animate={{ scale: 1, opacity: 1 }}
             className="mb-8 text-center"
           >
-            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-violet-400 mx-auto shadow-2xl relative mb-4">
+            <div className={cn("w-16 h-16 bg-white/5 border border-white/10 flex items-center justify-center text-violet-400 mx-auto relative mb-4", radius.full, shadows["2xl"])}>
               <Lock className="w-7 h-7" />
               {bioScanning && (
-                <div className="absolute inset-0 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
+                <div className={cn("absolute inset-0 border-2 border-violet-500 border-t-transparent animate-spin", radius.full)} />
               )}
             </div>
-            <h2 className="text-xl font-bold text-white">{currentUser?.name || "NEXAI User"}</h2>
-            <p className="text-xs text-zinc-500 mt-1">Sistem Terkunci • Masukkan PIN Anda</p>
+            <h2 className={cn("text-xl font-bold", colors.text.inverse)}>{currentUser?.name || "NEXAI User"}</h2>
+            <p className={cn("text-xs mt-1", colors.text.secondary)}>Sistem Terkunci • Masukkan PIN Anda</p>
           </motion.div>
 
           {/* Bio scanning panel */}
@@ -836,7 +845,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="bg-violet-950/20 border border-violet-500/25 rounded-2xl p-4 w-full text-center text-xs font-semibold text-violet-300 flex items-center justify-center gap-3 mb-6"
+                className={cn("bg-violet-950/20 border border-violet-500/25 p-4 w-full text-center text-xs font-semibold text-violet-300 flex items-center justify-center gap-3 mb-6", radius["2xl"])}
               >
                 <Fingerprint className="w-5 h-5 animate-pulse text-violet-400" />
                 <span>Memindai Biometrik Sidik Jari / Wajah...</span>
@@ -847,7 +856,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-emerald-955/20 border border-emerald-500/25 rounded-2xl p-4 w-full text-center text-xs font-semibold text-emerald-300 flex items-center justify-center gap-3 mb-6"
+                className={cn("bg-emerald-955/20 border border-emerald-500/25 p-4 w-full text-center text-xs font-semibold text-emerald-300 flex items-center justify-center gap-3 mb-6", radius["2xl"])}
               >
                 <UserCheck className="w-5 h-5 text-emerald-400" />
                 <span>Biometrik Terverifikasi! Membuka Kunci...</span>
@@ -860,13 +869,15 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
             {[0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
+                className={cn(
+                  "w-3.5 h-3.5 transition-all duration-150",
+                  radius.full,
                   pinUnlockError
                     ? "bg-red-500 animate-bounce"
                     : idx < pinUnlockVal.length
                     ? "bg-violet-500 scale-110 shadow-lg shadow-violet-500/50"
                     : "bg-zinc-800"
-                }`}
+                )}
               />
             ))}
           </div>
@@ -878,7 +889,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                 key={num}
                 onClick={() => handleUnlockPinClick(num)}
                 disabled={bioScanning || bioSuccess}
-                className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-605/20 border border-white/5 hover:border-white/10 flex items-center justify-center text-lg font-bold transition-all text-white outline-none"
+                className={cn("w-16 h-16 bg-white/5 hover:bg-white/10 active:bg-violet-605/20 border border-white/5 hover:border-white/10 flex items-center justify-center text-lg font-bold transition-all outline-none", radius.full, colors.text.inverse)}
               >
                 {num}
               </button>
@@ -889,7 +900,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
               onClick={handleBiometricUnlock}
               disabled={bioScanning || bioSuccess}
               title="Simulasi Face ID"
-              className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition-all text-violet-400 outline-none"
+              className={cn("w-16 h-16 bg-white/5 hover:bg-white/10 flex items-center justify-center transition-all text-violet-400 outline-none", radius.full)}
             >
               <Fingerprint className="w-6 h-6" />
             </button>
@@ -897,7 +908,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
             <button
               onClick={() => handleUnlockPinClick("0")}
               disabled={bioScanning || bioSuccess}
-              className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 active:bg-violet-605/20 border border-white/5 flex items-center justify-center text-lg font-bold transition-all text-white outline-none"
+              className={cn("w-16 h-16 bg-white/5 hover:bg-white/10 active:bg-violet-605/20 border border-white/5 flex items-center justify-center text-lg font-bold transition-all outline-none", radius.full, colors.text.inverse)}
             >
               0
             </button>
@@ -906,7 +917,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
             <button
               onClick={handleUnlockBackspace}
               disabled={bioScanning || bioSuccess}
-              className="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-xs font-bold transition-all text-zinc-400 outline-none"
+              className={cn("w-16 h-16 bg-white/5 hover:bg-white/10 flex items-center justify-center text-xs font-bold transition-all outline-none", radius.full, colors.text.muted)}
             >
               Clear
             </button>
@@ -914,7 +925,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
           
           <button
             onClick={handleBiometricUnlock}
-            className="mt-8 text-xs font-bold text-violet-400 hover:text-violet-305 flex items-center gap-1.5"
+            className={cn("mt-8 text-xs font-bold text-violet-400 hover:text-violet-305 flex items-center gap-1.5")}
           >
             <Smartphone className="w-3.5 h-3.5" />
             Simulasi Biometrik WebAuthn
@@ -925,7 +936,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
     {/* RENDER: Logged In and Unlocked (Show normal system workspace with TopNavbar and Sidebar) */}
     {isLoggedIn && isUnlocked && (
-    <div className="min-h-screen flex flex-col md:flex-row bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
+    <div className={cn("min-h-screen flex flex-col md:flex-row transition-colors duration-300", colors.background.DEFAULT)}>
       {pathname !== "/admin" && (
         <React.Suspense fallback={null}>
           <Navbar />
@@ -965,37 +976,37 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-6"
+            className={cn("w-full max-w-md border p-6 space-y-6", radius["3xl"], shadows["2xl"], colors.background.card, colors.border.DEFAULT)}
           >
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+              <div className={cn("w-12 h-12 bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0", radius["2xl"])}>
                 <ShieldAlert className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-zinc-900 dark:text-white">
+                <h3 className={cn("text-sm font-black", colors.text.primary)}>
                   ⚠ Kuota AI Hari Ini Habis
                 </h3>
-                <p className="text-[10px] text-zinc-450 dark:text-zinc-500 font-bold uppercase tracking-wider mt-0.5">
+                <p className={cn("text-[10px] font-bold uppercase tracking-wider mt-0.5", colors.text.secondary)}>
                   Paket Anda: {aiQuotaModal.plan}
                 </p>
               </div>
             </div>
 
             <div className="space-y-4">
-              <p className="text-xs text-zinc-650 dark:text-zinc-450 leading-relaxed font-semibold">
+              <p className={cn("text-xs leading-relaxed font-semibold", colors.text.secondary)}>
                 Anda telah menggunakan seluruh kuota AI hari ini. Kuota akan diperbarui otomatis besok. Tetap produktif dengan NEXAI!
               </p>
 
               {/* Progress visual */}
-              <div className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-850 rounded-2xl p-4 space-y-2">
-                <div className="flex justify-between items-center text-[10px] font-black uppercase text-zinc-400 tracking-wider">
+              <div className={cn("border p-4 space-y-2", radius["2xl"], colors.background.sidebar, colors.border.light)}>
+                <div className={cn("flex justify-between items-center text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>
                   <span>Penggunaan Hari Ini</span>
-                  <span className="text-zinc-900 dark:text-white">
+                  <span className={cn(colors.text.primary)}>
                     {aiQuotaModal.used} / {aiQuotaModal.limit} Requests
                   </span>
                 </div>
-                <div className="w-full bg-zinc-150 dark:bg-zinc-800 h-2.5 rounded-full overflow-hidden">
-                  <div className="bg-gradient-to-r from-amber-500 to-orange-500 h-full rounded-full" style={{ width: `${Math.min(100, (aiQuotaModal.used / aiQuotaModal.limit) * 100)}%` }} />
+                <div className={cn("w-full h-2.5 overflow-hidden", radius.full, colors.background.sidebar)}>
+                  <div className={cn("bg-gradient-to-r from-amber-500 to-orange-500 h-full", radius.full)} style={{ width: `${Math.min(100, (aiQuotaModal.used / aiQuotaModal.limit) * 100)}%` }} />
                 </div>
               </div>
             </div>
@@ -1007,7 +1018,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
                     setAIQuotaModal(null)
                     router.push("/billing")
                   }}
-                  className="flex-1 nx-btn-primary nx-btn-primary-glow text-white rounded-xl py-3 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                  className={cn("flex-1 nx-btn-primary nx-btn-primary-glow py-3 text-xs font-bold transition-all flex items-center justify-center gap-1.5", radius.xl, colors.text.inverse)}
                 >
                   <Sparkles className="w-4 h-4" />
                   Upgrade ke Pro
@@ -1015,7 +1026,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
               )}
               <button
                 onClick={() => setAIQuotaModal(null)}
-                className="flex-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-700 dark:text-zinc-300 rounded-xl py-3 text-xs font-bold transition-all"
+                className={cn("flex-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 py-3 text-xs font-bold transition-all", radius.xl, colors.text.secondary)}
               >
                 Tutup
               </button>

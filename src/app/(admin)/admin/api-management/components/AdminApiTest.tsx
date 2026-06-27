@@ -2,6 +2,11 @@
 import React from "react"
 import { Activity, DollarSign, TrendingUp, Sparkles, RefreshCw } from "lucide-react"
 import { useApp } from "@/context/AppContext"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/admin/theme/colors"
+import { radius } from "@/design-system/admin/theme/radius"
+import { typography } from "@/design-system/admin/theme/typography"
+import { shadows } from "@/design-system/admin/theme/shadows"
 import AdminHeader from "../../components/AdminHeader"
 
 export default function AdminApiTest() {
@@ -36,11 +41,11 @@ export default function AdminApiTest() {
         <button
           onClick={() => runApiTest(name, testFn)}
           disabled={state.loading}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
-            state.result === "success" ? "bg-emerald-500/10 text-emerald-400" :
-            state.result === "error" ? "bg-red-500/10 text-red-400" :
-            "bg-zinc-800 hover:bg-zinc-700 text-zinc-300"
-          } disabled:opacity-50`}
+          className={cn("flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold transition-all", radius.button,
+            state.result === "success" ? cn("bg-emerald-500/10", colors.success.text) :
+            state.result === "error" ? cn("bg-red-500/10", colors.danger.text) :
+            cn("bg-zinc-800 hover:bg-zinc-700", "text-zinc-300"),
+          "disabled:opacity-50")}
         >
           {state.loading ? (
             <RefreshCw className="w-3 h-3 animate-spin" />
@@ -50,7 +55,7 @@ export default function AdminApiTest() {
           {state.loading ? "Menguji..." : "Test Koneksi"}
         </button>
         {state.message && (
-          <span className={`text-[10px] font-semibold ${state.result === "success" ? "text-emerald-400" : state.result === "error" ? "text-red-400" : "text-zinc-500"}`}>
+          <span className={cn("text-[10px] font-semibold", state.result === "success" ? colors.success.text : state.result === "error" ? colors.danger.text : colors.text.muted)}>
             {state.message}
           </span>
         )}
@@ -66,38 +71,38 @@ export default function AdminApiTest() {
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+        <div className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-emerald-500/10", colors.success.text, radius.button)}>
               <Activity className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">CoinGecko API</h3>
-              <p className="text-[9px] text-zinc-500 uppercase tracking-wider font-bold">Crypto Prices</p>
+              <h3 className={cn("text-sm font-bold", colors.text.inverse)}>CoinGecko API</h3>
+              <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>Crypto Prices</p>
             </div>
           </div>
           <div className="space-y-3">
             <div>
-              <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">API Key (opsional)</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>API Key (opsional)</label>
               <input
                 type="password"
                 value={productConfig.apiCoinGeckoKey}
                 onChange={(e) => updateProductConfig({ apiCoinGeckoKey: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
                 placeholder="Pro API key (kosongkan untuk free tier)"
               />
             </div>
             <div>
-              <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Base URL</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>Base URL</label>
               <input
                 type="text"
                 value={productConfig.apiCoinGeckoEndpoint}
                 onChange={(e) => updateProductConfig({ apiCoinGeckoEndpoint: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-emerald-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
                 placeholder="https://api.coingecko.com/api/v3"
               />
             </div>
-            <div className="pt-2 border-t border-zinc-800/50">
+            <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
               {testApiButton("coingecko", async () => {
                 const url = productConfig.apiCoinGeckoKey
                   ? `${productConfig.apiCoinGeckoEndpoint}/simple/price?ids=bitcoin&vs_currencies=usd&x_cg_pro_api_key=${productConfig.apiCoinGeckoKey}`
@@ -112,38 +117,38 @@ export default function AdminApiTest() {
           </div>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+        <div className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0">
+            <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-blue-500/10", colors.info.text, radius.button)}>
               <DollarSign className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">ExchangeRate-API</h3>
-              <p className="text-[9px] text-zinc-500 uppercase tracking-wider font-bold">USD → IDR Conversion</p>
+              <h3 className={cn("text-sm font-bold", colors.text.inverse)}>ExchangeRate-API</h3>
+              <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>USD → IDR Conversion</p>
             </div>
           </div>
           <div className="space-y-3">
             <div>
-              <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">API Key</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>API Key</label>
               <input
                 type="password"
                 value={productConfig.apiExchangeRateKey}
                 onChange={(e) => updateProductConfig({ apiExchangeRateKey: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-blue-500")}
                 placeholder="exchangerate-api key"
               />
             </div>
             <div>
-              <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Base URL</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>Base URL</label>
               <input
                 type="text"
                 value={productConfig.apiExchangeRateEndpoint}
                 onChange={(e) => updateProductConfig({ apiExchangeRateEndpoint: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-blue-500")}
                 placeholder="https://v6.exchangerate-api.com/v6"
               />
             </div>
-            <div className="pt-2 border-t border-zinc-800/50">
+            <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
               {testApiButton("exchangerate", async () => {
                 if (!productConfig.apiExchangeRateKey) return { ok: false, error: "API key kosong" }
                 const url = `${productConfig.apiExchangeRateEndpoint}/${productConfig.apiExchangeRateKey}/latest/USD`
@@ -157,38 +162,38 @@ export default function AdminApiTest() {
           </div>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+        <div className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center shrink-0">
+            <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-violet-500/10", colors.primary.text, radius.button)}>
               <TrendingUp className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Finnhub API</h3>
-              <p className="text-[9px] text-zinc-500 uppercase tracking-wider font-bold">US Stock Prices</p>
+              <h3 className={cn("text-sm font-bold", colors.text.inverse)}>Finnhub API</h3>
+              <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>US Stock Prices</p>
             </div>
           </div>
           <div className="space-y-3">
             <div>
-              <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">API Key</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>API Key</label>
               <input
                 type="password"
                 value={productConfig.apiFinnhubKey}
                 onChange={(e) => updateProductConfig({ apiFinnhubKey: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-violet-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-violet-500")}
                 placeholder="finnhub API key"
               />
             </div>
             <div>
-              <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Base URL</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>Base URL</label>
               <input
                 type="text"
                 value={productConfig.apiFinnhubEndpoint}
                 onChange={(e) => updateProductConfig({ apiFinnhubEndpoint: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-violet-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-violet-500")}
                 placeholder="https://finnhub.io/api/v1"
               />
             </div>
-            <div className="pt-2 border-t border-zinc-800/50">
+            <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
               {testApiButton("finnhub", async () => {
                 if (!productConfig.apiFinnhubKey) return { ok: false, error: "API key kosong" }
                 const url = `${productConfig.apiFinnhubEndpoint}/quote?symbol=AAPL&token=${productConfig.apiFinnhubKey}`
@@ -202,38 +207,38 @@ export default function AdminApiTest() {
           </div>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+        <div className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+            <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-amber-500/10", colors.warning.text, radius.button)}>
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Metals API</h3>
-              <p className="text-[9px] text-zinc-500 uppercase tracking-wider font-bold">Gold (XAU) Prices</p>
+              <h3 className={cn("text-sm font-bold", colors.text.inverse)}>Metals API</h3>
+              <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>Gold (XAU) Prices</p>
             </div>
           </div>
           <div className="space-y-3">
             <div>
-              <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">API Key</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>API Key</label>
               <input
                 type="password"
                 value={productConfig.apiMetalsKey}
                 onChange={(e) => updateProductConfig({ apiMetalsKey: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-amber-500")}
                 placeholder="metals-api access key"
               />
             </div>
             <div>
-              <label className="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Base URL</label>
+              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>Base URL</label>
               <input
                 type="text"
                 value={productConfig.apiMetalsEndpoint}
                 onChange={(e) => updateProductConfig({ apiMetalsEndpoint: e.target.value })}
-                className="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl py-2.5 px-3 text-xs font-semibold text-white placeholder-zinc-600 outline-none transition-colors"
+                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-amber-500")}
                 placeholder="https://metals-api.com/api"
               />
             </div>
-            <div className="pt-2 border-t border-zinc-800/50">
+            <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
               {testApiButton("metals", async () => {
                 if (!productConfig.apiMetalsKey) return { ok: false, error: "API key kosong" }
                 const url = `${productConfig.apiMetalsEndpoint}/latest?access_key=${productConfig.apiMetalsKey}&base=USD&symbols=XAU`
@@ -248,9 +253,9 @@ export default function AdminApiTest() {
         </div>
       </div>
 
-      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-4">
-        <p className="text-[10px] text-zinc-500 leading-relaxed">
-          <span className="text-amber-400 font-bold">Peringatan:</span> API key akan disimpan di localStorage dan dikirim dari browser.
+      <div className={cn("p-4", colors.background.secondary, colors.border.DEFAULT, radius.dialog)}>
+        <p className={cn("text-[10px] leading-relaxed", colors.text.muted)}>
+          <span className={cn("font-bold", colors.warning.text)}>Peringatan:</span> API key akan disimpan di localStorage dan dikirim dari browser.
           Untuk production, gunakan backend proxy untuk melindungi API key dari eksposur publik.
         </p>
       </div>

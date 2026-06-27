@@ -19,6 +19,7 @@ export const spacing = {
     md: "p-4",
     lg: "p-6",
     xl: "p-8",
+    card: "p-5",
   },
   gap: {
     xs: "gap-1",
@@ -26,6 +27,10 @@ export const spacing = {
     md: "gap-4",
     lg: "gap-6",
     xl: "gap-8",
+    section: "space-y-6",
+    card: "space-y-4",
+    inner: "space-y-2",
+    tight: "space-y-1",
   },
   inset: {
     navbar: "top-16",

@@ -3,6 +3,9 @@
 import React from "react"
 import Link from "next/link"
 import { ShieldCheck, Heart } from "lucide-react"
+import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { typography } from "@/design-system/user/theme/typography"
 
 export default function Footer() {
   return (
@@ -13,16 +16,16 @@ export default function Footer() {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-violet-600 dark:text-violet-400" />
-              <span className="text-sm font-black text-zinc-900 dark:text-white">NEXAI</span>
+              <span className={cn(typography.body.medium, colors.text.primary, "font-black")}>NEXAI</span>
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold leading-relaxed">
+            <p className={cn(colors.text.secondary, "text-[11px] font-semibold leading-relaxed")}>
               Privacy First. AI Powered. User Owned Data.
             </p>
           </div>
 
           {/* Links */}
           <div className="space-y-2">
-            <h4 className="text-[10px] font-black uppercase text-zinc-500 tracking-wider">Privacy</h4>
+            <h4 className={cn(colors.text.secondary, "text-[10px] font-black uppercase tracking-wider")}>Privacy</h4>
             <div className="flex flex-col gap-1.5">
               <Link href="/trust" className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors">
                 Trust Center
@@ -38,7 +41,7 @@ export default function Footer() {
 
           {/* Resources */}
           <div className="space-y-2">
-            <h4 className="text-[10px] font-black uppercase text-zinc-500 tracking-wider">Resources</h4>
+            <h4 className={cn(colors.text.secondary, "text-[10px] font-black uppercase tracking-wider")}>Resources</h4>
             <div className="flex flex-col gap-1.5">
               <Link href="/trust?section=faq" className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-violet-600 dark:hover:text-violet-400 transition-colors">
                 FAQ Privasi
@@ -51,10 +54,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-[10px] text-zinc-400 font-semibold">
+          <p className={cn(colors.text.muted, "text-[10px] font-semibold")}>
             &copy; {new Date().getFullYear()} NEXAI. Dibangun dengan prinsip Privacy First.
           </p>
-          <div className="flex items-center gap-1 text-[10px] text-zinc-400 font-semibold">
+          <div className={cn(colors.text.muted, "flex items-center gap-1 text-[10px] font-semibold")}>
             <Heart className="w-3 h-3 text-red-400" />
             Data Anda adalah milik Anda
           </div>

@@ -2,6 +2,10 @@
 
 import React from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
+import { colors } from "@/design-system/user/theme/colors"
+import { radius } from "@/design-system/user/theme/radius"
+import { typography } from "@/design-system/user/theme/typography"
+import { shadows } from "@/design-system/user/theme/shadows"
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string
@@ -26,7 +30,7 @@ export function Input({
   return (
     <div className="space-y-1">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <label htmlFor={inputId} className={`block ${typography.label.large} ${colors.text.primary}`}>
           {label}
         </label>
       )}
@@ -39,11 +43,11 @@ export function Input({
         <input
           id={inputId}
           className={cn(
-            "w-full px-3 py-2 text-sm border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 rounded-lg transition-colors duration-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/50",
+            `w-full px-3 py-2 ${typography.body.medium} ${radius.input} border ${colors.border.DEFAULT} ${colors.background.card} ${colors.text.primary} transition-colors duration-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none ${colors.border.focus} focus:${shadows.focus}`,
             leftIcon && "pl-10",
             rightIcon && "pr-10",
-            error && "border-red-500 focus:border-red-500 focus:ring-red-500",
-            props.disabled && "bg-zinc-100 dark:bg-zinc-800 cursor-not-allowed",
+            error && `${colors.danger.border} focus:${colors.danger.border} ${colors.danger.ring}`,
+            props.disabled && `${colors.surface.secondary} cursor-not-allowed`,
             className,
           )}
           {...props}
@@ -54,8 +58,8 @@ export function Input({
           </div>
         )}
       </div>
-      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-      {helper && !error && <p className="text-xs text-zinc-500 dark:text-zinc-400">{helper}</p>}
+      {error && <p className={`text-xs ${colors.danger.text} dark:text-red-400`}>{error}</p>}
+      {helper && !error && <p className={`text-xs ${colors.text.secondary}`}>{helper}</p>}
     </div>
   )
 }

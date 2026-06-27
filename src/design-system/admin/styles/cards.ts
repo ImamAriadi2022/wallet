@@ -2,6 +2,8 @@ import { colors } from "../theme/colors"
 import { radius } from "../theme/radius"
 import { shadows } from "../theme/shadows"
 
+const cardHoverStyle = `hover:shadow-md hover:border-${colors.primary.DEFAULT}/30 transition-all duration-200`
+
 export const card = {
   base: `${colors.background.card} ${radius.card} ${shadows.card} overflow-hidden`,
   padding: {
@@ -14,12 +16,12 @@ export const card = {
   header: `px-6 py-4 border-b ${colors.border.DEFAULT}`,
   body: "p-6",
   footer: `px-6 py-4 border-t ${colors.border.DEFAULT}`,
-  hover: `hover:shadow-md hover:border-${colors.primary.DEFAULT}/30 transition-all duration-200`,
+  hover: cardHoverStyle,
   variant: {
     elevated: `${shadows.lg}`,
     outlined: `border ${colors.border.DEFAULT}`,
     flat: "shadow-none",
-    interactive: `${shadows.card} cursor-pointer ${card.hover}`,
+    interactive: `${shadows.card} cursor-pointer ${cardHoverStyle}`,
   },
   stat: "flex items-center gap-4 p-4",
   statValue: "text-2xl font-bold tracking-tight",

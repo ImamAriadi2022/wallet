@@ -2,6 +2,11 @@ import { colors } from "../theme/colors"
 import { shadows } from "../theme/shadows"
 import { spacing } from "../theme/spacing"
 
+const zIndex = {
+  sidebar: "z-30",
+  overlay: "z-40",
+}
+
 export const sidebar = {
   base: `${spacing.width.sidebar} ${colors.background.sidebar} ${shadows.sidebar} fixed left-0 top-0 bottom-0 ${zIndex.sidebar} flex flex-col transition-all duration-300`,
   collapsed: `${spacing.width.sidebarCollapsed}`,
@@ -17,9 +22,4 @@ export const sidebar = {
   toggle: `absolute -right-3 top-16 h-6 w-6 ${colors.background.card} border ${colors.border.DEFAULT} rounded-full flex items-center justify-center cursor-pointer shadow-sm hover:shadow transition-shadow`,
   overlay: `${zIndex.overlay} fixed inset-0 ${colors.background.overlay} lg:hidden`,
   mobile: "fixed inset-y-0 left-0 z-40 w-64",
-}
-
-const zIndex = {
-  sidebar: "z-30",
-  overlay: "z-40",
 }
