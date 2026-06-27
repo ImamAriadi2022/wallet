@@ -1,0 +1,47 @@
+export const spacing = {
+  xs: "p-1",
+  sm: "p-2",
+  md: "p-4",
+  lg: "p-6",
+  xl: "p-8",
+  "2xl": "p-10",
+  "3xl": "p-12",
+  margin: {
+    xs: "m-1",
+    sm: "m-2",
+    md: "m-4",
+    lg: "m-6",
+    xl: "m-8",
+  },
+  padding: {
+    xs: "p-1",
+    sm: "p-2",
+    md: "p-4",
+    lg: "p-6",
+    xl: "p-8",
+  },
+  gap: {
+    xs: "gap-1",
+    sm: "gap-2",
+    md: "gap-4",
+    lg: "gap-6",
+    xl: "gap-8",
+  },
+  inset: {
+    navbar: "top-16",
+    mobileNav: "bottom-16",
+  },
+  width: {
+    full: "w-full",
+    content: "max-w-4xl",
+    card: "w-full",
+    sidebar: "w-64",
+  },
+  height: {
+    navbar: "h-16",
+    mobileNav: "h-16",
+    input: "h-12",
+    button: "h-12",
+    divider: "h-px",
+  },
+}

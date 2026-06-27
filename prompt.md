@@ -1,352 +1,466 @@
-# TASK: Migrate Nginx from Host Machine to Docker Container
+# Refactor Design System Architecture — Centralized Styling (Admin & User)
 
-## Objective
+## Tujuan
 
-Refactor the deployment architecture so that **Nginx is no longer installed or configured on the VPS host**.
+Melakukan refactor total terhadap sistem styling agar seluruh aplikasi menggunakan **Design System yang terpusat**, konsisten, scalable, dan mudah dipelihara.
 
-Instead, Nginx must become a dedicated Docker container and be deployed through GitHub Actions together with the Next.js application.
+Fokus utama bukan mengubah tampilan visual, tetapi menyatukan seluruh source styling sehingga seluruh halaman menggunakan satu sistem yang sama.
 
-After this refactor, the VPS should only require:
+Jangan mengubah business logic.
 
-- Docker Engine
-- Docker Compose
-- SSH access
+Jangan mengubah routing.
 
-There must be no dependency on:
+Jangan mengubah API.
 
-- /etc/nginx
-- sites-available
-- sites-enabled
-- systemctl reload nginx
-- manual nginx configuration
+Jangan mengubah struktur database.
 
-Everything must become Infrastructure as Code.
+Refactor hanya pada arsitektur styling.
 
 ---
 
-# Deployment Target
+# Objective
 
-Current architecture:
+Pisahkan styling menjadi dua domain utama:
 
-GitHub
-    ↓
-Build Next.js
-    ↓
-Push GHCR
-    ↓
-SSH VPS
-    ↓
-docker compose pull
-docker compose up
+* User Design System
+* Admin Design System
 
-New architecture:
+Masing-masing memiliki dukuran:
 
-GitHub
-    ↓
-Build Next.js Image
-Build Prisma Migrate Image
-Build Nginx Image
-    ↓
-Push all images to GHCR
-    ↓
-SSH VPS
-    ↓
-docker compose pull
-docker compose up -d
-docker image prune -f
+* Mobile
+* Tablet
+* Desktop
 
-No manual nginx commands should remain.
+Semua komponen harus mengambil style dari design system tersebut.
+
+Tidak boleh ada lagi styling yang tersebar di berbagai halaman.
 
 ---
 
-# Required Tasks
+# Target Folder Structure
 
-## 1. Audit Current Deployment
-
-Inspect:
-
-- Dockerfile
-- docker-compose.production.yml
-- docker-compose.preview.yml
-- docker-compose.debug.yml
-- nginx configuration
-- GitHub Actions
-- deployment documentation
-
-Find every place where nginx is assumed to run on the host.
-
-Document all findings.
-
-Do NOT modify blindly.
-
----
-
-## 2. Create Dedicated Dockerfile.nginx
-
-Create:
-
-Dockerfile.nginx
-
-Use:
-
-FROM nginx:alpine
-
-Copy the complete nginx configuration into the image.
-
-Do NOT mount nginx configuration as a bind volume in production.
-
-The image itself must contain all nginx configuration.
-
----
-
-## 3. Reorganize nginx Configuration
-
-Create:
-
-docker/
-    nginx/
-        nginx.conf
-
-If additional files are needed:
-
-docker/
-    nginx/
-        conf.d/
-        snippets/
-        mime.types
-
-Organize them exactly like a production nginx installation.
-
-The repository becomes the single source of truth.
-
----
-
-## 4. Update docker-compose.production.yml
-
-Replace host nginx with
-
-services:
-    nginx:
-
-Requirements:
-
-- image from GHCR
-- depends_on nextjs
-- expose port 80
-- expose port 443 if HTTPS is prepared
-- restart unless-stopped
-- no bind mount for nginx.conf
-- no local configuration dependency
-
-Keep MySQL, migrate, and nextjs unchanged unless required.
+```
+src/
+│
+├── design-system/
+│
+├── admin/
+│   ├── theme/
+│   │     colors.ts
+│   │     spacing.ts
+│   │     radius.ts
+│   │     typography.ts
+│   │     shadows.ts
+│   │     z-index.ts
+│   │
+│   ├── layouts/
+│   │     AdminLayout.tsx
+│   │     AdminDesktopLayout.tsx
+│   │     AdminMobileLayout.tsx
+│   │
+│   ├── responsive/
+│   │     breakpoints.ts
+│   │     useResponsive.ts
+│   │
+│   ├── styles/
+│   │     buttons.ts
+│   │     cards.ts
+│   │     forms.ts
+│   │     tables.ts
+│   │     dialogs.ts
+│   │     navbar.ts
+│   │     sidebar.ts
+│   │
+│   └── index.ts
+│
+├── user/
+│   ├── theme/
+│   │     colors.ts
+│   │     spacing.ts
+│   │     radius.ts
+│   │     typography.ts
+│   │     shadows.ts
+│   │     z-index.ts
+│   │
+│   ├── layouts/
+│   │     UserLayout.tsx
+│   │     UserDesktopLayout.tsx
+│   │     UserMobileLayout.tsx
+│   │
+│   ├── responsive/
+│   │     breakpoints.ts
+│   │     useResponsive.ts
+│   │
+│   ├── styles/
+│   │     buttons.ts
+│   │     cards.ts
+│   │     forms.ts
+│   │     inputs.ts
+│   │     lists.ts
+│   │     modal.ts
+│   │
+│   └── index.ts
+│
+└── shared/
+    ├── animations/
+    ├── icons/
+    ├── utilities/
+    ├── tokens/
+    └── constants/
+```
 
 ---
 
-## 5. Update docker-compose.preview.yml
+# Styling Rules
 
-Preview environment must use the exact same nginx image architecture.
+Semua warna harus berasal dari:
 
-Only differences allowed:
+```
+theme/colors.ts
+```
 
-- environment variables
-- ports
-- preview-specific compose settings
+Tidak boleh lagi menggunakan:
 
-Do NOT maintain two different nginx configurations.
+```
+bg-violet-500
+text-red-500
+bg-zinc-900
+```
 
----
+langsung di halaman.
 
-## 6. Update GitHub Actions
+Gunakan semantic color.
 
-Modify the workflow to build three images.
+Contoh:
 
-Required images:
-
-Next.js
-
-ghcr.io/<owner>/nexai:latest
-
-Prisma Migration
-
-ghcr.io/<owner>/nexai-migrate:latest
-
-Nginx
-
-ghcr.io/<owner>/nexai-nginx:latest
-
-All images must be pushed automatically.
-
----
-
-## 7. Automatic VPS Deployment
-
-After successful push:
-
-SSH into VPS.
-
-Execute only:
-
-docker compose pull
-
-docker compose up -d
-
-docker image prune -f
-
-No:
-
-systemctl reload nginx
-
-No:
-
-cp nginx.conf ...
-
-No:
-
-sudo nginx -t
-
-No:
-
-sites-available
-
-No:
-
-sites-enabled
+```
+primary
+secondary
+surface
+background
+success
+warning
+danger
+muted
+border
+```
 
 ---
 
-## 8. Networking
+# Typography
 
-Ensure nginx container can reach
+Seluruh typography harus berasal dari:
 
-nextjs:3000
+```
+theme/typography.ts
+```
 
-using Docker internal networking.
+Misalnya:
 
-No hardcoded VPS IP.
+```
+displayLarge
+displayMedium
 
-No localhost references.
+headlineLarge
+headlineMedium
 
-Use Docker service names.
+titleLarge
+titleMedium
 
----
+bodyLarge
+bodyMedium
 
-## 9. Production Validation
+labelLarge
+caption
+```
 
-Verify:
+Tidak boleh ada:
 
-✓ Landing page
+```
+text-xs
+text-sm
+text-lg
+text-3xl
+```
 
-✓ User PWA
-
-✓ Admin PWA
-
-✓ API
-
-✓ WebSocket upgrade
-
-✓ gzip
-
-✓ security headers
-
-✓ rate limiting
-
-✓ uploads
-
-✓ static assets
-
-✓ service worker
-
-✓ PWA manifest
-
-still function correctly.
+yang ditulis langsung.
 
 ---
 
-## 10. Documentation
+# Spacing
 
-Update all deployment documentation.
+Seluruh margin dan padding berasal dari:
 
-Explain:
+```
+spacing.ts
+```
 
-Old architecture
+Contoh:
 
-↓
+```
+xs
+sm
+md
+lg
+xl
+2xl
+3xl
+```
 
-New architecture
+Tidak boleh lagi menggunakan:
 
-Include:
+```
+p-2
+p-4
+p-8
+m-5
+gap-7
+```
 
-Repository
-
-Docker Images
-
-GHCR
-
-GitHub Actions
-
-Docker Compose
-
-Container Networking
-
-Deployment Flow
-
-Recovery Procedure
-
-How to deploy
-
-How to rollback
-
-How to rebuild images
-
-How to add nginx configuration later
+langsung di halaman.
 
 ---
 
-## 11. Preserve Existing Behavior
+# Radius
 
-The refactor must NOT change application behavior.
+Semua border radius berasal dari:
 
-Only infrastructure changes are allowed.
-
-Routing, middleware, authentication, APIs, and business logic must remain identical.
-
----
-
-## 12. Do NOT Execute Build
-
-Do NOT run:
-
-docker build
-
-docker compose build
-
-docker compose up
-
-npm build
-
-GitHub Actions
-
-The local Docker environment is intentionally disabled.
-
-Only modify source code, Dockerfiles, Compose files, workflow files, and documentation.
-
-The build and deployment process will be executed later through GitHub Actions.
+```
+radius.ts
+```
 
 ---
 
-# Deliverables
+# Shadows
 
-Produce:
+Semua shadow berasal dari:
 
-- Dockerfile.nginx
-- Updated docker-compose.production.yml
-- Updated docker-compose.preview.yml
-- Updated GitHub Actions workflow
-- Updated deployment documentation
-- Migration notes
-- File-by-file changelog
-- Explanation for every infrastructure change
+```
+shadows.ts
+```
 
-Every modification must include comments explaining why it was made.
+---
 
-Do not leave any partially migrated configuration.
+# Breakpoints
+
+Buat breakpoint yang konsisten.
+
+```
+mobile
+tablet
+desktop
+wide
+```
+
+Gunakan hook:
+
+```
+useResponsive()
+```
+
+supaya seluruh aplikasi memiliki perilaku responsive yang sama.
+
+---
+
+# Layout Separation
+
+Admin memiliki layout sendiri.
+
+User memiliki layout sendiri.
+
+Masing-masing memiliki:
+
+Desktop
+
+Tablet
+
+Mobile
+
+Tidak boleh saling berbagi layout.
+
+---
+
+# Shared Component Rules
+
+Komponen yang digunakan oleh kedua aplikasi dipindahkan ke:
+
+```
+src/components/shared
+```
+
+Misalnya:
+
+Button
+
+Input
+
+Dialog
+
+Card
+
+Avatar
+
+Badge
+
+Spinner
+
+Tooltip
+
+Dropdown
+
+Loading
+
+Skeleton
+
+Toast
+
+---
+
+# Admin Component Rules
+
+Komponen khusus admin dipindahkan ke:
+
+```
+src/components/admin
+```
+
+Misalnya:
+
+DataTable
+
+AdminSidebar
+
+AdminNavbar
+
+DashboardCard
+
+AnalyticsCard
+
+PermissionTable
+
+UserManagementTable
+
+---
+
+# User Component Rules
+
+Komponen khusus user dipindahkan ke:
+
+```
+src/components/user
+```
+
+Misalnya:
+
+WalletCard
+
+GoalCard
+
+TravelCard
+
+FinanceCard
+
+WishlistCard
+
+ExpenseChart
+
+---
+
+# Tailwind Rules
+
+Gunakan Tailwind hanya sebagai utility engine.
+
+Jangan menjadikan Tailwind sebagai source of truth.
+
+Source of truth tetap berada pada design system.
+
+---
+
+# Reusable Variant
+
+Button menggunakan variant:
+
+```
+primary
+
+secondary
+
+ghost
+
+outline
+
+danger
+
+success
+
+warning
+```
+
+Card menggunakan variant.
+
+Input menggunakan variant.
+
+Dialog menggunakan variant.
+
+Tidak boleh ada styling inline.
+
+---
+
+# Dark Mode
+
+Design system harus mendukung Dark Mode.
+
+Seluruh warna menggunakan semantic token.
+
+Tidak boleh hardcoded.
+
+---
+
+# Output
+
+Lakukan audit seluruh project.
+
+Identifikasi seluruh styling yang duplikat.
+
+Pindahkan ke Design System.
+
+Perbaiki import.
+
+Hilangkan duplikasi.
+
+Pastikan seluruh halaman masih memiliki tampilan yang sama setelah refactor.
+
+---
+
+# Documentation
+
+Buat dokumentasi lengkap:
+
+docs-frontend/design-system.md
+
+Berisi:
+
+* Struktur folder
+* Cara menambah warna baru
+* Cara membuat component baru
+* Cara membuat variant baru
+* Cara membuat responsive layout
+* Aturan penggunaan design system
+* Larangan hardcode style
+* Best Practice
+* Dependency diagram antar design system
+* Migration summary (sebelum vs sesudah)
+
+---
+
+Jangan menjalankan build.
+
+Jangan mengubah business logic.
+
+Jangan mengubah API.
+
+Jangan mengubah routing.
+
+Jangan menghapus fitur.
+
+Fokus hanya pada refactor Design System agar seluruh styling menjadi terpusat, modular, konsisten, reusable, dan mudah dikembangkan di masa depan.

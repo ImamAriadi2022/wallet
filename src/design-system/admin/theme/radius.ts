@@ -1,0 +1,15 @@
+export const radius = {
+  none: "rounded-none",
+  sm: "rounded-sm",
+  md: "rounded-md",
+  lg: "rounded-lg",
+  xl: "rounded-xl",
+  "2xl": "rounded-2xl",
+  full: "rounded-full",
+  button: "rounded-lg",
+  card: "rounded-xl",
+  input: "rounded-lg",
+  dialog: "rounded-2xl",
+  badge: "rounded-full",
+  avatar: "rounded-full",
+}
