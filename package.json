@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed:admin": "npx tsx admin.ts",
-    "seed:admin:docker": "docker compose -f docker-compose.production.yml run --rm --no-deps migrate sh -c \"DATABASE_URL=mysql://nexai:nexai@mysql:3306/nexai npx tsx admin.ts\""
+    "seed:admin:docker": "docker compose -f docker-compose.production.yml run --rm --no-deps -v ./admin.ts:/app/admin.ts migrate sh -c \"cd /app && DATABASE_URL=mysql://nexai:nexai@mysql:3306/nexai npx --yes tsx admin.ts\""
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
