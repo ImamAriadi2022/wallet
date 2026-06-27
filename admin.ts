@@ -1,10 +1,20 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
+const dbUrl = new URL(process.env.DATABASE_URL || "mysql://nexai:nexai@localhost:3306/nexai");
+const adapter = new PrismaMariaDb({
+  host: dbUrl.hostname,
+  port: parseInt(dbUrl.port || "3306"),
+  user: dbUrl.username,
+  password: decodeURIComponent(dbUrl.password),
+  database: dbUrl.pathname.replace(/^\//, ""),
+});
+
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const password = await bcrypt.hash("Persib1933!", 12);
+  const password = await bcrypt.hash("Admin123!", 12);
 
   // Pastikan role ADMIN ada
   const adminRole = await prisma.role.upsert({
