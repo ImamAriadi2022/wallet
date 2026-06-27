@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { useApp } from "@/context/AppContext"
 import { Download, Smartphone, ArrowRight } from "lucide-react"
@@ -24,7 +24,7 @@ export default function DownloadView() {
   const { landingContent } = useApp()
   const { download } = landingContent
   const [deviceInfo, setDeviceInfo] = useState(detectDevice())
-  const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null)
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<ModalMode>("install")
 
@@ -40,7 +40,7 @@ export default function DownloadView() {
 
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault()
-      deferredPrompt.current = e as BeforeInstallPromptEvent
+      setDeferredPrompt(e as BeforeInstallPromptEvent)
     }
     window.addEventListener("beforeinstallprompt", handleBeforeInstall)
     return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstall)
@@ -69,7 +69,7 @@ export default function DownloadView() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         mode={modalMode}
-        deferredPrompt={deferredPrompt.current}
+        deferredPrompt={deferredPrompt}
       />
 
       <main className="pt-16">

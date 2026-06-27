@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { CheckCircle2, Download, Smartphone, ArrowRight, Loader2, X, Share2, Plus } from "lucide-react"
+import { CheckCircle2, Download, Smartphone, ArrowRight, Loader2, X, Share2, Plus, Monitor } from "lucide-react"
 import { detectDevice } from "@/lib/deviceDetector"
 import { trackInstallEvent } from "@/lib/installAnalytics"
 
@@ -25,11 +25,15 @@ const checklistItems = [
   "Menyelesaikan persiapan",
 ]
 
+type InstallPhase = "preparing" | "installing" | "success" | "cancelled"
+
 export default function InstallModal({ open, onClose, mode, deferredPrompt }: InstallModalProps) {
   const [progress, setProgress] = useState(0)
   const [currentStep, setCurrentStep] = useState(-1)
-  const [phase, setPhase] = useState<"preparing" | "ready" | "success" | "cancelled">("preparing")
+  const [phase, setPhase] = useState<InstallPhase>("preparing")
   const [iosStep, setIosStep] = useState(0)
+  const [closeFallback, setCloseFallback] = useState(false)
+  const [countdown, setCountdown] = useState(5)
   const deviceInfo = detectDevice()
 
   // Reset state when modal opens/closes
@@ -40,6 +44,8 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
         setCurrentStep(-1)
         setPhase("preparing")
         setIosStep(0)
+        setCloseFallback(false)
+        setCountdown(5)
       }, 200)
       return () => clearTimeout(timer)
     }
@@ -72,35 +78,59 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
     setCurrentStep(Math.min(step, checklistItems.length - 1))
   }, [progress, mode])
 
-  // When progress reaches 100%, check for deferred prompt
+  // When progress reaches 100%, auto-trigger the install prompt
   useEffect(() => {
-    if (progress < 100 || mode !== "install") return
+    if (progress < 100 || mode !== "install" || phase !== "preparing") return
 
-    const timer = setTimeout(() => {
+    const timer = setTimeout(async () => {
       if (deferredPrompt) {
-        setPhase("ready")
+        setPhase("installing")
+        try {
+          await deferredPrompt.prompt()
+          const result = await deferredPrompt.userChoice
+          if (result.outcome === "accepted") {
+            trackInstallEvent("INSTALL_COMPLETED", deviceInfo.platform, deviceInfo.browser)
+            setPhase("success")
+          } else {
+            trackInstallEvent("INSTALL_CANCELLED", deviceInfo.platform, deviceInfo.browser)
+            setPhase("cancelled")
+          }
+        } catch {
+          setPhase("cancelled")
+        }
       } else {
         setPhase("cancelled")
       }
-    }, 600)
+    }, 800)
 
     return () => clearTimeout(timer)
-  }, [progress, mode, deferredPrompt])
+  }, [progress, mode, phase, deferredPrompt, deviceInfo.platform, deviceInfo.browser])
 
-  const handleInstall = async () => {
-    if (!deferredPrompt) return
+  // Countdown + auto close tab on success
+  useEffect(() => {
+    if (phase !== "success" || closeFallback) return
 
-    deferredPrompt.prompt()
-    const result = await deferredPrompt.userChoice
-
-    if (result.outcome === "accepted") {
-      trackInstallEvent("INSTALL_COMPLETED", deviceInfo.platform, deviceInfo.browser)
-      setPhase("success")
-    } else {
-      trackInstallEvent("INSTALL_CANCELLED", deviceInfo.platform, deviceInfo.browser)
-      setPhase("cancelled")
+    if (countdown <= 0) {
+      // Attempt to close the browser tab
+      try {
+        window.open("", "_self")
+        window.close()
+      } catch {
+        // ignore
+      }
+      // If still open after 1.5s, show fallback
+      setTimeout(() => {
+        setCloseFallback(true)
+      }, 1500)
+      return
     }
-  }
+
+    const timer = setTimeout(() => {
+      setCountdown((prev) => prev - 1)
+    }, 1000)
+
+    return () => clearTimeout(timer)
+  }, [phase, countdown, closeFallback])
 
   const handleIosNext = () => {
     if (iosStep < 2) {
@@ -147,13 +177,15 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
           >
             <div className="absolute top-[-30%] left-[-30%] w-[80%] h-[80%] rounded-full bg-violet-600/5 blur-[100px] pointer-events-none" />
 
-            {/* Close button */}
-            <button
-              onClick={onClose}
-              className="absolute top-4 right-4 z-20 p-2 rounded-xl bg-zinc-800/50 hover:bg-zinc-800 text-zinc-500 hover:text-zinc-300 transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            {/* Close button — hidden during success countdown */}
+            {phase !== "success" && (
+              <button
+                onClick={onClose}
+                className="absolute top-4 right-4 z-20 p-2 rounded-xl bg-zinc-800/50 hover:bg-zinc-800 text-zinc-500 hover:text-zinc-300 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
 
             {/* iOS Wizard Mode */}
             {mode === "ios-wizard" && (
@@ -240,22 +272,28 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
             {/* Install Mode */}
             {mode === "install" && (
               <div className="relative z-10">
-                {/* Preparing Phase */}
+                {/* Preparing Phase — Progress + Checklist */}
                 {phase === "preparing" && (
                   <div className="text-center space-y-8">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto shadow-lg shadow-violet-600/25">
+                    <motion.div
+                      animate={{ rotate: [0, 5, -5, 0] }}
+                      transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                      className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto shadow-lg shadow-violet-600/25"
+                    >
                       <Download className="w-8 h-8 text-white" />
-                    </div>
+                    </motion.div>
 
                     <div>
                       <h2 className="text-xl font-black text-white mb-2">Menyiapkan Instalasi NEXAI</h2>
+                      <p className="text-sm text-zinc-500">Mohon tunggu, sedang menyiapkan perangkat Anda...</p>
                     </div>
 
                     <div className="space-y-3">
                       <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full nx-btn-primary rounded-full"
+                          className="h-full bg-gradient-to-r from-violet-600 to-indigo-500 rounded-full"
                           style={{ width: `${progress}%` }}
+                          layout
                         />
                       </div>
                       <div className="flex justify-between text-xs text-zinc-500 font-mono">
@@ -291,58 +329,124 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                   </div>
                 )}
 
-                {/* Ready Phase - Prompt user */}
-                {phase === "ready" && (
-                  <div className="text-center space-y-6">
-                    <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto">
-                      <CheckCircle2 className="w-8 h-8 text-emerald-400" />
-                    </div>
+                {/* Installing Phase — Waiting for user to confirm native prompt */}
+                {phase === "installing" && (
+                  <div className="text-center space-y-8">
+                    <motion.div
+                      animate={{ scale: [1, 1.1, 1] }}
+                      transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+                      className="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto shadow-lg shadow-violet-600/25"
+                    >
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+                      >
+                        <Download className="w-10 h-10 text-white" />
+                      </motion.div>
+                    </motion.div>
+
                     <div>
-                      <h2 className="text-xl font-black text-white mb-2">NEXAI Siap Dipasang</h2>
+                      <h2 className="text-xl font-black text-white mb-2">Menginstal NEXAI...</h2>
                       <p className="text-sm text-zinc-400">
-                        Tekan tombol di bawah untuk memasang NEXAI ke perangkat Anda.
+                        Konfirmasi pemasangan di dialog yang muncul dari browser Anda.
                       </p>
                     </div>
-                    <button
-                      onClick={handleInstall}
-                      className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
-                    >
-                      <Download className="w-5 h-5" />
-                      Install Sekarang
-                    </button>
-                    <button
-                      onClick={onClose}
-                      className="text-xs text-zinc-500 hover:text-zinc-400 transition-colors"
-                    >
-                      Nanti Saja
-                    </button>
+
+                    {/* Animated dots */}
+                    <div className="flex justify-center gap-2">
+                      {[0, 1, 2].map((i) => (
+                        <motion.div
+                          key={i}
+                          animate={{ y: [0, -8, 0] }}
+                          transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.15 }}
+                          className="w-3 h-3 rounded-full bg-violet-500"
+                        />
+                      ))}
+                    </div>
+
+                    <p className="text-xs text-zinc-600">
+                      Dialog install akan muncul dari browser...
+                    </p>
                   </div>
                 )}
 
-                {/* Success Phase */}
+                {/* Success Phase — Auto close tab */}
                 {phase === "success" && (
-                  <div className="text-center space-y-6">
+                  <div className="text-center space-y-8">
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                      className="w-20 h-20 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto"
+                      className="w-24 h-24 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto"
                     >
-                      <CheckCircle2 className="w-10 h-10 text-emerald-400" />
+                      <motion.div
+                        animate={{ rotate: [0, 10, -10, 0] }}
+                        transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                      >
+                        <CheckCircle2 className="w-12 h-12 text-emerald-400" />
+                      </motion.div>
                     </motion.div>
+
                     <div>
-                      <h2 className="text-xl font-black text-white mb-2">NEXAI Berhasil Dipasang</h2>
+                      <h2 className="text-xl font-black text-white mb-2">NEXAI Berhasil Dipasang!</h2>
                       <p className="text-sm text-zinc-400">
-                        Aplikasi siap digunakan. Selamat datang di NEXAI!
+                        {!closeFallback
+                          ? `Menutup tab secara otomatis dalam ${countdown} detik...`
+                          : "Silakan tutup tab ini dan buka NEXAI dari layar beranda."}
                       </p>
                     </div>
-                    <a
-                      href="/login"
-                      className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
-                    >
-                      Buka Workspace
-                      <ArrowRight className="w-4 h-4" />
-                    </a>
+
+                    {!closeFallback ? (
+                      <>
+                        {/* Countdown ring */}
+                        <div className="relative w-20 h-20 mx-auto">
+                          <svg className="w-20 h-20 -rotate-90" viewBox="0 0 72 72">
+                            <circle cx="36" cy="36" r="30" fill="none" stroke="rgb(39 39 42)" strokeWidth="4" />
+                            <motion.circle
+                              cx="36" cy="36" r="30" fill="none"
+                              stroke="rgb(139 92 246)" strokeWidth="4"
+                              strokeLinecap="round"
+                              strokeDasharray={2 * Math.PI * 30}
+                              initial={false}
+                              animate={{ strokeDashoffset: 2 * Math.PI * 30 * (1 - countdown / 5) }}
+                              transition={{ duration: 1, ease: "linear" }}
+                            />
+                          </svg>
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <motion.span
+                              key={countdown}
+                              initial={{ scale: 1.3, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              className="text-2xl font-black text-white"
+                            >
+                              {countdown}
+                            </motion.span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-center gap-2 text-sm text-zinc-500">
+                          <Monitor className="w-4 h-4" />
+                          <span>Mengalihkan ke NEXAI...</span>
+                        </div>
+                      </>
+                    ) : (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="space-y-3"
+                      >
+                        <p className="text-xs text-zinc-500">
+                          Browser tidak dapat menutup tab secara otomatis.
+                        </p>
+                        <button
+                          onClick={() => window.close()}
+                          className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 rounded-xl text-sm font-bold transition-all"
+                        >
+                          <X className="w-4 h-4" />
+                          Tutup Tab Ini
+                        </button>
+                      </motion.div>
+                    )}
                   </div>
                 )}
 
