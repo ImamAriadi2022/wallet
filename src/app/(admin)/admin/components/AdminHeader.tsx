@@ -1,6 +1,6 @@
 "use client"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/admin/theme/colors"
+import { colors } from "@/design-system/desktop/admin/theme/colors"
 
 interface AdminHeaderProps {
   title: string

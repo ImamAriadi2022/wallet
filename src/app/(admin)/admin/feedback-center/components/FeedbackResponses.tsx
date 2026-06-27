@@ -4,9 +4,9 @@ import React from "react"
 import { useApp } from "@/context/AppContext"
 import { MessageSquareText, Trash2 } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/admin/theme/colors"
-import { radius } from "@/design-system/admin/theme/radius"
-import { typography } from "@/design-system/admin/theme/typography"
+import { colors } from "@/design-system/desktop/admin/theme/colors"
+import { radius } from "@/design-system/desktop/admin/theme/radius"
+import { typography } from "@/design-system/desktop/admin/theme/typography"
 export default function FeedbackResponses() {
   const { surveyCampaigns, surveySubmissions, deleteSurveySubmission } = useApp()
 

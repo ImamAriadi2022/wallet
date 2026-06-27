@@ -4,10 +4,10 @@ import { Plus, Trash2 } from "lucide-react"
 import { useApp } from "@/context/AppContext"
 import type { Coupon } from "@/types"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/admin/theme/colors"
-import { radius } from "@/design-system/admin/theme/radius"
-import { typography } from "@/design-system/admin/theme/typography"
-import { shadows } from "@/design-system/admin/theme/shadows"
+import { colors } from "@/design-system/desktop/admin/theme/colors"
+import { radius } from "@/design-system/desktop/admin/theme/radius"
+import { typography } from "@/design-system/desktop/admin/theme/typography"
+import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 
 export default function AdminCoupons() {
   const { coupons, addCoupon, deleteCoupon } = useApp()

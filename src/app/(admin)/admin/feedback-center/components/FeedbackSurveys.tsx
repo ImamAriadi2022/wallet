@@ -6,9 +6,9 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Plus, Trash2, X } from "lucide-react"
 import type { SurveyCampaign, SurveyQuestion } from "@/types"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/admin/theme/colors"
-import { radius } from "@/design-system/admin/theme/radius"
-import { typography } from "@/design-system/admin/theme/typography"
+import { colors } from "@/design-system/desktop/admin/theme/colors"
+import { radius } from "@/design-system/desktop/admin/theme/radius"
+import { typography } from "@/design-system/desktop/admin/theme/typography"
 export default function FeedbackSurveys() {
   const {
     surveyCampaigns,

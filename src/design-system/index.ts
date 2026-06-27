@@ -1,3 +1,5 @@
-export * as admin from "./admin"
-export * as user from "./user"
+export * as admin from "./desktop/admin"
+export * as user from "./desktop/user"
 export * from "./shared"
+export * from "./mobile"
+export * from "./tablet"

@@ -4,8 +4,8 @@ import React from "react"
 import Link from "next/link"
 import { ShieldCheck, Heart } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/user/theme/colors"
-import { typography } from "@/design-system/user/theme/typography"
+import { colors } from "@/design-system/desktop/user/theme/colors"
+import { typography } from "@/design-system/desktop/user/theme/typography"
 
 export default function Footer() {
   return (

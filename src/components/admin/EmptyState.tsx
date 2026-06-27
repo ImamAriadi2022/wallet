@@ -2,8 +2,8 @@
 
 import React from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/admin/theme/colors"
-import { typography } from "@/design-system/admin/theme/typography"
+import { colors } from "@/design-system/desktop/admin/theme/colors"
+import { typography } from "@/design-system/desktop/admin/theme/typography"
 
 interface EmptyStateProps {
   icon?: React.ReactNode

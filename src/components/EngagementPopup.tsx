@@ -7,10 +7,10 @@ import { useRouter } from "next/navigation"
 import { BarChart3, MessageSquareQuote, Vote, Sparkles, ArrowRight } from "lucide-react"
 import type { CampaignType } from "@/types"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/user/theme/colors"
-import { radius } from "@/design-system/user/theme/radius"
-import { shadows } from "@/design-system/user/theme/shadows"
-import { zIndex } from "@/design-system/user/theme/z-index"
+import { colors } from "@/design-system/desktop/user/theme/colors"
+import { radius } from "@/design-system/desktop/user/theme/radius"
+import { shadows } from "@/design-system/desktop/user/theme/shadows"
+import { zIndex } from "@/design-system/desktop/user/theme/z-index"
 
 const campaignIcons: Record<CampaignType, { icon: React.ElementType; emoji: string; color: string }> = {
   FEEDBACK: { icon: BarChart3, emoji: "📝", color: "from-blue-600 to-indigo-600" },

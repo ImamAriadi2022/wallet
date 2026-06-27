@@ -30,3 +30,5 @@ export function useResponsive() {
     isMobileOrTablet: screenSize === "mobile" || screenSize === "tablet",
   }
 }
+
+export type { ScreenSize }

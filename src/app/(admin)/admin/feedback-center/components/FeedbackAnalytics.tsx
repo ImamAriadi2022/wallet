@@ -7,9 +7,9 @@ import {
   Lightbulb, Sparkles,
 } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/admin/theme/colors"
-import { radius } from "@/design-system/admin/theme/radius"
-import { typography } from "@/design-system/admin/theme/typography"
+import { colors } from "@/design-system/desktop/admin/theme/colors"
+import { radius } from "@/design-system/desktop/admin/theme/radius"
+import { typography } from "@/design-system/desktop/admin/theme/typography"
 export default function FeedbackAnalytics() {
   const { surveyCampaigns, surveySubmissions } = useApp()
 

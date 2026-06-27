@@ -48,14 +48,6 @@ export function UserDesktopLayout({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function UserMobileLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="block lg:hidden pb-16">
-      {children}
-    </div>
-  )
-}
-
 export function UserContainer({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8", className)}>

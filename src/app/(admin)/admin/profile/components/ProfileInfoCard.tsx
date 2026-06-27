@@ -1,10 +1,10 @@
 "use client"
 
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/admin/theme/colors"
-import { radius } from "@/design-system/admin/theme/radius"
-import { typography } from "@/design-system/admin/theme/typography"
-import { shadows } from "@/design-system/admin/theme/shadows"
+import { colors } from "@/design-system/desktop/admin/theme/colors"
+import { radius } from "@/design-system/desktop/admin/theme/radius"
+import { typography } from "@/design-system/desktop/admin/theme/typography"
+import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 
 interface ProfileInfoCardProps {
   currentUser: { name: string; username: string; avatar: string; plan: string }

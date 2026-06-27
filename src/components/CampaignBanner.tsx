@@ -7,8 +7,8 @@ import { useRouter } from "next/navigation"
 import { X, ArrowRight } from "lucide-react"
 import type { CampaignType } from "@/types"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/user/theme/colors"
-import { radius } from "@/design-system/user/theme/radius"
+import { colors } from "@/design-system/desktop/user/theme/colors"
+import { radius } from "@/design-system/desktop/user/theme/radius"
 
 const bannerConfig: Record<CampaignType, { emoji: string; label: string; color: string }> = {
   FEEDBACK: { emoji: "📝", label: "Survey Sedang Berlangsung", color: "border-blue-500/20 bg-blue-950/20" },
