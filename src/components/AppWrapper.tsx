@@ -342,7 +342,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     return () => clearInterval(interval)
   }, [isLoggedIn, isUnlocked, pathname, currentUsername, getNextCampaignForUser, logCampaignView, logReminderAction])
 
-  // PWA redirect: if running as installed PWA, landing pages redirect to /login
+  // PWA redirect: if running as installed PWA, landing pages redirect to /workspace
   useEffect(() => {
     if (typeof window !== "undefined") {
       const nav = window.navigator as Navigator & { standalone?: boolean }
@@ -361,8 +361,10 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     if (!isAuthReady || isLoggedIn || isPublicRoute) return
     if (pathname === "/admin" || pathname === "/admin/") {
       router.replace("/admin/login")
-    } else if (pathname === "/workspace" || pathname === "/workspace/" || pathname === "/") {
+    } else if (pathname === "/workspace" || pathname === "/workspace/") {
       router.replace("/login")
+    } else if (pathname === "/") {
+      router.replace("/landing")
     }
   }, [isAuthReady, isLoggedIn, pathname, isPublicRoute, router])
 

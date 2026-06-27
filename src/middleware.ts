@@ -38,6 +38,18 @@ export function middleware(request: NextRequest) {
     referer: referer.substring(0, 120),
   });
 
+  // Root path redirect: subdomain-based routing
+  if (pathname === "/") {
+    const host = request.headers.get("host") || "";
+    if (host.startsWith("admin.")) {
+      return NextResponse.redirect(new URL("/admin", request.url));
+    }
+    if (host.startsWith("app.")) {
+      return NextResponse.redirect(new URL("/workspace", request.url));
+    }
+    return NextResponse.redirect(new URL("/landing", request.url));
+  }
+
   const response = NextResponse.next({
     request: { headers: requestHeaders },
   });
