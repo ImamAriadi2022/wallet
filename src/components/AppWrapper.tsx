@@ -22,6 +22,9 @@ import { colors } from "@/design-system/desktop/user/theme/colors"
 import { radius } from "@/design-system/desktop/user/theme/radius"
 import { typography } from "@/design-system/desktop/user/theme/typography"
 import { shadows } from "@/design-system/desktop/user/theme/shadows"
+import { CategoryProvider } from "@/context/CategoryContext"
+import RootDeviceLayout from "@/device/RootDeviceLayout"
+import { useResponsive } from "@/design-system/mobile/hooks/useResponsive"
 
 interface RegisteredUser {
   id?: string;
@@ -81,6 +84,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   const [bioScanning, setBioScanning] = useState(false)
   const [bioSuccess, setBioSuccess] = useState(false)
   const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname === "/admin/login"
+  const { isMobileOrTablet } = useResponsive()
 
   useEffect(() => {
     if (!isAuthReady || !isLoggedIn || !isAuthRoute) return
@@ -936,8 +940,23 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
       </div>
     )}
 
-    {/* RENDER: Logged In and Unlocked (Show normal system workspace with TopNavbar and Sidebar) */}
+    {/* RENDER: Logged In and Unlocked */}
     {isLoggedIn && isUnlocked && (
+      isMobileOrTablet && pathname !== "/admin" ? (
+        <CategoryProvider>
+          <RootDeviceLayout>
+            <ErrorBoundary>
+              {children}
+            </ErrorBoundary>
+          </RootDeviceLayout>
+          <PWARegister />
+          <AnimatePresence>
+            {showCampaignPopup && (
+              <EngagementPopup onClose={() => setShowCampaignPopup(false)} />
+            )}
+          </AnimatePresence>
+        </CategoryProvider>
+      ) : (
     <div className={cn("min-h-screen flex flex-col md:flex-row transition-colors duration-300", colors.background.DEFAULT)}>
       {pathname !== "/admin" && (
         <React.Suspense fallback={null}>
@@ -968,7 +987,7 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
         )}
       </AnimatePresence>
     </div>
-    )}
+    ))}
 
     {/* GLOBAL AI QUOTA EXHAUSTED MODAL */}
     <AnimatePresence>

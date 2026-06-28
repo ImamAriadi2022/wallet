@@ -1,466 +1,557 @@
-# Refactor Design System Architecture — Centralized Styling (Admin & User)
+# NexAI Mobile & Tablet UX Redesign — Category Based Navigation
 
-## Tujuan
+## Objective
 
-Melakukan refactor total terhadap sistem styling agar seluruh aplikasi menggunakan **Design System yang terpusat**, konsisten, scalable, dan mudah dipelihara.
+Redesain total pengalaman pengguna (UX) untuk platform:
 
-Fokus utama bukan mengubah tampilan visual, tetapi menyatukan seluruh source styling sehingga seluruh halaman menggunakan satu sistem yang sama.
+- Mobile PWA
+- Tablet PWA
 
-Jangan mengubah business logic.
+Desktop TIDAK ikut diubah.
 
-Jangan mengubah routing.
+Fokus redesign hanya pada:
 
-Jangan mengubah API.
+- Mobile
+- Tablet
 
-Jangan mengubah struktur database.
-
-Refactor hanya pada arsitektur styling.
-
----
-
-# Objective
-
-Pisahkan styling menjadi dua domain utama:
-
-* User Design System
-* Admin Design System
-
-Masing-masing memiliki dukuran:
-
-* Mobile
-* Tablet
-* Desktop
-
-Semua komponen harus mengambil style dari design system tersebut.
-
-Tidak boleh ada lagi styling yang tersebar di berbagai halaman.
+Desktop tetap menggunakan layout saat ini.
 
 ---
 
-# Target Folder Structure
+# Goal
 
-```
+Mengurangi kepadatan menu pada Bottom Navigation.
+
+Saat ini terlalu banyak fitur yang langsung muncul sehingga pengguna sulit menemukan fitur yang dicari.
+
+Redesign harus menggunakan pendekatan Category First.
+
+Inspirasi UX:
+
+- Google Workspace
+- Microsoft 365
+- Notion
+- ClickUp Mobile
+- Apple Home
+- Samsung One UI
+
+Jangan meniru desain visualnya.
+
+Hanya gunakan pola navigasinya.
+
+---
+
+# Main Navigation
+
+Home bukan lagi Dashboard.
+
+Home berubah menjadi:
+
+Application Launcher
+
+atau
+
+Category Launcher.
+
+Saat aplikasi dibuka, pengguna akan melihat kumpulan kategori besar.
+
+Contoh:
+
+────────────────────────
+
+Finance
+
+💰 Keuangan pribadi
+
+────────────────────────
+
+Productivity
+
+✅ Task
+📝 Notes
+🎯 Goals
+
+────────────────────────
+
+Collaboration
+
+👥 Team
+💬 Workspace
+📁 Shared
+
+────────────────────────
+
+Privacy
+
+🔒 Vault
+🔑 Password
+📄 Secure Notes
+
+────────────────────────
+
+Travel
+
+✈ Trip
+🧳 Planning
+📍 Maps
+
+────────────────────────
+
+Wishlist
+
+🛍 Wishlist
+❤️ Favorite
+
+────────────────────────
+
+Agenda
+
+📅 Calendar
+
+🕒 Timeline
+
+🔔 Reminder
+
+(Feature Baru)
+
+────────────────────────
+
+Setiap kategori dibuat dalam bentuk Card.
+
+Gunakan icon besar.
+
+Deskripsi singkat.
+
+Modern.
+
+Mudah disentuh menggunakan satu tangan.
+
+---
+
+# Category Flow
+
+Ketika user memilih kategori
+
+misalnya:
+
+Finance
+
+Maka aplikasi masuk ke:
+
+Finance Workspace.
+
+Baru setelah masuk workspace,
+
+Bottom Navigation berubah menjadi khusus Finance.
+
+Contoh:
+
+Finance
+
+Bottom Navigation
+
+Home
+
+Accounts
+
+Transactions
+
+Reports
+
+Settings
+
+Bukan lagi semua menu aplikasi.
+
+---
+
+Jika masuk Productivity
+
+Bottom Navigation berubah menjadi
+
+Home
+
+Task
+
+Goals
+
+Notes
+
+Settings
+
+---
+
+Jika masuk Travel
+
+Bottom Navigation menjadi
+
+Home
+
+Trips
+
+Budget
+
+Places
+
+Settings
+
+---
+
+Jika masuk Wishlist
+
+Bottom Navigation menjadi
+
+Home
+
+Wishlist
+
+Collections
+
+History
+
+Settings
+
+---
+
+Jika masuk Privacy
+
+Bottom Navigation menjadi
+
+Home
+
+Vault
+
+Passwords
+
+Secure Notes
+
+Settings
+
+---
+
+Jika masuk Collaboration
+
+Bottom Navigation menjadi
+
+Home
+
+Workspace
+
+Members
+
+Activity
+
+Settings
+
+---
+
+Jika masuk Agenda
+
+Bottom Navigation menjadi
+
+Home
+
+Calendar
+
+Timeline
+
+Reminder
+
+Settings
+
+---
+
+Dengan demikian
+
+Bottom Navigation bersifat Dynamic.
+
+Tidak lagi Global.
+
+---
+
+# Device Separation
+
+Implementasikan layout terpisah untuk:
+
 src/
-│
-├── design-system/
-│
-├── admin/
-│   ├── theme/
-│   │     colors.ts
-│   │     spacing.ts
-│   │     radius.ts
-│   │     typography.ts
-│   │     shadows.ts
-│   │     z-index.ts
-│   │
-│   ├── layouts/
-│   │     AdminLayout.tsx
-│   │     AdminDesktopLayout.tsx
-│   │     AdminMobileLayout.tsx
-│   │
-│   ├── responsive/
-│   │     breakpoints.ts
-│   │     useResponsive.ts
-│   │
-│   ├── styles/
-│   │     buttons.ts
-│   │     cards.ts
-│   │     forms.ts
-│   │     tables.ts
-│   │     dialogs.ts
-│   │     navbar.ts
-│   │     sidebar.ts
-│   │
-│   └── index.ts
-│
-├── user/
-│   ├── theme/
-│   │     colors.ts
-│   │     spacing.ts
-│   │     radius.ts
-│   │     typography.ts
-│   │     shadows.ts
-│   │     z-index.ts
-│   │
-│   ├── layouts/
-│   │     UserLayout.tsx
-│   │     UserDesktopLayout.tsx
-│   │     UserMobileLayout.tsx
-│   │
-│   ├── responsive/
-│   │     breakpoints.ts
-│   │     useResponsive.ts
-│   │
-│   ├── styles/
-│   │     buttons.ts
-│   │     cards.ts
-│   │     forms.ts
-│   │     inputs.ts
-│   │     lists.ts
-│   │     modal.ts
-│   │
-│   └── index.ts
-│
-└── shared/
-    ├── animations/
-    ├── icons/
-    ├── utilities/
-    ├── tokens/
-    └── constants/
-```
+
+device/
+
+mobile/
+
+tablet/
+
+Desktop tidak perlu diubah.
+
+Semua redesign hanya berlaku untuk
+
+device/mobile
+
+device/tablet
+
+Jangan mencampurkan komponen mobile dengan tablet.
+
+Tablet memiliki layout sendiri.
 
 ---
 
-# Styling Rules
+# Folder Structure
 
-Semua warna harus berasal dari:
+Contoh
 
-```
-theme/colors.ts
-```
+src/
 
-Tidak boleh lagi menggunakan:
+device/
 
-```
-bg-violet-500
-text-red-500
-bg-zinc-900
-```
+mobile/
 
-langsung di halaman.
+home/
 
-Gunakan semantic color.
+HomePage.tsx
 
-Contoh:
+CategoryCard.tsx
 
-```
-primary
-secondary
-surface
-background
-success
-warning
-danger
-muted
-border
-```
+CategoryGrid.tsx
 
----
+BottomNavigation.tsx
 
-# Typography
+finance/
 
-Seluruh typography harus berasal dari:
+travel/
 
-```
-theme/typography.ts
-```
+wishlist/
 
-Misalnya:
+agenda/
 
-```
-displayLarge
-displayMedium
+privacy/
 
-headlineLarge
-headlineMedium
+productivity/
 
-titleLarge
-titleMedium
+collaboration/
 
-bodyLarge
-bodyMedium
+tablet/
 
-labelLarge
-caption
-```
+home/
 
-Tidak boleh ada:
+finance/
 
-```
-text-xs
-text-sm
-text-lg
-text-3xl
-```
+travel/
 
-yang ditulis langsung.
+wishlist/
+
+agenda/
+
+privacy/
+
+productivity/
+
+collaboration/
+
+Setiap device memiliki implementasi sendiri.
 
 ---
 
-# Spacing
-
-Seluruh margin dan padding berasal dari:
-
-```
-spacing.ts
-```
-
-Contoh:
-
-```
-xs
-sm
-md
-lg
-xl
-2xl
-3xl
-```
-
-Tidak boleh lagi menggunakan:
-
-```
-p-2
-p-4
-p-8
-m-5
-gap-7
-```
-
-langsung di halaman.
-
----
-
-# Radius
-
-Semua border radius berasal dari:
-
-```
-radius.ts
-```
-
----
-
-# Shadows
-
-Semua shadow berasal dari:
-
-```
-shadows.ts
-```
-
----
-
-# Breakpoints
-
-Buat breakpoint yang konsisten.
-
-```
-mobile
-tablet
-desktop
-wide
-```
-
-Gunakan hook:
-
-```
-useResponsive()
-```
-
-supaya seluruh aplikasi memiliki perilaku responsive yang sama.
-
----
-
-# Layout Separation
-
-Admin memiliki layout sendiri.
-
-User memiliki layout sendiri.
-
-Masing-masing memiliki:
-
-Desktop
-
-Tablet
+# Responsive Rules
 
 Mobile
 
-Tidak boleh saling berbagi layout.
+1 column
+
+Card besar
+
+Touch friendly
+
+Bottom navigation
+
+Tablet
+
+2–3 column
+
+Sidebar ringan bila memungkinkan
+
+Bottom Navigation tetap ada
+
+Layout lebih luas
+
+Desktop
+
+Tidak diubah.
 
 ---
 
-# Shared Component Rules
+# Home Page
 
-Komponen yang digunakan oleh kedua aplikasi dipindahkan ke:
+Home sekarang hanya berisi:
 
-```
-src/components/shared
-```
+Greeting
 
-Misalnya:
+Search
 
-Button
+Quick Search
 
-Input
+Recent Activity
 
-Dialog
+Kategori
 
-Card
-
-Avatar
-
-Badge
-
-Spinner
-
-Tooltip
-
-Dropdown
-
-Loading
-
-Skeleton
-
-Toast
+Tidak ada lagi puluhan shortcut.
 
 ---
 
-# Admin Component Rules
+# Category Card
 
-Komponen khusus admin dipindahkan ke:
+Setiap card memiliki:
 
-```
-src/components/admin
-```
+Icon besar
 
-Misalnya:
+Nama kategori
 
-DataTable
+Deskripsi
 
-AdminSidebar
+Jumlah item
 
-AdminNavbar
+Badge bila ada notifikasi
 
-DashboardCard
+Contoh
 
-AnalyticsCard
+Finance
 
-PermissionTable
+12 Accounts
 
-UserManagementTable
+4 Reminder
 
----
+Travel
 
-# User Component Rules
+2 Upcoming Trips
 
-Komponen khusus user dipindahkan ke:
+Agenda
 
-```
-src/components/user
-```
+Today's Schedule
 
-Misalnya:
+Wishlist
 
-WalletCard
-
-GoalCard
-
-TravelCard
-
-FinanceCard
-
-WishlistCard
-
-ExpenseChart
+15 Saved Items
 
 ---
 
-# Tailwind Rules
+# Motion
 
-Gunakan Tailwind hanya sebagai utility engine.
+Tambahkan animasi ringan
 
-Jangan menjadikan Tailwind sebagai source of truth.
+Hover
 
-Source of truth tetap berada pada design system.
+Press
 
----
+Transition antar kategori
 
-# Reusable Variant
+Tidak berlebihan.
 
-Button menggunakan variant:
-
-```
-primary
-
-secondary
-
-ghost
-
-outline
-
-danger
-
-success
-
-warning
-```
-
-Card menggunakan variant.
-
-Input menggunakan variant.
-
-Dialog menggunakan variant.
-
-Tidak boleh ada styling inline.
+Gunakan Framer Motion bila project sudah menggunakannya.
 
 ---
 
-# Dark Mode
+# State Preservation
 
-Design system harus mendukung Dark Mode.
+Saat user kembali ke Home,
 
-Seluruh warna menggunakan semantic token.
+kategori terakhir tetap diingat.
 
-Tidak boleh hardcoded.
+Misalnya terakhir membuka:
+
+Finance
+
+Ketika kembali lagi,
+
+Finance dapat muncul pada bagian
+
+"Continue Working"
 
 ---
 
-# Output
+# Bottom Navigation
 
-Lakukan audit seluruh project.
+Bottom Navigation menjadi Context Aware.
 
-Identifikasi seluruh styling yang duplikat.
+Menu berubah sesuai kategori.
 
-Pindahkan ke Design System.
+Tidak boleh lebih dari:
 
-Perbaiki import.
+5 item.
 
-Hilangkan duplikasi.
+Gunakan Icon + Label.
 
-Pastikan seluruh halaman masih memiliki tampilan yang sama setelah refactor.
+---
+
+# Design System
+
+Gunakan Design System yang sudah ada.
+
+Jangan membuat warna baru.
+
+Jangan hardcode spacing.
+
+Jangan hardcode typography.
+
+Semua mengambil dari:
+
+Theme
+
+Spacing
+
+Typography
+
+Color Token
+
+---
+
+# Existing Features
+
+Seluruh fitur yang sudah ada
+
+HARUS tetap berjalan.
+
+Tidak boleh menghapus business logic.
+
+Tidak boleh mengubah API.
+
+Tidak boleh mengubah database.
+
+Hanya memindahkan entry point UI.
 
 ---
 
 # Documentation
 
-Buat dokumentasi lengkap:
+Buat dokumentasi:
 
-docs-frontend/design-system.md
+docs-frontend/mobile-redesign.md
 
 Berisi:
 
-* Struktur folder
-* Cara menambah warna baru
-* Cara membuat component baru
-* Cara membuat variant baru
-* Cara membuat responsive layout
-* Aturan penggunaan design system
-* Larangan hardcode style
-* Best Practice
-* Dependency diagram antar design system
-* Migration summary (sebelum vs sesudah)
+- UX Flow baru
+- Navigation Flow
+- Folder Structure
+- Dynamic Bottom Navigation
+- Category Architecture
+- Mobile vs Tablet
+- Migration Summary
+- Diagram Navigasi
+- Future Scalability
 
 ---
 
+# Important Rules
+
 Jangan menjalankan build.
 
-Jangan mengubah business logic.
+Jangan mengubah backend.
 
 Jangan mengubah API.
 
-Jangan mengubah routing.
+Jangan mengubah Prisma.
+
+Jangan mengubah database.
 
 Jangan menghapus fitur.
 
-Fokus hanya pada refactor Design System agar seluruh styling menjadi terpusat, modular, konsisten, reusable, dan mudah dikembangkan di masa depan.
+Pastikan seluruh fitur lama tetap dapat diakses melalui struktur navigasi baru.
+
+Hasil akhir harus memberikan pengalaman yang jauh lebih sederhana, modern, scalable, dan nyaman digunakan pada perangkat mobile maupun tablet.
