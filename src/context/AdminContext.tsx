@@ -6,7 +6,7 @@ import { useAuth } from "./AuthContext"
 import type {
   AdminUser, ModuleFlags, FeatureStatus, ProductConfig,
   PromptRegistry, SharedContent, PaymentGatewayConfig,
-  AdminActivityLog, Coupon, AIFeedbackLog,
+  AdminActivityLog, Coupon, AIFeedbackLog, ApiIntegrationItem,
 } from "@/types"
 
 interface AdminContextType {
@@ -20,6 +20,8 @@ interface AdminContextType {
   coupons: Coupon[]
   aiUsage: { date: string; used: number; limit: number }
   aiQuotaModal: { show: boolean; used: number; limit: number; plan: string } | null
+  apiIntegrations: ApiIntegrationItem[]
+  saveApiIntegrations: (updates: ApiIntegrationItem[]) => Promise<boolean>
 
   setModuleFlag: (flag: keyof ModuleFlags, val: FeatureStatus) => void
   updateProductConfig: (updates: Partial<ProductConfig>) => void
@@ -69,6 +71,30 @@ function parseMetadata(metadata: string | null | undefined) {
 
 function formatTimestamp(value: string | Date) {
   return new Date(value).toISOString().replace("T", " ").slice(0, 16)
+}
+
+function mapApiIntegrationsToProductConfig(items: ApiIntegrationItem[]): Partial<ProductConfig> {
+  const next: Partial<ProductConfig> = {}
+  for (const item of items) {
+    if (!item.isActive) continue
+    if (item.slot === "crypto") {
+      next.apiCoinGeckoKey = item.apiKey
+      next.apiCoinGeckoEndpoint = item.endpoint
+    }
+    if (item.slot === "exchange_rate") {
+      next.apiExchangeRateKey = item.apiKey
+      next.apiExchangeRateEndpoint = item.endpoint
+    }
+    if (item.slot === "stocks") {
+      next.apiFinnhubKey = item.apiKey
+      next.apiFinnhubEndpoint = item.endpoint
+    }
+    if (item.slot === "metals") {
+      next.apiMetalsKey = item.apiKey
+      next.apiMetalsEndpoint = item.endpoint
+    }
+  }
+  return next
 }
 
 function mapAuditLogToAdminActivityLog(log: AuditLogRecord): AdminActivityLog {
@@ -130,6 +156,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [paymentGatewayConfig, setPaymentGatewayConfig] = useState<PaymentGatewayConfig>({ stripe: "OFF", midtrans: "ACTIVE", xendit: "OFF" })
   const [adminActivityLogs, setAdminActivityLogs] = useState<AdminActivityLog[]>([])
   const [coupons, setCoupons] = useState<Coupon[]>([])
+  const [apiIntegrations, setApiIntegrations] = useState<ApiIntegrationItem[]>([])
   const [aiUsage, setAiUsage] = useState<{ date: string; used: number; limit: number }>(() => {
     const today = new Date().toISOString().split("T")[0]
     return { date: today, used: 0, limit: 3 }
@@ -152,6 +179,24 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void loadAdminActivityLogs()
   }, [loadAdminActivityLogs])
+
+  const loadApiIntegrations = useCallback(async () => {
+    if (!isAuthReady || !isLoggedIn) {
+      setApiIntegrations([])
+      return
+    }
+
+    const res = await apiClient.get<ApiIntegrationItem[]>('/api/admin/api-integrations')
+    if (res.success && res.data) {
+      const items = res.data ?? []
+      setApiIntegrations(items)
+      setProductConfig((prev) => ({ ...prev, ...mapApiIntegrationsToProductConfig(items) }))
+    }
+  }, [isAuthReady, isLoggedIn])
+
+  useEffect(() => {
+    void loadApiIntegrations()
+  }, [loadApiIntegrations])
 
   const logAIFeedback = useCallback(async (promptType: string, originalOutput: unknown, revisedOutput: unknown) => {
     const res = await apiClient.post<AIFeedbackLog>('/api/ai/feedback', { promptType, originalOutput, revisedOutput })
@@ -192,6 +237,18 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       const displayVal = (key === "aiGeminiKey" || key === "aiDeepseekKey" || key === "aiGrokKey") ? "••••••••••••••••" : val
       addAdminActivityLog("Product Configuration Update", `${key} diubah menjadi ${displayVal}.`)
     })
+  }, [addAdminActivityLog])
+
+  const saveApiIntegrations = useCallback(async (updates: ApiIntegrationItem[]) => {
+    const res = await apiClient.put<ApiIntegrationItem[]>('/api/admin/api-integrations', { integrations: updates })
+    if (res.success && res.data) {
+      const items = res.data ?? []
+      setApiIntegrations(items)
+      setProductConfig((prev) => ({ ...prev, ...mapApiIntegrationsToProductConfig(items) }))
+      addAdminActivityLog("API Integration Updated", "Konfigurasi integrasi API diperbarui dan disimpan ke database.")
+      return true
+    }
+    return false
   }, [addAdminActivityLog])
 
   const addAdminUser = useCallback((user: AdminUser) => {
@@ -272,10 +329,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       value={{
         adminUsers, moduleFlags, productConfig, promptRegistry,
         sharedContents, paymentGatewayConfig, adminActivityLogs,
+        apiIntegrations,
         coupons, aiUsage, aiQuotaModal,
         setModuleFlag, updateProductConfig, updateAdminUser, addAdminUser,
         updatePrompt, updateSharedContentStatus, updatePaymentGatewayConfig,
-        addAdminActivityLog, addCoupon, deleteCoupon,
+        addAdminActivityLog, addCoupon, deleteCoupon, saveApiIntegrations,
         verifyAIQuota, incrementAIUsage, setAIQuotaModal, addFeedback,
         aiFeedbackLogs, logAIFeedback,
       }}

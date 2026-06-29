@@ -469,6 +469,29 @@ export interface ProductConfig {
   apiMetalsEndpoint: string;
 }
 
+export interface ApiIntegrationConfig {
+  apiCoinGeckoKey: string;
+  apiCoinGeckoEndpoint: string;
+  apiExchangeRateKey: string;
+  apiExchangeRateEndpoint: string;
+  apiFinnhubKey: string;
+  apiFinnhubEndpoint: string;
+  apiMetalsKey: string;
+  apiMetalsEndpoint: string;
+}
+
+export interface ApiIntegrationItem {
+  id: string;
+  slot: string;
+  provider: string;
+  name: string;
+  apiKey: string;
+  endpoint: string;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface AdminActivityLog {
   id: string;
   action: string;
@@ -759,5 +782,3 @@ export interface Debt {
   createdAt: string
   updatedAt: string
 }
-
-

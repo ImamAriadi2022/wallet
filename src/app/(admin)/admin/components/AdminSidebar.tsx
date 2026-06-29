@@ -49,7 +49,7 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
             { id: "monetization", label: "Monetization Center", icon: Coins },
             { id: "moderation", label: "Public Share Moderation", icon: Share2 },
             { id: "product-settings", label: "Product Configuration", icon: Settings },
-            { id: "api-management", label: "API Management", icon: Key },
+            { id: "api-management", label: "API Integration Managements", icon: Key },
             { id: "audit-logs", label: "Admin Audit Logs", icon: Terminal },
           ].map((tab) => {
             const active = currentTab === tab.id
