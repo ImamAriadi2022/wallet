@@ -22,22 +22,28 @@ export default function AdminActivityLogs() {
           <span className={cn("text-[9px] font-black uppercase px-2 py-0.5", "bg-emerald-500/10", colors.success.text, radius.badge)}>Compliance Ready</span>
         </div>
 
-        <div className={cn("relative border-l ml-3.5 pl-6 space-y-6 py-2", colors.border.DEFAULT)}>
-          {adminActivityLogs.map((log) => (
-            <div key={log.id} className="relative group text-xs">
-              <div className={cn("absolute -left-9.5 top-0.5 w-3 h-3 ring-4 transition-all group-hover:scale-110", radius.full, colors.background.secondary, "border border-emerald-500", "ring-emerald-500/10")} />
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className={cn("font-extrabold", colors.text.inverse)}>{log.action}</span>
-                  <span className={cn("text-[10px] font-bold", "text-zinc-550")}>{log.timestamp}</span>
+        {adminActivityLogs.length === 0 ? (
+          <div className={cn("rounded-2xl border border-dashed p-6 text-sm text-center", colors.border.DEFAULT, colors.text.secondary, "bg-zinc-950/30")}>
+            Belum ada riwayat audit admin yang tersimpan di database.
+          </div>
+        ) : (
+          <div className={cn("relative border-l ml-3.5 pl-6 space-y-6 py-2", colors.border.DEFAULT)}>
+            {adminActivityLogs.map((log) => (
+              <div key={log.id} className="relative group text-xs">
+                <div className={cn("absolute -left-9.5 top-0.5 w-3 h-3 ring-4 transition-all group-hover:scale-110", radius.full, colors.background.secondary, "border border-emerald-500", "ring-emerald-500/10")} />
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className={cn("font-extrabold", colors.text.inverse)}>{log.action}</span>
+                    <span className={cn("text-[10px] font-bold", "text-zinc-550")}>{log.timestamp}</span>
+                  </div>
+                  <p className={cn("font-semibold leading-relaxed max-w-2xl p-3.5 mt-1.5 font-mono text-[10px]", colors.text.secondary, "bg-zinc-950/40", colors.border.DEFAULT, radius.dialog)}>
+                    {log.details}
+                  </p>
                 </div>
-                <p className={cn("font-semibold leading-relaxed max-w-2xl p-3.5 mt-1.5 font-mono text-[10px]", colors.text.secondary, "bg-zinc-950/40", colors.border.DEFAULT, radius.dialog)}>
-                  {log.details}
-                </p>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )

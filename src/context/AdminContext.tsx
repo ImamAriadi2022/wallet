@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from "react"
+import React, { createContext, useContext, useEffect, useState, ReactNode, useCallback } from "react"
 import { apiClient } from "@/lib/api-client"
+import { useAuth } from "./AuthContext"
 import type {
   AdminUser, ModuleFlags, FeatureStatus, ProductConfig,
   PromptRegistry, SharedContent, PaymentGatewayConfig,
@@ -40,7 +41,65 @@ interface AdminContextType {
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined)
 
+type AuditLogRecord = {
+  id: string
+  action: string
+  resource: string
+  resourceId?: string | null
+  metadata?: string | null
+  severity?: string
+  createdAt: string
+}
+
+function prettifyAction(action: string) {
+  return action
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+function parseMetadata(metadata: string | null | undefined) {
+  if (!metadata) return null
+  try {
+    return JSON.parse(metadata)
+  } catch {
+    return metadata
+  }
+}
+
+function formatTimestamp(value: string | Date) {
+  return new Date(value).toISOString().replace("T", " ").slice(0, 16)
+}
+
+function mapAuditLogToAdminActivityLog(log: AuditLogRecord): AdminActivityLog {
+  const metadata = parseMetadata(log.metadata)
+  const detailsFromMetadata =
+    metadata && typeof metadata === "object" && "details" in metadata
+      ? String((metadata as Record<string, unknown>).details ?? "")
+      : ""
+
+  const metadataDetails =
+    metadata && typeof metadata === "object"
+      ? Object.entries(metadata as Record<string, unknown>)
+          .map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`)
+          .join(", ")
+      : ""
+
+  const details =
+    detailsFromMetadata ||
+    metadataDetails ||
+    `${prettifyAction(log.action)} pada ${log.resource}${log.resourceId ? ` (${log.resourceId})` : ""}`.trim()
+
+  return {
+    id: log.id,
+    action: prettifyAction(log.action),
+    details,
+    timestamp: formatTimestamp(log.createdAt),
+  }
+}
+
 export function AdminProvider({ children }: { children: ReactNode }) {
+  const { isAuthReady, isLoggedIn } = useAuth()
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([])
   const [moduleFlags, setModuleFlags] = useState<ModuleFlags>({
     goals: "ENABLED", travel: "ENABLED", wishlist: "ENABLED",
@@ -78,6 +137,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [aiQuotaModal, setAIQuotaModal] = useState<{ show: boolean; used: number; limit: number; plan: string } | null>(null)
   const [aiFeedbackLogs, setAiFeedbackLogs] = useState<AIFeedbackLog[]>([])
 
+  const loadAdminActivityLogs = useCallback(async () => {
+    if (!isAuthReady || !isLoggedIn) {
+      setAdminActivityLogs([])
+      return
+    }
+
+    const res = await apiClient.getPaginated<AuditLogRecord>("/api/admin/audit-logs", 1, 100)
+    if (res.success && res.data?.data) {
+      setAdminActivityLogs(res.data.data.map(mapAuditLogToAdminActivityLog))
+    }
+  }, [isAuthReady, isLoggedIn])
+
+  useEffect(() => {
+    void loadAdminActivityLogs()
+  }, [loadAdminActivityLogs])
+
   const logAIFeedback = useCallback(async (promptType: string, originalOutput: unknown, revisedOutput: unknown) => {
     const res = await apiClient.post<AIFeedbackLog>('/api/ai/feedback', { promptType, originalOutput, revisedOutput })
     if (res.success && res.data) {
@@ -89,7 +164,21 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const addAdminActivityLog = useCallback((action: string, details: string) => {
     const timestamp = new Date().toISOString().replace("T", " ").slice(0, 16)
-    setAdminActivityLogs((prev) => [{ id: `alog-${Date.now()}`, action, details, timestamp }, ...prev])
+    const optimisticId = `alog-${Date.now()}`
+    setAdminActivityLogs((prev) => [{ id: optimisticId, action, details, timestamp }, ...prev])
+
+    void apiClient.post<AuditLogRecord>("/api/admin/audit-logs", {
+      action,
+      resource: "AdminConsole",
+      details,
+      metadata: { details },
+      severity: "LOW",
+    }).then((res) => {
+      if (res.success && res.data) {
+        const saved = mapAuditLogToAdminActivityLog(res.data)
+        setAdminActivityLogs((prev) => [saved, ...prev.filter((log) => log.id !== optimisticId)])
+      }
+    })
   }, [])
 
   const setModuleFlag = useCallback((flag: keyof ModuleFlags, val: FeatureStatus) => {
