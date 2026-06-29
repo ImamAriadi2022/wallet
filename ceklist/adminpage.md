@@ -4,3 +4,5 @@ campain page done (ragu)
 testimonial center (pendeing)
 feedback overview (pending)
 admin logs done
+api management (1/2 done) masih butuh debuging
+product configuration (done) perlu maintenance

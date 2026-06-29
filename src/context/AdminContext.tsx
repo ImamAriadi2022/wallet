@@ -22,6 +22,7 @@ interface AdminContextType {
   aiQuotaModal: { show: boolean; used: number; limit: number; plan: string } | null
   apiIntegrations: ApiIntegrationItem[]
   saveApiIntegrations: (updates: ApiIntegrationItem[]) => Promise<boolean>
+  saveProductConfig: (updates: Partial<ProductConfig>) => Promise<boolean>
 
   setModuleFlag: (flag: keyof ModuleFlags, val: FeatureStatus) => void
   updateProductConfig: (updates: Partial<ProductConfig>) => void
@@ -198,6 +199,17 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     void loadApiIntegrations()
   }, [loadApiIntegrations])
 
+  const loadProductConfig = useCallback(async () => {
+    const res = await apiClient.get<ProductConfig>('/api/product-config', { skipAuth: true })
+    if (res.success && res.data) {
+      setProductConfig((prev) => ({ ...prev, ...res.data! }))
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadProductConfig()
+  }, [loadProductConfig])
+
   const logAIFeedback = useCallback(async (promptType: string, originalOutput: unknown, revisedOutput: unknown) => {
     const res = await apiClient.post<AIFeedbackLog>('/api/ai/feedback', { promptType, originalOutput, revisedOutput })
     if (res.success && res.data) {
@@ -231,13 +243,23 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     addAdminActivityLog("Feature Flag Update", `Modul ${flag} diatur ke status ${val}.`)
   }, [addAdminActivityLog])
 
+  const saveProductConfig = useCallback(async (updates: Partial<ProductConfig>) => {
+    const res = await apiClient.put<ProductConfig>('/api/admin/product-config', updates)
+    if (res.success && res.data) {
+      setProductConfig((prev) => ({ ...prev, ...res.data! }))
+      Object.entries(updates).forEach(([key, val]) => {
+        const displayVal = (key === "aiGeminiKey" || key === "aiDeepseekKey" || key === "aiGrokKey") ? "••••••••••••••••" : val
+        addAdminActivityLog("Product Configuration Update", `${key} diubah menjadi ${displayVal}.`)
+      })
+      return true
+    }
+    return false
+  }, [addAdminActivityLog])
+
   const updateProductConfig = useCallback((updates: Partial<ProductConfig>) => {
     setProductConfig((prev) => ({ ...prev, ...updates }))
-    Object.entries(updates).forEach(([key, val]) => {
-      const displayVal = (key === "aiGeminiKey" || key === "aiDeepseekKey" || key === "aiGrokKey") ? "••••••••••••••••" : val
-      addAdminActivityLog("Product Configuration Update", `${key} diubah menjadi ${displayVal}.`)
-    })
-  }, [addAdminActivityLog])
+    void saveProductConfig(updates)
+  }, [saveProductConfig])
 
   const saveApiIntegrations = useCallback(async (updates: ApiIntegrationItem[]) => {
     const res = await apiClient.put<ApiIntegrationItem[]>('/api/admin/api-integrations', { integrations: updates })
@@ -331,7 +353,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         sharedContents, paymentGatewayConfig, adminActivityLogs,
         apiIntegrations,
         coupons, aiUsage, aiQuotaModal,
-        setModuleFlag, updateProductConfig, updateAdminUser, addAdminUser,
+        saveProductConfig, setModuleFlag, updateProductConfig, updateAdminUser, addAdminUser,
         updatePrompt, updateSharedContentStatus, updatePaymentGatewayConfig,
         addAdminActivityLog, addCoupon, deleteCoupon, saveApiIntegrations,
         verifyAIQuota, incrementAIUsage, setAIQuotaModal, addFeedback,
