@@ -50,7 +50,7 @@ interface CampaignContextType {
   logCampaignView: (campaignId: string) => void
   logCampaignStarted: (campaignId: string) => void
   logCampaignCompleted: (campaignId: string) => void
-  setUserCampaignInteraction: (campaignId: string, userId: string, status: PopupDismissStatus) => void
+  setUserCampaignInteraction: (campaignId: string, userId: string, status: PopupDismissStatus) => Promise<void>
   getActiveCampaigns: () => Campaign[]
   getNextCampaignForUser: (userId: string) => Campaign | null
   hasUserSubmittedForCampaign: (campaign: Campaign, userId: string) => boolean
@@ -129,17 +129,19 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
 
     const loadCampaignData = async () => {
       try {
-        const [surveyRes, roadmapRes, testiRes, campRes] = await Promise.all([
+        const [surveyRes, roadmapRes, testiRes, campRes, interactRes] = await Promise.all([
           apiClient.get<SurveyCampaign[]>('/api/surveys'),
           apiClient.get<RoadmapFeature[]>('/api/roadmap'),
           apiClient.get<Testimonial[]>('/api/testimonials'),
-          apiClient.get<Campaign[]>('/api/campaigns')
+          apiClient.get<Campaign[]>('/api/campaigns'),
+          apiClient.get<UserCampaignInteraction[]>('/api/campaigns/interactions')
         ])
 
         if (surveyRes.success && surveyRes.data) setSurveyCampaigns(surveyRes.data)
         if (roadmapRes.success && roadmapRes.data) setRoadmapFeatures(roadmapRes.data)
         if (testiRes.success && testiRes.data) setTestimonials(testiRes.data)
         if (campRes.success && campRes.data) setCampaigns(campRes.data)
+        if (interactRes.success && interactRes.data) setUserCampaignInteractions(interactRes.data)
       } catch (err) {
         console.error("Failed to load campaigns and testimonials:", err)
       }
@@ -315,19 +317,19 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
     setCampaignAnalytics((prev) => prev.map((a) => a.campaignId === campaignId ? { ...a, completed: a.completed + 1 } : a))
   }, [])
 
-  const setUserCampaignInteraction = useCallback((campaignId: string, userId: string, status: PopupDismissStatus) => {
-    setUserCampaignInteractions((prev) => {
-      const existing = prev.find((i) => i.campaignId === campaignId && i.userId === userId)
-      const now = new Date().toISOString()
-      if (existing) {
-        return prev.map((i) =>
-          i.campaignId === campaignId && i.userId === userId
-            ? { ...i, status, ...(status === "REMIND_LATER" ? { remindedAt: now } : {}), ...(status === "COMPLETED" ? { completedAt: now } : {}), ...(status === "DISMISSED" ? { dismissedAt: now } : {}) }
-            : i
-        )
-      }
-      return [...prev, { campaignId, userId, status, ...(status === "REMIND_LATER" ? { remindedAt: now } : {}), ...(status === "COMPLETED" ? { completedAt: now } : {}), ...(status === "DISMISSED" ? { dismissedAt: now } : {}) }]
-    })
+  const setUserCampaignInteraction = useCallback(async (campaignId: string, userId: string, status: PopupDismissStatus) => {
+    const res = await apiClient.post<UserCampaignInteraction>('/api/campaigns/interactions', { campaignId, status })
+    if (res.success && res.data) {
+      setUserCampaignInteractions((prev) => {
+        const existing = prev.find((i) => i.campaignId === campaignId && i.userId === userId)
+        if (existing) {
+          return prev.map((i) =>
+            i.campaignId === campaignId && i.userId === userId ? res.data! : i
+          )
+        }
+        return [...prev, res.data!]
+      })
+    }
     if (status === "REMIND_LATER") {
       setCampaignAnalytics((prev) => prev.map((a) => a.campaignId === campaignId ? { ...a, remindLater: a.remindLater + 1 } : a))
     }

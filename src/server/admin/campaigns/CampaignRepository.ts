@@ -8,6 +8,8 @@ export class CampaignRepository extends BaseRepository<Campaign, Prisma.Campaign
   }
 
   private async checkAndSeed() {
+    // Disabled auto-seeding to ensure campaign syncs only with actual admin creations
+    return;
     try {
       const count = await this.prisma.campaign.count();
       if (count === 0) {
