@@ -596,7 +596,7 @@ model Testimonial {
 
 model Campaign {
   id             String   @id @default(uuid())
-  name           String
+  name           String   @db.Text
   type           String   @default("FEEDBACK")
   isActive       Boolean  @default(true)
   startDate      DateTime?
