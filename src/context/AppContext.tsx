@@ -1,41 +1,19 @@
 "use client"
 
 import React, { ReactNode } from "react"
-import { AuthProvider, useAuth } from "./AuthContext"
-import { FinanceProvider, useFinance } from "./FinanceContext"
-import { TravelProvider, useTravel } from "./TravelContext"
-import { TasksProvider, useTasks } from "./TasksContext"
-import { WishlistProvider, useWishlist } from "./WishlistContext"
-import { SocialProvider, useSocial } from "./SocialContext"
-import { AdminProvider, useAdmin } from "./AdminContext"
-import { NotificationsProvider, useNotifications } from "./NotificationsContext"
-import { CampaignProvider, useCampaign } from "./CampaignContext"
-import { LandingProvider, useLanding } from "./LandingContext"
+import { useAuth } from "./AuthContext"
+import { useFinance } from "./FinanceContext"
+import { useTravel } from "./TravelContext"
+import { useTasks } from "./TasksContext"
+import { useWishlist } from "./WishlistContext"
+import { useSocial } from "./SocialContext"
+import { useAdmin } from "./AdminContext"
+import { useNotifications } from "./NotificationsContext"
+import { useCampaign } from "./CampaignContext"
+import { useLanding } from "./LandingContext"
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  return (
-    <AuthProvider>
-      <FinanceProvider>
-        <TravelProvider>
-          <TasksProvider>
-            <WishlistProvider>
-              <SocialProvider>
-                <AdminProvider>
-                  <NotificationsProvider>
-                    <CampaignProvider>
-                      <LandingProvider>
-                        {children}
-                      </LandingProvider>
-                    </CampaignProvider>
-                  </NotificationsProvider>
-                </AdminProvider>
-              </SocialProvider>
-            </WishlistProvider>
-          </TasksProvider>
-        </TravelProvider>
-      </FinanceProvider>
-    </AuthProvider>
-  )
+  return <>{children}</>
 }
 
 export function useApp() {
@@ -51,25 +29,15 @@ export function useApp() {
   const landing = useLanding()
 
   return {
-    // Auth state
     ...auth,
-    // Finance state
     ...finance,
-    // Travel state
     ...travel,
-    // Tasks state
     ...tasks,
-    // Wishlist state
     ...wishlist,
-    // Social state
     ...social,
-    // Admin state
     ...admin,
-    // Notifications state
     ...notifications,
-    // Campaign state
     ...campaign,
-    // Landing state
     ...landing,
   }
 }

@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./global.css";
-import { ThemeProvider } from "@/context/ThemeContext";
-import { AppProvider } from "@/context/AppContext";
-import AppWrapper from "@/components/AppWrapper";
+import { AppProviders } from "@/providers/AppProviders";
 import ErrorTelemetry from "@/components/ErrorTelemetry";
+import AppWrapper from "@/components/AppWrapper";
 
 export const metadata: Metadata = {
   title: "Nexai | Kelola Aktivitas, Bangun Masa Depan",
@@ -35,14 +34,12 @@ export default function RootLayout({
   return (
     <html lang="id" className="font-sans transition-theme scroll-smooth">
       <body className="bg-background text-foreground antialiased selection:bg-violet-500/30 selection:text-violet-900 dark:selection:text-violet-100 overflow-x-hidden min-h-screen">
-        <ThemeProvider>
-          <AppProvider>
-            <ErrorTelemetry />
-            <AppWrapper>
-              {children}
-            </AppWrapper>
-          </AppProvider>
-        </ThemeProvider>
+        <AppProviders>
+          <ErrorTelemetry />
+          <AppWrapper>
+            {children}
+          </AppWrapper>
+        </AppProviders>
       </body>
     </html>
   );

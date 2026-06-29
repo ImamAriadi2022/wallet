@@ -1,598 +1,756 @@
-# Phase 1 — Data Contract Refactor (Source of Truth)
+# Phase 2 — Architectural Refactor (App Wrapper, Navigation & Context)
 
 ## Objective
 
-Lakukan refactor menyeluruh terhadap seluruh lapisan data aplikasi NexAI agar semua menggunakan **satu kontrak data (Single Source of Truth)**.
+Lakukan refactor arsitektur frontend secara menyeluruh.
 
-Fokus Phase 1 hanya pada:
+Fokus Phase 2 hanya pada:
 
-- Payload
+- AppWrapper
+- Navbar
+- Context
+- Layout Composition
+- Provider Composition
+- Workspace Architecture
+
+Jangan mengubah:
+
+- Business Logic
+- API
+- Database
+- Prisma
 - DTO
 - Zod
-- Prisma
 - Repository
+- Design System
 
-Jangan mengubah UI.
-
-Jangan mengubah Design System.
-
-Jangan mengubah Layout.
-
-Jangan mengubah Navigation.
-
-Jangan melakukan Build.
-
-Jangan menjalankan Docker.
-
-Jangan menjalankan Prisma Migration.
-
-Jangan mengubah business logic.
-
-Target utama adalah menghilangkan seluruh mismatch antar layer.
+Target utama adalah menghilangkan komponen raksasa, provider nesting yang berlebihan, dan memperjelas tanggung jawab setiap layer.
 
 ---
 
-# Current Problem
+# Current Problems
 
-Saat ini ditemukan berbagai inkonsistensi:
+Saat ini ditemukan:
 
-Frontend
+- AppWrapper terlalu besar
+- Navbar terlalu besar
+- Context terlalu banyak
+- Provider bersarang terlalu dalam
+- State bercampur
+- Layout menangani terlalu banyak pekerjaan
+- Navigation menangani business logic
+- Context digunakan sebagai global state untuk semua hal
 
-↓
-
-Payload
-
-↓
-
-API
-
-↓
-
-DTO
-
-↓
-
-Zod Validator
-
-↓
-
-Repository
-
-↓
-
-Prisma
-
-↓
-
-Database
-
-Setiap layer memiliki penamaan field sendiri sehingga muncul:
-
-- ZodError
-- Enum mismatch
-- UUID mismatch
-- Optional mismatch
-- Duplicate mapping
-- Repository translation layer yang terlalu kompleks
-
-Target refactor adalah menghilangkan inkonsistensi tersebut.
+Semua harus direfactor.
 
 ---
 
-# Source of Truth
+# AppWrapper Refactor
 
-Gunakan urutan berikut sebagai acuan:
+AppWrapper tidak boleh lagi menjadi "God Component".
 
-Prisma Schema
+Saat ini AppWrapper menangani:
 
-↓
+Authentication
 
-DTO
+PIN
 
-↓
+Workspace
 
-Zod
+Campaign
 
-↓
+Loading
 
-Repository
+Navigation
 
-↓
+Permission
 
-API
+Provider
 
-↓
+Initialization
 
-Frontend
+Responsive
 
-Prisma adalah sumber kebenaran utama.
+Layout
 
-Seluruh layer lain harus mengikuti Prisma.
+State
 
-Jangan membuat definisi field sendiri.
-
----
-
-# Payload Audit
-
-Audit seluruh request dan response.
-
-Bandingkan:
-
-Frontend Payload
-
-↓
-
-DTO
-
-↓
-
-Zod
-
-↓
-
-Repository
-
-↓
-
-Prisma
-
-Pastikan:
-
-- Nama field identik
-- Tipe identik
-- Nullable identik
-- Optional identik
-- Default value identik
-
-Hilangkan seluruh mapping yang tidak perlu.
+Semua harus dipisahkan.
 
 ---
 
-# DTO Refactor
+Target:
 
-Buat DTO sebagai kontrak resmi.
+```
 
-Pisahkan:
+AppWrapper
 
-Create DTO
+↓
 
-Update DTO
+BootstrapProvider
 
-Response DTO
+↓
 
-Filter DTO
+AppInitializer
 
-Search DTO
+↓
 
-Jangan gunakan Prisma Model langsung sebagai Response.
+AuthGate
 
-Repository hanya boleh mengembalikan DTO.
+↓
+
+PinGate
+
+↓
+
+PermissionGate
+
+↓
+
+WorkspaceRouter
+
+↓
+
+AppShell
+
+↓
+
+Feature Layout
+
+```
+
+Setiap layer hanya memiliki satu tanggung jawab.
 
 ---
 
-# Zod Refactor
+# Bootstrap Layer
 
-Pastikan setiap DTO memiliki validator sendiri.
+Buat layer bootstrap.
 
 Contoh:
 
-CreateTransactionDTO
+```
 
-↓
-
-CreateTransactionSchema
-
-UpdateTransactionDTO
-
-↓
-
-UpdateTransactionSchema
-
-ResponseTransactionDTO
-
-↓
-
-ResponseTransactionSchema
-
-Jangan menggunakan validator yang menerima banyak bentuk payload sekaligus.
-
-Hilangkan validator seperti:
+BootstrapProvider
 
 ```
 
-name | title
+Bertugas:
 
-description | title
+- Initialize Theme
+- Initialize Session
+- Initialize Locale
+- Initialize Storage
+- Initialize Config
 
-targetAmount | targetValue
-
-```
-
-Gunakan hanya satu nama field.
+Tidak boleh mengandung UI.
 
 ---
 
-# Prisma Refactor
+# AppInitializer
 
-Prisma menjadi Source of Truth.
+Layer ini hanya bertugas:
 
-Jika terdapat field yang dipaksa disimpan sebagai JSON blob seperti:
+- Load User
+- Load Preference
+- Load Workspace
+- Load Cached Data
 
-description
+Setelah selesai:
 
-notes
+↓
 
-metadata
-
-Padahal memiliki struktur sendiri,
-
-rekomendasikan perubahan schema.
-
-Jangan lagi menggunakan:
-
-description:
-
-{
-
-color,
-
-icon,
-
-progress
-
-}
-
-Tetapi gunakan kolom terpisah.
+render App.
 
 ---
 
-# Repository Refactor
+# AuthGate
 
-Repository tidak boleh lagi menjadi translator.
+Bertugas hanya:
 
-Repository hanya bertugas:
+- Login Check
+- Refresh Token
+- Session Check
 
-Prisma
+Tidak boleh mengandung:
 
-↓
+PIN
 
-Domain Object
+Workspace
 
-Tidak boleh melakukan:
+Permission
 
-rename field
-
-convert enum
-
-translate property
-
-mapping JSON
-
-mapping date
-
-mapping UUID
-
-Semua transformasi dilakukan sebelum Repository.
+Navigation
 
 ---
 
-# Enum Refactor
+# PinGate
 
-Cari seluruh enum.
+Pisahkan PIN Unlock.
 
-Pastikan:
+Jangan digabung dengan Auth.
 
-Frontend
+Flow:
 
-DTO
-
-Zod
-
-Prisma
-
-memiliki nilai yang identik.
-
-Tidak boleh ada:
-
-```
-
-PHYSICAL_CASH
+Login
 
 ↓
 
-CASH
-
-```
-
-atau
-
-```
-
-HUTANG
+Authenticated
 
 ↓
 
-DEBT
-
-```
-
-atau
-
-```
-
-Planning
+PIN
 
 ↓
 
-PLANNING
-
-```
-
-Gunakan satu enum.
-
-Jika perlu,
-
-buat folder:
-
-```
-
-src/shared/enums
-
-```
-
-Seluruh project wajib menggunakan enum tersebut.
+Workspace
 
 ---
 
-# UUID Audit
+# PermissionGate
 
-Pastikan:
+Pisahkan:
 
-Semua field UUID
+Role
 
-menggunakan:
+Permission
 
-z.uuid()
+Workspace Access
 
-Semua foreign key berasal dari UUID.
+Admin Access
 
-Jangan memvalidasi UUID pada field yang sebenarnya integer.
+Feature Access
 
-Jangan menggunakan:
-
-string
-
-untuk field UUID.
+Menjadi satu layer.
 
 ---
 
-# Date Audit
+# Workspace Router
 
-Pastikan seluruh Date:
+Bertugas menentukan:
 
-Frontend
-
-↓
-
-DTO
+Marketing
 
 ↓
 
-Zod
+Landing
 
 ↓
 
-Repository
+User Workspace
 
 ↓
 
-Prisma
+Admin Workspace
 
-menggunakan format yang konsisten.
+↓
 
-Seluruh transform Date dilakukan pada DTO Layer.
+Unauthorized
 
-Repository menerima Date yang sudah valid.
+↓
+
+404
+
+Tidak boleh menangani UI.
 
 ---
 
-# Money Audit
+# AppShell
 
-Seluruh nilai uang harus menggunakan:
+AppShell hanya bertugas merakit:
 
-number
+Sidebar
 
-atau
+Navbar
 
-Decimal
+Content
 
-secara konsisten.
+Bottom Navigation
 
-Tidak boleh ada:
+Floating Action Button
 
-string
+Dialog Host
 
-↓
+Toast Host
 
-number
-
-↓
-
-Decimal
-
-↓
-
-string
-
-berulang kali.
+Tidak boleh ada business logic.
 
 ---
 
-# Repository Rules
+# Navbar Refactor
 
-Repository hanya berisi:
+Navbar terlalu besar.
 
-CRUD
+Pecah menjadi:
 
-Transaction
+Navbar
 
-Pagination
+↓
 
-Filtering
+NavbarLogo
 
-Sorting
+NavbarWorkspace
 
-Prisma Query
+NavbarSearch
 
-Repository tidak boleh berisi:
+NavbarAction
+
+NavbarNotification
+
+NavbarProfile
+
+NavbarSettings
+
+NavbarBreadcrumb
+
+NavbarUserMenu
+
+NavbarAdminMenu
+
+NavbarMobileMenu
+
+NavbarTabletMenu
+
+NavbarDesktopMenu
+
+Setiap komponen maksimal ±150 baris.
+
+---
+
+# Mobile Navigation
+
+Pisahkan:
+
+BottomNavigation
+
+↓
+
+NavigationItem
+
+↓
+
+NavigationIndicator
+
+↓
+
+NavigationBadge
+
+↓
+
+NavigationAnimation
+
+Jangan satu file.
+
+---
+
+# Sidebar
+
+Sidebar dipisah menjadi:
+
+Sidebar
+
+↓
+
+SidebarHeader
+
+SidebarWorkspace
+
+SidebarMenu
+
+SidebarCategory
+
+SidebarFooter
+
+SidebarProfile
+
+SidebarCollapse
+
+---
+
+# Context Refactor
+
+Audit seluruh Context.
+
+Pisahkan berdasarkan Domain.
+
+Jangan menggunakan satu Context besar.
+
+---
+
+Target:
+
+AuthContext
+
+WorkspaceContext
+
+ThemeContext
+
+SettingsContext
+
+NotificationContext
+
+CampaignContext
+
+FinanceContext
+
+TravelContext
+
+WishlistContext
+
+AgendaContext
+
+TaskContext
+
+AIContext
+
+AdminContext
+
+PermissionContext
+
+Masing-masing hanya mengelola state miliknya.
+
+---
+
+# Context Rules
+
+Context hanya boleh:
+
+State
+
+Reducer
+
+Actions
+
+Provider
+
+Tidak boleh:
+
+Fetch API
 
 Business Logic
 
-Permission
+Transform Data
 
 Validation
 
-Transformation
+Repository
 
-UI Mapping
+Prisma
 
 ---
 
-# Service Rules
+# Custom Hook
 
-Service bertugas:
+Setiap Context memiliki hook sendiri.
 
-Validation tambahan
+Misalnya:
 
-Business Logic
+```
+
+useAuth()
+
+useFinance()
+
+useTravel()
+
+useWorkspace()
+
+useSettings()
+
+```
+
+Komponen tidak boleh langsung memanggil Context.
+
+---
+
+# Provider Composition
+
+Saat ini provider terlalu panjang.
+
+Target:
+
+```
+
+AppProviders
+
+↓
+
+ThemeProvider
+
+↓
+
+AuthProvider
+
+↓
+
+SettingsProvider
+
+↓
+
+WorkspaceProvider
+
+↓
+
+NotificationProvider
+
+↓
+
+Feature Providers
+
+```
+
+Buat file:
+
+```
+
+AppProviders.tsx
+
+```
+
+Root Layout cukup:
+
+```tsx
+<AppProviders>
+    {children}
+</AppProviders>
+```
+
+---
+
+# Provider Lazy Loading
+
+Provider feature tidak boleh langsung dimuat.
+
+Misalnya:
+
+FinanceProvider
+
+baru dimuat saat user masuk Finance.
+
+TravelProvider
+
+baru dimuat saat masuk Travel.
+
+WishlistProvider
+
+baru dimuat saat masuk Wishlist.
+
+Gunakan lazy composition.
+
+---
+
+# State Rules
+
+Global State hanya untuk:
+
+Authentication
+
+Theme
+
+Locale
 
 Permission
 
-Workflow
+Workspace
 
-Repository Composition
-
-Repository tetap tipis.
+Semua state feature dipindahkan ke provider feature.
 
 ---
 
-# API Rules
+# Layout Refactor
 
-API hanya bertugas:
+Pisahkan:
 
-Request
-
-↓
-
-DTO
+Admin Layout
 
 ↓
 
-Service
+Admin Shell
 
 ↓
 
-Response DTO
+Admin Navbar
 
-Tidak boleh ada Business Logic.
+↓
 
----
+Admin Sidebar
 
-# Response Standardization
+↓
 
-Seluruh endpoint harus memiliki format yang sama.
+Admin Content
 
-```
+User Layout
 
-{
-success,
-message,
-data,
-meta
-}
+↓
 
-```
+User Shell
 
-Error:
+↓
 
-```
+User Navbar
 
-{
-success:false,
-message,
-errors:[]
-}
+↓
 
-```
+User Bottom Navigation
 
-Jangan ada response yang berbeda-beda.
+↓
 
----
+User Content
 
-# Type Safety
+Marketing Layout
 
-Hilangkan:
+↓
 
-any
+Landing
 
-unknown
+↓
 
-as any
+Public Navbar
 
-as unknown
+↓
 
-Object
+Public Footer
 
-Record<string, any>
-
-Gunakan type yang eksplisit.
+Jangan saling berbagi layout.
 
 ---
 
 # Folder Structure
 
-Target struktur:
+Target:
 
 ```
 
 src/
 
-shared/
+layouts/
 
-dto/
+marketing/
+
+user/
+
+admin/
+
+shell/
+
+AppShell.tsx
+
+AdminShell.tsx
+
+UserShell.tsx
+
+providers/
+
+AppProviders.tsx
+
+contexts/
+
+auth/
+
+workspace/
+
+settings/
+
+theme/
 
 finance/
 
 travel/
-
-wishlist/
 
 agenda/
 
-...
-
-validators/
-
-finance/
-
-travel/
-
 wishlist/
 
+admin/
+
+hooks/
+
+useAuth.ts
+
+useWorkspace.ts
+
+useFinance.ts
+
 ...
 
-enums/
+components/
 
-constants/
+navigation/
 
-types/
+navbar/
 
-repositories/
+sidebar/
 
-services/
+bottom-navigation/
 
 ```
+
+---
+
+# Performance
+
+Tambahkan:
+
+React.memo
+
+useMemo
+
+useCallback
+
+lazy()
+
+dynamic()
+
+hanya bila memang diperlukan.
+
+Jangan memo semuanya.
+
+Gunakan berdasarkan profiling.
+
+---
+
+# Dependency Rules
+
+Komponen tidak boleh saling mengimpor secara melingkar.
+
+Layout tidak boleh mengakses Context secara langsung kecuali Context global.
+
+Navbar tidak boleh mengetahui detail Finance.
+
+Sidebar tidak boleh mengetahui detail Travel.
+
+Workspace menentukan semuanya.
+
+---
+
+# File Size Rules
+
+Target:
+
+Component
+
+≤200 line
+
+Context
+
+≤250 line
+
+Provider
+
+≤200 line
+
+Hook
+
+≤150 line
+
+Layout
+
+≤200 line
+
+Jika lebih,
+
+pecah lagi.
 
 ---
 
@@ -600,23 +758,23 @@ services/
 
 Buat:
 
-docs-backend/data-contract.md
+docs-frontend/architecture-phase2.md
 
 Berisi:
 
-- Source of Truth Architecture
-- DTO Flow
-- Validation Flow
-- Repository Flow
-- Prisma Flow
-- Enum Standard
-- UUID Standard
-- Date Standard
-- Response Standard
-- Mapping Diagram
+- App Architecture
+- Layer Diagram
+- Provider Diagram
+- Context Diagram
+- Navigation Diagram
+- AppShell Diagram
+- Workspace Flow
+- Authentication Flow
+- PIN Flow
+- Provider Composition
+- Folder Structure
 - Before vs After
-- Breaking Changes
-- Migration Notes
+- Migration Summary
 
 ---
 
@@ -626,16 +784,20 @@ Jangan menjalankan Build.
 
 Jangan menjalankan Docker.
 
-Jangan menjalankan Prisma Migration.
+Jangan mengubah API.
+
+Jangan mengubah DTO.
+
+Jangan mengubah Prisma.
+
+Jangan mengubah Repository.
 
 Jangan mengubah Database.
 
+Jangan mengubah Business Logic.
+
 Jangan menghapus fitur.
 
-Jangan mengubah UI.
+Pastikan seluruh perilaku aplikasi tetap sama.
 
-Jangan mengubah Design System.
-
-Jangan mengubah Routing.
-
-Fokus hanya pada penyatuan kontrak data agar seluruh layer menggunakan definisi yang sama, menghilangkan mapping yang tidak perlu, dan memastikan seluruh operasi CRUD berjalan tanpa mismatch antar Frontend, DTO, Zod, Repository, dan Prisma.
+Fokus hanya pada refactor arsitektur agar kode menjadi modular, mudah dipelihara, scalable, dan sesuai praktik enterprise.
