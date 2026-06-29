@@ -15,6 +15,7 @@ export const CreateTaskDTOSchema = z.object({
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
   dueDate: DateTransform,
   projectId: z.string().uuid().optional().nullable(),
+  teamId: z.string().optional().nullable(),
   labelIds: z.array(z.string().uuid()).optional(),
 })
 
@@ -25,6 +26,7 @@ export const UpdateTaskDTOSchema = z.object({
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
   dueDate: DateTransform,
   projectId: z.string().uuid().optional().nullable(),
+  teamId: z.string().optional().nullable(),
   labelIds: z.array(z.string().uuid()).optional(),
 })
 

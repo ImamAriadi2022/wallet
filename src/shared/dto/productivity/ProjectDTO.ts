@@ -16,6 +16,7 @@ export const CreateProjectDTOSchema = z.object({
   endDate: DateTransform,
   color: z.string().optional(),
   progress: z.number().min(0).max(100).optional(),
+  teamId: z.string().optional().nullable(),
 })
 
 export const UpdateProjectDTOSchema = z.object({
@@ -26,6 +27,7 @@ export const UpdateProjectDTOSchema = z.object({
   endDate: DateTransform,
   color: z.string().optional(),
   progress: z.number().min(0).max(100).optional(),
+  teamId: z.string().optional().nullable(),
 })
 
 export type CreateProjectDTO = z.infer<typeof CreateProjectDTOSchema>

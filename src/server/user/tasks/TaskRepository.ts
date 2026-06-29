@@ -7,6 +7,7 @@ export interface TaskFilter {
   status?: string;
   priority?: string;
   projectId?: string;
+  teamId?: string;
   labelId?: string;
   startDate?: string;
   endDate?: string;
@@ -23,9 +24,26 @@ export class TaskRepository extends BaseRepository<Task, Prisma.TaskUncheckedCre
   }
 
   async findWithFilters(filter: TaskFilter) {
-    const { userId, status, priority, projectId, labelId, startDate, endDate, q, page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'desc' } = filter;
+    const { userId, status, priority, projectId, teamId, labelId, startDate, endDate, q, page = 1, limit = 10, sortBy = 'createdAt', sortOrder = 'desc' } = filter;
 
-    const where: any = { userId };
+    const memberships = await this.prisma.teamMember.findMany({
+      where: { userId }
+    });
+    const userTeamIds = memberships.map(m => m.teamId);
+
+    const where: any = {};
+    if (teamId) {
+      if (!userTeamIds.includes(teamId)) {
+        where.teamId = 'NON_EXISTENT';
+      } else {
+        where.teamId = teamId;
+      }
+    } else {
+      where.OR = [
+        { userId },
+        { teamId: { in: userTeamIds } }
+      ];
+    }
 
     if (status) where.status = status;
     if (priority) where.priority = priority;
@@ -68,8 +86,19 @@ export class TaskRepository extends BaseRepository<Task, Prisma.TaskUncheckedCre
   }
 
   async findByIdAndUser(id: string, userId: string) {
+    const memberships = await this.prisma.teamMember.findMany({
+      where: { userId }
+    });
+    const userTeamIds = memberships.map(m => m.teamId);
+
     return this.prisma.task.findFirst({
-      where: { id, userId },
+      where: {
+        id,
+        OR: [
+          { userId },
+          { teamId: { in: userTeamIds } }
+        ]
+      },
       include: {
         project: { select: { id: true, name: true } },
         labels: { select: { id: true, name: true, color: true } },
@@ -78,7 +107,7 @@ export class TaskRepository extends BaseRepository<Task, Prisma.TaskUncheckedCre
   }
 
   async updateWithLabels(id: string, userId: string, data: any, labelIds?: string[]) {
-    const task = await this.prisma.task.findFirst({ where: { id, userId } });
+    const task = await this.findByIdAndUser(id, userId);
     if (!task) return null;
 
     return this.prisma.task.update({

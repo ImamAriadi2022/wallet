@@ -72,8 +72,18 @@ export class ProjectRepository extends BaseRepository<Project, Prisma.ProjectCre
   }
 
   async findAllByUserId(userId: string) {
+    const memberships = await this.prisma.teamMember.findMany({
+      where: { userId }
+    });
+    const teamIds = memberships.map(m => m.teamId);
+
     const results = await this.prisma.project.findMany({
-      where: { userId },
+      where: {
+        OR: [
+          { userId },
+          { teamId: { in: teamIds } }
+        ]
+      },
       orderBy: { createdAt: 'desc' },
       include: { _count: { select: { tasks: true } } },
     });
@@ -85,8 +95,19 @@ export class ProjectRepository extends BaseRepository<Project, Prisma.ProjectCre
   }
 
   async findByIdAndUser(id: string, userId: string) {
+    const memberships = await this.prisma.teamMember.findMany({
+      where: { userId }
+    });
+    const teamIds = memberships.map(m => m.teamId);
+
     const result = await this.prisma.project.findFirst({
-      where: { id, userId },
+      where: {
+        id,
+        OR: [
+          { userId },
+          { teamId: { in: teamIds } }
+        ]
+      },
       include: { _count: { select: { tasks: true } } },
     });
     if (!result) return null;

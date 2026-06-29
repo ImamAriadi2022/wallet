@@ -208,6 +208,7 @@ export interface Task {
   dueDate: string;
   labels: { id: string; name: string; color: string }[];
   projectId?: string;
+  teamId?: string;
 }
 
 export interface Project {
@@ -217,6 +218,7 @@ export interface Project {
   progress: number;
   status: "PLANNING" | "ACTIVE" | "COMPLETED" | "ON_HOLD" | "CANCELLED";
   color: string;
+  teamId?: string;
 }
 
 export interface OfflineStoreDetails {

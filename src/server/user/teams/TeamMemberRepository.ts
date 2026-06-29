@@ -17,7 +17,15 @@ export class TeamMemberRepository extends BaseRepository<TeamMember, Prisma.Team
   async findByUserId(userId: string) {
     return this.prisma.teamMember.findMany({
       where: { userId },
-      include: { team: true },
+      include: {
+        team: {
+          include: {
+            members: { include: { user: { select: { id: true, username: true, name: true, avatar: true } } } },
+            projects: true,
+            tasks: true,
+          }
+        }
+      },
     });
   }
 

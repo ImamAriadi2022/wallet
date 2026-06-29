@@ -114,10 +114,14 @@ export default function TeamsView() {
                 {team.members.slice(0, 4).map((member) => (
                   <div
                     key={member.id}
-                    className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-800 border-2 border-white dark:border-zinc-900 flex items-center justify-center text-[10px] font-bold text-zinc-750 dark:text-zinc-200 shadow-sm"
+                    className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-800 border-2 border-white dark:border-zinc-900 flex items-center justify-center text-[10px] font-bold text-zinc-750 dark:text-zinc-200 shadow-sm overflow-hidden"
                     title={`${member.name} (${member.role})`}
                   >
-                    {member.avatar}
+                    {member.avatar && (member.avatar.startsWith("/") || member.avatar.startsWith("http")) ? (
+                      <img src={member.avatar} alt="Avatar" className="w-full h-full object-cover" />
+                    ) : (
+                      member.avatar
+                    )}
                   </div>
                 ))}
                 {team.members.length > 4 && (

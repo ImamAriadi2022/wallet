@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
   Users, FolderKanban, ListTodo, FileText, Upload, ArrowLeft, 
-  Lock, Unlock, UserPlus, Calendar
+  Lock, Unlock, UserPlus, Calendar, Plus
 } from "lucide-react"
 
 export default function TeamWorkspacePage({ params }: { params: Promise<{ id: string }> }) {
-  const { teams, addTeamMember, projects, tasks, featureFlags, setFeatureFlag } = useApp()
+  const { teams, addTeamMember, projects, tasks, addProject, addTask, featureFlags, setFeatureFlag } = useApp()
   const router = useRouter()
   const resolvedParams = React.use(params)
   const teamId = resolvedParams.id
@@ -25,6 +25,20 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
   const [showMemberModal, setShowMemberModal] = useState(false)
   const [newMemberName, setNewMemberName] = useState("")
   const [newMemberRole, setNewMemberRole] = useState<"Admin" | "Member" | "Viewer">("Member")
+
+  // Local state for project creation
+  const [showProjectModal, setShowProjectModal] = useState(false)
+  const [newProjectName, setNewProjectName] = useState("")
+  const [newProjectDesc, setNewProjectDesc] = useState("")
+  const [newProjectColor, setNewProjectColor] = useState("#8b5cf6")
+
+  // Local state for task creation
+  const [showTaskModal, setShowTaskModal] = useState(false)
+  const [newTaskTitle, setNewTaskTitle] = useState("")
+  const [newTaskDesc, setNewTaskDesc] = useState("")
+  const [newTaskPriority, setNewTaskPriority] = useState<"LOW" | "MEDIUM" | "HIGH" | "URGENT">("MEDIUM")
+  const [newTaskDueDate, setNewTaskDueDate] = useState("")
+  const [newTaskProjectId, setNewTaskProjectId] = useState("")
 
   // Local state for mock files
   const [files, setFiles] = useState([
@@ -88,6 +102,52 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
     setShowMemberModal(false)
   }
 
+  const handleAddProjectSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newProjectName.trim()) return
+
+    const newProj = {
+      id: `prj-${Date.now()}`,
+      name: newProjectName,
+      description: newProjectDesc,
+      color: newProjectColor,
+      status: "PLANNING" as const,
+      progress: 0,
+      teamId: team.id
+    }
+
+    await addProject(newProj)
+    setNewProjectName("")
+    setNewProjectDesc("")
+    setNewProjectColor("#8b5cf6")
+    setShowProjectModal(false)
+  }
+
+  const handleAddTaskSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newTaskTitle.trim()) return
+
+    const newTask = {
+      id: `tsk-${Date.now()}`,
+      title: newTaskTitle,
+      description: newTaskDesc,
+      priority: newTaskPriority,
+      status: "TODO" as const,
+      dueDate: newTaskDueDate || new Date().toISOString().split("T")[0],
+      projectId: newTaskProjectId || undefined,
+      teamId: team.id,
+      labels: []
+    }
+
+    await addTask(newTask)
+    setNewTaskTitle("")
+    setNewTaskDesc("")
+    setNewTaskPriority("MEDIUM")
+    setNewTaskDueDate("")
+    setNewTaskProjectId("")
+    setShowTaskModal(false)
+  }
+
   // Simulate file upload
   const handleUploadFile = () => {
     setUploading(true)
@@ -111,8 +171,8 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
   }
 
   // Filter tasks belonging to team projects or tasks list
-  const teamProjects = projects.filter((p) => team.projects.includes(p.id) || p.name.toLowerCase().includes("ai"))
-  const teamTasks = tasks.filter((t) => team.tasks.includes(t.id) || (t.projectId && teamProjects.some((p) => p.id === t.projectId)))
+  const teamProjects = projects.filter((p) => p.teamId === team.id)
+  const teamTasks = tasks.filter((t) => t.teamId === team.id)
 
   return (
     <div className="space-y-6 pb-10">
@@ -188,6 +248,17 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
               exit={{ opacity: 0, y: -10 }}
               className="space-y-6"
             >
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold text-zinc-900 dark:text-white font-black">Proyek Tim ({teamProjects.length})</h3>
+                <button
+                  onClick={() => setShowProjectModal(true)}
+                  className="flex items-center gap-1 nx-btn-primary-solid text-white rounded-xl px-3.5 py-2 text-xs font-bold transition-all shadow-sm"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Proyek Baru</span>
+                </button>
+              </div>
+
               {teamProjects.length === 0 ? (
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-10 text-center flex flex-col items-center">
                   <FolderKanban className="w-10 h-10 text-zinc-400 mb-3" />
@@ -244,6 +315,17 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
               exit={{ opacity: 0, y: -10 }}
               className="space-y-4"
             >
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold text-zinc-900 dark:text-white font-black">Tugas Bersama ({teamTasks.length})</h3>
+                <button
+                  onClick={() => setShowTaskModal(true)}
+                  className="flex items-center gap-1 nx-btn-primary-solid text-white rounded-xl px-3.5 py-2 text-xs font-bold transition-all shadow-sm"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tugas Baru</span>
+                </button>
+              </div>
+
               {teamTasks.length === 0 ? (
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-10 text-center flex flex-col items-center">
                   <ListTodo className="w-10 h-10 text-zinc-400 mb-3" />
@@ -330,8 +412,12 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
                     className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 flex items-center justify-between shadow-sm"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md">
-                        {member.avatar}
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md overflow-hidden">
+                        {member.avatar && (member.avatar.startsWith("/") || member.avatar.startsWith("http")) ? (
+                          <img src={member.avatar} alt="Avatar" className="w-full h-full object-cover" />
+                        ) : (
+                          member.avatar
+                        )}
                       </div>
                       <div>
                         <h4 className="text-xs font-bold text-zinc-900 dark:text-white">{member.name}</h4>
@@ -450,6 +536,159 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
                 className="w-full nx-btn-primary-solid disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
               >
                 Kirim Undangan (Instan)
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Project Creation Modal */}
+      {showProjectModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-zinc-900 dark:text-white">Buat Proyek Baru</h3>
+              <button
+                onClick={() => setShowProjectModal(false)}
+                className="text-xs font-bold text-zinc-450 hover:text-zinc-650"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <form onSubmit={handleAddProjectSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Nama Proyek</label>
+                <input
+                  type="text"
+                  placeholder="Masukkan nama proyek..."
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-850 dark:text-white placeholder-zinc-400 outline-none transition-colors"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Deskripsi</label>
+                <textarea
+                  placeholder="Masukkan deskripsi singkat..."
+                  value={newProjectDesc}
+                  onChange={(e) => setNewProjectDesc(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-850 dark:text-white placeholder-zinc-400 outline-none transition-colors h-20 resize-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Warna Aksen</label>
+                <div className="flex gap-2.5">
+                  {["#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#ef4444"].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setNewProjectColor(c)}
+                      className={`w-6 h-6 rounded-full transition-transform ${newProjectColor === c ? 'scale-125 border-2 border-zinc-900 dark:border-white' : ''}`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={!newProjectName.trim()}
+                className="w-full nx-btn-primary-solid disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
+              >
+                Buat Proyek Tim
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Task Creation Modal */}
+      {showTaskModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-zinc-900 dark:text-white">Buat Tugas Baru</h3>
+              <button
+                onClick={() => setShowTaskModal(false)}
+                className="text-xs font-bold text-zinc-450 hover:text-zinc-650"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <form onSubmit={handleAddTaskSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Judul Tugas</label>
+                <input
+                  type="text"
+                  placeholder="Masukkan judul tugas..."
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-850 dark:text-white placeholder-zinc-400 outline-none transition-colors"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Deskripsi</label>
+                <textarea
+                  placeholder="Masukkan rincian tugas..."
+                  value={newTaskDesc}
+                  onChange={(e) => setNewTaskDesc(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-850 dark:text-white placeholder-zinc-400 outline-none transition-colors h-20 resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Prioritas</label>
+                  <select
+                    value={newTaskPriority}
+                    onChange={(e) => setNewTaskPriority(e.target.value as any)}
+                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-3 py-3 text-xs font-medium text-zinc-850 dark:text-white outline-none transition-colors"
+                  >
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="URGENT">URGENT</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Tenggat Waktu</label>
+                  <input
+                    type="date"
+                    value={newTaskDueDate}
+                    onChange={(e) => setNewTaskDueDate(e.target.value)}
+                    className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-850 dark:text-white outline-none transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Hubungkan Proyek</label>
+                <select
+                  value={newTaskProjectId}
+                  onChange={(e) => setNewTaskProjectId(e.target.value)}
+                  className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-3 py-3 text-xs font-medium text-zinc-850 dark:text-white outline-none transition-colors"
+                >
+                  <option value="">Tidak ada proyek</option>
+                  {teamProjects.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                disabled={!newTaskTitle.trim()}
+                className="w-full nx-btn-primary-solid disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md"
+              >
+                Buat Tugas Tim
               </button>
             </form>
           </div>

@@ -148,14 +148,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [trustedDevices, setTrustedDevices] = useState<TrustedDevice[]>([])
   const [loginHistory, setLoginHistory] = useState<LoginHistoryEntry[]>([])
   const [activeSessions, setActiveSessions] = useState<ActiveSession[]>([])
-  const [aiAccessHistory] = useState<AIAccessHistoryEntry[]>([
-    { id: "ai-1", timestamp: "2026-06-21 10:45", action: "Financial Goal Analysis", accessedData: ["Goals", "Financial Records"] },
-    { id: "ai-2", timestamp: "2026-06-20 14:20", action: "Task Breakdown generation", accessedData: ["Tasks", "Projects"] },
-  ])
+  const [aiAccessHistory, setAiAccessHistory] = useState<AIAccessHistoryEntry[]>([])
   const [activities, setActivities] = useState<ActivityLog[]>([])
 
-  const addActivityLog = useCallback((log: ActivityLog) => {
-    setActivities((prev) => [log, ...prev])
+  const loadActivities = useCallback(async () => {
+    const res = await apiClient.get<{ activities: ActivityLog[], aiAccessHistory: AIAccessHistoryEntry[] }>('/api/activities')
+    if (res.success && res.data) {
+      setActivities(res.data.activities)
+      setAiAccessHistory(res.data.aiAccessHistory)
+    }
+  }, [])
+
+  const addActivityLog = useCallback(async (log: ActivityLog) => {
+    const res = await apiClient.post<ActivityLog>('/api/activities', log)
+    if (res.success && res.data) {
+      setActivities((prev) => [res.data!, ...prev])
+    }
   }, [])
 
   const setCustomPin = useCallback((pin: string) => {
@@ -304,10 +312,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCurrentUser(mapped)
       await loadTrustedDevices()
       await loadSecuritySessions()
+      await loadActivities()
       return { success: true, user: mapped }
     }
     return res
-  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices, loadSecuritySessions])
+  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices, loadSecuritySessions, loadActivities])
 
   const registerUser = useCallback(async (email: string, username: string, password: string) => {
     const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: any }>('/api/auth/register', { email, username, password })
@@ -320,10 +329,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCurrentUser(mapped)
       await loadTrustedDevices()
       await loadSecuritySessions()
+      await loadActivities()
       return { success: true, user: mapped }
     }
     return res
-  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices, loadSecuritySessions])
+  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices, loadSecuritySessions, loadActivities])
 
   const logout = useCallback(async () => {
     try {
@@ -336,6 +346,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTrustedDevices([])
     setLoginHistory([])
     setActiveSessions([])
+    setActivities([])
+    setAiAccessHistory([])
     setIsLoggedIn(false)
     setIsUnlocked(false)
   }, [])
@@ -453,6 +465,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (sessionsRes.success && sessionsRes.data) {
               setLoginHistory(sessionsRes.data)
             }
+            await loadActivities()
           } else {
             storageService.removeItem('nexai_access_token')
             storageService.removeItem('nexai_refresh_token')
@@ -464,7 +477,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     initAuth()
-  }, [loadTrustedDevices, loadSecuritySessions, mapMeResponseToProfile, mapSettingsToFeatureFlags, mapSettingsToUserSettings])
+  }, [loadTrustedDevices, loadSecuritySessions, mapMeResponseToProfile, mapSettingsToFeatureFlags, mapSettingsToUserSettings, loadActivities])
 
   useEffect(() => {
     apiClient.setTokenRefreshHandler((accessToken, refreshToken) => {
