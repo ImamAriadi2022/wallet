@@ -228,13 +228,15 @@ export function CampaignProvider({ children }: { children: ReactNode }) {
   // === TESTIMONIALS ===
   const addTestimonial = useCallback(async (testimonial: Testimonial) => {
     const res = await apiClient.post<Testimonial>('/api/testimonials', testimonial)
-    if (res.success && res.data) setTestimonials((prev) => [...prev, res.data!])
-    setUserTestimonialStatuses((prev) => {
-      const existing = prev.find((s) => s.userId === testimonial.userId)
-      const newStatus = { userId: testimonial.userId, testimonialId: testimonial.id, status: "SUBMITTED" as TestimonialParticipationStatus, updatedAt: new Date().toISOString() }
-      if (existing) return prev.map((s) => s.userId === testimonial.userId ? newStatus : s)
-      return [...prev, newStatus]
-    })
+    if (res.success && res.data) {
+      setTestimonials((prev) => [...prev, res.data!])
+      setUserTestimonialStatuses((prev) => {
+        const existing = prev.find((s) => s.userId === testimonial.userId)
+        const newStatus = { userId: testimonial.userId, testimonialId: res.data!.id, status: "SUBMITTED" as TestimonialParticipationStatus, updatedAt: new Date().toISOString() }
+        if (existing) return prev.map((s) => s.userId === testimonial.userId ? newStatus : s)
+        return [...prev, newStatus]
+      })
+    }
   }, [])
 
   const getUserTestimonialStatus = useCallback((userId: string): TestimonialParticipationStatus => {

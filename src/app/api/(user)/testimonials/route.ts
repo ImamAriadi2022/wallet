@@ -15,7 +15,17 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(successResponse(testimonials, 'All testimonials retrieved'));
     }
     const testimonial = await service.getMyTestimonial(user.id);
-    return NextResponse.json(successResponse(testimonial, 'My testimonial retrieved'));
+    const publicTestimonials = await service.getPublic();
+    const combined = [];
+    if (testimonial) {
+      combined.push(testimonial);
+    }
+    for (const t of publicTestimonials) {
+      if (!testimonial || t.id !== testimonial.id) {
+        combined.push(t);
+      }
+    }
+    return NextResponse.json(successResponse(combined, 'Testimonials retrieved'));
   } catch (error) {
     return handleError(error);
   }
