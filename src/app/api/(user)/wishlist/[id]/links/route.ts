@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { WishlistLinkService } from '@/server/user/wishlist/WishlistLinkService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { WishlistLinkSchema } from '@/server/user/travel/TravelWishlistValidator';
+import { WishlistLinkSchema } from '@/shared/validators/wishlist/WishlistValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

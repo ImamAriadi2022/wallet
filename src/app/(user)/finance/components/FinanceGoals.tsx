@@ -37,7 +37,7 @@ export default function FinanceGoals({ goals }: Props) {
             return (
               <div key={g.id} className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="font-semibold text-zinc-700 dark:text-zinc-300">{g.name}</span>
+                  <span className="font-semibold text-zinc-700 dark:text-zinc-300">{g.title}</span>
                   <span className="font-bold text-zinc-900 dark:text-zinc-100">{progress.toFixed(0)}%</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
@@ -50,7 +50,7 @@ export default function FinanceGoals({ goals }: Props) {
                   />
                 </div>
                 <p className="text-[10px] text-zinc-400">
-                  {formatCurrency(g.currentAmount)} / {formatCurrency(g.targetAmount)}
+                  {formatCurrency(g.currentValue)} / {formatCurrency(g.targetValue)}
                 </p>
               </div>
             )

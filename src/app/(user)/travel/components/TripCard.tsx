@@ -12,7 +12,7 @@ interface TripCardProps {
 }
 
 export default function TripCard({ trip, type, isSelected, onSelect }: TripCardProps) {
-  const progress = getTripProgress(trip.savings || 0, trip.budget)
+  const progress = getTripProgress(trip.savedAmount || 0, trip.budget)
 
   let selectStyles = ""
   let badgeColor = ""
@@ -41,7 +41,7 @@ export default function TripCard({ trip, type, isSelected, onSelect }: TripCardP
       badgeColor = "bg-emerald-500/10 border-emerald-500/20 text-emerald-500"
       break
     case "upcoming":
-      badgeColor = trip.status === "Ready" ? "bg-indigo-500/10 border-indigo-500/20 text-indigo-505" : "bg-amber-500/10 border-amber-500/20 text-amber-500"
+      badgeColor = trip.status === "READY" ? "bg-indigo-500/10 border-indigo-500/20 text-indigo-505" : "bg-amber-500/10 border-amber-500/20 text-amber-500"
       break
     case "planning":
       badgeColor = "bg-sky-500/10 border-sky-500/20 text-sky-500"
@@ -64,7 +64,7 @@ export default function TripCard({ trip, type, isSelected, onSelect }: TripCardP
       )}
       
       <div className="flex items-center justify-between w-full">
-        <span className="font-extrabold text-xs block truncate max-w-[130px]">{trip.name}</span>
+        <span className="font-extrabold text-xs block truncate max-w-[130px]">{trip.title}</span>
         <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${badgeColor}`}>
           {trip.status}
         </span>
@@ -78,7 +78,7 @@ export default function TripCard({ trip, type, isSelected, onSelect }: TripCardP
       <div className="space-y-1 mt-0.5 w-full">
         <div className="flex justify-between text-[9px] font-semibold text-zinc-450">
           <span>Tabungan</span>
-          <span>{progress.toFixed(0)}% ({formatCurrency(trip.savings || 0)})</span>
+          <span>{progress.toFixed(0)}% ({formatCurrency(trip.savedAmount || 0)})</span>
         </div>
         <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-950 overflow-hidden">
           <div 

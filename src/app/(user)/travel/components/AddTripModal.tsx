@@ -18,7 +18,7 @@ interface AddTripModalProps {
   show: boolean
   onClose: () => void
   newTrip: {
-    name: string
+    title: string
     destination: string
     startDate: string
     endDate: string
@@ -74,8 +74,8 @@ export default function AddTripModal({ show, onClose, newTrip, onNewTripChange, 
                 </label>
                 <input
                   type="text"
-                  value={newTrip.name}
-                  onChange={(e) => onNewTripChange({ ...newTrip, name: e.target.value })}
+                  value={newTrip.title}
+                  onChange={(e) => onNewTripChange({ ...newTrip, title: e.target.value })}
                   placeholder="Contoh: Liburan Bali 2026"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none"
                 />

@@ -7,7 +7,7 @@ import {
   Gift, Plus, X, ShoppingBag, ExternalLink, Store, Tag, 
   TrendingDown, Trash2, CheckCircle, Sparkles, Send
 } from "lucide-react"
-import { WishlistItem } from "@/types"
+import type { WishlistItem } from "@/types"
 import { formatCurrency } from "@/lib/formatter"
 
 const backdrop = {
@@ -42,9 +42,9 @@ export default function WishlistView() {
   const [aiOriginalPlan, setAiOriginalPlan] = useState<WishlistAIPlan | null>(null)
 
   // Form State
-  const [newName, setNewName] = useState("")
-  const [newCategory, setNewCategory] = useState("Gadget")
-  const [newEstPrice, setNewEstPrice] = useState("")
+  const [newTitle, setNewTitle] = useState("")
+  const [newStoreType, setNewStoreType] = useState("Gadget")
+  const [newTargetPrice, setNewTargetPrice] = useState("")
   const [newCurPrice, setNewCurPrice] = useState("")
   const [newMarketplaceName, setNewMarketplaceName] = useState("")
   const [newMarketplaceUrl, setNewMarketplaceUrl] = useState("")
@@ -60,27 +60,27 @@ export default function WishlistView() {
   // Unique categories for filter dropdown
   console.log('[WISHLIST] Processing categories', { total: wishlist.length })
   const categories = ["Semua", ...Array.from(new Set(wishlist.map((w) => {
-    if (!w || !w.category) {
-      console.log('[WISHLIST] Wishlist item missing category', { id: w?.id, name: w?.name })
+    if (!w || !w.storeType) {
+      console.log('[WISHLIST] Wishlist item missing category', { id: w?.id, title: w?.title })
       return 'Lainnya'
     }
-    return w.category
+    return w.storeType
   })))]
 
   // Filter logic
   console.log('[WISHLIST] Filtering wishlist', { total: wishlist.length, filterCategory, filterPurchased })
   const filteredWishlist = wishlist.filter((w) => {
     if (!w) { console.log('[WISHLIST] Undefined wishlist item in filter'); return false }
-    const matchesCategory = filterCategory === "Semua" || w.category === filterCategory
+    const matchesCategory = filterCategory === "Semua" || w.storeType === filterCategory
     const matchesPurchased =
       filterPurchased === "ALL" ||
-      (filterPurchased === "PENDING" ? !w.isPurchased : w.isPurchased)
+      (filterPurchased === "PENDING" ? w.status !== 'PURCHASED' : w.status === 'PURCHASED')
     return matchesCategory && matchesPurchased
   })
 
   const handleAddWishlist = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newName.trim() || !newEstPrice) return
+    if (!newTitle.trim() || !newTargetPrice) return
 
     const marketplaceLinks = []
     if (newMarketplaceName.trim() && newMarketplaceUrl.trim()) {
@@ -92,10 +92,10 @@ export default function WishlistView() {
 
     const createdWish: WishlistItem = {
       id: `wish-${Date.now()}`,
-      name: newName,
-      category: newCategory,
-      estimatedPrice: Number(newEstPrice),
-      currentPrice: Number(newCurPrice) || Number(newEstPrice),
+      title: newTitle,
+      storeType: newStoreType,
+      targetPrice: Number(newTargetPrice),
+      currentPrice: Number(newCurPrice) || Number(newTargetPrice),
       marketplaceLinks,
       offlineStore: newOfflineName.trim()
         ? {
@@ -106,7 +106,7 @@ export default function WishlistView() {
           }
         : undefined,
       notes: newNotes || undefined,
-      isPurchased: false,
+      status: 'PLANNING',
     }
 
     addWishlist(createdWish)
@@ -115,13 +115,13 @@ export default function WishlistView() {
       id: `act-${Date.now()}`,
       type: "FINANCE",
       title: "Wishlist Ditambahkan",
-      description: `Menambahkan '${newName}' ke daftar impian.`,
+      description: `Menambahkan '${newTitle}' ke daftar impian.`,
       timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     })
 
-    setNewName("")
-    setNewCategory("Gadget")
-    setNewEstPrice("")
+    setNewTitle("")
+    setNewStoreType("Gadget")
+    setNewTargetPrice("")
     setNewCurPrice("")
     setNewMarketplaceName("")
     setNewMarketplaceUrl("")
@@ -133,7 +133,7 @@ export default function WishlistView() {
     setShowAddModal(false)
   }
 
-  const handleTogglePurchased = (id: string, name: string, isPurchased: boolean) => {
+  const handleTogglePurchased = (id: string, title: string, isPurchased: boolean) => {
     toggleWishlistPurchased(id)
 
     addActivityLog({
@@ -142,19 +142,19 @@ export default function WishlistView() {
       title: isPurchased ? "Wishlist Diaktifkan" : "Wishlist Terbeli",
       description: `${
         isPurchased ? "Membatalkan pembelian" : "Membeli"
-      } item '${name}' dari wishlist.`,
+      } item '${title}' dari wishlist.`,
       timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     })
   }
 
-  const handleDeleteWishlist = (id: string, name: string) => {
+  const handleDeleteWishlist = (id: string, title: string) => {
     deleteWishlist(id)
 
     addActivityLog({
       id: `act-${Date.now()}`,
       type: "FINANCE",
       title: "Wishlist Dihapus",
-      description: `Menghapus item '${name}' dari wishlist.`,
+      description: `Menghapus item '${title}' dari wishlist.`,
       timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     })
   }
@@ -166,15 +166,15 @@ export default function WishlistView() {
     incrementAIUsage("wishlist_saving_plan")
 
     // Basic calculation: save target within 10 weeks
-    const price = item.currentPrice || item.estimatedPrice
+    const price = item.currentPrice || item.targetPrice
     const weeklyTarget = Math.round(price / 10)
     
     const defaultPlan = {
       itemId: item.id,
-      itemName: item.name,
+      itemName: item.title,
       weeklySaving: weeklyTarget.toString(),
       durationWeeks: "10",
-      notes: `Rekomendasi Tabungan Cerdas: Sisihkan Rp ${weeklyTarget.toLocaleString("id-ID")} setiap minggu selama 10 minggu untuk membeli "${item.name}" tanpa mengganggu dana darurat bulanan Anda.`
+      notes: `Rekomendasi Tabungan Cerdas: Sisihkan Rp ${weeklyTarget.toLocaleString("id-ID")} setiap minggu selama 10 minggu untuk membeli "${item.title}" tanpa mengganggu dana darurat bulanan Anda.`
     }
     
     setAiOriginalPlan(defaultPlan)
@@ -315,21 +315,21 @@ export default function WishlistView() {
       >
         {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Wishlist items', { count: filteredWishlist.length }); return null })()}
         {filteredWishlist.map((w, idx) => {
-          if (typeof console !== 'undefined') console.log('[RENDER] WishlistItem', { index: idx, id: w?.id, name: w?.name, category: w?.category, currentPrice: w?.currentPrice, estimatedPrice: w?.estimatedPrice, isPurchased: w?.isPurchased })
-          const discount = (w?.estimatedPrice || 0) - (w?.currentPrice || 0)
+          if (typeof console !== 'undefined') console.log('[RENDER] WishlistItem', { index: idx, id: w?.id, title: w?.title, storeType: w?.storeType, currentPrice: w?.currentPrice, targetPrice: w?.targetPrice, status: w?.status })
+          const discount = (w?.targetPrice || 0) - (w?.currentPrice || 0)
           const discountPercent =
-            (w?.estimatedPrice || 0) > 0 ? (discount / (w?.estimatedPrice || 1)) * 100 : 0
+            (w?.targetPrice || 0) > 0 ? (discount / (w?.targetPrice || 1)) * 100 : 0
 
           return (
             <div
               key={w.id}
               className={`bg-white dark:bg-zinc-900 rounded-3xl p-5 border shadow-sm transition-all flex flex-col justify-between space-y-4 group relative overflow-hidden ${
-                w.isPurchased
+                w.status === 'PURCHASED'
                   ? "border-emerald-200 dark:border-emerald-950/60 bg-emerald-50/10 dark:bg-emerald-950/5"
                   : "border-zinc-200/50 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700"
               }`}
             >
-              {w.isPurchased && (
+              {w.status === 'PURCHASED' && (
                 <div className="absolute top-2 right-2 flex items-center gap-1 bg-emerald-100 dark:bg-emerald-950/85 text-emerald-600 dark:text-emerald-450 px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider border border-emerald-200 dark:border-emerald-900/30 z-10">
                   <CheckCircle className="w-3 h-3" />
                   <span>Terbeli</span>
@@ -339,10 +339,10 @@ export default function WishlistView() {
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-[9px] font-bold text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-955/35 px-2.5 py-0.5 rounded-full uppercase border border-pink-100 dark:border-pink-900/20">
-                    {w.category}
+                    {w.storeType}
                   </span>
 
-                  {!w.isPurchased && discount > 0 && (
+                  {w.status !== 'PURCHASED' && discount > 0 && (
                     <span className="flex items-center gap-0.5 text-[9px] font-black text-emerald-600 dark:text-emerald-450 bg-emerald-50 dark:bg-emerald-950/30 px-2 py-0.5 rounded border border-emerald-100 dark:border-emerald-900/20 animate-pulse">
                       <TrendingDown className="w-3 h-3" />
                       <span>Turun {discountPercent.toFixed(0)}%</span>
@@ -351,8 +351,8 @@ export default function WishlistView() {
                 </div>
 
                 <div>
-                  <h3 className={`text-xs font-bold leading-tight ${w.isPurchased ? "line-through text-zinc-450 dark:text-zinc-500" : "text-zinc-900 dark:text-white"}`}>
-                    {w.name}
+                  <h3 className={`text-xs font-bold leading-tight ${w.status === 'PURCHASED' ? "line-through text-zinc-450 dark:text-zinc-500" : "text-zinc-900 dark:text-white"}`}>
+                    {w.title}
                   </h3>
                   <pre className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1.5 font-semibold font-sans whitespace-pre-wrap leading-relaxed">
                     {w.notes || "Tidak ada catatan tambahan."}
@@ -363,7 +363,7 @@ export default function WishlistView() {
                   <div className="flex justify-between items-center text-[10px]">
                     <span className="text-zinc-400 font-semibold">Harga Estimasi</span>
                     <span className="font-bold text-zinc-550 dark:text-zinc-450 line-through">
-                      {formatCurrency(w.estimatedPrice)}
+                      {formatCurrency(w.targetPrice)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
@@ -423,7 +423,7 @@ export default function WishlistView() {
                 {/* Card Actions */}
                 <div className="flex justify-between items-center pt-1 gap-2">
                   <button
-                    onClick={() => handleDeleteWishlist(w.id, w.name)}
+                    onClick={() => handleDeleteWishlist(w.id, w.title)}
                     className="p-1.5 hover:text-red-500 rounded text-zinc-400 dark:hover:text-red-400 transition-colors shrink-0"
                     title="Hapus"
                   >
@@ -431,7 +431,7 @@ export default function WishlistView() {
                   </button>
 
                   <div className="flex gap-1.5 w-full justify-end">
-                    {!w.isPurchased && (
+                    {w.status !== 'PURCHASED' && (
                       <button
                         onClick={() => handleTriggerAISavingPlan(w)}
                         className="flex items-center gap-1 text-[10px] font-bold px-3 py-1.5 rounded-xl border bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800"
@@ -443,14 +443,14 @@ export default function WishlistView() {
                     )}
 
                     <button
-                      onClick={() => handleTogglePurchased(w.id, w.name, w.isPurchased)}
+                      onClick={() => handleTogglePurchased(w.id, w.title, w.status === 'PURCHASED')}
                       className={`text-[10px] font-black px-3 py-1.5 rounded-xl border active:scale-95 transition-all shadow-sm ${
-                        w.isPurchased
+                        w.status === 'PURCHASED'
                           ? "bg-zinc-100 dark:bg-zinc-850 hover:bg-zinc-200 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800"
                           : "bg-pink-600 hover:bg-pink-500 text-white border-pink-650"
                       }`}
                     >
-                      {w.isPurchased ? "Aktifkan" : "Terbeli"}
+                      {w.status === 'PURCHASED' ? "Aktifkan" : "Terbeli"}
                     </button>
                   </div>
                 </div>
@@ -503,8 +503,8 @@ export default function WishlistView() {
                     <input
                       type="text"
                       required
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
+                      value={newTitle}
+                      onChange={(e) => setNewTitle(e.target.value)}
                       placeholder="Contoh: Steam Deck OLED"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white font-semibold"
                     />
@@ -517,8 +517,8 @@ export default function WishlistView() {
                     <input
                       type="text"
                       required
-                      value={newCategory}
-                      onChange={(e) => setNewCategory(e.target.value)}
+                      value={newStoreType}
+                      onChange={(e) => setNewStoreType(e.target.value)}
                       placeholder="Contoh: Gaming, Gadget"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white font-semibold"
                     />
@@ -533,8 +533,8 @@ export default function WishlistView() {
                     <input
                       type="number"
                       required
-                      value={newEstPrice}
-                      onChange={(e) => setNewEstPrice(e.target.value)}
+                      value={newTargetPrice}
+                      onChange={(e) => setNewTargetPrice(e.target.value)}
                       placeholder="Contoh: 11500000"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-pink-500 focus:outline-none dark:text-white font-bold"
                     />

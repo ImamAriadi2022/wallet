@@ -1,318 +1,566 @@
-# NexAI Mobile & Tablet UX Redesign — Category Based Navigation
+# Phase 1 — Data Contract Refactor (Source of Truth)
 
 ## Objective
 
-Redesain total pengalaman pengguna (UX) untuk platform:
+Lakukan refactor menyeluruh terhadap seluruh lapisan data aplikasi NexAI agar semua menggunakan **satu kontrak data (Single Source of Truth)**.
 
-- Mobile PWA
-- Tablet PWA
+Fokus Phase 1 hanya pada:
 
-Desktop TIDAK ikut diubah.
+- Payload
+- DTO
+- Zod
+- Prisma
+- Repository
 
-Fokus redesign hanya pada:
+Jangan mengubah UI.
 
-- Mobile
-- Tablet
+Jangan mengubah Design System.
 
-Desktop tetap menggunakan layout saat ini.
+Jangan mengubah Layout.
 
----
+Jangan mengubah Navigation.
 
-# Goal
+Jangan melakukan Build.
 
-Mengurangi kepadatan menu pada Bottom Navigation.
+Jangan menjalankan Docker.
 
-Saat ini terlalu banyak fitur yang langsung muncul sehingga pengguna sulit menemukan fitur yang dicari.
+Jangan menjalankan Prisma Migration.
 
-Redesign harus menggunakan pendekatan Category First.
+Jangan mengubah business logic.
 
-Inspirasi UX:
-
-- Google Workspace
-- Microsoft 365
-- Notion
-- ClickUp Mobile
-- Apple Home
-- Samsung One UI
-
-Jangan meniru desain visualnya.
-
-Hanya gunakan pola navigasinya.
+Target utama adalah menghilangkan seluruh mismatch antar layer.
 
 ---
 
-# Main Navigation
+# Current Problem
 
-Home bukan lagi Dashboard.
+Saat ini ditemukan berbagai inkonsistensi:
 
-Home berubah menjadi:
+Frontend
 
-Application Launcher
+↓
+
+Payload
+
+↓
+
+API
+
+↓
+
+DTO
+
+↓
+
+Zod Validator
+
+↓
+
+Repository
+
+↓
+
+Prisma
+
+↓
+
+Database
+
+Setiap layer memiliki penamaan field sendiri sehingga muncul:
+
+- ZodError
+- Enum mismatch
+- UUID mismatch
+- Optional mismatch
+- Duplicate mapping
+- Repository translation layer yang terlalu kompleks
+
+Target refactor adalah menghilangkan inkonsistensi tersebut.
+
+---
+
+# Source of Truth
+
+Gunakan urutan berikut sebagai acuan:
+
+Prisma Schema
+
+↓
+
+DTO
+
+↓
+
+Zod
+
+↓
+
+Repository
+
+↓
+
+API
+
+↓
+
+Frontend
+
+Prisma adalah sumber kebenaran utama.
+
+Seluruh layer lain harus mengikuti Prisma.
+
+Jangan membuat definisi field sendiri.
+
+---
+
+# Payload Audit
+
+Audit seluruh request dan response.
+
+Bandingkan:
+
+Frontend Payload
+
+↓
+
+DTO
+
+↓
+
+Zod
+
+↓
+
+Repository
+
+↓
+
+Prisma
+
+Pastikan:
+
+- Nama field identik
+- Tipe identik
+- Nullable identik
+- Optional identik
+- Default value identik
+
+Hilangkan seluruh mapping yang tidak perlu.
+
+---
+
+# DTO Refactor
+
+Buat DTO sebagai kontrak resmi.
+
+Pisahkan:
+
+Create DTO
+
+Update DTO
+
+Response DTO
+
+Filter DTO
+
+Search DTO
+
+Jangan gunakan Prisma Model langsung sebagai Response.
+
+Repository hanya boleh mengembalikan DTO.
+
+---
+
+# Zod Refactor
+
+Pastikan setiap DTO memiliki validator sendiri.
+
+Contoh:
+
+CreateTransactionDTO
+
+↓
+
+CreateTransactionSchema
+
+UpdateTransactionDTO
+
+↓
+
+UpdateTransactionSchema
+
+ResponseTransactionDTO
+
+↓
+
+ResponseTransactionSchema
+
+Jangan menggunakan validator yang menerima banyak bentuk payload sekaligus.
+
+Hilangkan validator seperti:
+
+```
+
+name | title
+
+description | title
+
+targetAmount | targetValue
+
+```
+
+Gunakan hanya satu nama field.
+
+---
+
+# Prisma Refactor
+
+Prisma menjadi Source of Truth.
+
+Jika terdapat field yang dipaksa disimpan sebagai JSON blob seperti:
+
+description
+
+notes
+
+metadata
+
+Padahal memiliki struktur sendiri,
+
+rekomendasikan perubahan schema.
+
+Jangan lagi menggunakan:
+
+description:
+
+{
+
+color,
+
+icon,
+
+progress
+
+}
+
+Tetapi gunakan kolom terpisah.
+
+---
+
+# Repository Refactor
+
+Repository tidak boleh lagi menjadi translator.
+
+Repository hanya bertugas:
+
+Prisma
+
+↓
+
+Domain Object
+
+Tidak boleh melakukan:
+
+rename field
+
+convert enum
+
+translate property
+
+mapping JSON
+
+mapping date
+
+mapping UUID
+
+Semua transformasi dilakukan sebelum Repository.
+
+---
+
+# Enum Refactor
+
+Cari seluruh enum.
+
+Pastikan:
+
+Frontend
+
+DTO
+
+Zod
+
+Prisma
+
+memiliki nilai yang identik.
+
+Tidak boleh ada:
+
+```
+
+PHYSICAL_CASH
+
+↓
+
+CASH
+
+```
 
 atau
 
-Category Launcher.
+```
 
-Saat aplikasi dibuka, pengguna akan melihat kumpulan kategori besar.
+HUTANG
 
-Contoh:
+↓
 
-────────────────────────
+DEBT
 
-Finance
+```
 
-💰 Keuangan pribadi
+atau
 
-────────────────────────
+```
 
-Productivity
+Planning
 
-✅ Task
-📝 Notes
-🎯 Goals
+↓
 
-────────────────────────
+PLANNING
 
-Collaboration
+```
 
-👥 Team
-💬 Workspace
-📁 Shared
+Gunakan satu enum.
 
-────────────────────────
+Jika perlu,
 
-Privacy
+buat folder:
 
-🔒 Vault
-🔑 Password
-📄 Secure Notes
+```
 
-────────────────────────
+src/shared/enums
 
-Travel
+```
 
-✈ Trip
-🧳 Planning
-📍 Maps
-
-────────────────────────
-
-Wishlist
-
-🛍 Wishlist
-❤️ Favorite
-
-────────────────────────
-
-Agenda
-
-📅 Calendar
-
-🕒 Timeline
-
-🔔 Reminder
-
-(Feature Baru)
-
-────────────────────────
-
-Setiap kategori dibuat dalam bentuk Card.
-
-Gunakan icon besar.
-
-Deskripsi singkat.
-
-Modern.
-
-Mudah disentuh menggunakan satu tangan.
+Seluruh project wajib menggunakan enum tersebut.
 
 ---
 
-# Category Flow
+# UUID Audit
 
-Ketika user memilih kategori
+Pastikan:
 
-misalnya:
+Semua field UUID
 
-Finance
+menggunakan:
 
-Maka aplikasi masuk ke:
+z.uuid()
 
-Finance Workspace.
+Semua foreign key berasal dari UUID.
 
-Baru setelah masuk workspace,
+Jangan memvalidasi UUID pada field yang sebenarnya integer.
 
-Bottom Navigation berubah menjadi khusus Finance.
+Jangan menggunakan:
 
-Contoh:
+string
 
-Finance
-
-Bottom Navigation
-
-Home
-
-Accounts
-
-Transactions
-
-Reports
-
-Settings
-
-Bukan lagi semua menu aplikasi.
+untuk field UUID.
 
 ---
 
-Jika masuk Productivity
+# Date Audit
 
-Bottom Navigation berubah menjadi
+Pastikan seluruh Date:
 
-Home
+Frontend
 
-Task
+↓
 
-Goals
+DTO
 
-Notes
+↓
 
-Settings
+Zod
 
----
+↓
 
-Jika masuk Travel
+Repository
 
-Bottom Navigation menjadi
+↓
 
-Home
+Prisma
 
-Trips
+menggunakan format yang konsisten.
 
-Budget
+Seluruh transform Date dilakukan pada DTO Layer.
 
-Places
-
-Settings
+Repository menerima Date yang sudah valid.
 
 ---
 
-Jika masuk Wishlist
+# Money Audit
 
-Bottom Navigation menjadi
+Seluruh nilai uang harus menggunakan:
 
-Home
+number
 
-Wishlist
+atau
 
-Collections
+Decimal
 
-History
+secara konsisten.
 
-Settings
+Tidak boleh ada:
 
----
+string
 
-Jika masuk Privacy
+↓
 
-Bottom Navigation menjadi
+number
 
-Home
+↓
 
-Vault
+Decimal
 
-Passwords
+↓
 
-Secure Notes
+string
 
-Settings
-
----
-
-Jika masuk Collaboration
-
-Bottom Navigation menjadi
-
-Home
-
-Workspace
-
-Members
-
-Activity
-
-Settings
+berulang kali.
 
 ---
 
-Jika masuk Agenda
+# Repository Rules
 
-Bottom Navigation menjadi
+Repository hanya berisi:
 
-Home
+CRUD
 
-Calendar
+Transaction
 
-Timeline
+Pagination
 
-Reminder
+Filtering
 
-Settings
+Sorting
+
+Prisma Query
+
+Repository tidak boleh berisi:
+
+Business Logic
+
+Permission
+
+Validation
+
+Transformation
+
+UI Mapping
 
 ---
 
-Dengan demikian
+# Service Rules
 
-Bottom Navigation bersifat Dynamic.
+Service bertugas:
 
-Tidak lagi Global.
+Validation tambahan
+
+Business Logic
+
+Permission
+
+Workflow
+
+Repository Composition
+
+Repository tetap tipis.
 
 ---
 
-# Device Separation
+# API Rules
 
-Implementasikan layout terpisah untuk:
+API hanya bertugas:
 
-src/
+Request
 
-device/
+↓
 
-mobile/
+DTO
 
-tablet/
+↓
 
-Desktop tidak perlu diubah.
+Service
 
-Semua redesign hanya berlaku untuk
+↓
 
-device/mobile
+Response DTO
 
-device/tablet
+Tidak boleh ada Business Logic.
 
-Jangan mencampurkan komponen mobile dengan tablet.
+---
 
-Tablet memiliki layout sendiri.
+# Response Standardization
+
+Seluruh endpoint harus memiliki format yang sama.
+
+```
+
+{
+success,
+message,
+data,
+meta
+}
+
+```
+
+Error:
+
+```
+
+{
+success:false,
+message,
+errors:[]
+}
+
+```
+
+Jangan ada response yang berbeda-beda.
+
+---
+
+# Type Safety
+
+Hilangkan:
+
+any
+
+unknown
+
+as any
+
+as unknown
+
+Object
+
+Record<string, any>
+
+Gunakan type yang eksplisit.
 
 ---
 
 # Folder Structure
 
-Contoh
+Target struktur:
+
+```
 
 src/
 
-device/
+shared/
 
-mobile/
-
-home/
-
-HomePage.tsx
-
-CategoryCard.tsx
-
-CategoryGrid.tsx
-
-BottomNavigation.tsx
+dto/
 
 finance/
 
@@ -322,15 +570,9 @@ wishlist/
 
 agenda/
 
-privacy/
+...
 
-productivity/
-
-collaboration/
-
-tablet/
-
-home/
+validators/
 
 finance/
 
@@ -338,220 +580,62 @@ travel/
 
 wishlist/
 
-agenda/
+...
 
-privacy/
+enums/
 
-productivity/
+constants/
 
-collaboration/
+types/
 
-Setiap device memiliki implementasi sendiri.
+repositories/
 
----
+services/
 
-# Responsive Rules
-
-Mobile
-
-1 column
-
-Card besar
-
-Touch friendly
-
-Bottom navigation
-
-Tablet
-
-2–3 column
-
-Sidebar ringan bila memungkinkan
-
-Bottom Navigation tetap ada
-
-Layout lebih luas
-
-Desktop
-
-Tidak diubah.
-
----
-
-# Home Page
-
-Home sekarang hanya berisi:
-
-Greeting
-
-Search
-
-Quick Search
-
-Recent Activity
-
-Kategori
-
-Tidak ada lagi puluhan shortcut.
-
----
-
-# Category Card
-
-Setiap card memiliki:
-
-Icon besar
-
-Nama kategori
-
-Deskripsi
-
-Jumlah item
-
-Badge bila ada notifikasi
-
-Contoh
-
-Finance
-
-12 Accounts
-
-4 Reminder
-
-Travel
-
-2 Upcoming Trips
-
-Agenda
-
-Today's Schedule
-
-Wishlist
-
-15 Saved Items
-
----
-
-# Motion
-
-Tambahkan animasi ringan
-
-Hover
-
-Press
-
-Transition antar kategori
-
-Tidak berlebihan.
-
-Gunakan Framer Motion bila project sudah menggunakannya.
-
----
-
-# State Preservation
-
-Saat user kembali ke Home,
-
-kategori terakhir tetap diingat.
-
-Misalnya terakhir membuka:
-
-Finance
-
-Ketika kembali lagi,
-
-Finance dapat muncul pada bagian
-
-"Continue Working"
-
----
-
-# Bottom Navigation
-
-Bottom Navigation menjadi Context Aware.
-
-Menu berubah sesuai kategori.
-
-Tidak boleh lebih dari:
-
-5 item.
-
-Gunakan Icon + Label.
-
----
-
-# Design System
-
-Gunakan Design System yang sudah ada.
-
-Jangan membuat warna baru.
-
-Jangan hardcode spacing.
-
-Jangan hardcode typography.
-
-Semua mengambil dari:
-
-Theme
-
-Spacing
-
-Typography
-
-Color Token
-
----
-
-# Existing Features
-
-Seluruh fitur yang sudah ada
-
-HARUS tetap berjalan.
-
-Tidak boleh menghapus business logic.
-
-Tidak boleh mengubah API.
-
-Tidak boleh mengubah database.
-
-Hanya memindahkan entry point UI.
+```
 
 ---
 
 # Documentation
 
-Buat dokumentasi:
+Buat:
 
-docs-frontend/mobile-redesign.md
+docs-backend/data-contract.md
 
 Berisi:
 
-- UX Flow baru
-- Navigation Flow
-- Folder Structure
-- Dynamic Bottom Navigation
-- Category Architecture
-- Mobile vs Tablet
-- Migration Summary
-- Diagram Navigasi
-- Future Scalability
+- Source of Truth Architecture
+- DTO Flow
+- Validation Flow
+- Repository Flow
+- Prisma Flow
+- Enum Standard
+- UUID Standard
+- Date Standard
+- Response Standard
+- Mapping Diagram
+- Before vs After
+- Breaking Changes
+- Migration Notes
 
 ---
 
 # Important Rules
 
-Jangan menjalankan build.
+Jangan menjalankan Build.
 
-Jangan mengubah backend.
+Jangan menjalankan Docker.
 
-Jangan mengubah API.
+Jangan menjalankan Prisma Migration.
 
-Jangan mengubah Prisma.
-
-Jangan mengubah database.
+Jangan mengubah Database.
 
 Jangan menghapus fitur.
 
-Pastikan seluruh fitur lama tetap dapat diakses melalui struktur navigasi baru.
+Jangan mengubah UI.
 
-Hasil akhir harus memberikan pengalaman yang jauh lebih sederhana, modern, scalable, dan nyaman digunakan pada perangkat mobile maupun tablet.
+Jangan mengubah Design System.
+
+Jangan mengubah Routing.
+
+Fokus hanya pada penyatuan kontrak data agar seluruh layer menggunakan definisi yang sama, menghilangkan mapping yang tidak perlu, dan memastikan seluruh operasi CRUD berjalan tanpa mismatch antar Frontend, DTO, Zod, Repository, dan Prisma.

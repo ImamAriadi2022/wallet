@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { HoldingService } from '@/server/user/investments/HoldingService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { HoldingSchema } from '@/server/user/finance/FinanceValidator';
+import { CreateHoldingSchema } from '@/shared/validators/finance/HoldingSchema';
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await authGuard(req);
     const body = await req.json();
-    const data = HoldingSchema.parse(body);
+    const data = CreateHoldingSchema.parse(body);
     const service = new HoldingService();
     const holding = await service.create(user.id, data);
     return NextResponse.json(successResponse(holding, 'Holding created successfully'), { status: 201 });

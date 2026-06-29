@@ -6,7 +6,7 @@ import { formatCurrency } from "@/lib/formatter"
 
 interface TripOverviewTabProps {
   selectedTrip: Trip
-  getTripProgress: (savings: number, budget: number) => number
+  getTripProgress: (savedAmount: number, budget: number) => number
   emergencyStats: { percent: number; text: string; color: string }
   onOpenSaving: () => void
   onOpenExpense: () => void
@@ -30,20 +30,20 @@ export default function TripOverviewTab({
             </div>
             <div>
               <span className="text-[10px] text-zinc-400 uppercase font-semibold">Telah Ditabung</span>
-              <p className="text-lg font-black text-amber-500">{formatCurrency(selectedTrip.savings || 0)}</p>
+              <p className="text-lg font-black text-amber-500">{formatCurrency(selectedTrip.savedAmount || 0)}</p>
             </div>
             <div>
               <span className="text-[10px] text-zinc-400 uppercase font-semibold">Realisasi Pengeluaran</span>
-              <p className="text-lg font-black text-emerald-500">{formatCurrency(selectedTrip.spent)}</p>
+              <p className="text-lg font-black text-emerald-500">{formatCurrency(selectedTrip.actualExpense)}</p>
             </div>
             <div>
               <span className="text-[10px] text-zinc-400 uppercase font-semibold">
-                {selectedTrip.status === "Active" || selectedTrip.status === "Completed" ? "Saldo Sisa" : "Kekurangan Dana"}
+                {selectedTrip.status === "ACTIVE" || selectedTrip.status === "COMPLETED" ? "Saldo Sisa" : "Kekurangan Dana"}
               </span>
-              <p className={`text-lg font-black ${selectedTrip.status === "Active" || selectedTrip.status === "Completed" ? "text-emerald-500" : "text-red-500"}`}>
-                {selectedTrip.status === "Active" || selectedTrip.status === "Completed" 
-                  ? formatCurrency((selectedTrip.savings || 0) - selectedTrip.spent) 
-                  : formatCurrency(selectedTrip.budget - (selectedTrip.savings || 0))
+              <p className={`text-lg font-black ${selectedTrip.status === "ACTIVE" || selectedTrip.status === "COMPLETED" ? "text-emerald-500" : "text-red-500"}`}>
+                {selectedTrip.status === "ACTIVE" || selectedTrip.status === "COMPLETED" 
+                  ? formatCurrency((selectedTrip.savedAmount || 0) - selectedTrip.actualExpense) 
+                  : formatCurrency(selectedTrip.budget - (selectedTrip.savedAmount || 0))
                 }
               </p>
             </div>
@@ -52,12 +52,12 @@ export default function TripOverviewTab({
           <div className="pt-2 border-t border-zinc-200/20 w-full space-y-1.5">
             <div className="flex justify-between text-xs font-bold text-zinc-700 dark:text-zinc-300">
               <span>Progress Alokasi Dana Tabungan</span>
-              <span>{getTripProgress(selectedTrip.savings || 0, selectedTrip.budget).toFixed(0)}%</span>
+              <span>{getTripProgress(selectedTrip.savedAmount || 0, selectedTrip.budget).toFixed(0)}%</span>
             </div>
             <div className="w-full h-3 rounded-full bg-zinc-200 dark:bg-zinc-900 overflow-hidden">
               <div 
-                className={`h-full rounded-full ${selectedTrip.savings >= selectedTrip.budget ? "bg-emerald-500" : "bg-gradient-to-r from-amber-500 to-amber-400"}`}
-                style={{ width: `${Math.min(getTripProgress(selectedTrip.savings || 0, selectedTrip.budget), 100)}%` }}
+                className={`h-full rounded-full ${selectedTrip.savedAmount >= selectedTrip.budget ? "bg-emerald-500" : "bg-gradient-to-r from-amber-500 to-amber-400"}`}
+                style={{ width: `${Math.min(getTripProgress(selectedTrip.savedAmount || 0, selectedTrip.budget), 100)}%` }}
               />
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function TripOverviewTab({
         </div>
       </div>
 
-      {selectedTrip.status === "Saving" && (
+      {selectedTrip.status === "SAVING" && (
         <div className="border border-dashed border-zinc-200 dark:border-zinc-800 p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h5 className="font-extrabold text-xs text-zinc-900 dark:text-white">Menabung secara Terintegrasi</h5>
@@ -115,7 +115,7 @@ export default function TripOverviewTab({
         </div>
       )}
 
-      {selectedTrip.status === "Active" && (
+      {selectedTrip.status === "ACTIVE" && (
         <div className="border border-zinc-100 dark:border-zinc-850 bg-rose-500/5 p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h5 className="font-extrabold text-xs text-rose-650 flex items-center gap-1.5">

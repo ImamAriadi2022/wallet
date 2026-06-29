@@ -11,17 +11,17 @@ export default function MobileProductivityWorkspace() {
   const { tasks, goals, updateTaskStatus, addActivityLog } = useApp()
   const { setActiveCategory } = useCategory()
 
-  const activeTasks = tasks.filter((t) => t?.status !== "Done").slice(0, 5)
+  const activeTasks = tasks.filter((t) => t?.status !== "DONE").slice(0, 5)
   const activeGoals = goals.slice(0, 3)
 
   const handleTaskToggle = (taskId: string, currentStatus: string, title: string) => {
-    const nextStatus = currentStatus === "Done" ? "Todo" : "Done"
+    const nextStatus = currentStatus === "DONE" ? "TODO" : "DONE"
     updateTaskStatus(taskId, nextStatus)
     addActivityLog({
       id: `act-${Date.now()}`,
       type: "TASK",
-      title: nextStatus === "Done" ? "Tugas Selesai" : "Tugas Diaktifkan",
-      description: `${nextStatus === "Done" ? "Menyelesaikan" : "Membuka kembali"} tugas '${title}'.`,
+      title: nextStatus === "DONE" ? "Tugas Selesai" : "Tugas Diaktifkan",
+      description: `${nextStatus === "DONE" ? "Menyelesaikan" : "Membuka kembali"} tugas '${title}'.`,
       timestamp: new Date().toISOString(),
     })
   }
@@ -107,11 +107,11 @@ export default function MobileProductivityWorkspace() {
         </h3>
         <div className="space-y-2">
           {activeGoals.map((g) => {
-            const progress = g.targetAmount > 0 ? (g.currentAmount / g.targetAmount) * 100 : 0
+            const progress = g.targetValue > 0 ? (g.currentValue / g.targetValue) * 100 : 0
             return (
               <div key={g.id} className="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-xs font-semibold text-zinc-300">{g.name}</span>
+                  <span className="text-xs font-semibold text-zinc-300">{g.title}</span>
                   <span className="text-[9px] font-bold text-zinc-500">{progress.toFixed(0)}%</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">

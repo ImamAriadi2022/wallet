@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { TransactionService } from '@/server/user/finance/TransactionService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { TransactionSchema } from '@/server/user/finance/FinanceValidator';
+import { CreateTransactionSchema } from '@/shared/validators/finance/TransactionSchema';
 
 export async function GET(req: NextRequest) {
   try {
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await authGuard(req);
     const body = await req.json();
-    const data = TransactionSchema.parse(body);
+    const data = CreateTransactionSchema.parse(body);
     const service = new TransactionService();
     const transaction = await service.create(user.id, data);
     return NextResponse.json(successResponse(transaction, 'Transaction created successfully'), { status: 201 });

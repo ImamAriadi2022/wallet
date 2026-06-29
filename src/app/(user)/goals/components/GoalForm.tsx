@@ -102,11 +102,11 @@ export default function GoalForm({
                     }}
                     className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-855 dark:text-white outline-none"
                   >
-                    <option value="FINANCIAL">Keuangan</option>
+                    <option value="FINANCE">Keuangan</option>
                     <option value="CAREER">Karier</option>
                     <option value="EDUCATION">Pendidikan</option>
                     <option value="PROJECT">Proyek</option>
-                    <option value="LIFE">Gaya Hidup / Lainnya</option>
+                    <option value="PERSONAL">Gaya Hidup / Lainnya</option>
                   </select>
                 </div>
 
@@ -137,7 +137,7 @@ export default function GoalForm({
                 />
               </div>
 
-              {newCategory === "FINANCIAL" && (
+              {newCategory === "FINANCE" && (
                 <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl space-y-3">
                   <label className="text-[10px] font-black uppercase tracking-wider text-zinc-450 block">Sinkronisasi Keuangan</label>
                   <div className="grid grid-cols-2 gap-3">
@@ -169,8 +169,8 @@ export default function GoalForm({
                             if (newSyncType === "WISHLIST") {
                               const item = wishlist.find(w => w.id === val)
                               if (item) {
-                                setNewTargetAmount(String(item.estimatedPrice))
-                                if (!newName) setNewName(item.name)
+                                setNewTargetAmount(String(item.targetPrice))
+                                if (!newName) setNewName(item.title)
                               }
                             }
                           }}
@@ -183,12 +183,12 @@ export default function GoalForm({
                             return <option key={a?.id || idx} value={a?.id || ''}>{a?.name || '—'} ({formatCurrency(a?.balance || 0)})</option>
                           })}
                           {newSyncType === "TRIP" && trips.map((t: any, idx: number) => {
-                            if (typeof console !== 'undefined') console.log('[RENDER] NewGoalTrip', { index: idx, id: t?.id, name: t?.name, savings: t?.savings })
-                            return <option key={t?.id || idx} value={t?.id || ''}>{t?.name || '—'} ({formatCurrency(t?.savings || 0)})</option>
+                            if (typeof console !== 'undefined') console.log('[RENDER] NewGoalTrip', { index: idx, id: t?.id, title: t?.title, savedAmount: t?.savedAmount })
+                            return <option key={t?.id || idx} value={t?.id || ''}>{t?.title || '—'} ({formatCurrency(t?.savedAmount || 0)})</option>
                           })}
                           {newSyncType === "WISHLIST" && wishlist.map((w: any, idx: number) => {
-                            if (typeof console !== 'undefined') console.log('[RENDER] NewGoalWishlist', { index: idx, id: w?.id, name: w?.name, estPrice: w?.estimatedPrice })
-                            return <option key={w?.id || idx} value={w?.id || ''}>{w?.name || '—'} ({formatCurrency(w?.estimatedPrice || 0)})</option>
+                            if (typeof console !== 'undefined') console.log('[RENDER] NewGoalWishlist', { index: idx, id: w?.id, title: w?.title, targetPrice: w?.targetPrice })
+                            return <option key={w?.id || idx} value={w?.id || ''}>{w?.title || '—'} ({formatCurrency(w?.targetPrice || 0)})</option>
                           })}
                         </select>
                       </div>
@@ -199,14 +199,14 @@ export default function GoalForm({
 
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">
-                  {newCategory === "FINANCIAL" ? "Target Nominal Rupiah" : "Target Nominal Progress (%)"}
+                  {newCategory === "FINANCE" ? "Target Nominal Rupiah" : "Target Nominal Progress (%)"}
                 </label>
                 <input
                   type="number"
                   value={newTargetAmount}
                   onChange={(e) => setNewTargetAmount(e.target.value)}
-                  disabled={newCategory === "FINANCIAL" && newSyncType === "WISHLIST"}
-                  placeholder={newCategory === "FINANCIAL" ? "Contoh: 15000000" : "100"}
+                  disabled={newCategory === "FINANCE" && newSyncType === "WISHLIST"}
+                  placeholder={newCategory === "FINANCE" ? "Contoh: 15000000" : "100"}
                   className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4.5 py-3 text-xs font-medium text-zinc-855 dark:text-white placeholder-zinc-400 outline-none disabled:opacity-50"
                 />
               </div>
@@ -335,7 +335,7 @@ export default function GoalForm({
               </button>
               <button
                 onClick={onAddGoal}
-                disabled={!newName || (newCategory === "FINANCIAL" && newSyncType !== "WISHLIST" && !newTargetAmount)}
+                disabled={!newName || (newCategory === "FINANCE" && newSyncType !== "WISHLIST" && !newTargetAmount)}
                 className="flex-1 nx-btn-primary-solid disabled:bg-zinc-250 dark:disabled:bg-zinc-800 disabled:text-zinc-450 text-white rounded-xl py-3 text-xs font-bold transition-all shadow-md cursor-pointer"
               >
                 Simpan Goal

@@ -61,8 +61,8 @@ export default function TaskFilters({
             <option value="NONE">Tanpa Proyek</option>
             {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Tasks project filter dropdown', { count: projects.length }); return null })()}
             {projects.map((p, idx) => {
-              if (typeof console !== 'undefined') console.log('[RENDER] ProjectOption', { index: idx, id: p?.id, title: p?.title })
-              return <option key={p?.id || idx} value={p?.id || ''}>{p?.title || '\u2014'}</option>
+              if (typeof console !== 'undefined') console.log('[RENDER] ProjectOption', { index: idx, id: p?.id, name: p?.name })
+              return <option key={p?.id || idx} value={p?.id || ''}>{p?.name || '\u2014'}</option>
             })}
           </select>
         </div>

@@ -46,7 +46,7 @@ export default function AIPlanner() {
     const newProjectId = `proj-${Date.now()}`
     addProject({
       id: newProjectId,
-      title: `AI: ${generatedProjectName}`,
+      name: `AI: ${generatedProjectName}`,
       description: `Rencana kerja yang dibuat secara otomatis oleh NEXAI Planner berdasarkan prompt: "${prompt}"`,
       progress: 0,
       status: "PLANNING" as const,
@@ -60,9 +60,12 @@ export default function AIPlanner() {
           title: taskTitle,
           description: `${phase.title}: ${phase.description}`,
           priority: pIdx === 0 ? ("HIGH" as const) : ("MEDIUM" as const),
-          status: pIdx === 0 ? ("Todo" as const) : ("Backlog" as const),
+          status: pIdx === 0 ? ("TODO" as const) : ("TODO" as const),
           dueDate: new Date(Date.now() + (pIdx + 1) * 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
-          labels: ["AI Generated", generatedProjectName],
+          labels: [
+            { id: `label-ai-${Date.now()}`, name: "AI Generated", color: "#8b5cf6" },
+            { id: `label-proj-${Date.now()}`, name: generatedProjectName, color: "#6366f1" },
+          ],
           projectId: newProjectId,
         })
       })

@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { AccountService } from '@/server/user/accounts/AccountService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { AccountUpdateSchema } from '@/server/user/finance/FinanceValidator';
+import { UpdateAccountSchema } from '@/shared/validators/finance/AccountSchema';
 import { NotFoundError } from '@/server/shared/errors/AppError';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +24,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const user = await authGuard(req);
     const { id } = await params;
     const body = await req.json();
-    const data = AccountUpdateSchema.parse(body);
+    const data = UpdateAccountSchema.parse(body);
     const service = new AccountService();
     const account = await service.update(id, user.id, data);
     if (!account) throw new NotFoundError('Account not found');

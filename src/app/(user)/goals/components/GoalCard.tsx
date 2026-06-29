@@ -23,7 +23,7 @@ const iconMap: Record<string, React.ElementType> = {
 }
 
 interface GoalCardProps {
-  goal: Goal & { currentAmount: number; targetAmount: number }
+  goal: Goal & { currentValue: number; targetValue: number }
   isExpanded: boolean
   isFinancial: boolean
   progress: number
@@ -102,7 +102,7 @@ export default function GoalCard({
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-zinc-105 dark:bg-zinc-950 border border-zinc-200 text-zinc-500">
-              {goal.category || "FINANCIAL"}
+              {goal.category || "FINANCE"}
             </span>
             <span className="text-xs font-black text-zinc-900 dark:text-white">
               {progress.toFixed(0)}%
@@ -111,7 +111,7 @@ export default function GoalCard({
         </div>
 
         <h3 className="text-xs font-bold text-zinc-900 dark:text-white leading-tight">
-          {goal.name}
+          {goal.title}
         </h3>
       </div>
 
@@ -121,13 +121,13 @@ export default function GoalCard({
         <div className="flex justify-between text-[10px]">
           <span className="text-zinc-400 font-semibold">Tercapai</span>
           <span className="font-extrabold text-zinc-750 dark:text-zinc-300">
-            {isFinancial ? formatCurrency(goal.currentAmount) : `${goal.currentAmount}%`}
+            {isFinancial ? formatCurrency(goal.currentValue) : `${goal.currentValue}%`}
           </span>
         </div>
         <div className="flex justify-between text-[10px]">
           <span className="text-zinc-400 font-semibold">Sasaran</span>
           <span className="font-extrabold text-zinc-750 dark:text-zinc-300">
-            {isFinancial ? formatCurrency(goal.targetAmount) : `${goal.targetAmount}%`}
+            {isFinancial ? formatCurrency(goal.targetValue) : `${goal.targetValue}%`}
           </span>
         </div>
         {!isDone && (
@@ -139,10 +139,10 @@ export default function GoalCard({
           </div>
         )}
 
-        {goal.deadline && (
+        {goal.targetDate && (
           <div className="flex items-center gap-1 text-[9px] text-zinc-400 mt-2.5 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/60 font-semibold">
             <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Target: {formatDate(goal.deadline)}</span>
+            <span>Target: {formatDate(goal.targetDate)}</span>
           </div>
         )}
       </div>
@@ -216,12 +216,12 @@ export default function GoalCard({
                           value={goal.syncId || ""}
                           onChange={(e) => {
                             const sId = e.target.value
-                            let targetAmount = goal.targetAmount
+                            let targetValue = goal.targetValue
                             if (goal.syncType === "WISHLIST" && sId) {
                               const item = wishlist.find(w => w.id === sId)
-                              if (item) targetAmount = item.estimatedPrice
+                              if (item) targetValue = item.targetPrice
                             }
-                            onUpdateGoal(goal.id, { syncId: sId, targetAmount })
+                            onUpdateGoal(goal.id, { syncId: sId, targetValue })
                           }}
                           className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-850 rounded-lg px-2 py-1 text-[10px] font-medium outline-none text-zinc-800 dark:text-white"
                         >
@@ -233,7 +233,7 @@ export default function GoalCard({
                             <option key={t?.id || idx} value={t?.id || ''}>{t?.name || '—'} ({formatCurrency(t?.savings || 0)})</option>
                           ))}
                           {goal.syncType === "WISHLIST" && wishlist.map((w: any, idx: number) => (
-                            <option key={w?.id || idx} value={w?.id || ''}>{w?.name || '—'} ({formatCurrency(w?.estimatedPrice || 0)})</option>
+                            <option key={w?.id || idx} value={w?.id || ''}>{w?.title || '—'} ({formatCurrency(w?.targetPrice || 0)})</option>
                           ))}
                         </select>
                       </div>

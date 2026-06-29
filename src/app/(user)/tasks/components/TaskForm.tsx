@@ -39,7 +39,7 @@ export default function TaskForm({
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [priority, setPriority] = useState<Task["priority"]>("MEDIUM")
-  const [status, setStatus] = useState<Task["status"]>("Todo")
+  const [status, setStatus] = useState<Task["status"]>("TODO")
   const [dueDate, setDueDate] = useState("")
   const [labels, setLabels] = useState("")
   const [projectId, setProjectId] = useState("")
@@ -49,7 +49,7 @@ export default function TaskForm({
       setTitle(initialValues.title ?? "")
       setDescription(initialValues.description ?? "")
       setPriority(initialValues.priority ?? "MEDIUM")
-      setStatus(initialValues.status ?? "Todo")
+      setStatus(initialValues.status ?? "TODO")
       setDueDate(initialValues.dueDate ?? "")
       setLabels(initialValues.labels ?? "")
       setProjectId(initialValues.projectId ?? "")
@@ -57,7 +57,7 @@ export default function TaskForm({
       setTitle("")
       setDescription("")
       setPriority("MEDIUM")
-      setStatus("Todo")
+      setStatus("TODO")
       setDueDate("")
       setLabels("")
       setProjectId("")
@@ -190,7 +190,7 @@ export default function TaskForm({
                     <option value="">Tidak ada proyek</option>
                     {projects.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.title}
+                        {p.name}
                       </option>
                     ))}
                   </select>

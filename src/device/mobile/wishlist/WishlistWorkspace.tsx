@@ -12,7 +12,7 @@ export default function MobileWishlistWorkspace() {
   const { wishlist } = useApp()
   const { setActiveCategory } = useCategory()
 
-  const items = wishlist.filter((w) => !w?.isPurchased).slice(0, 5)
+  const items = wishlist.filter((w) => w?.status !== 'PURCHASED').slice(0, 5)
 
   return (
     <motion.div
@@ -63,8 +63,8 @@ export default function MobileWishlistWorkspace() {
               className="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3"
             >
               <div>
-                <p className="text-xs font-semibold text-zinc-300">{item.name}</p>
-                <p className="text-[9px] text-zinc-600">{item.category}</p>
+                <p className="text-xs font-semibold text-zinc-300">{item.title}</p>
+                <p className="text-[9px] text-zinc-600">{item.storeType}</p>
               </div>
               <span className="text-xs font-extrabold text-pink-400">
                 {formatCurrency(item.currentPrice)}

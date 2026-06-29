@@ -53,13 +53,13 @@ export default function AdvisorGoals({ isConsented, goals }: Props) {
         <div className="space-y-2">
           <h4 className="font-bold text-zinc-900 dark:text-white text-xs">Persentase Sukses Target</h4>
           {goals.slice(0, 3).map((g) => {
-            const pct = g.targetAmount > 0 ? (g.currentAmount / g.targetAmount) * 100 : 0
+            const pct = g.targetValue > 0 ? (g.currentValue / g.targetValue) * 100 : 0
             const barWidth = Math.max(0, Math.min(pct, 100))
             const displayPct = isNaN(pct) ? 0 : pct
             return (
               <div key={g.id} className="p-2.5 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-100 dark:border-zinc-850 rounded-xl">
                 <div className="flex justify-between font-bold text-[10px] text-zinc-650 dark:text-zinc-350">
-                  <span className="truncate max-w-[120px]">{g.name}</span>
+                  <span className="truncate max-w-[120px]">{g.title}</span>
                   <span>{displayPct.toFixed(0)}%</span>
                 </div>
                 <div className="w-full h-1.5 bg-zinc-150 dark:bg-zinc-850 rounded-full mt-1.5 overflow-hidden">

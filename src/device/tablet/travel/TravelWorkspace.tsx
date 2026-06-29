@@ -11,7 +11,7 @@ import Link from "next/link"
 export default function TabletTravelWorkspace() {
   const { trips } = useApp()
   const { setActiveCategory } = useCategory()
-  const activeTrips = trips.filter((t) => t?.spent < t?.budget).slice(0, 6)
+  const activeTrips = trips.filter((t) => t?.actualExpense < t?.budget).slice(0, 6)
 
   return (
     <motion.div
@@ -51,12 +51,12 @@ export default function TabletTravelWorkspace() {
         </h3>
         <div className="grid grid-cols-2 gap-4">
           {activeTrips.map((trip) => {
-            const spentPercent = trip.budget > 0 ? (trip.spent / trip.budget) * 100 : 0
+            const spentPercent = trip.budget > 0 ? (trip.actualExpense / trip.budget) * 100 : 0
             return (
               <div key={trip.id} className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
                 <div className="flex justify-between items-start mb-3">
                   <div>
-                    <h4 className="text-base font-bold text-white">{trip.name}</h4>
+                    <h4 className="text-base font-bold text-white">{trip.title}</h4>
                     <p className="text-xs text-zinc-500">{trip.destination}</p>
                   </div>
                   <span className="text-[8px] font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded">{trip.startDate}</span>
@@ -65,7 +65,7 @@ export default function TabletTravelWorkspace() {
                   <div className="h-full rounded-full bg-sky-500" style={{ width: `${Math.min(spentPercent, 100)}%` }} />
                 </div>
                 <div className="flex justify-between mt-2 text-[10px] text-zinc-600">
-                  <span>Spent: {formatCurrency(trip.spent)}</span>
+                  <span>Spent: {formatCurrency(trip.actualExpense)}</span>
                   <span>Budget: {formatCurrency(trip.budget)}</span>
                 </div>
               </div>

@@ -35,7 +35,7 @@ export default function FinanceAccountsList({ accounts }: Props) {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{a.name || "—"}</p>
-                  <p className="text-[9px] text-zinc-400">{a.institution || "—"}</p>
+                  <p className="text-[9px] text-zinc-400">{a.type || "—"}</p>
                 </div>
               </div>
               <span className="text-xs font-extrabold text-zinc-900 dark:text-white">

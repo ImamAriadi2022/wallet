@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { HoldingService } from '@/server/user/investments/HoldingService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { HoldingUpdateSchema } from '@/server/user/finance/FinanceValidator';
+import { UpdateHoldingSchema } from '@/shared/validators/finance/HoldingSchema';
 import { NotFoundError } from '@/server/shared/errors/AppError';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +24,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const user = await authGuard(req);
     const { id } = await params;
     const body = await req.json();
-    const data = HoldingUpdateSchema.parse(body);
+    const data = UpdateHoldingSchema.parse(body);
     const service = new HoldingService();
     const holding = await service.update(id, user.id, data);
     if (!holding) throw new NotFoundError('Holding not found');

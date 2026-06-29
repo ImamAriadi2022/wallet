@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { TransactionService } from '@/server/user/finance/TransactionService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { TransactionUpdateSchema } from '@/server/user/finance/FinanceValidator';
+import { UpdateTransactionSchema } from '@/shared/validators/finance/TransactionSchema';
 import { NotFoundError } from '@/server/shared/errors/AppError';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +24,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const user = await authGuard(req);
     const { id } = await params;
     const body = await req.json();
-    const data = TransactionUpdateSchema.parse(body);
+    const data = UpdateTransactionSchema.parse(body);
     const service = new TransactionService();
     const transaction = await service.update(id, user.id, data);
     if (!transaction) throw new NotFoundError('Transaction not found');

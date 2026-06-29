@@ -69,7 +69,7 @@ export default function ExpenseWarningModal({
               </div>
               <div className="flex justify-between pt-1.5 border-t border-red-500/10 mt-1">
                 <span>Sisa Anggaran:</span>
-                <span>{formatCurrency(selectedTrip ? selectedTrip.budget - selectedTrip.spent : 0)}</span>
+                <span>{formatCurrency(selectedTrip ? selectedTrip.budget - selectedTrip.actualExpense : 0)}</span>
               </div>
             </div>
 

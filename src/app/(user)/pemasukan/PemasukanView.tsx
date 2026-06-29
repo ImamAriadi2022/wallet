@@ -73,14 +73,14 @@ const PemasukanView = () => {
 
   const totalYear = useMemo(
     () => incomeTransactions
-      .filter((t) => t.date.startsWith(`${currentYear}-`))
+      .filter((t) => t.transactionDate.startsWith(`${currentYear}-`))
       .reduce((sum, t) => sum + t.amount, 0),
     [incomeTransactions, currentYear]
   )
 
   const totalMonth = useMemo(
     () => incomeTransactions
-      .filter((t) => t.date.startsWith(
+      .filter((t) => t.transactionDate.startsWith(
         `${currentYear}-${String(currentMonth).padStart(2, "0")}-`
       ))
       .reduce((sum, t) => sum + t.amount, 0),
@@ -90,8 +90,8 @@ const PemasukanView = () => {
   const monthsWithData = useMemo(() => {
     const months = new Set(
       incomeTransactions
-        .filter((t) => t.date.startsWith(`${currentYear}-`))
-        .map((t) => t.date.slice(0, 7))
+        .filter((t) => t.transactionDate.startsWith(`${currentYear}-`))
+        .map((t) => t.transactionDate.slice(0, 7))
     )
     return months.size || 1
   }, [incomeTransactions, currentYear])
@@ -102,7 +102,7 @@ const PemasukanView = () => {
   )
 
   const sortedTransactions = useMemo(
-    () => [...incomeTransactions].sort((a, b) => b.date.localeCompare(a.date)),
+    () => [...incomeTransactions].sort((a, b) => b.transactionDate.localeCompare(a.transactionDate)),
     [incomeTransactions]
   )
 
@@ -127,12 +127,17 @@ const PemasukanView = () => {
 
     const newTransaction = {
       id,
+      userId: '',
       accountId: form.accountId,
       category: form.category,
-      title: form.title,
+      description: form.title,
       amount,
       type: "INCOME" as const,
-      date: form.date,
+      transactionDate: form.date,
+      notes: null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }
 
     const targetAccount = accounts.find((a) => a.id === form.accountId)
@@ -288,12 +293,12 @@ const PemasukanView = () => {
                 >
                   <td className="py-3 pr-4">
                     <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                      {t.date}
+                      {t.transactionDate}
                     </span>
                   </td>
                   <td className="py-3 pr-4">
                     <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                      {t.title}
+                      {t.description}
                     </span>
                   </td>
                   <td className="py-3 pr-4">

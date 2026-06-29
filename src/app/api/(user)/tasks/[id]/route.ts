@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { TaskService } from '@/server/user/tasks/TaskService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { TaskUpdateSchema } from '@/server/user/tasks/ProductivityValidator';
+import { TaskUpdateValidator } from '@/shared/validators/productivity/TaskValidator';
 import { NotFoundError } from '@/server/shared/errors/AppError';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +24,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const user = await authGuard(req);
     const { id } = await params;
     const body = await req.json();
-    const data = TaskUpdateSchema.parse(body);
+    const data = TaskUpdateValidator.parse(body);
     const service = new TaskService();
     const task = await service.update(id, user.id, data);
     if (!task) throw new NotFoundError('Task not found');

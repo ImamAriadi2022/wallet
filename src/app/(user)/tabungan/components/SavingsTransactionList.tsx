@@ -64,9 +64,9 @@ export default function SavingsTransactionList({
                     )}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t.title}</p>
+                    <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t.description}</p>
                     <p className="text-[10px] text-zinc-400">
-                      {formatShortDate(t.date)} &middot; {account?.name || "—"}
+                      {formatShortDate(t.transactionDate)} &middot; {account?.name || "—"}
                     </p>
                   </div>
                 </div>

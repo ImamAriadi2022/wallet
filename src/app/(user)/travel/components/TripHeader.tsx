@@ -18,17 +18,17 @@ const itemVariants = {
 
 function getStatusBadgeClass(status: string) {
   switch (status) {
-    case "Planning":
+    case "PLANNING":
       return "bg-sky-500/10 border-sky-500/20 text-sky-500"
-    case "Saving":
+    case "SAVING":
       return "bg-amber-500/10 border-amber-500/20 text-amber-500 font-bold"
-    case "Ready":
+    case "READY":
       return "bg-indigo-500/10 border-indigo-500/20 text-indigo-500 font-extrabold"
-    case "Active":
+    case "ACTIVE":
       return "bg-emerald-500/10 border-emerald-500/20 text-emerald-500 font-black animate-pulse"
-    case "Completed":
+    case "COMPLETED":
       return "bg-zinc-500/10 border-zinc-500/20 text-zinc-500"
-    case "Archived":
+    case "CANCELLED":
       return "bg-rose-500/10 border-rose-500/20 text-rose-500"
     default:
       return "bg-zinc-100 text-zinc-650"
@@ -45,7 +45,7 @@ export default function TripHeader({ selectedTrip, onShare, onStatusChange }: Tr
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-lg font-black text-zinc-900 dark:text-white">
-              {selectedTrip.name}
+              {selectedTrip.title}
             </h3>
             <span className={`text-[9px] font-black uppercase tracking-wider border px-2 py-0.5 rounded-full ${getStatusBadgeClass(selectedTrip.status)}`}>
               {selectedTrip.status}
@@ -73,12 +73,12 @@ export default function TripHeader({ selectedTrip, onShare, onStatusChange }: Tr
           onChange={(e) => onStatusChange(selectedTrip.id, e.target.value)}
           className="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-900 dark:text-white focus:outline-none"
         >
-          <option value="Planning">Fase: Planning (Ide)</option>
-          <option value="Saving">Fase: Saving (Menabung)</option>
-          <option value="Ready">Fase: Ready (Siap Berangkat)</option>
-          <option value="Active">Fase: Active (Trip Aktif)</option>
-          <option value="Completed">Fase: Completed (Selesai)</option>
-          <option value="Archived">Fase: Archived (Arsip)</option>
+          <option value="PLANNING">Fase: Planning (Ide)</option>
+          <option value="SAVING">Fase: Saving (Menabung)</option>
+          <option value="READY">Fase: Ready (Siap Berangkat)</option>
+          <option value="ACTIVE">Fase: Active (Trip Aktif)</option>
+          <option value="COMPLETED">Fase: Completed (Selesai)</option>
+          <option value="CANCELLED">Fase: Archived (Arsip)</option>
         </select>
       </div>
     </div>

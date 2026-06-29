@@ -146,13 +146,17 @@ export default function KondanganView() {
 
     const transaction = {
       id: generateId(),
+      userId: '',
       accountId: form.accountId,
       category: 'Kondangan',
-      title: `Kondangan - ${form.personName.trim()}`,
+      description: `Kondangan - ${form.personName.trim()}`,
       amount,
       type: 'EXPENSE' as const,
-      date: form.eventDate,
-      notes: form.notes || undefined,
+      transactionDate: form.eventDate,
+      notes: form.notes || null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }
 
     addWeddingEvent(weddingEvent)

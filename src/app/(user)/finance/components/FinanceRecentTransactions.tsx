@@ -39,7 +39,7 @@ export default function FinanceRecentTransactions({ transactions, accountMap }: 
                     )}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.title}</p>
+                    <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.description}</p>
                     <p className="text-[10px] text-zinc-400">{accountName}</p>
                   </div>
                 </div>

@@ -7,7 +7,7 @@ import { formatCurrency } from "@/lib/formatter"
 interface TripChecklistTabProps {
   selectedTrip: Trip
   newChecklistItem: {
-    name: string
+    title: string
     category: any
     estimatedCost: string
     notes: string
@@ -55,8 +55,8 @@ export default function TripChecklistTab({
           <input
             type="text"
             placeholder="Nama barang / kebutuhan"
-            value={newChecklistItem.name}
-            onChange={(e) => onNewChecklistChange({ ...newChecklistItem, name: e.target.value })}
+            value={newChecklistItem.title}
+            onChange={(e) => onNewChecklistChange({ ...newChecklistItem, title: e.target.value })}
             className="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold placeholder-zinc-450 text-zinc-900 dark:text-white"
           />
           <select
@@ -134,17 +134,17 @@ export default function TripChecklistTab({
                 <td className="p-3 text-center">
                   <button
                     onClick={() => onToggleChecklist(item.id)}
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
-                      item.status === "Done"
-                        ? "bg-violet-600 border-violet-650 text-white"
-                        : "border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-transparent"
+                      className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
+                        item.isCompleted
+                          ? "bg-violet-600 border-violet-650 text-white"
+                          : "border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-transparent"
                     }`}
                   >
                     <Check className="w-3.5 h-3.5" />
                   </button>
                 </td>
-                <td className={`p-3 ${item.status === "Done" ? "line-through text-zinc-400" : "text-zinc-900 dark:text-white"}`}>
-                  {item.name}
+                <td className={`p-3 ${item.isCompleted ? "line-through text-zinc-400" : "text-zinc-900 dark:text-white"}`}>
+                  {item.title}
                 </td>
                 <td className="p-3">
                   <span className="text-[8px] font-black uppercase border px-2 py-0.5 rounded-full bg-zinc-150 dark:bg-zinc-800 text-zinc-500">

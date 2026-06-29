@@ -20,8 +20,8 @@ const todayISO = () => new Date().toISOString().split("T")[0]
 
 const typeFilters = [
   { key: "ALL" as const, label: "Semua", icon: null },
-  { key: "HUTANG" as const, label: "Hutang", icon: UserMinus },
-  { key: "PIUTANG" as const, label: "Piutang", icon: UserPlus },
+  { key: "DEBT" as const, label: "Hutang", icon: UserMinus },
+  { key: "RECEIVABLE" as const, label: "Piutang", icon: UserPlus },
 ]
 
 export default function HutangPiutangView() {
@@ -39,16 +39,12 @@ export default function HutangPiutangView() {
     type: DebtType
     name: string
     amount: string
-    description: string
-    date: string
     dueDate: string
     notes: string
   }>({
-    type: "PIUTANG",
+    type: "RECEIVABLE",
     name: "",
     amount: "",
-    description: "",
-    date: todayISO(),
     dueDate: "",
     notes: "",
   })
@@ -59,35 +55,33 @@ export default function HutangPiutangView() {
     if (statusFilter !== "ALL") result = result.filter((d) => d.status === statusFilter)
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
-      result = result.filter((d) => d.name.toLowerCase().includes(q) || d.description?.toLowerCase().includes(q))
+      result = result.filter((d) => d.name.toLowerCase().includes(q) || d.notes?.toLowerCase().includes(q))
     }
-    return result.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
   }, [debts, typeFilter, statusFilter, searchQuery])
 
   const stats = useMemo(() => {
-    const totalHutang = debts.filter((d) => d.type === "HUTANG").reduce((s, d) => s + d.remainingAmount, 0)
-    const totalPiutang = debts.filter((d) => d.type === "PIUTANG").reduce((s, d) => s + d.remainingAmount, 0)
-    const activeHutang = debts.filter((d) => d.type === "HUTANG" && d.status === "ACTIVE").length
-    const activePiutang = debts.filter((d) => d.type === "PIUTANG" && d.status === "ACTIVE").length
-    const paidHutang = debts.filter((d) => d.type === "HUTANG" && d.status === "PAID").length
-    const paidPiutang = debts.filter((d) => d.type === "PIUTANG" && d.status === "PAID").length
+    const totalHutang = debts.filter((d) => d.type === "DEBT").reduce((s, d) => s + d.remainingAmount, 0)
+    const totalPiutang = debts.filter((d) => d.type === "RECEIVABLE").reduce((s, d) => s + d.remainingAmount, 0)
+    const activeHutang = debts.filter((d) => d.type === "DEBT" && d.status === "ACTIVE").length
+    const activePiutang = debts.filter((d) => d.type === "RECEIVABLE" && d.status === "ACTIVE").length
+    const paidHutang = debts.filter((d) => d.type === "DEBT" && d.status === "PAID").length
+    const paidPiutang = debts.filter((d) => d.type === "RECEIVABLE" && d.status === "PAID").length
     return { totalHutang, totalPiutang, net: totalPiutang - totalHutang, activeHutang, activePiutang, paidHutang, paidPiutang }
   }, [debts])
 
   const openAddModal = () => {
     setEditDebtId(null)
-    setForm({ type: "PIUTANG", name: "", amount: "", description: "", date: todayISO(), dueDate: "", notes: "" })
+    setForm({ type: "RECEIVABLE", name: "", amount: "", dueDate: "", notes: "" })
     setShowAddModal(true)
   }
 
   const openEditModal = (debt: Debt) => {
     setEditDebtId(debt.id)
     setForm({
-      type: debt.type,
+      type: debt.type as DebtType,
       name: debt.name,
       amount: debt.amount.toString(),
-      description: debt.description || "",
-      date: debt.date,
       dueDate: debt.dueDate || "",
       notes: debt.notes || "",
     })
@@ -103,23 +97,22 @@ export default function HutangPiutangView() {
         name: form.name.trim(),
         amount,
         remainingAmount: amount,
-        description: form.description.trim(),
-        date: form.date,
-        dueDate: form.dueDate || undefined,
+        dueDate: form.dueDate || null,
         notes: form.notes.trim(),
       })
     } else {
       const newDebt: Debt = {
         id: generateId(),
+        userId: '',
         type: form.type,
         name: form.name.trim(),
         amount,
         remainingAmount: amount,
-        description: form.description.trim(),
-        date: form.date,
-        dueDate: form.dueDate || undefined,
+        dueDate: form.dueDate || null,
         status: "ACTIVE",
         notes: form.notes.trim(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       }
       addDebt(newDebt)
     }
@@ -257,24 +250,24 @@ export default function HutangPiutangView() {
                   <div className="flex items-start gap-3 flex-1 min-w-0">
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                        debt.type === "HUTANG"
+                        debt.type === "DEBT"
                           ? "bg-red-100 dark:bg-red-950/30 text-red-500"
                           : "bg-emerald-100 dark:bg-emerald-950/30 text-emerald-500"
                       }`}
                     >
-                      {debt.type === "HUTANG" ? <UserMinus className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
+                      {debt.type === "DEBT" ? <UserMinus className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-sm font-bold truncate">{debt.name}</p>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            debt.type === "HUTANG"
+                            debt.type === "DEBT"
                               ? "bg-red-100 dark:bg-red-950/30 text-red-500"
                               : "bg-emerald-100 dark:bg-emerald-950/30 text-emerald-500"
                           }`}
                         >
-                          {debt.type === "HUTANG" ? "Hutang" : "Piutang"}
+                          {debt.type === "DEBT" ? "Hutang" : "Piutang"}
                         </span>
                         {debt.status === "PAID" && (
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-700 text-zinc-500">
@@ -292,11 +285,11 @@ export default function HutangPiutangView() {
                           </span>
                         )}
                       </div>
-                      {debt.description && (
-                        <p className="text-[11px] text-zinc-500 mt-0.5 truncate">{debt.description}</p>
+                      {debt.notes && (
+                        <p className="text-[11px] text-zinc-500 mt-0.5 truncate">{debt.notes}</p>
                       )}
                       <div className="flex items-center gap-3 mt-1.5 text-[10px] text-zinc-400">
-                        <span>{formatDate(debt.date)}</span>
+                        <span>{formatDate(debt.createdAt)}</span>
                         {debt.dueDate && (
                           <span className="flex items-center gap-1">
                             <CalendarDays className="w-3 h-3" />
@@ -309,7 +302,7 @@ export default function HutangPiutangView() {
                   <div className="text-right shrink-0">
                     <p
                       className={`text-sm font-black ${
-                        debt.type === "HUTANG" ? "text-red-500" : "text-emerald-500"
+                        debt.type === "DEBT" ? "text-red-500" : "text-emerald-500"
                       }`}
                     >
                       {formatCurrency(debt.remainingAmount)}
@@ -381,9 +374,9 @@ export default function HutangPiutangView() {
                 {/* Type Toggle */}
                 <div className="flex gap-2">
                   <button
-                    onClick={() => setForm((f) => ({ ...f, type: "PIUTANG" }))}
+                    onClick={() => setForm((f) => ({ ...f, type: "RECEIVABLE" }))}
                     className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                      form.type === "PIUTANG"
+                      form.type === "RECEIVABLE"
                         ? "bg-emerald-500 text-white"
                         : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
                     }`}
@@ -391,9 +384,9 @@ export default function HutangPiutangView() {
                     Piutang (Orang berhutang ke saya)
                   </button>
                   <button
-                    onClick={() => setForm((f) => ({ ...f, type: "HUTANG" }))}
+                    onClick={() => setForm((f) => ({ ...f, type: "DEBT" }))}
                     className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                      form.type === "HUTANG"
+                      form.type === "DEBT"
                         ? "bg-red-500 text-white"
                         : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"
                     }`}
@@ -427,34 +420,13 @@ export default function HutangPiutangView() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-zinc-500 mb-1.5 block">Deskripsi</label>
+                  <label className="text-[11px] font-bold text-zinc-500 mb-1.5 block">Jatuh Tempo</label>
                   <input
-                    value={form.description}
-                    onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                    placeholder="Misal: Pinjaman untuk modal usaha"
+                    type="date"
+                    value={form.dueDate}
+                    onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))}
                     className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-800 text-xs outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-500 transition-all"
                   />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[11px] font-bold text-zinc-500 mb-1.5 block">Tanggal</label>
-                    <input
-                      type="date"
-                      value={form.date}
-                      onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-800 text-xs outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-500 transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-bold text-zinc-500 mb-1.5 block">Jatuh Tempo</label>
-                    <input
-                      type="date"
-                      value={form.dueDate}
-                      onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-800 text-xs outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-500 transition-all"
-                    />
-                  </div>
                 </div>
 
                 <div>

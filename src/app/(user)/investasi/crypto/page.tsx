@@ -72,8 +72,8 @@ const CryptoPage = () => {
   const uniqueHoldings = useMemo(() => {
     const map = new Map<string, (typeof holdings)[0]>()
     for (const h of holdings) {
-      if (h.assetType === 'CRYPTO') {
-        map.set(h.symbol, { ...h, currentPrice: getDisplayPrice(h.symbol, h.currentPrice), change24h: getLiveChange(h.symbol) ?? h.change24h })
+      if (h.type === 'CRYPTO') {
+        map.set(h.notes ?? '', { ...h, currentPrice: getDisplayPrice(h.notes ?? '', h.currentPrice) })
       }
     }
     return Array.from(map.values())
@@ -85,7 +85,7 @@ const CryptoPage = () => {
   )
 
   const totalCost = useMemo(
-    () => uniqueHoldings.reduce((sum, h) => sum + h.quantity * h.averageBuyPrice, 0),
+    () => uniqueHoldings.reduce((sum, h) => sum + h.quantity * h.averagePrice, 0),
     [uniqueHoldings]
   )
 
@@ -102,33 +102,40 @@ const CryptoPage = () => {
     const livePrice = getDisplayPrice(selectedAsset, priceNum)
     const liveChange = getLiveChange(selectedAsset)
 
-    const existing = uniqueHoldings.find(h => h.symbol === selectedAsset)
+    const existing = uniqueHoldings.find(h => h.notes === selectedAsset)
 
     if (existing) {
       const newQty = existing.quantity + qtyNum
-      const newAvg = ((existing.quantity * existing.averageBuyPrice) + (qtyNum * priceNum)) / newQty
-      addHolding({ ...existing, quantity: newQty, averageBuyPrice: newAvg, currentPrice: livePrice, change24h: liveChange })
+      const newAvg = ((existing.quantity * existing.averagePrice) + (qtyNum * priceNum)) / newQty
+      addHolding({ ...existing, quantity: newQty, averagePrice: newAvg, currentPrice: livePrice })
     } else {
       addHolding({
         id: txnId,
-        symbol: selectedAsset,
+        userId: '',
+        notes: selectedAsset,
         name: CRYPTO_NAMES[selectedAsset] || selectedAsset,
-        assetType: 'CRYPTO',
+        type: 'CRYPTO',
         quantity: qtyNum,
-        averageBuyPrice: priceNum,
+        averagePrice: priceNum,
         currentPrice: livePrice,
-        change24h: liveChange,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       })
     }
 
     addTransaction({
       id: txnId,
+      userId: '',
       accountId: 'binance',
       category: 'Investasi Crypto',
-      title: `Beli ${selectedAsset}`,
+      description: `Beli ${selectedAsset}`,
       amount: totalCostTxn,
       type: 'EXPENSE',
-      date: new Date().toISOString().slice(0, 10),
+      transactionDate: new Date().toISOString().slice(0, 10),
+      notes: null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     })
 
     const binance = accounts.find(a => a.id === 'binance')
@@ -233,27 +240,28 @@ const CryptoPage = () => {
           </div>
         )}
         {uniqueHoldings.map((holding) => {
-          const badge = cryptoBadge[holding.symbol] || { bg: 'bg-zinc-100 dark:bg-zinc-900', text: 'text-zinc-600 dark:text-zinc-400' }
+          const symbol = holding.notes ?? ''
+          const badge = cryptoBadge[symbol] || { bg: 'bg-zinc-100 dark:bg-zinc-900', text: 'text-zinc-600 dark:text-zinc-400' }
           const totalHoldingValue = holding.quantity * holding.currentPrice
-          const holdingPL = (holding.currentPrice - holding.averageBuyPrice) * holding.quantity
-          const holdingPLPercent = holding.averageBuyPrice > 0
-            ? ((holding.currentPrice - holding.averageBuyPrice) / holding.averageBuyPrice) * 100
+          const holdingPL = (holding.currentPrice - holding.averagePrice) * holding.quantity
+          const holdingPLPercent = holding.averagePrice > 0
+            ? ((holding.currentPrice - holding.averagePrice) / holding.averagePrice) * 100
             : 0
-          const isPositive = holding.change24h != null ? holding.change24h >= 0 : null
+          const isPositive = getLiveChange(symbol) != null ? getLiveChange(symbol)! >= 0 : null
 
           return (
             <div
-              key={holding.symbol}
+              key={symbol}
               className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80"
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-xl ${badge.bg} ${badge.text} flex items-center justify-center text-sm font-black`}>
-                    {holding.symbol.charAt(0)}
+                    {symbol.charAt(0)}
                   </div>
                   <div>
                     <p className="text-sm font-bold text-zinc-900 dark:text-white">
-                      {holding.symbol}
+                      {symbol}
                     </p>
                     <p className="text-[10px] text-zinc-400">{holding.name}</p>
                   </div>
@@ -265,7 +273,7 @@ const CryptoPage = () => {
                       : 'bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400'
                   }`}>
                     {isPositive ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                    <span>{isPositive ? '+' : ''}{holding.change24h?.toFixed(1)}%</span>
+                    <span>{isPositive ? '+' : ''}{getLiveChange(symbol)?.toFixed(1)}%</span>
                   </div>
                 ) : null}
               </div>
@@ -277,13 +285,13 @@ const CryptoPage = () => {
                 </div>
                 <div>
                   <span className="text-[10px] text-zinc-400">Avg Buy Price</span>
-                  <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{formatCurrency(holding.averageBuyPrice)}</p>
+                  <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{formatCurrency(holding.averagePrice)}</p>
                 </div>
                 <div>
                   <span className="text-[10px] text-zinc-400">Current Price</span>
                   <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">
                     {formatCurrency(holding.currentPrice)}
-                    {livePrices[holding.symbol] && <span className="text-[8px] text-emerald-500 ml-1">Live</span>}
+                    {livePrices[symbol] && <span className="text-[8px] text-emerald-500 ml-1">Live</span>}
                   </p>
                 </div>
                 <div>

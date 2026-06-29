@@ -111,7 +111,7 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
   }
 
   // Filter tasks belonging to team projects or tasks list
-  const teamProjects = projects.filter((p) => team.projects.includes(p.id) || p.title.toLowerCase().includes("ai"))
+  const teamProjects = projects.filter((p) => team.projects.includes(p.id) || p.name.toLowerCase().includes("ai"))
   const teamTasks = tasks.filter((t) => team.tasks.includes(t.id) || (t.projectId && teamProjects.some((p) => p.id === t.projectId)))
 
   return (
@@ -211,7 +211,7 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
                           />
                           <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">{p.status}</span>
                         </div>
-                        <h3 className="text-sm font-black text-zinc-900 dark:text-white mt-3.5 leading-snug">{p.title}</h3>
+                        <h3 className="text-sm font-black text-zinc-900 dark:text-white mt-3.5 leading-snug">{p.name}</h3>
                         <p className="text-[11px] text-zinc-450 dark:text-zinc-400 mt-1.5 leading-relaxed line-clamp-3 font-semibold">
                           {p.description}
                         </p>
@@ -290,7 +290,7 @@ export default function TeamWorkspacePage({ params }: { params: Promise<{ id: st
                             <div className="flex flex-wrap gap-1">
                               {t.labels.map((lbl, idx) => (
                                 <span key={idx} className="bg-zinc-100 dark:bg-zinc-850 text-zinc-500 dark:text-zinc-400 px-1.5 py-0.5 rounded text-[8px] font-bold">
-                                  {lbl}
+                                  {lbl.name}
                                 </span>
                               ))}
                             </div>

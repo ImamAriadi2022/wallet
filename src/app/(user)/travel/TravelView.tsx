@@ -49,8 +49,8 @@ export default function TravelView() {
   
   useEffect(() => {
     if (trips.length > 0 && !selectedTripId) {
-      const active = trips.find(t => t.status === "Active")
-      const upcoming = trips.find(t => t.status === "Ready" || t.status === "Saving")
+      const active = trips.find(t => t.status === "ACTIVE")
+      const upcoming = trips.find(t => t.status === "READY" || t.status === "SAVING")
       if (active) {
         setSelectedTripId(active.id)
       } else if (upcoming) {
@@ -69,13 +69,13 @@ export default function TravelView() {
     if (selectedTripId && trips.length > 0) {
       const trip = trips.find(t => t.id === selectedTripId)
       if (trip) {
-        if (trip.status === "Active") {
+        if (trip.status === "ACTIVE") {
           setSidebarTab("berjalan")
-        } else if (trip.status === "Saving" || trip.status === "Ready") {
+        } else if (trip.status === "SAVING" || trip.status === "READY") {
           setSidebarTab("terdekat")
-        } else if (trip.status === "Planning") {
+        } else if (trip.status === "PLANNING") {
           setSidebarTab("rencana")
-        } else if (trip.status === "Completed" || trip.status === "Archived") {
+        } else if (trip.status === "COMPLETED" || trip.status === "CANCELLED") {
           setSidebarTab("riwayat")
         }
       }
@@ -102,7 +102,7 @@ export default function TravelView() {
   const [aiRevisionReason, setAiRevisionReason] = useState("")
 
   const [newTrip, setNewTrip] = useState({ 
-    name: "", destination: "", startDate: "", endDate: "",
+    title: "", destination: "", startDate: "", endDate: "",
     transport: "0", accommodation: "0", food: "0", tourism: "0", shopping: "0", emergencyFund: "0", other: "0"
   })
   const [savingAmount, setSavingAmount] = useState("")
@@ -112,7 +112,7 @@ export default function TravelView() {
   const [expenseTitle, setExpenseTitle] = useState("")
 
   const [newChecklistItem, setNewChecklistItem] = useState({
-    name: "", category: "Pakaian" as any, estimatedCost: "", notes: "", referenceLinks: ""
+    title: "", category: "Pakaian" as any, estimatedCost: "", notes: "", referenceLinks: ""
   })
   const [checklistFilter, setChecklistFilter] = useState<string>("All")
 
@@ -134,21 +134,21 @@ export default function TravelView() {
   })
 
   const totalBudget = trips.reduce((sum, t) => sum + t.budget, 0)
-  const totalSpent = trips.reduce((sum, t) => sum + t.spent, 0)
-  const totalSavings = trips.reduce((sum, t) => sum + (t.savings || 0), 0)
+  const totalSpent = trips.reduce((sum, t) => sum + t.actualExpense, 0)
+  const totalSavings = trips.reduce((sum, t) => sum + (t.savedAmount || 0), 0)
 
-  const activeTrips = trips.filter(t => t.status === "Active")
-  const upcomingTrips = trips.filter(t => t.status === "Saving" || t.status === "Ready")
-  const planningTrips = trips.filter(t => t.status === "Planning")
-  const historicalTrips = trips.filter(t => t.status === "Completed" || t.status === "Archived")
+  const activeTrips = trips.filter(t => t.status === "ACTIVE")
+  const upcomingTrips = trips.filter(t => t.status === "SAVING" || t.status === "READY")
+  const planningTrips = trips.filter(t => t.status === "PLANNING")
+  const historicalTrips = trips.filter(t => t.status === "COMPLETED" || t.status === "CANCELLED")
 
-  const getTripProgress = (savings: number, budget: number) => {
+  const getTripProgress = (savedAmount: number, budget: number) => {
     if (budget === 0) return 0
-    return (savings / budget) * 100
+    return (savedAmount / budget) * 100
   }
 
   const handleAddTrip = () => {
-    if (!newTrip.name || !newTrip.destination || !newTrip.startDate || !newTrip.endDate) {
+    if (!newTrip.title || !newTrip.destination || !newTrip.startDate || !newTrip.endDate) {
       alert("Harap isi Nama, Destinasi, Tanggal Mulai dan Selesai!")
       return
     }
@@ -166,12 +166,12 @@ export default function TravelView() {
     const tripId = "trip-" + Date.now().toString(36)
     const tripData: Trip = {
       id: tripId,
-      name: newTrip.name,
+      title: newTrip.title,
       destination: newTrip.destination,
       budget: computedBudget,
-      spent: 0,
-      savings: 0,
-      status: "Planning",
+      actualExpense: 0,
+      savedAmount: 0,
+      status: "PLANNING",
       startDate: newTrip.startDate,
       endDate: newTrip.endDate,
       budgetBreakdown: { transport, accommodation, food, tourism, shopping, emergencyFund, other },
@@ -185,10 +185,10 @@ export default function TravelView() {
       id: `act-add-trip-${Date.now()}`,
       type: "TRAVEL",
       title: "Rencana Perjalanan Dibuat",
-      description: `Rencana trip baru '${newTrip.name}' ke ${newTrip.destination} berhasil dibuat.`,
+      description: `Rencana trip baru '${newTrip.title}' ke ${newTrip.destination} berhasil dibuat.`,
       timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     })
-    setNewTrip({ name: "", destination: "", startDate: "", endDate: "",
+    setNewTrip({ title: "", destination: "", startDate: "", endDate: "",
       transport: "0", accommodation: "0", food: "0", tourism: "0", shopping: "0", emergencyFund: "0", other: "0" })
     setSelectedTripId(tripId)
     setShowAddModal(false)
@@ -202,7 +202,7 @@ export default function TravelView() {
       id: `notif-save-${Date.now()}`,
       category: "FINANCE",
       title: "Tabungan Perjalanan Berhasil",
-      description: `Berhasil menyisihkan ${formatCurrency(amount)} untuk trip '${selectedTrip.name}'.`,
+      description: `Berhasil menyisihkan ${formatCurrency(amount)} untuk trip '${selectedTrip.title}'.`,
       time: "Baru saja",
       unread: true,
     })
@@ -219,9 +219,9 @@ export default function TravelView() {
       transport: 0, accommodation: 0, food: 0, tourism: 0, shopping: 0, emergencyFund: 0, other: 0
     }
     const catBudget = (breakdown as any)[cat] || 0
-    const currentCatSpent = selectedTrip.spent * 0.3
+    const currentCatSpent = selectedTrip.actualExpense * 0.3
     const willExceedCat = (currentCatSpent + amount) > catBudget
-    const willExceedTotal = (selectedTrip.spent + amount) > selectedTrip.budget
+    const willExceedTotal = (selectedTrip.actualExpense + amount) > selectedTrip.budget
 
     if (willExceedCat || willExceedTotal) {
       setPendingExpense({ amount, category: expenseCategory, title: expenseTitle || "Pengeluaran" })
@@ -238,16 +238,16 @@ export default function TravelView() {
       id: `act-trip-exp-${Date.now()}`,
       type: "TRAVEL",
       title: "Pengeluaran Perjalanan",
-      description: `Mencatat pengeluaran '${title}' sebesar ${formatCurrency(amount)} untuk trip '${selectedTrip.name}'.`,
+      description: `Mencatat pengeluaran '${title}' sebesar ${formatCurrency(amount)} untuk trip '${selectedTrip.title}'.`,
       timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     })
-    const newSpent = selectedTrip.spent + amount
+    const newSpent = selectedTrip.actualExpense + amount
     if (newSpent >= selectedTrip.budget) {
       addNotification({
         id: `notif-limit-${Date.now()}`,
         category: "TRAVEL",
         title: "Batas Anggaran Terlewati",
-        description: `Pengeluaran untuk trip '${selectedTrip.name}' telah melebihi target anggaran sebesar ${formatCurrency(newSpent - selectedTrip.budget)}.`,
+        description: `Pengeluaran untuk trip '${selectedTrip.title}' telah melebihi target anggaran sebesar ${formatCurrency(newSpent - selectedTrip.budget)}.`,
         time: "Baru saja",
         unread: true,
       })
@@ -260,14 +260,14 @@ export default function TravelView() {
   }
 
   const handleAddChecklist = () => {
-    if (!newChecklistItem.name || !selectedTrip) return
+    if (!newChecklistItem.title || !selectedTrip) return
     const items = selectedTrip.checklist || []
     const newItem: TravelChecklistItem = {
       id: "chk-" + Date.now().toString(36),
-      name: newChecklistItem.name,
+      title: newChecklistItem.title,
       category: newChecklistItem.category,
       estimatedCost: Number(newChecklistItem.estimatedCost) || 0,
-      status: "Pending",
+      isCompleted: false,
       notes: newChecklistItem.notes || undefined,
       referenceLinks: newChecklistItem.referenceLinks || undefined
     }
@@ -279,14 +279,14 @@ export default function TravelView() {
       (updatedBreakdown as any)[key] += newItem.estimatedCost
     }
     updateTrip(selectedTrip.id, { checklist: [...items, newItem], budgetBreakdown: updatedBreakdown })
-    setNewChecklistItem({ name: "", category: "Pakaian", estimatedCost: "", notes: "", referenceLinks: "" })
+    setNewChecklistItem({ title: "", category: "Pakaian", estimatedCost: "", notes: "", referenceLinks: "" })
   }
 
   const toggleChecklist = (itemId: string) => {
     if (!selectedTrip) return
     const items = selectedTrip.checklist || []
     const updated = items.map(item => 
-      item.id === itemId ? { ...item, status: (item.status === "Pending" ? "Done" as const : "Pending" as const) } : item
+      item.id === itemId ? { ...item, isCompleted: !item.isCompleted } : item
     )
     updateTrip(selectedTrip.id, { checklist: updated })
   }
@@ -359,7 +359,7 @@ export default function TravelView() {
   const generateShareLink = () => {
     if (!selectedTrip) return ""
     const shareData = {
-      name: selectedTrip.name,
+      title: selectedTrip.title,
       destination: selectedTrip.destination,
       startDate: selectedTrip.startDate,
       endDate: selectedTrip.endDate,
@@ -367,8 +367,8 @@ export default function TravelView() {
       budgetBreakdown: selectedTrip.budgetBreakdown,
       username: currentUser.username,
       checklist: selectedTrip.checklist?.map(item => ({
-        name: item.name, category: item.category, estimatedCost: item.estimatedCost,
-        status: item.status, notes: item.notes
+        title: item.title, category: item.category, estimatedCost: item.estimatedCost,
+        isCompleted: item.isCompleted, notes: item.notes
       })),
       agenda: selectedTrip.agenda?.map(item => ({
         day: item.day, startTime: item.startTime, endTime: item.endTime,
@@ -396,7 +396,7 @@ export default function TravelView() {
   const getWhatsAppShareUrl = () => {
     const link = generateShareLink()
     if (!link) return ""
-    const text = `Halo! Ini rencana perjalanan saya ke ${selectedTrip?.destination} (${selectedTrip?.name}). Lihat detail checklist barang, budget, dan agenda di sini:\n\n${link}`
+    const text = `Halo! Ini rencana perjalanan saya ke ${selectedTrip?.destination} (${selectedTrip?.title}). Lihat detail checklist barang, budget, dan agenda di sini:\n\n${link}`
     return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`
   }
 
@@ -444,12 +444,12 @@ export default function TravelView() {
       provider: "Gemini 1.5 Flash (Bawaan NEXAI)"
     })
     const items = [
-      { name: "Sunscreen & Kacamata Hitam", category: "Lain-lain", estimatedCost: 80000, notes: "Perlindungan cuaca pantai/terik" },
-      { name: "Pakaian Renang & Kaos Adem", category: "Pakaian", estimatedCost: 0, notes: "Untuk aktivitas air" },
-      { name: "KTP & E-Ticket", category: "Dokumen", estimatedCost: 0, notes: "Verifikasi bandara/stasiun" },
-      { name: "Charger Smartphone & Powerbank", category: "Elektronik", estimatedCost: 0, notes: "Pastikan baterai penuh saat jalan-jalan" },
-      { name: "Sikat Gigi & Sabun Mandi Cair", category: "Mandi & Kosmetik", estimatedCost: 0, notes: "Perlengkapan higienis travel-size" },
-      { name: "Obat Maag & Tolak Angin", category: "Obat-obatan", estimatedCost: 20000, notes: "Antisipasi sakit di jalan" }
+      { title: "Sunscreen & Kacamata Hitam", category: "Lain-lain", estimatedCost: 80000, notes: "Perlindungan cuaca pantai/terik" },
+      { title: "Pakaian Renang & Kaos Adem", category: "Pakaian", estimatedCost: 0, notes: "Untuk aktivitas air" },
+      { title: "KTP & E-Ticket", category: "Dokumen", estimatedCost: 0, notes: "Verifikasi bandara/stasiun" },
+      { title: "Charger Smartphone & Powerbank", category: "Elektronik", estimatedCost: 0, notes: "Pastikan baterai penuh saat jalan-jalan" },
+      { title: "Sikat Gigi & Sabun Mandi Cair", category: "Mandi & Kosmetik", estimatedCost: 0, notes: "Perlengkapan higienis travel-size" },
+      { title: "Obat Maag & Tolak Angin", category: "Obat-obatan", estimatedCost: 20000, notes: "Antisipasi sakit di jalan" }
     ]
     setAiOutput(items)
     try {
@@ -530,12 +530,12 @@ Hari 3:
     })
     if (showAIRequestModal?.type === "checklist") {
       const items = selectedTrip.checklist || []
-      const formatted: TravelChecklistItem[] = aiOutputEdited.map((item: any) => ({
+      const       formatted: TravelChecklistItem[] = aiOutputEdited.map((item: any) => ({
         id: "chk-ai-" + Math.random().toString(36).substring(2, 9),
-        name: item.name,
+        title: item.title,
         category: item.category,
         estimatedCost: item.estimatedCost,
-        status: "Pending" as const,
+        isCompleted: false,
         notes: item.notes
       }))
       updateTrip(selectedTrip.id, { checklist: [...items, ...formatted] })
@@ -563,7 +563,7 @@ Hari 3:
     return item.category === checklistFilter
   }) || []
 
-  const allReviews = trips.filter(t => t.status === "Completed" || (t.knowledgeBase && t.knowledgeBase.length > 0))
+  const allReviews = trips.filter(t => t.status === "COMPLETED" || (t.knowledgeBase && t.knowledgeBase.length > 0))
 
   if (!selectedTrip && trips.length === 0) {
     return <TripEmptyState />
@@ -571,7 +571,7 @@ Hari 3:
 
   const handleSelectTrip = (id: string, status: string) => {
     setSelectedTripId(id)
-    if (status === "Completed") {
+    if (status === "COMPLETED") {
       setActiveTab("review")
     } else {
       setActiveTab("overview")
@@ -645,7 +645,7 @@ Hari 3:
                     const tabIcons: Record<string, React.ElementType> = { Info, Wallet, CalendarRange, CheckSquare, Search, Award, BookOpen }
                     const Icon = tabIcons[tab.icon]
                     const isCompletedTab = tab.id === "review"
-                    const isDisabled = isCompletedTab && selectedTrip.status !== "Completed"
+                    const isDisabled = isCompletedTab && selectedTrip.status !== "COMPLETED"
                     return (
                       <button
                         key={tab.id}
@@ -726,7 +726,7 @@ Hari 3:
                     />
                   )}
 
-                  {activeTab === "review" && selectedTrip.status === "Completed" && (
+                  {activeTab === "review" && selectedTrip.status === "COMPLETED" && (
                     <TripReviewTab
                       selectedTrip={selectedTrip}
                       onUpdateTrip={updateTrip}

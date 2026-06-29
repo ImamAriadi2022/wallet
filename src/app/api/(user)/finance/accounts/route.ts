@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { AccountService } from '@/server/user/accounts/AccountService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { AccountSchema } from '@/server/user/finance/FinanceValidator';
+import { CreateAccountSchema } from '@/shared/validators/finance/AccountSchema';
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await authGuard(req);
     const body = await req.json();
-    const data = AccountSchema.parse(body);
+    const data = CreateAccountSchema.parse(body);
     const service = new AccountService();
     const account = await service.create(user.id, data);
     return NextResponse.json(successResponse(account, 'Account created successfully'), { status: 201 });

@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { GoalMilestoneService } from '@/server/user/goals/GoalMilestoneService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { GoalMilestoneSchema } from '@/server/user/tasks/ProductivityValidator';
+import { GoalMilestoneValidator } from '@/shared/validators/productivity/GoalMilestoneValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const user = await authGuard(req);
     const { id } = await params;
     const body = await req.json();
-    const data = GoalMilestoneSchema.parse(body);
+    const data = GoalMilestoneValidator.parse(body);
     const service = new GoalMilestoneService();
     const milestone = await service.create(id, user.id, data);
     return NextResponse.json(successResponse(milestone, 'Milestone created successfully'), { status: 201 });

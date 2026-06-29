@@ -86,8 +86,8 @@ export default function MobileFinanceWorkspace() {
               className="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3"
             >
               <div>
-                <p className="text-xs font-semibold text-zinc-300">{txn.title || "No title"}</p>
-                <p className="text-[9px] text-zinc-600 mt-0.5">{txn.date}</p>
+                <p className="text-xs font-semibold text-zinc-300">{txn.description || "No title"}</p>
+                <p className="text-[9px] text-zinc-600 mt-0.5">{txn.transactionDate}</p>
               </div>
               <span className={cn(
                 "text-xs font-extrabold",

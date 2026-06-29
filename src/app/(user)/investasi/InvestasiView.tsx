@@ -10,19 +10,19 @@ const InvestasiView = () => {
   const { holdings } = useApp()
 
   const cryptoTotal = holdings
-    .filter(h => h.assetType === "CRYPTO")
+    .filter(h => h.type === "CRYPTO")
     .reduce((sum, h) => sum + h.quantity * h.currentPrice, 0)
 
   const stockTotal = holdings
-    .filter(h => h.assetType === "US_STOCK")
+    .filter(h => h.type === "US_STOCK")
     .reduce((sum, h) => sum + h.quantity * h.currentPrice, 0)
 
   const goldTotal = holdings
-    .filter(h => h.assetType === "GOLD")
+    .filter(h => h.type === "GOLD")
     .reduce((sum, h) => sum + h.quantity * h.currentPrice, 0)
 
   const totalValue = cryptoTotal + stockTotal + goldTotal
-  const totalCost = holdings.reduce((sum, h) => sum + h.quantity * h.averageBuyPrice, 0)
+  const totalCost = holdings.reduce((sum, h) => sum + h.quantity * h.averagePrice, 0)
   const totalPL = totalValue - totalCost
 
   const containerVariants = {

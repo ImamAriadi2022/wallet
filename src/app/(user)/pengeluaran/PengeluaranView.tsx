@@ -113,7 +113,7 @@ const PengeluaranView = () => {
       if (!t) { console.log('[PENGELUARAN] Undefined transaction in expense filter'); return false }
       return t.type === 'EXPENSE'
     })
-    console.log('[PENGELUARAN] expenseTransactions useMemo', { total: transactions.length, expenseCount: result.length, firstDate: result[0]?.date, lastDate: result[result.length - 1]?.date })
+    console.log('[PENGELUARAN] expenseTransactions useMemo', { total: transactions.length, expenseCount: result.length, firstDate: result[0]?.transactionDate, lastDate: result[result.length - 1]?.transactionDate })
     return result
   }, [transactions])
 
@@ -134,11 +134,11 @@ const PengeluaranView = () => {
   const totalYear = useMemo(() => {
     const result = expenseTransactions
       .filter((t) => {
-        if (!t || !t.date) {
+        if (!t || !t.transactionDate) {
           console.log('[PENGELUARAN] Transaction missing date in totalYear', { id: t?.id })
           return false
         }
-        return t.date.startsWith(`${currentYear}-`)
+        return t.transactionDate.startsWith(`${currentYear}-`)
       })
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     console.log('[PENGELUARAN] totalYear calculated', { result })
@@ -148,8 +148,8 @@ const PengeluaranView = () => {
   const totalMonth = useMemo(() => {
     const result = expenseTransactions
       .filter((t) => {
-        if (!t || !t.date) return false
-        return t.date.startsWith(`${currentYear}-${String(currentMonth).padStart(2, '0')}-`)
+        if (!t || !t.transactionDate) return false
+        return t.transactionDate.startsWith(`${currentYear}-${String(currentMonth).padStart(2, '0')}-`)
       })
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     return result
@@ -159,10 +159,10 @@ const PengeluaranView = () => {
     const months = new Set(
       expenseTransactions
         .filter((t) => {
-          if (!t || !t.date) return false
-          return t.date.startsWith(`${currentYear}-`)
+          if (!t || !t.transactionDate) return false
+          return t.transactionDate.startsWith(`${currentYear}-`)
         })
-        .map((t) => t.date.slice(0, 7))
+        .map((t) => t.transactionDate.slice(0, 7))
     )
     const result = months.size || 1
     console.log('[PENGELUARAN] monthsWithData', { result })
@@ -176,8 +176,8 @@ const PengeluaranView = () => {
 
   const sortedTransactions = useMemo(() => {
     const result = [...filteredTransactions].sort((a, b) => {
-      if (!a?.date || !b?.date) return 0
-      return b.date.localeCompare(a.date)
+      if (!a?.transactionDate || !b?.transactionDate) return 0
+      return b.transactionDate.localeCompare(a.transactionDate)
     })
     console.log('[PENGELUARAN] sortedTransactions useMemo', { before: filteredTransactions.length, after: result.length })
     return result
@@ -193,13 +193,17 @@ const PengeluaranView = () => {
 
     const transaction = {
       id: generateId(),
+      userId: '',
       accountId: addForm.accountId,
       category: addForm.category,
-      title: addForm.title,
+      description: addForm.title,
       amount,
       type: 'EXPENSE' as const,
-      date: addForm.date,
-      notes: addForm.notes || undefined,
+      transactionDate: addForm.date,
+      notes: addForm.notes || null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }
 
     addTransaction(transaction)
@@ -225,12 +229,17 @@ const PengeluaranView = () => {
 
     const transaction = {
       id: generateId(),
+      userId: '',
       accountId: defaultAccount.id,
       category: scanForm.category,
-      title: scanForm.merchant,
+      description: scanForm.merchant,
       amount,
       type: 'EXPENSE' as const,
-      date: scanForm.date,
+      transactionDate: scanForm.date,
+      notes: null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }
 
     addTransaction(transaction)
@@ -721,7 +730,7 @@ const PengeluaranView = () => {
             <tbody>
               {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Pengeluaran transactions', { count: sortedTransactions.length }); return null })()}
               {sortedTransactions.map((t, idx) => {
-                if (typeof console !== 'undefined') console.log('[RENDER] PengeluaranTransaction', { index: idx, id: t?.id, title: t?.title, amount: t?.amount, category: t?.category, date: t?.date, hasNotes: t?.notes != null })
+                if (typeof console !== 'undefined') console.log('[RENDER] PengeluaranTransaction', { index: idx, id: t?.id, title: t?.description, amount: t?.amount, category: t?.category, date: t?.transactionDate, hasNotes: t?.notes != null })
                 const cat = expenseCategoryList.find((c) => c.name === t?.category)
                 return (
                   <tr
@@ -730,12 +739,12 @@ const PengeluaranView = () => {
                   >
                     <td className="py-3 pr-4">
                       <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                        {formatDateDisplay(t.date)}
+                        {formatDateDisplay(t.transactionDate)}
                       </span>
                     </td>
                     <td className="py-3 pr-4">
                       <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                        {t.title}
+                        {t.description}
                       </span>
                     </td>
                     <td className="py-3 pr-4">

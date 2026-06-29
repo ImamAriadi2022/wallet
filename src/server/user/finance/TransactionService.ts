@@ -1,9 +1,10 @@
-import { TransactionRepository, TransactionFilter } from "@/server/user/finance/TransactionRepository";
+import { TransactionRepository } from "@/server/user/finance/TransactionRepository";
 import { AccountRepository } from "@/server/user/accounts/AccountRepository";
 import { Transaction } from '@prisma/client';
 import { AppError } from "@/server/shared/errors/AppError";
 import prisma from "@/server/shared/database/Prisma";
 import { AnalyticsTrackingService } from "@/server/admin/analytics/AnalyticsTrackingService";
+import type { TransactionFilterDTO } from "@/shared/dto/finance/TransactionDTO";
 
 export class TransactionService {
   private repository: TransactionRepository;
@@ -16,8 +17,8 @@ export class TransactionService {
     this.analytics = new AnalyticsTrackingService();
   }
 
-  async getAll(userId: string, filter: Partial<TransactionFilter>) {
-    return this.repository.findWithFilters({ userId, ...filter });
+  async getAll(userId: string, filter: Partial<TransactionFilterDTO>) {
+    return this.repository.findWithFilters({ userId, ...filter } as TransactionFilterDTO);
   }
 
   async getById(id: string, userId: string): Promise<Transaction | null> {

@@ -46,7 +46,7 @@ export default function ProjectsView() {
   const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null)
 
   // Form State
-  const [newTitle, setNewTitle] = useState('')
+  const [newName, setNewName] = useState('')
   const [newDesc, setNewDesc] = useState('')
   const [newStatus, setNewStatus] = useState<Project['status']>('ACTIVE')
   const [newColor, setNewColor] = useState('#3b82f6')
@@ -62,9 +62,9 @@ export default function ProjectsView() {
   // Trigger AI Milestones simulation
   const handleTriggerAIMilestones = (project: Project) => {
     const defaultMilestones = [
-      `Tahap 1: Inisiasi Proyek - Analisis kebutuhan, ruang lingkup, dan arsitektur untuk "${project.title}"`,
+      `Tahap 1: Inisiasi Proyek - Analisis kebutuhan, ruang lingkup, dan arsitektur untuk "${project.name}"`,
       `Tahap 2: Fase Pengembangan - Implementasi fitur-fitur inti, integrasi komponen utama, dan pengujian internal`,
-      `Tahap 3: Review & Peluncuran - Pengujian akhir pengguna, optimasi performa, dan rilis versi publik "${project.title}"`
+      `Tahap 3: Review & Peluncuran - Pengujian akhir pengguna, optimasi performa, dan rilis versi publik "${project.name}"`
     ]
     setAiOriginalMilestones(defaultMilestones)
     setAiMilestone1(defaultMilestones[0])
@@ -84,11 +84,11 @@ export default function ProjectsView() {
       addTask({
         id: `tsk-ai-ms-${Date.now()}-${idx}`,
         title: m,
-        description: `Milestone hasil rekomendasi AI untuk proyek '${showAIModal.title}'.`,
+        description: `Milestone hasil rekomendasi AI untuk proyek '${showAIModal.name}'.`,
         priority: "MEDIUM",
-        status: "Todo",
+        status: "TODO",
         dueDate: new Date().toISOString().split("T")[0],
-        labels: ["Milestone"],
+        labels: [{ id: 'milestone', name: 'Milestone', color: '#8b5cf6' }],
         projectId: showAIModal.id,
       })
     })
@@ -102,7 +102,7 @@ export default function ProjectsView() {
       id: `act-ai-ms-${Date.now()}`,
       type: "PROJECT",
       title: "Milestone AI Proyek Dibuat",
-      description: `Menambahkan ${selectedMilestones.length} milestone rekomendasi AI ke proyek '${showAIModal.title}'.`,
+      description: `Menambahkan ${selectedMilestones.length} milestone rekomendasi AI ke proyek '${showAIModal.name}'.`,
       timestamp: new Date().toISOString()
     })
 
@@ -112,11 +112,11 @@ export default function ProjectsView() {
 
   const handleAddProject = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newTitle.trim()) return
+    if (!newName.trim()) return
 
     const createdProj: Project = {
       id: `prj-${Date.now()}`,
-      title: newTitle,
+      name: newName,
       description: newDesc,
       progress: 0,
       status: newStatus,
@@ -129,11 +129,11 @@ export default function ProjectsView() {
       id: `act-${Date.now()}`,
       type: 'PROJECT',
       title: 'Proyek Baru Dibuat',
-      description: `Membuat proyek '${newTitle}' dengan status ${newStatus}.`,
+      description: `Membuat proyek '${newName}' dengan status ${newStatus}.`,
       timestamp: new Date().toISOString(),
     })
 
-    setNewTitle('')
+    setNewName('')
     setNewDesc('')
     setNewStatus('ACTIVE')
     setNewColor('#3b82f6')
@@ -155,15 +155,15 @@ export default function ProjectsView() {
   }
 
   const handleTaskToggle = (taskId: string, currentStatus: string, title: string) => {
-    const nextStatus = currentStatus === 'Done' ? 'Todo' : 'Done'
+    const nextStatus = currentStatus === 'DONE' ? 'TODO' : 'DONE'
     updateTaskStatus(taskId, nextStatus)
 
     addActivityLog({
       id: `act-${Date.now()}`,
       type: 'TASK',
-      title: nextStatus === 'Done' ? 'Tugas Selesai' : 'Tugas Diaktifkan',
+      title: nextStatus === 'DONE' ? 'Tugas Selesai' : 'Tugas Diaktifkan',
       description: `${
-        nextStatus === 'Done' ? 'Menyelesaikan' : 'Membuka kembali'
+        nextStatus === 'DONE' ? 'Menyelesaikan' : 'Membuka kembali'
       } tugas '${title}'.`,
       timestamp: new Date().toISOString(),
     })
@@ -224,9 +224,9 @@ export default function ProjectsView() {
       >
         {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Projects list', { count: projects.length }); return null })()}
         {projects.map((p, idx) => {
-          if (typeof console !== 'undefined') console.log('[RENDER] Project', { index: idx, id: p?.id, title: p?.title, status: p?.status, progress: p?.progress })
+          if (typeof console !== 'undefined') console.log('[RENDER] Project', { index: idx, id: p?.id, name: p?.name, status: p?.status, progress: p?.progress })
           const projTasks = getProjectTasks(p?.id || '')
-          const completedProjTasks = projTasks.filter((t) => t.status === 'Done')
+          const completedProjTasks = projTasks.filter((t) => t.status === 'DONE')
           const isExpanded = expandedProjectId === p?.id
 
           return (
@@ -249,7 +249,7 @@ export default function ProjectsView() {
                       {p.status}
                     </span>
                     <h3 className="text-base font-black text-zinc-900 dark:text-white mt-1.5">
-                      {p.title}
+                      {p.name}
                     </h3>
                   </div>
                   <div
@@ -278,7 +278,7 @@ export default function ProjectsView() {
                           className="w-12 text-center text-xs font-bold bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded p-1"
                         />
                         <button
-                          onClick={() => handleSaveProgress(p.id, p.title)}
+                          onClick={() => handleSaveProgress(p.id, p.name)}
                           className="text-[10px] font-bold bg-violet-600 text-white px-2 py-1 rounded"
                         >
                           OK
@@ -356,7 +356,7 @@ export default function ProjectsView() {
                               onClick={() => handleTaskToggle(t.id, t.status, t.title)}
                               className="text-zinc-400 hover:text-violet-500 dark:hover:text-violet-400 mt-0.5 transition-colors"
                             >
-                              {t.status === 'Done' ? (
+                              {t.status === 'DONE' ? (
                                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                               ) : (
                                 <Circle className="w-3.5 h-3.5" />
@@ -365,7 +365,7 @@ export default function ProjectsView() {
                             <div className="flex-1">
                               <p
                                 className={`font-semibold ${
-                                  t.status === 'Done'
+                                  t.status === 'DONE'
                                     ? 'line-through text-zinc-400 dark:text-zinc-500'
                                     : 'text-zinc-850 dark:text-zinc-250'
                                 }`}
@@ -439,8 +439,8 @@ export default function ProjectsView() {
                   <input
                     type="text"
                     required
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
                     placeholder="Contoh: ParkFinder"
                     className="w-full px-3.5 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 focus:border-violet-500 focus:outline-none dark:text-white"
                   />

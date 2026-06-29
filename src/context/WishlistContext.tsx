@@ -54,7 +54,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const toggleWishlistPurchased = useCallback((wishlistId: string) => {
-    setWishlist((prev) => prev.map((w) => (w.id === wishlistId ? { ...w, isPurchased: !w.isPurchased } : w)))
+    setWishlist((prev) => prev.map((w) => (w.id === wishlistId ? { ...w, status: w.status === 'PURCHASED' ? 'PLANNING' : 'PURCHASED' } : w)))
   }, [])
 
   const deleteWishlist = useCallback(async (wishlistId: string) => {

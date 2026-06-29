@@ -77,7 +77,7 @@ export default function GoalCelebration({ goal, onClose, onShare }: GoalCelebrat
               Selamat! Anda telah bekerja keras dan berhasil menyelesaikan seluruh target langkah untuk:
             </p>
             <div className="bg-zinc-950/60 border border-zinc-800 rounded-2xl py-3 px-4 font-black text-sm text-white w-full max-w-[280px]">
-              {goal.name}
+              {goal.title}
             </div>
           </div>
 

@@ -11,7 +11,7 @@ import Link from "next/link"
 export default function TabletWishlistWorkspace() {
   const { wishlist } = useApp()
   const { setActiveCategory } = useCategory()
-  const items = wishlist.filter((w) => !w?.isPurchased).slice(0, 6)
+  const items = wishlist.filter((w) => w?.status !== 'PURCHASED').slice(0, 6)
 
   return (
     <motion.div
@@ -53,8 +53,8 @@ export default function TabletWishlistWorkspace() {
           {items.map((item) => (
             <div key={item.id} className="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3">
               <div>
-                <p className="text-sm font-semibold text-zinc-300">{item.name}</p>
-                <p className="text-[10px] text-zinc-600">{item.category}</p>
+                <p className="text-sm font-semibold text-zinc-300">{item.title}</p>
+                <p className="text-[10px] text-zinc-600">{item.storeType}</p>
               </div>
               <span className="text-sm font-extrabold text-pink-400">{formatCurrency(item.currentPrice)}</span>
             </div>

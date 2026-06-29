@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { GoalMilestoneService } from '@/server/user/goals/GoalMilestoneService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { GoalMilestoneUpdateSchema } from '@/server/user/tasks/ProductivityValidator';
+import { GoalMilestoneUpdateValidator } from '@/shared/validators/productivity/GoalMilestoneValidator';
 import { NotFoundError } from '@/server/shared/errors/AppError';
 import { AppError } from '@/server/shared/errors/AppError';
 
@@ -12,7 +12,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const user = await authGuard(req);
     const { id } = await params;
     const body = await req.json();
-    const data = GoalMilestoneUpdateSchema.parse(body);
+    const data = GoalMilestoneUpdateValidator.parse(body);
 
     const goalId = req.nextUrl.searchParams.get('goalId');
     if (!goalId) throw new AppError(400, 'goalId query parameter is required');

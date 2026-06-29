@@ -80,11 +80,11 @@ export default function LaporanView() {
   if (typeof console !== 'undefined') {
     const yearsSet = new Set<string>()
     transactions?.forEach(t => {
-      if (!t || !t.date) {
+      if (!t || !t.transactionDate) {
         console.log('[LAPORAN] Transaction missing date in years extraction', { id: t?.id })
         return
       }
-      const parts = t.date.split('-')
+      const parts = t.transactionDate.split('-')
       if (parts[0]) yearsSet.add(parts[0])
     })
     const years = Array.from(yearsSet).sort().reverse()
@@ -92,11 +92,11 @@ export default function LaporanView() {
   }
 
   const years = Array.from(new Set(transactions.map(t => {
-    if (!t || !t.date) {
+    if (!t || !t.transactionDate) {
       console.log('[LAPORAN] Transaction missing date in years map', { id: t?.id })
       return '2026'
     }
-    return t.date.split("-")[0]
+    return t.transactionDate.split("-")[0]
   }))).sort().reverse()
   const [selectedYear, setSelectedYear] = useState(years[0] || "2026")
 
@@ -112,14 +112,14 @@ export default function LaporanView() {
     const prefix = `${selectedYear}-${mStr}`
     const income = transactions
       .filter(t => {
-        if (!t || !t.date) { console.log('[LAPORAN] Transaction missing date in income filter', { id: t?.id }); return false }
-        return t.type === "INCOME" && t.date.startsWith(prefix)
+        if (!t || !t.transactionDate) { console.log('[LAPORAN] Transaction missing date in income filter', { id: t?.id }); return false }
+        return t.type === "INCOME" && t.transactionDate.startsWith(prefix)
       })
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     const expense = transactions
       .filter(t => {
-        if (!t || !t.date) return false
-        return t.type === "EXPENSE" && t.date.startsWith(prefix)
+        if (!t || !t.transactionDate) return false
+        return t.type === "EXPENSE" && t.transactionDate.startsWith(prefix)
       })
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     return { month, income, expense }
@@ -147,8 +147,8 @@ export default function LaporanView() {
     const prefix = `${selectedYear}-${String(m).padStart(2, "0")}`
     const total = transactions
       .filter(t => {
-        if (!t || !t.date) return false
-        return t.type === "INCOME" && t.date.startsWith(prefix)
+        if (!t || !t.transactionDate) return false
+        return t.type === "INCOME" && t.transactionDate.startsWith(prefix)
       })
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     return { month, income: total }

@@ -97,7 +97,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     const taskToConvert = tasks.find((t) => t.id === taskId)
     if (taskToConvert) {
       const newProjId = `proj-${Date.now()}`
-      setProjects((prev) => [...prev, { id: newProjId, title: taskToConvert.title, description: taskToConvert.description || `Project dari: ${taskToConvert.title}`, progress: 0, status: "PLANNING", color: "#8b5cf6" }])
+      setProjects((prev) => [...prev, { id: newProjId, name: taskToConvert.title, description: taskToConvert.description || `Project dari: ${taskToConvert.title}`, progress: 0, status: "PLANNING", color: "#8b5cf6" }])
       updateTask(taskId, { projectId: newProjId })
     }
   }, [tasks, updateTask])

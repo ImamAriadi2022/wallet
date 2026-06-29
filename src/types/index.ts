@@ -16,28 +16,35 @@ export interface SocialEvent {
 }
 
 export type TransactionType = "INCOME" | "EXPENSE" | "TRANSFER";
-export type AccountType = "PHYSICAL_CASH" | "DIGITAL_BALANCE" | "DIGITAL_SAVINGS" | "CRYPTO" | "US_STOCK";
-export type AssetType = "CRYPTO" | "US_STOCK" | "GOLD";
+export type AccountType = "CASH" | "BANK" | "EWALLET" | "INVESTMENT" | "CRYPTO" | "OTHER" | "PHYSICAL_CASH" | "DIGITAL_BALANCE" | "DIGITAL_SAVINGS" | "US_STOCK";
 
 export interface Account {
   id: string;
+  userId: string;
   name: string;
-  type: AccountType;
+  type: string;
   balance: number;
-  institution?: string;
-  color?: string;
-  icon?: string;
+  currency: string;
+  color: string;
+  icon: string;
+  isArchived: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Transaction {
   id: string;
+  userId: string;
   accountId: string;
-  category?: string;
-  title: string;
-  amount: number;
   type: TransactionType;
-  date: string;
-  notes?: string;
+  amount: number;
+  description: string | null;
+  category: string;
+  transactionDate: string;
+  notes: string | null;
+  toAccountId: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IncomeCategory {
@@ -54,23 +61,28 @@ export interface ExpenseCategory {
   color: string;
 }
 
-export type GoalCategory = "FINANCIAL" | "CAREER" | "EDUCATION" | "PROJECT" | "LIFE";
+export type GoalCategory = "FINANCE" | "CAREER" | "EDUCATION" | "TRAVEL" | "HEALTH" | "PROJECT" | "PERSONAL" | "OTHER";
 
 export interface GoalMilestone {
   id: string;
   title: string;
-  completed: boolean;
+  description?: string;
+  isCompleted: boolean;
+  completedAt?: string;
+  order: number;
 }
 
 export interface Goal {
   id: string;
-  name: string;
-  targetAmount: number;
-  currentAmount: number;
-  deadline?: string;
+  title: string;
+  description?: string;
+  targetValue: number;
+  currentValue: number;
+  targetDate?: string;
   icon?: string;
   color?: string;
   category?: GoalCategory;
+  status?: string;
   notes?: string;
   milestones?: GoalMilestone[];
   relatedTasks?: string[];
@@ -83,23 +95,25 @@ export interface Goal {
 
 export interface Holding {
   id: string;
-  symbol: string;
+  userId: string;
   name: string;
-  assetType: AssetType;
+  type: string;
   quantity: number;
-  averageBuyPrice: number;
+  averagePrice: number;
   currentPrice: number;
-  change24h?: number;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type TravelChecklistCategory = "Pakaian" | "Dokumen" | "Elektronik" | "Mandi & Kosmetik" | "Obat-obatan" | "Perlengkapan" | "Lain-lain";
 
 export interface TravelChecklistItem {
   id: string;
-  name: string;
+  title: string;
   category: TravelChecklistCategory;
   estimatedCost: number;
-  status: "Pending" | "Done";
+  isCompleted: boolean;
   notes?: string;
   referenceLinks?: string;
 }
@@ -156,11 +170,11 @@ export interface TravelKnowledgeItem {
 
 export interface Trip {
   id: string;
-  name: string;
+  title: string;
   budget: number;
-  spent: number;
-  savings: number;
-  status: "Planning" | "Saving" | "Ready" | "Active" | "Completed" | "Archived";
+  actualExpense: number;
+  savedAmount: number;
+  status: "PLANNING" | "SAVING" | "READY" | "ACTIVE" | "COMPLETED" | "CANCELLED";
   startDate: string;
   endDate: string;
   destination: string;
@@ -189,19 +203,19 @@ export interface Task {
   id: string;
   title: string;
   description: string;
-  priority: "HIGH" | "MEDIUM" | "LOW";
-  status: "Backlog" | "Todo" | "In Progress" | "Review" | "Done";
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+  status: "TODO" | "IN_PROGRESS" | "REVIEW" | "DONE" | "CANCELLED";
   dueDate: string;
-  labels: string[];
+  labels: { id: string; name: string; color: string }[];
   projectId?: string;
 }
 
 export interface Project {
   id: string;
-  title: string;
+  name: string;
   description: string;
   progress: number;
-  status: "PLANNING" | "ACTIVE" | "COMPLETED" | "ON_HOLD";
+  status: "PLANNING" | "ACTIVE" | "COMPLETED" | "ON_HOLD" | "CANCELLED";
   color: string;
 }
 
@@ -214,14 +228,14 @@ export interface OfflineStoreDetails {
 
 export interface WishlistItem {
   id: string;
-  name: string;
-  category: string;
-  estimatedPrice: number;
+  title: string;
+  storeType: string;
+  targetPrice: number;
   currentPrice: number;
   marketplaceLinks: { name: string; url: string }[];
   offlineStore?: OfflineStoreDetails;
   notes?: string;
-  isPurchased: boolean;
+  status: string;
 }
 
 export interface ActivityLog {
@@ -729,22 +743,21 @@ export interface LandingContent {
   testimonialHighlights: LandingTestimonialHighlight[]
 }
 
-export type DebtType = "HUTANG" | "PIUTANG"
-export type DebtStatus = "ACTIVE" | "PAID"
+export type DebtType = "DEBT" | "RECEIVABLE"
+export type DebtStatus = "ACTIVE" | "PAID" | "OVERDUE"
 
 export interface Debt {
   id: string
-  type: DebtType
+  userId: string
+  type: string
   name: string
   amount: number
   remainingAmount: number
-  description?: string
-  date: string
-  dueDate?: string
-  paidDate?: string
-  status: DebtStatus
-  notes?: string
-  accountId?: string
+  dueDate: string | null
+  status: string
+  notes: string | null
+  createdAt: string
+  updatedAt: string
 }
 
 

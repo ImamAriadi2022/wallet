@@ -78,7 +78,7 @@ export default function SavingsStatsCards({
         {savingsAccounts.map((account) => {
           const accountTx = transactions
             .filter((t) => t.accountId === account.id)
-            .sort((a, b) => b.date.localeCompare(a.date))
+            .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate))
             .slice(0, 4)
 
           const accountProgress = (account.balance / SAVINGS_GOAL_TARGET) * 100
@@ -99,7 +99,7 @@ export default function SavingsStatsCards({
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{account.name}</h3>
-                    <p className="text-[10px] text-zinc-400">{account.institution || "Bank Digital"}</p>
+                    <p className="text-[10px] text-zinc-400">{"Bank Digital"}</p>
                   </div>
                 </div>
               </div>
@@ -164,8 +164,8 @@ export default function SavingsStatsCards({
                             )}
                           </div>
                           <div>
-                            <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.title}</p>
-                            <p className="text-[9px] text-zinc-400">{formatShortDate(t.date)}</p>
+                            <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.description}</p>
+                            <p className="text-[9px] text-zinc-400">{formatShortDate(t.transactionDate)}</p>
                           </div>
                         </div>
                         <span

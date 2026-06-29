@@ -31,7 +31,7 @@ export default function KnowledgeBaseDirectory({ allReviews }: KnowledgeBaseDire
         {allReviews.map(trip => (
           <div key={trip.id} className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 p-4.5 rounded-2xl space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-extrabold text-xs text-zinc-900 dark:text-white">{trip.name} ({trip.destination})</span>
+              <span className="font-extrabold text-xs text-zinc-900 dark:text-white">{trip.title} ({trip.destination})</span>
               <span className="text-[9px] text-zinc-400 font-semibold">{formatShortDate(trip.startDate)}</span>
             </div>
             

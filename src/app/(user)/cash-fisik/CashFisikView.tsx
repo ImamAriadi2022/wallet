@@ -46,7 +46,7 @@ export default function CashFisikView() {
   const recentTransactions = useMemo(
     () => transactions
       .filter((t) => cashAccountIds.has(t.accountId))
-      .sort((a, b) => b.date.localeCompare(a.date))
+      .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate))
       .slice(0, 10),
     [transactions, cashAccountIds]
   )
@@ -104,14 +104,20 @@ export default function CashFisikView() {
       updateAccountBalance(form1.accountId, account.balance + amount)
     }
 
+    const now = new Date().toISOString()
     addTransaction({
       id: genId(),
+      userId: "",
       accountId: form1.accountId,
-      title: "Tambah Saldo Fisik",
+      description: "Tambah Saldo Fisik",
       amount,
       type: "INCOME",
-      date: new Date().toISOString().slice(0, 10),
-      notes: form1.notes || undefined,
+      category: "General",
+      transactionDate: now.slice(0, 10),
+      notes: form1.notes || null,
+      toAccountId: null,
+      createdAt: now,
+      updatedAt: now,
     })
 
     setSaving(false)
@@ -128,14 +134,20 @@ export default function CashFisikView() {
       updateAccountBalance(form2.accountId, account.balance - amount)
     }
 
+    const now = new Date().toISOString()
     addTransaction({
       id: genId(),
+      userId: "",
       accountId: form2.accountId,
-      title: "Tarik Tunai Fisik",
+      description: "Tarik Tunai Fisik",
       amount,
       type: "EXPENSE",
-      date: new Date().toISOString().slice(0, 10),
-      notes: form2.notes || undefined,
+      category: "General",
+      transactionDate: now.slice(0, 10),
+      notes: form2.notes || null,
+      toAccountId: null,
+      createdAt: now,
+      updatedAt: now,
     })
 
     setSaving(false)
@@ -157,14 +169,20 @@ export default function CashFisikView() {
       updateAccountBalance(form3.destId, dest.balance + amount)
     }
 
+    const now = new Date().toISOString()
     addTransaction({
       id: genId(),
+      userId: "",
       accountId: form3.sourceId,
-      title: `Transfer ke ${dest?.name || "Akun Lain"}`,
+      description: `Transfer ke ${dest?.name || "Akun Lain"}`,
       amount,
       type: "TRANSFER",
-      date: new Date().toISOString().slice(0, 10),
-      notes: form3.notes || undefined,
+      category: "Transfer",
+      transactionDate: now.slice(0, 10),
+      notes: form3.notes || null,
+      toAccountId: form3.destId || null,
+      createdAt: now,
+      updatedAt: now,
     })
 
     setSaving(false)

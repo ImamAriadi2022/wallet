@@ -44,7 +44,7 @@ export default function CashStatsCards({ cashAccounts, transactions, totalCash }
         {cashAccounts.map((account) => {
           const accountTx = transactions
             .filter((t) => t.accountId === account.id)
-            .sort((a, b) => b.date.localeCompare(a.date))
+            .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate))
             .slice(0, 5)
 
           return (
@@ -108,8 +108,8 @@ export default function CashStatsCards({ cashAccounts, transactions, totalCash }
                             )}
                           </div>
                           <div>
-                            <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.title}</p>
-                            <p className="text-[9px] text-zinc-400">{formatShortDate(t.date)}</p>
+                            <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.description}</p>
+                            <p className="text-[9px] text-zinc-400">{formatShortDate(t.transactionDate)}</p>
                           </div>
                         </div>
                         <span

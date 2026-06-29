@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { TaskService } from '@/server/user/tasks/TaskService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { TaskSchema } from '@/server/user/tasks/ProductivityValidator';
+import { TaskValidator } from '@/shared/validators/productivity/TaskValidator';
 
 export async function GET(req: NextRequest) {
   try {
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await authGuard(req);
     const body = await req.json();
-    const data = TaskSchema.parse(body);
+    const data = TaskValidator.parse(body);
     const service = new TaskService();
     const task = await service.create(user.id, data);
     return NextResponse.json(successResponse(task, 'Task created successfully'), { status: 201 });

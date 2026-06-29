@@ -9,34 +9,28 @@ const DateTransformSchema = z.string().optional().nullable().transform(val => {
 });
 
 export const TripSchema = z.object({
-  title: z.string().min(1, 'Title is required').max(200).optional(),
-  name: z.string().min(1).max(200).optional(),
+  title: z.string().min(1, 'Title is required').max(200),
   destination: z.string().max(200).optional().nullable(),
   description: z.string().max(1000).optional().nullable(),
-  status: z.enum(['PLANNING', 'SAVING', 'READY', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'Planning', 'Saving', 'Ready', 'Active', 'Completed', 'Archived', 'ARCHIVED']).default('PLANNING'),
+  status: z.enum(['PLANNING', 'SAVING', 'READY', 'ACTIVE', 'COMPLETED', 'CANCELLED']).default('PLANNING'),
   startDate: DateTransformSchema,
   endDate: DateTransformSchema,
   budget: z.number().min(0).default(0),
   savedAmount: z.number().min(0).default(0),
-  savings: z.number().min(0).optional(),
   actualExpense: z.number().min(0).default(0),
-  spent: z.number().min(0).optional(),
   notes: z.string().max(1000).optional().nullable(),
 });
 
 export const TripUpdateSchema = z.object({
   title: z.string().min(1).max(200).optional(),
-  name: z.string().min(1).max(200).optional(),
   destination: z.string().max(200).optional().nullable(),
   description: z.string().max(1000).optional().nullable(),
-  status: z.enum(['PLANNING', 'SAVING', 'READY', 'ACTIVE', 'COMPLETED', 'CANCELLED', 'Planning', 'Saving', 'Ready', 'Active', 'Completed', 'Archived', 'ARCHIVED']).optional(),
+  status: z.enum(['PLANNING', 'SAVING', 'READY', 'ACTIVE', 'COMPLETED', 'CANCELLED']).optional(),
   startDate: DateTransformSchema,
   endDate: DateTransformSchema,
   budget: z.number().min(0).optional(),
   savedAmount: z.number().min(0).optional(),
-  savings: z.number().min(0).optional(),
   actualExpense: z.number().min(0).optional(),
-  spent: z.number().min(0).optional(),
   notes: z.string().max(1000).optional().nullable(),
 });
 
@@ -106,64 +100,7 @@ export const TripReviewUpdateSchema = z.object({
   lessonsLearned: z.string().max(2000).optional().nullable(),
 });
 
-export const WishlistSchema = z.object({
-  title: z.string().min(1, 'Title is required').max(200).optional(),
-  name: z.string().min(1).max(200).optional(),
-  description: z.string().max(1000).optional().nullable(),
-  targetPrice: z.number().min(0).default(0),
-  estimatedPrice: z.number().min(0).optional(),
-  currentPrice: z.number().min(0).default(0),
-  savedAmount: z.number().min(0).default(0),
-  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
-  status: z.enum(['PLANNING', 'SAVING', 'READY_TO_BUY', 'PURCHASED', 'CANCELLED']).default('PLANNING'),
-  isPurchased: z.boolean().optional(),
-  purchaseTargetDate: DateTransformSchema,
-  storeName: z.string().max(200).optional().nullable(),
-  storeType: z.string().max(100).optional().nullable(),
-  category: z.string().max(100).optional().nullable(),
-  storeLocation: z.string().max(200).optional().nullable(),
-  notes: z.string().max(1000).optional().nullable(),
-  marketplaceLinks: z.any().optional(),
-  offlineStore: z.any().optional(),
-});
-
-export const WishlistUpdateSchema = z.object({
-  title: z.string().min(1).max(200).optional(),
-  name: z.string().min(1).max(200).optional(),
-  description: z.string().max(1000).optional().nullable(),
-  targetPrice: z.number().min(0).optional(),
-  estimatedPrice: z.number().min(0).optional(),
-  currentPrice: z.number().min(0).optional(),
-  savedAmount: z.number().min(0).optional(),
-  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
-  status: z.enum(['PLANNING', 'SAVING', 'READY_TO_BUY', 'PURCHASED', 'CANCELLED']).optional(),
-  isPurchased: z.boolean().optional(),
-  purchaseTargetDate: DateTransformSchema,
-  storeName: z.string().max(200).optional().nullable(),
-  storeType: z.string().max(100).optional().nullable(),
-  category: z.string().max(100).optional().nullable(),
-  storeLocation: z.string().max(200).optional().nullable(),
-  notes: z.string().max(1000).optional().nullable(),
-  marketplaceLinks: z.any().optional(),
-  offlineStore: z.any().optional(),
-});
-
-export const WishlistLinkSchema = z.object({
-  platform: z.enum(['TOKOPEDIA', 'SHOPEE', 'LAZADA', 'BLIBLI', 'TIKTOKSHOP', 'OFFLINE_STORE', 'OTHER']).default('OTHER'),
-  url: z.string().min(1, 'URL is required').max(500),
-});
-
-export const WishlistLinkUpdateSchema = z.object({
-  platform: z.enum(['TOKOPEDIA', 'SHOPEE', 'LAZADA', 'BLIBLI', 'TIKTOKSHOP', 'OFFLINE_STORE', 'OTHER']).optional(),
-  url: z.string().min(1).max(500).optional(),
-});
-
 export const TripSavingSchema = z.object({
-  amount: z.number().min(1, 'Amount must be positive'),
-  accountId: z.string().uuid('Account ID is required'),
-});
-
-export const WishlistSavingSchema = z.object({
   amount: z.number().min(1, 'Amount must be positive'),
   accountId: z.string().uuid('Account ID is required'),
 });
@@ -178,9 +115,4 @@ export type TripAgendaInput = z.infer<typeof TripAgendaSchema>;
 export type TripAgendaUpdateInput = z.infer<typeof TripAgendaUpdateSchema>;
 export type TripReviewInput = z.infer<typeof TripReviewSchema>;
 export type TripReviewUpdateInput = z.infer<typeof TripReviewUpdateSchema>;
-export type WishlistInput = z.infer<typeof WishlistSchema>;
-export type WishlistUpdateInput = z.infer<typeof WishlistUpdateSchema>;
-export type WishlistLinkInput = z.infer<typeof WishlistLinkSchema>;
-export type WishlistLinkUpdateInput = z.infer<typeof WishlistLinkUpdateSchema>;
 export type TripSavingInput = z.infer<typeof TripSavingSchema>;
-export type WishlistSavingInput = z.infer<typeof WishlistSavingSchema>;

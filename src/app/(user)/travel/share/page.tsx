@@ -106,7 +106,7 @@ function SharePageContent() {
 
   const toggleLocalChecklist = (index: number) => {
     setLocalChecklist(prev => prev.map((item, idx) => 
-      idx === index ? { ...item, status: item.status === "Done" ? "Pending" : "Done" } : item
+      idx === index ? { ...item, isCompleted: !item.isCompleted } : item
     ))
   }
 
@@ -149,7 +149,7 @@ function SharePageContent() {
             </div>
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-black text-zinc-900 dark:text-white">{tripData.name}</h1>
+                <h1 className="text-xl font-black text-zinc-900 dark:text-white">{tripData.title}</h1>
                 {creatorUsername && (
                   <span className="text-[9px] font-black uppercase tracking-wider bg-violet-500/10 text-violet-500 border border-violet-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
                     by @{creatorUsername}
@@ -256,16 +256,16 @@ function SharePageContent() {
                       onClick={() => toggleLocalChecklist(idx)}
                       className="flex items-start gap-3 p-3 bg-zinc-50 dark:bg-zinc-955 hover:bg-zinc-100/50 dark:hover:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-850 cursor-pointer transition-colors"
                     >
-                      <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0 mt-0.5 ${
-                        item.status === "Done"
+                      <div                       className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0 mt-0.5 ${
+                        item.isCompleted
                           ? "bg-violet-650 border-violet-650 text-white"
                           : "border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-transparent"
                       }`}>
                         <span className="text-[10px] font-bold">✓</span>
                       </div>
                       <div className="flex-1">
-                        <p className={`text-xs font-bold ${item.status === "Done" ? "line-through text-zinc-400" : "text-zinc-900 dark:text-white"}`}>
-                          {item.name}
+                        <p className={`text-xs font-bold ${item.isCompleted ? "line-through text-zinc-400" : "text-zinc-900 dark:text-white"}`}>
+                          {item.title}
                         </p>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-[8px] font-black uppercase tracking-wider bg-zinc-200 dark:bg-zinc-800 text-zinc-500 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-750">

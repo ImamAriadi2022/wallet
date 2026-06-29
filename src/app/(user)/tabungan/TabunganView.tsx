@@ -53,7 +53,7 @@ export default function TabunganView() {
   const recentTransactions = useMemo(
     () => transactions
       .filter((t) => savingsIds.has(t.accountId))
-      .sort((a, b) => b.date.localeCompare(a.date))
+      .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate))
       .slice(0, 10),
     [transactions, savingsIds]
   )
@@ -109,12 +109,17 @@ export default function TabunganView() {
 
     addTransaction({
       id: genId(),
+      userId: '',
       accountId: formSetor.accountId,
-      title: "Setor Tabungan",
+      category: 'Tabungan',
+      description: "Setor Tabungan",
       amount,
       type: "INCOME",
-      date: new Date().toISOString().slice(0, 10),
-      notes: formSetor.notes || undefined,
+      transactionDate: new Date().toISOString().slice(0, 10),
+      notes: formSetor.notes || null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     })
 
     setSaving(false)
@@ -134,12 +139,17 @@ export default function TabunganView() {
 
     addTransaction({
       id: genId(),
+      userId: '',
       accountId: formTarik.accountId,
-      title: "Tarik Tabungan",
+      category: 'Tabungan',
+      description: "Tarik Tabungan",
       amount,
       type: "EXPENSE",
-      date: new Date().toISOString().slice(0, 10),
-      notes: formTarik.notes || undefined,
+      transactionDate: new Date().toISOString().slice(0, 10),
+      notes: formTarik.notes || null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     })
 
     setSaving(false)
@@ -163,12 +173,17 @@ export default function TabunganView() {
 
     addTransaction({
       id: genId(),
+      userId: '',
       accountId: formTransfer.sourceId,
-      title: `Transfer ke Investasi (${dest?.name || "Akun Investasi"})`,
+      category: 'Investasi',
+      description: `Transfer ke Investasi (${dest?.name || "Akun Investasi"})`,
       amount,
       type: "TRANSFER",
-      date: new Date().toISOString().slice(0, 10),
-      notes: formTransfer.notes || undefined,
+      transactionDate: new Date().toISOString().slice(0, 10),
+      notes: formTransfer.notes || null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     })
 
     setSaving(false)

@@ -12,7 +12,7 @@ export default function MobileTravelWorkspace() {
   const { trips } = useApp()
   const { setActiveCategory } = useCategory()
 
-  const activeTrips = trips.filter((t) => t?.spent < t?.budget).slice(0, 5)
+  const activeTrips = trips.filter((t) => t?.actualExpense < t?.budget).slice(0, 5)
 
   return (
     <motion.div
@@ -58,12 +58,12 @@ export default function MobileTravelWorkspace() {
         </h3>
         <div className="space-y-2">
           {activeTrips.map((trip) => {
-            const spentPercent = trip.budget > 0 ? (trip.spent / trip.budget) * 100 : 0
+            const spentPercent = trip.budget > 0 ? (trip.actualExpense / trip.budget) * 100 : 0
             return (
               <div key={trip.id} className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
                 <div className="flex justify-between items-start mb-2">
                   <div>
-                    <h4 className="text-sm font-bold text-white">{trip.name}</h4>
+                    <h4 className="text-sm font-bold text-white">{trip.title}</h4>
                     <p className="text-[10px] text-zinc-500">{trip.destination}</p>
                   </div>
                   <span className="text-[8px] font-bold text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded">
@@ -77,7 +77,7 @@ export default function MobileTravelWorkspace() {
                   />
                 </div>
                 <div className="flex justify-between mt-2 text-[9px] text-zinc-600">
-                  <span>Spent: {formatCurrency(trip.spent)}</span>
+                  <span>Spent: {formatCurrency(trip.actualExpense)}</span>
                   <span>Budget: {formatCurrency(trip.budget)}</span>
                 </div>
               </div>

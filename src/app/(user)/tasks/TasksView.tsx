@@ -19,16 +19,17 @@ import TaskList from "./components/TaskList"
 import TaskForm from "./components/TaskForm"
 
 const priorities = ["HIGH", "MEDIUM", "LOW"] as const
-const statuses = ["Backlog", "Todo", "In Progress", "Review", "Done"] as const
+const statuses = ["TODO", "IN_PROGRESS", "REVIEW", "DONE", "CANCELLED"] as const
 
 const statusColors: Record<Task["status"], string> = {
-  Backlog: "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700",
-  Todo: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900/30",
-  "In Progress":
+  TODO: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900/30",
+  IN_PROGRESS:
     "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/30",
-  Review:
+  REVIEW:
     "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-900/30",
-  Done: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30",
+  DONE: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30",
+  CANCELLED:
+    "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-100 dark:border-red-900/30",
 }
 
 const compressAndSetImage = (file: File, callback: (base64: string) => void) => {
@@ -370,7 +371,7 @@ export default function TasksView() {
       priority: values.priority,
       status: values.status,
       dueDate: values.dueDate || new Date().toISOString().split("T")[0],
-      labels: labelArray,
+      labels: labelArray.map(l => ({ id: l, name: l, color: '#8b5cf6' })),
       projectId: values.projectId || undefined,
     })
 
@@ -391,7 +392,7 @@ export default function TasksView() {
       priority: values.priority,
       status: values.status,
       dueDate: values.dueDate,
-      labels: labelArray,
+      labels: labelArray.map(l => ({ id: l, name: l, color: '#8b5cf6' })),
       projectId: values.projectId || undefined,
     })
 
@@ -466,7 +467,7 @@ export default function TasksView() {
 
   const getProjectName = (projId?: string) => {
     if (!projId) return ""
-    return projects.find((p) => p.id === projId)?.title || ""
+    return projects.find((p) => p.id === projId)?.name || ""
   }
 
   const getProjectColor = (projId?: string) => {
@@ -475,7 +476,7 @@ export default function TasksView() {
   }
 
   // Helper calculations for productivity dashboard
-  const completedTasksCount = tasks.filter(t => t.status === "Done").length
+  const completedTasksCount = tasks.filter(t => t.status === "DONE").length
   const totalTasksCount = tasks.length
   const dailyFocusProgress = Math.min(100, (focusMinutesToday / 240) * 100)
   

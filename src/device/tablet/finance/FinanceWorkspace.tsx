@@ -81,8 +81,8 @@ export default function TabletFinanceWorkspace() {
               className="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3"
             >
               <div>
-                <p className="text-sm font-semibold text-zinc-300">{txn.title || "No title"}</p>
-                <p className="text-[10px] text-zinc-600 mt-0.5">{txn.date}</p>
+                <p className="text-sm font-semibold text-zinc-300">{txn.description || "No title"}</p>
+                <p className="text-[10px] text-zinc-600 mt-0.5">{txn.transactionDate}</p>
               </div>
               <span className={cn("text-sm font-extrabold", txn.type === "INCOME" ? "text-emerald-400" : "text-red-400")}>
                 {txn.type === "INCOME" ? "+" : "-"}{formatCurrency(txn.amount)}

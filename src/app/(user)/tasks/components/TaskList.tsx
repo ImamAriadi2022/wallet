@@ -57,10 +57,10 @@ export default function TaskList({
                       <div className="flex items-center gap-1 mt-1.5">
                         {t.labels.map((l) => (
                           <span
-                            key={l}
+                            key={l.id}
                             className="text-[8px] font-black text-zinc-550 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-200/10"
                           >
-                            {l}
+                            {l.name}
                           </span>
                         ))}
                       </div>

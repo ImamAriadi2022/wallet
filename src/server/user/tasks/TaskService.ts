@@ -18,36 +18,6 @@ export class TaskService {
     this.analytics = new AnalyticsTrackingService();
   }
 
-  private mapStatusToBackend(status?: string): string | undefined {
-    if (!status) return status;
-    const mapping: Record<string, string> = {
-      'Backlog': 'TODO',
-      'Todo': 'TODO',
-      'In Progress': 'IN_PROGRESS',
-      'Review': 'REVIEW',
-      'Done': 'DONE',
-    };
-    return mapping[status] || status.toUpperCase();
-  }
-
-  private mapTaskOutput(task: any): any {
-    if (!task) return task;
-    const mapped = { ...task };
-    const mapping: Record<string, string> = {
-      'TODO': 'Todo',
-      'IN_PROGRESS': 'In Progress',
-      'REVIEW': 'Review',
-      'DONE': 'Done',
-    };
-    mapped.status = mapping[task.status] || 'Todo';
-    if (task.labels && Array.isArray(task.labels)) {
-      mapped.labels = task.labels.map((l: any) => typeof l === 'string' ? l : l.name);
-    } else {
-      mapped.labels = [];
-    }
-    return mapped;
-  }
-
   private async resolveLabels(userId: string, labelNames?: string[], labelIds?: string[]): Promise<string[]> {
     const resolvedIds: string[] = labelIds ? [...labelIds] : [];
     if (labelNames && labelNames.length > 0) {
@@ -80,20 +50,12 @@ export class TaskService {
   }
 
   async getAll(userId: string, filter: Partial<TaskFilter>) {
-    // Map status filter to backend casing if it exists
-    if (filter.status) {
-      filter.status = this.mapStatusToBackend(filter.status);
-    }
     const result = await this.repository.findWithFilters({ userId, ...filter });
-    return {
-      ...result,
-      data: result.data.map(item => this.mapTaskOutput(item))
-    };
+    return result;
   }
 
   async getById(id: string, userId: string) {
-    const task = await this.repository.findByIdAndUser(id, userId);
-    return this.mapTaskOutput(task);
+    return this.repository.findByIdAndUser(id, userId);
   }
 
   async create(userId: string, data: any) {
@@ -102,10 +64,6 @@ export class TaskService {
     if (rest.projectId) {
       const project = await this.projectRepo.findByIdAndUser(rest.projectId, userId);
       if (!project) throw new AppError(404, 'Project not found');
-    }
-
-    if (rest.status) {
-      rest.status = this.mapStatusToBackend(rest.status);
     }
 
     const resolvedIds = await this.resolveLabels(userId, labels, labelIds);
@@ -123,7 +81,7 @@ export class TaskService {
     });
     await this.notifGen.taskCreated(userId, result.title, result.id);
     await this.analytics.trackUserEvent(userId, 'TASK_CREATED', 'PRODUCTIVITY', { taskId: result.id, title: result.title });
-    return this.mapTaskOutput(result);
+    return result;
   }
 
   async update(id: string, userId: string, data: any) {
@@ -136,10 +94,6 @@ export class TaskService {
       if (!project) throw new AppError(404, 'Project not found');
     }
 
-    if (rest.status) {
-      rest.status = this.mapStatusToBackend(rest.status);
-    }
-
     const resolvedIds = await this.resolveLabels(userId, labels, labelIds);
 
     const result = await this.repository.updateWithLabels(id, userId, rest, resolvedIds);
@@ -147,19 +101,18 @@ export class TaskService {
       await this.notifGen.taskCompleted(userId, result.title, result.id);
       await this.analytics.trackUserEvent(userId, 'TASK_COMPLETED', 'PRODUCTIVITY', { taskId: result.id, title: result.title });
     }
-    return this.mapTaskOutput(result);
+    return result;
   }
 
   async updateStatus(id: string, userId: string, status: string) {
     const task = await this.repository.findByIdAndUser(id, userId);
     if (!task) return null;
-    const backendStatus = this.mapStatusToBackend(status) || 'TODO';
-    const result = await this.repository.update(id, { status: backendStatus });
-    if (result && backendStatus === 'DONE' && task.status !== 'DONE') {
+    const result = await this.repository.update(id, { status });
+    if (result && status === 'DONE' && task.status !== 'DONE') {
       await this.notifGen.taskCompleted(userId, result.title, result.id);
       await this.analytics.trackUserEvent(userId, 'TASK_COMPLETED', 'PRODUCTIVITY', { taskId: result.id, title: result.title });
     }
-    return this.mapTaskOutput(result);
+    return result;
   }
 
   async delete(id: string, userId: string) {
@@ -167,7 +120,6 @@ export class TaskService {
     if (!task) return null;
 
     await this.analytics.trackUserEvent(userId, 'TASK_DELETED', 'PRODUCTIVITY', { taskId: id, title: task.title });
-    const result = await this.repository.delete(id);
-    return this.mapTaskOutput(result);
+    return this.repository.delete(id);
   }
 }

@@ -46,11 +46,11 @@ export default function GoalMilestones({
             <label className="flex items-center gap-2 text-[10px] font-semibold text-zinc-650 dark:text-zinc-350 cursor-pointer flex-1">
               <input
                 type="checkbox"
-                checked={m.completed}
-                onChange={() => onToggleMilestone(goalId, m.id)}
-                className="rounded text-violet-600 focus:ring-violet-500 w-3.5 h-3.5 border-zinc-300 dark:border-zinc-800"
-              />
-              <span className={m.completed ? "line-through text-zinc-450" : ""}>{m.title}</span>
+checked={m.isCompleted}
+                 onChange={() => onToggleMilestone(goalId, m.id)}
+                 className="rounded text-violet-600 focus:ring-violet-500 w-3.5 h-3.5 border-zinc-300 dark:border-zinc-800"
+               />
+               <span className={m.isCompleted ? "line-through text-zinc-450" : ""}>{m.title}</span>
             </label>
             <button
               onClick={() => onDeleteMilestone(goalId, m.id)}

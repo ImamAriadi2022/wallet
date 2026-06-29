@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { ProjectService } from '@/server/user/projects/ProjectService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { ProjectSchema } from '@/server/user/tasks/ProductivityValidator';
+import { ProjectValidator } from '@/shared/validators/productivity/ProjectValidator';
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await authGuard(req);
     const body = await req.json();
-    const data = ProjectSchema.parse(body);
+    const data = ProjectValidator.parse(body);
     const service = new ProjectService();
     const project = await service.create(user.id, data);
     return NextResponse.json(successResponse(project, 'Project created successfully'), { status: 201 });

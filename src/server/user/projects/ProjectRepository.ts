@@ -7,32 +7,26 @@ export class ProjectRepository extends BaseRepository<Project, Prisma.ProjectCre
     super(prisma, prisma.project);
   }
 
-  private mapInput(data: any): any {
-    if (!data) return data;
-    const mapped = { ...data };
-    if (mapped.title !== undefined) {
-      mapped.name = mapped.title;
-      delete mapped.title;
+  private serializeToDescription(data: any): any {
+    const result = { ...data };
+    const extra: Record<string, any> = {};
+    if (result.description !== undefined) extra.description = result.description;
+    if (result.color !== undefined) extra.color = result.color;
+    if (result.progress !== undefined) extra.progress = result.progress;
+    if (Object.keys(extra).length > 0) {
+      result.description = JSON.stringify(extra);
     }
-    const descObj: any = {};
-    if (mapped.description !== undefined) descObj.description = mapped.description;
-    if (mapped.color !== undefined) descObj.color = mapped.color;
-    if (mapped.progress !== undefined) descObj.progress = mapped.progress;
-    
-    mapped.description = JSON.stringify(descObj);
-    delete mapped.color;
-    delete mapped.progress;
-    return mapped;
+    delete result.color;
+    delete result.progress;
+    return result;
   }
 
-  private mapOutput(item: any): any {
+  private deserializeFromDescription(item: any): any {
     if (!item) return item;
-    const mapped = { ...item } as any;
-    mapped.title = item.name;
+    const mapped = { ...item };
     mapped.color = '#6366f1';
     mapped.progress = 0;
     mapped.description = item.description || '';
-    
     if (item.description) {
       try {
         const parsed = JSON.parse(item.description);
@@ -47,38 +41,34 @@ export class ProjectRepository extends BaseRepository<Project, Prisma.ProjectCre
   }
 
   override async create(data: any): Promise<any> {
-    const mappedInput = this.mapInput(data);
-    const result = await super.create(mappedInput);
-    return this.mapOutput(result);
+    const mapped = this.serializeToDescription(data);
+    const result = await super.create(mapped);
+    return this.deserializeFromDescription(result);
   }
 
   override async update(id: string | number, data: any): Promise<any> {
     const existing = await this.prisma.project.findUnique({ where: { id: id as string } });
-    let existingDesc: any = {};
-    if (existing && existing.description) {
+    let existingExtra: Record<string, any> = {};
+    if (existing?.description) {
       try {
         const parsed = JSON.parse(existing.description);
         if (parsed && typeof parsed === 'object') {
-          existingDesc = parsed;
+          existingExtra = parsed;
         }
       } catch (e) {}
     }
-    
+
     const mapped = { ...data };
-    if (mapped.title !== undefined) {
-      mapped.name = mapped.title;
-      delete mapped.title;
-    }
-    if (mapped.description !== undefined) existingDesc.description = mapped.description;
-    if (mapped.color !== undefined) existingDesc.color = mapped.color;
-    if (mapped.progress !== undefined) existingDesc.progress = mapped.progress;
-    
-    mapped.description = JSON.stringify(existingDesc);
+    if (mapped.description !== undefined) existingExtra.description = mapped.description;
+    if (mapped.color !== undefined) existingExtra.color = mapped.color;
+    if (mapped.progress !== undefined) existingExtra.progress = mapped.progress;
+
+    mapped.description = JSON.stringify(existingExtra);
     delete mapped.color;
     delete mapped.progress;
-    
+
     const result = await super.update(id, mapped);
-    return this.mapOutput(result);
+    return this.deserializeFromDescription(result);
   }
 
   async findAllByUserId(userId: string) {
@@ -87,7 +77,11 @@ export class ProjectRepository extends BaseRepository<Project, Prisma.ProjectCre
       orderBy: { createdAt: 'desc' },
       include: { _count: { select: { tasks: true } } },
     });
-    return results.map(item => this.mapOutput(item));
+    return results.map(item => {
+      const mapped = this.deserializeFromDescription(item);
+      mapped.taskCount = (item as any)._count?.tasks ?? 0;
+      return mapped;
+    });
   }
 
   async findByIdAndUser(id: string, userId: string) {
@@ -95,21 +89,24 @@ export class ProjectRepository extends BaseRepository<Project, Prisma.ProjectCre
       where: { id, userId },
       include: { _count: { select: { tasks: true } } },
     });
-    return this.mapOutput(result);
+    if (!result) return null;
+    const mapped = this.deserializeFromDescription(result);
+    mapped.taskCount = (result as any)._count?.tasks ?? 0;
+    return mapped;
   }
 
   override async findMany(args?: any): Promise<any[]> {
     const results = await super.findMany(args);
-    return results.map(item => this.mapOutput(item));
+    return results.map(item => this.deserializeFromDescription(item));
   }
 
   override async findFirst(args?: any): Promise<any | null> {
     const result = await super.findFirst(args);
-    return this.mapOutput(result);
+    return this.deserializeFromDescription(result);
   }
 
   override async findUnique(args: any): Promise<any | null> {
     const result = await super.findUnique(args);
-    return this.mapOutput(result);
+    return this.deserializeFromDescription(result);
   }
 }

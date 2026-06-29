@@ -91,7 +91,7 @@ export default function GoalsView() {
   const [newTargetAmount, setNewTargetAmount] = useState("")
   const [newDeadline, setNewDeadline] = useState("")
   const [newColor, setNewColor] = useState("#8b5cf6")
-  const [newCategory, setNewCategory] = useState<GoalCategory>("FINANCIAL")
+  const [newCategory, setNewCategory] = useState<GoalCategory>("FINANCE")
   const [progressAmount, setProgressAmount] = useState("")
 
   // Sync Form States
@@ -118,33 +118,33 @@ export default function GoalsView() {
     if (!goal) console.log('[GOALS] Undefined goal in array', { index: idx })
   })
   const resolvedGoals = goals.filter((g): g is NonNullable<typeof g> => g != null).map((goal) => {
-    let currentAmount = goal.currentAmount
-    let targetAmount = goal.targetAmount
+    let currentValue = goal.currentValue
+    let targetValue = goal.targetValue
 
-    if (goal.category === "FINANCIAL") {
+    if (goal.category === "FINANCE") {
       if (goal.syncType === "ACCOUNT" && goal.syncId) {
         const acc = accounts.find(a => a.id === goal.syncId)
         if (acc) {
-          currentAmount = acc.balance
+          currentValue = acc.balance
         }
       } else if (goal.syncType === "TRIP" && goal.syncId) {
         const trip = trips.find(t => t.id === goal.syncId)
         if (trip) {
-          currentAmount = trip.savings || 0
+          currentValue = trip.savedAmount || 0
         }
       } else if (goal.syncType === "WISHLIST" && goal.syncId) {
         const item = wishlist.find(w => w.id === goal.syncId)
         if (item) {
-          targetAmount = item.estimatedPrice
-          currentAmount = item.isPurchased ? item.estimatedPrice : (goal.currentAmount || 0)
+          targetValue = item.targetPrice
+          currentValue = item.status === 'PURCHASED' ? item.targetPrice : (goal.currentValue || 0)
         }
       }
     }
 
     return {
       ...goal,
-      currentAmount,
-      targetAmount
+      currentValue,
+      targetValue
     }
   })
 
@@ -155,9 +155,9 @@ export default function GoalsView() {
   })
 
   // Stats
-  const financialGoals = resolvedGoals.filter((g) => !g.category || g.category === "FINANCIAL")
-  const totalFinancialTarget = financialGoals.reduce((sum, g) => sum + g.targetAmount, 0)
-  const totalFinancialCurrent = financialGoals.reduce((sum, g) => sum + g.currentAmount, 0)
+  const financialGoals = resolvedGoals.filter((g) => !g.category || g.category === "FINANCE")
+  const totalFinancialTarget = financialGoals.reduce((sum, g) => sum + g.targetValue, 0)
+  const totalFinancialCurrent = financialGoals.reduce((sum, g) => sum + g.currentValue, 0)
   const overallFinancialProgress =
     totalFinancialTarget > 0 ? (totalFinancialCurrent / totalFinancialTarget) * 100 : 0
 
@@ -165,25 +165,25 @@ export default function GoalsView() {
 
   // Progress calculations
   const getProgressDetails = (goal: Goal) => {
-    const isFinancial = !goal.category || goal.category === "FINANCIAL"
+    const isFinancial = !goal.category || goal.category === "FINANCE"
     
     let progress = 0
     if (goal.milestones && goal.milestones.length > 0) {
       if (isFinancial && goal.syncType) {
-        progress = goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0
+        progress = goal.targetValue > 0 ? (goal.currentValue / goal.targetValue) * 100 : 0
       } else {
-        const completed = goal.milestones.filter(m => m.completed).length
+        const completed = goal.milestones.filter(m => m.isCompleted).length
         progress = (completed / goal.milestones.length) * 100
       }
     } else {
       if (isFinancial) {
-        progress = goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0
+        progress = goal.targetValue > 0 ? (goal.currentValue / goal.targetValue) * 100 : 0
       } else {
         progress = 0
       }
     }
 
-    const remaining = goal.targetAmount - goal.currentAmount
+    const remaining = goal.targetValue - goal.currentValue
 
     return { isFinancial, progress, remaining }
   }
@@ -201,7 +201,7 @@ export default function GoalsView() {
     const name = newName.trim() || "Goal Baru"
     let recommended: string[] = []
 
-    if (newCategory === "FINANCIAL") {
+    if (newCategory === "FINANCE") {
       recommended = [
         `Riset estimasi biaya total untuk "${name}"`,
         `Alokasikan tabungan mingguan & kurangi pengeluaran sekunder`,
@@ -247,30 +247,31 @@ export default function GoalsView() {
     const selectedCategory = newCategory
     
     // Set target amount
-    let targetAmount = Number(newTargetAmount) || 0
-    if (selectedCategory === "FINANCIAL" && newSyncType === "WISHLIST" && newSyncId) {
+    let targetValue = Number(newTargetAmount) || 0
+    if (selectedCategory === "FINANCE" && newSyncType === "WISHLIST" && newSyncId) {
       const item = wishlist.find(w => w.id === newSyncId)
       if (item) {
-        targetAmount = item.estimatedPrice
+        targetValue = item.targetPrice
       }
     }
 
     const createdGoal: Goal = {
       id: `goal-${Date.now()}`,
-      name: newName,
-      targetAmount,
-      currentAmount: 0,
-      deadline: newDeadline || undefined,
+      title: newName,
+      targetValue,
+      currentValue: 0,
+      targetDate: newDeadline || undefined,
       icon: categoryIcons[selectedCategory] || "target",
       color: newColor,
       category: selectedCategory,
       milestones: newMilestones.map((title, idx) => ({
         id: `m-${Date.now()}-${idx}`,
         title,
-        completed: false
+        isCompleted: false,
+        order: idx
       })),
-      syncType: selectedCategory === "FINANCIAL" && newSyncType !== "MANUAL" ? newSyncType : undefined,
-      syncId: selectedCategory === "FINANCIAL" && newSyncType !== "MANUAL" ? newSyncId : undefined,
+      syncType: selectedCategory === "FINANCE" && newSyncType !== "MANUAL" ? newSyncType : undefined,
+      syncId: selectedCategory === "FINANCE" && newSyncType !== "MANUAL" ? newSyncId : undefined,
       relatedTasks: [],
       relatedProjects: [],
       imageUrl: newImageUrl || undefined,
@@ -291,7 +292,7 @@ export default function GoalsView() {
     setNewTargetAmount("")
     setNewDeadline("")
     setNewColor("#8b5cf6")
-    setNewCategory("FINANCIAL")
+    setNewCategory("FINANCE")
     setNewSyncType("MANUAL")
     setNewSyncId("")
     setNewMilestones([])
@@ -310,8 +311,8 @@ export default function GoalsView() {
       const { progress: oldProgress } = getProgressDetails(targetGoal)
       addGoalProgress(goalId, addVal)
 
-      const newCurrent = (targetGoal.currentAmount || 0) + addVal
-      const newProgress = targetGoal.targetAmount > 0 ? (newCurrent / targetGoal.targetAmount) * 100 : 0
+      const newCurrent = (targetGoal.currentValue || 0) + addVal
+      const newProgress = targetGoal.targetValue > 0 ? (newCurrent / targetGoal.targetValue) * 100 : 0
 
       if (oldProgress < 100 && newProgress >= 100) {
         setCelebratedGoal(targetGoal)
@@ -322,8 +323,8 @@ export default function GoalsView() {
         type: "FINANCE",
         title: "Progress Goal Diperbarui",
         description: `Menambahkan progress sebesar ${progressAmount}${
-          targetGoal.category === "FINANCIAL" ? " Rupiah" : "%"
-        } pada target '${targetGoal.name}'.`,
+          targetGoal.category === "FINANCE" ? " Rupiah" : "%"
+        } pada target '${targetGoal.title}'.`,
         timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
       })
     }
@@ -340,9 +341,9 @@ export default function GoalsView() {
     toggleGoalMilestone(goalId, milestoneId)
 
     const updatedMilestones = (targetGoal.milestones || []).map((m) =>
-      m.id === milestoneId ? { ...m, completed: !m.completed } : m
+      m.id === milestoneId ? { ...m, isCompleted: !m.isCompleted } : m
     )
-    const completed = updatedMilestones.filter((m) => m.completed).length
+    const completed = updatedMilestones.filter((m) => m.isCompleted).length
     const newProgress = updatedMilestones.length > 0 ? (completed / updatedMilestones.length) * 100 : 0
 
     if (oldProgress < 100 && newProgress >= 100) {
@@ -353,12 +354,12 @@ export default function GoalsView() {
   const handleShareGoal = (goal: Goal) => {
     const sharePayload = {
       id: goal.id,
-      name: goal.name,
-      targetAmount: goal.targetAmount,
-      currentAmount: goal.currentAmount,
+      name: goal.title,
+      targetAmount: goal.targetValue,
+      currentAmount: goal.currentValue,
       category: goal.category,
       color: goal.color,
-      deadline: goal.deadline,
+      deadline: goal.targetDate,
       milestones: goal.milestones || [],
       username: currentUser?.username || "user_nexai",
       completedAt: new Date().toLocaleDateString("id-ID", {
@@ -379,12 +380,12 @@ export default function GoalsView() {
     const origin = window.location.origin
     const payload = {
       id: goal.id,
-      name: goal.name,
-      targetAmount: goal.targetAmount,
-      currentAmount: goal.currentAmount,
+      name: goal.title,
+      targetAmount: goal.targetValue,
+      currentAmount: goal.currentValue,
       category: goal.category,
       color: goal.color,
-      deadline: goal.deadline,
+      deadline: goal.targetDate,
       milestones: goal.milestones || [],
       username: currentUser?.username || "user_nexai"
     }
@@ -404,7 +405,7 @@ export default function GoalsView() {
         pixelRatio: 1
       })
       const link = document.createElement("a")
-      link.download = `Story_${goal.name.replace(/\s+/g, "_")}.png`
+      link.download = `Story_${goal.title.replace(/\s+/g, "_")}.png`
       link.href = dataUrl
       link.click()
     } catch (error) {
@@ -426,7 +427,7 @@ export default function GoalsView() {
         pixelRatio: 1
       })
       const link = document.createElement("a")
-      link.download = `Feed_${goal.name.replace(/\s+/g, "_")}.png`
+      link.download = `Feed_${goal.title.replace(/\s+/g, "_")}.png`
       link.href = dataUrl
       link.click()
     } catch (error) {
@@ -460,7 +461,7 @@ export default function GoalsView() {
     incrementAIUsage("goal_roadmap")
 
     const defaultMilestones = [
-      `Tahap 1: Analisis kebutuhan & riset dasar untuk pencapaian target "${goal.name}"`,
+      `Tahap 1: Analisis kebutuhan & riset dasar untuk pencapaian target "${goal.title}"`,
       `Tahap 2: Sisihkan alokasi mingguan konstan & kurangi pengeluaran konsumtif non-esensial`,
       `Tahap 3: Evaluasi berkala & pastikan review performa target tercapai tepat deadline`
     ]
@@ -509,11 +510,14 @@ export default function GoalsView() {
   }
 
   const categoryIcons: Record<GoalCategory, string> = {
-    FINANCIAL: "heart",
+    FINANCE: "heart",
     CAREER: "briefcase",
     EDUCATION: "graduation",
+    TRAVEL: "plane",
+    HEALTH: "shield",
     PROJECT: "monitor",
-    LIFE: "target"
+    PERSONAL: "target",
+    OTHER: "target"
   }
 
   return (
@@ -572,8 +576,8 @@ export default function GoalsView() {
           const isDone = progress >= 100
           const isExpanded = expandedGoalId === goal.id
 
-          const relatedProjList = projects.filter(p => goal.relatedProjects?.includes(p.id) || p.title.toLowerCase().includes(goal.name.toLowerCase().split(" ")[0]))
-          const relatedTaskList = tasks.filter(t => goal.relatedTasks?.includes(t.id) || t.title.toLowerCase().includes(goal.name.toLowerCase().split(" ")[0]))
+          const relatedProjList = projects.filter(p => goal.relatedProjects?.includes(p.id) || p.name.toLowerCase().includes(goal.title.toLowerCase().split(" ")[0]))
+          const relatedTaskList = tasks.filter(t => goal.relatedTasks?.includes(t.id) || t.title.toLowerCase().includes(goal.title.toLowerCase().split(" ")[0]))
 
           return (
             <GoalCard
@@ -670,7 +674,7 @@ export default function GoalsView() {
                   value={progressAmount}
                   onChange={(e) => setProgressAmount(e.target.value)}
                   placeholder={
-                    goals.find((g) => g.id === showProgressModal)?.category === "FINANCIAL"
+                    goals.find((g) => g.id === showProgressModal)?.category === "FINANCE"
                       ? "Masukkan jumlah Rupiah..."
                       : "Masukkan persentase %..."
                   }
@@ -761,10 +765,10 @@ export default function GoalsView() {
         <div className="fixed top-[-9999px] left-[-9999px] overflow-hidden" style={{ width: "1080px", height: "1920px" }}>
           <div id={`export-story-${shareModalGoal.id}`} style={{ width: "1080px", height: "1920px" }}>
             <GoalShareCard
-              goalName={shareModalGoal.name}
-              category={shareModalGoal.category || "FINANCIAL"}
-              targetAmount={shareModalGoal.targetAmount}
-              currentAmount={shareModalGoal.currentAmount}
+              goalName={shareModalGoal.title}
+              category={shareModalGoal.category || "FINANCE"}
+              targetAmount={shareModalGoal.targetValue}
+              currentAmount={shareModalGoal.currentValue}
               percentage={getProgressDetails(shareModalGoal).progress}
               color={shareModalGoal.color}
               mode="story"
@@ -775,10 +779,10 @@ export default function GoalsView() {
           </div>
           <div id={`export-feed-${shareModalGoal.id}`} style={{ width: "1080px", height: "1350px" }}>
             <GoalShareCard
-              goalName={shareModalGoal.name}
-              category={shareModalGoal.category || "FINANCIAL"}
-              targetAmount={shareModalGoal.targetAmount}
-              currentAmount={shareModalGoal.currentAmount}
+              goalName={shareModalGoal.title}
+              category={shareModalGoal.category || "FINANCE"}
+              targetAmount={shareModalGoal.targetValue}
+              currentAmount={shareModalGoal.currentValue}
               percentage={getProgressDetails(shareModalGoal).progress}
               color={shareModalGoal.color}
               mode="feed"

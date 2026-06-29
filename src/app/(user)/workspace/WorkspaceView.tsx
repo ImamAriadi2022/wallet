@@ -67,7 +67,7 @@ export default function WorkspaceView() {
   // 1. Tasks Stats
   const activeTasks = tasks.filter((t) => {
     if (!t) { console.log('[WORKSPACE] Undefined task in array'); return false }
-    return t.status !== 'Done'
+    return t.status !== 'DONE'
   })
   console.log('[WORKSPACE] Tasks processed', { total: tasks.length, active: activeTasks.length })
   const highPriorityTasks = activeTasks.filter((t) => t.priority === 'HIGH')
@@ -80,13 +80,13 @@ export default function WorkspaceView() {
   }, 0)
   console.log('[WORKSPACE] Net worth calculated', { netWorth })
   const currentMonthTransactions = transactions.filter((t) => {
-    if (!t || !t.date) {
+    if (!t || !t.transactionDate) {
       console.log('[WORKSPACE] Transaction missing date', { id: t?.id })
       return false
     }
-    const parts = t.date.split('-')
+    const parts = t.transactionDate.split('-')
     if (parts.length < 2) {
-      console.log('[WORKSPACE] Invalid date format', { id: t.id, date: t.date })
+      console.log('[WORKSPACE] Invalid date format', { id: t.id, date: t.transactionDate })
       return false
     }
     const [y, m] = parts
@@ -110,11 +110,11 @@ export default function WorkspaceView() {
   // 4. Travel Stats
   console.log('[WORKSPACE] Trips processing', { total: trips.length })
   const activeTrips = trips.filter((t) => {
-    if (!t || typeof t.spent !== 'number' || typeof t.budget !== 'number') {
-      console.log('[WORKSPACE] Trip missing spent/budget', { id: t?.id, name: t?.name })
+    if (!t || typeof t.actualExpense !== 'number' || typeof t.budget !== 'number') {
+      console.log('[WORKSPACE] Trip missing actualExpense/budget', { id: t?.id, title: t?.title })
       return false
     }
-    return t.spent < t.budget
+    return t.actualExpense < t.budget
   })
 
   // 5. Goals Stats
@@ -125,10 +125,7 @@ export default function WorkspaceView() {
   console.log('[WORKSPACE] Wishlist processing', { total: wishlist.length })
   const pendingWishlist = wishlist.filter((w) => {
     if (!w) { console.log('[WORKSPACE] Undefined wishlist item'); return false }
-    if (typeof w.isPurchased !== 'boolean') {
-      console.log('[WORKSPACE] Wishlist item missing isPurchased', { id: w.id, name: w.name })
-    }
-    return !w.isPurchased
+    return w.status !== 'PURCHASED'
   }).slice(0, 3)
 
   const containerVariants = {
@@ -145,21 +142,21 @@ export default function WorkspaceView() {
   }
 
   const handleTaskToggle = (taskId: string, currentStatus: string, title: string) => {
-    const nextStatus = currentStatus === 'Done' ? 'Todo' : 'Done'
+    const nextStatus = currentStatus === 'DONE' ? 'TODO' : 'DONE'
     updateTaskStatus(taskId, nextStatus)
 
     addActivityLog({
       id: `act-${Date.now()}`,
       type: 'TASK',
-      title: nextStatus === 'Done' ? 'Tugas Selesai' : 'Tugas Diaktifkan',
+      title: nextStatus === 'DONE' ? 'Tugas Selesai' : 'Tugas Diaktifkan',
       description: `${
-        nextStatus === 'Done' ? 'Menyelesaikan' : 'Membuka kembali'
+        nextStatus === 'DONE' ? 'Menyelesaikan' : 'Membuka kembali'
       } tugas '${title}'.`,
       timestamp: new Date().toISOString(),
     })
   }
 
-  const handleWishlistToggle = (itemId: string, name: string, isPurchased: boolean) => {
+  const handleWishlistToggle = (itemId: string, title: string, isPurchased: boolean) => {
     toggleWishlistPurchased(itemId)
 
     addActivityLog({
@@ -168,7 +165,7 @@ export default function WorkspaceView() {
       title: isPurchased ? 'Wishlist Diaktifkan' : 'Wishlist Terbeli',
       description: `${
         isPurchased ? 'Membatalkan pembelian' : 'Membeli'
-      } item '${name}' dari wishlist.`,
+      } item '${title}' dari wishlist.`,
       timestamp: new Date().toISOString(),
     })
   }
@@ -323,8 +320,8 @@ export default function WorkspaceView() {
             {pendingWishlist.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {pendingWishlist.map((w, idx) => {
-                  if (typeof console !== 'undefined') console.log('[RENDER] Wishlist', { index: idx, id: w?.id, name: w?.name, category: w?.category, isPurchased: w?.isPurchased, hasCurrentPrice: typeof w?.currentPrice === 'number', hasEstPrice: typeof w?.estimatedPrice === 'number' })
-                  const hasDiscount = w.currentPrice < w.estimatedPrice
+                  if (typeof console !== 'undefined') console.log('[RENDER] Wishlist', { index: idx, id: w?.id, title: w?.title, storeType: w?.storeType, status: w?.status, hasCurrentPrice: typeof w?.currentPrice === 'number', hasTargetPrice: typeof w?.targetPrice === 'number' })
+                  const hasDiscount = w.currentPrice < w.targetPrice
                   return (
                     <div
                       key={w.id}
@@ -332,10 +329,10 @@ export default function WorkspaceView() {
                     >
                       <div>
                         <span className="text-[8px] font-bold text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-950/30 px-2 py-0.5 rounded-full uppercase">
-                          {w.category}
+                          {w.storeType}
                         </span>
                         <h4 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 mt-2 line-clamp-1">
-                          {w.name}
+                          {w.title}
                         </h4>
                         <p className="text-[10px] text-zinc-400 mt-1 line-clamp-2">
                           {w.notes || 'Tidak ada catatan.'}
@@ -345,7 +342,7 @@ export default function WorkspaceView() {
                       <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-end justify-between">
                         <div>
                           <p className="text-[8px] text-zinc-400 line-through">
-                            {hasDiscount && formatCurrency(w.estimatedPrice)}
+                            {hasDiscount && formatCurrency(w.targetPrice)}
                           </p>
                           <p className="text-xs font-extrabold text-zinc-900 dark:text-white">
                             {formatCurrency(w.currentPrice)}
@@ -353,7 +350,7 @@ export default function WorkspaceView() {
                         </div>
 
                         <button
-                          onClick={() => handleWishlistToggle(w.id, w.name, w.isPurchased)}
+                          onClick={() => handleWishlistToggle(w.id, w.title, w.status === 'PURCHASED')}
                           className="text-[9px] font-bold bg-pink-100 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400 border border-pink-200/50 dark:border-pink-900/30 px-2 py-1 rounded-lg hover:bg-pink-600 hover:text-white dark:hover:bg-pink-500 dark:hover:text-white transition-colors"
                         >
                           Beli
@@ -510,23 +507,23 @@ export default function WorkspaceView() {
             {activeGoals.length > 0 ? (
               <div className="space-y-4">
                 {activeGoals.map((g, idx) => {
-                  if (typeof console !== 'undefined') console.log('[RENDER] Goal', { index: idx, id: g?.id, name: g?.name, category: g?.category, currentAmount: g?.currentAmount, targetAmount: g?.targetAmount, hasColor: !!g?.color })
-                  const isFinancial = !g.category || g.category === 'FINANCIAL'
+                  if (typeof console !== 'undefined') console.log('[RENDER] Goal', { index: idx, id: g?.id, name: g?.title, category: g?.category, currentAmount: g?.currentValue, targetAmount: g?.targetValue, hasColor: !!g?.color })
+                  const isFinancial = !g.category || g.category === 'FINANCE'
                   const progress = isFinancial
-                    ? g.targetAmount > 0
-                      ? (g.currentAmount / g.targetAmount) * 100
+                    ? g.targetValue > 0
+                      ? (g.currentValue / g.targetValue) * 100
                       : 0
-                    : g.currentAmount // non-financial goals store percentage directly in currentAmount (out of 100 targetAmount)
+                    : g.currentValue // non-financial goals store percentage directly in currentValue (out of 100 targetValue)
 
                   return (
                     <div key={g.id} className="space-y-1.5">
                       <div className="flex justify-between text-xs">
                         <div>
                           <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                            {g.name}
+                            {g.title}
                           </span>
                           <span className="text-[8px] font-bold ml-1.5 uppercase px-1 py-0.2 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 rounded">
-                            {g.category || 'FINANCIAL'}
+                            {g.category || 'FINANCE'}
                           </span>
                         </div>
                         <span className="font-bold text-zinc-900 dark:text-zinc-100">
@@ -544,10 +541,10 @@ export default function WorkspaceView() {
                       </div>
                       <p className="text-[9px] text-zinc-400">
                         {isFinancial
-                          ? `${formatCurrency(g.currentAmount)} / ${formatCurrency(
-                              g.targetAmount
+                          ? `${formatCurrency(g.currentValue)} / ${formatCurrency(
+                              g.targetValue
                             )}`
-                          : `${g.currentAmount}% selesai`}
+                          : `${g.currentValue}% selesai`}
                       </p>
                     </div>
                   )
@@ -583,8 +580,8 @@ export default function WorkspaceView() {
             {activeTrips.length > 0 ? (
               <div className="space-y-3">
                 {activeTrips.slice(0, 2).map((trip, idx) => {
-                  if (typeof console !== 'undefined') console.log('[RENDER] Trip', { index: idx, id: trip?.id, name: trip?.name, destination: trip?.destination, spent: trip?.spent, budget: trip?.budget, startDate: trip?.startDate })
-                  const spentPercent = trip.budget > 0 ? (trip.spent / trip.budget) * 100 : 0
+                  if (typeof console !== 'undefined') console.log('[RENDER] Trip', { index: idx, id: trip?.id, title: trip?.title, destination: trip?.destination, actualExpense: trip?.actualExpense, budget: trip?.budget, startDate: trip?.startDate })
+                  const spentPercent = trip.budget > 0 ? (trip.actualExpense / trip.budget) * 100 : 0
                   return (
                     <div
                       key={trip.id}
@@ -593,7 +590,7 @@ export default function WorkspaceView() {
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
-                            {trip.name}
+                            {trip.title}
                           </h4>
                           <p className="text-[9px] text-zinc-400 mt-0.5">
                             Destinasi: {trip.destination}
@@ -612,7 +609,7 @@ export default function WorkspaceView() {
                           />
                         </div>
                         <div className="flex justify-between text-[8px] text-zinc-400">
-                          <span>Spent: {formatCurrency(trip.spent)}</span>
+                          <span>Spent: {formatCurrency(trip.actualExpense)}</span>
                           <span>Budget: {formatCurrency(trip.budget)}</span>
                         </div>
                       </div>

@@ -79,7 +79,7 @@ const SaldoDigitalView = () => {
   const recentTransactions = useMemo(
     () => transactions
       .filter((t) => digitalIds.has(t.accountId))
-      .sort((a, b) => b.date.localeCompare(a.date))
+      .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate))
       .slice(0, 10),
     [transactions, digitalIds]
   )
@@ -114,23 +114,32 @@ const SaldoDigitalView = () => {
 
     addAccount({
       id: genId(),
+      userId: "",
       name: formTambah.name,
       type: "DIGITAL_BALANCE",
       balance: initialBalance,
+      currency: "IDR",
       color: formTambah.color,
-      institution: formTambah.name,
+      icon: "wallet",
+      isArchived: false,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     })
 
     if (initialBalance > 0) {
-      const newAccount = { id: genId(), name: formTambah.name, type: "DIGITAL_BALANCE" as const, balance: initialBalance, color: formTambah.color, institution: formTambah.name }
       addTransaction({
         id: genId(),
-        accountId: newAccount.id,
-        title: `Saldo Awal ${formTambah.name}`,
+        userId: '',
+        accountId: formTambah.name,
+        category: 'Saldo Awal',
+        description: `Saldo Awal ${formTambah.name}`,
         amount: initialBalance,
         type: "INCOME",
-        date: new Date().toISOString().slice(0, 10),
+        transactionDate: new Date().toISOString().slice(0, 10),
         notes: "Setoran awal pembukaan akun",
+        toAccountId: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       })
     }
 
@@ -156,12 +165,17 @@ const SaldoDigitalView = () => {
 
     addTransaction({
       id: genId(),
+      userId: '',
       accountId: formTransfer.sourceId,
-      title: `Transfer ke ${dest?.name || "Akun Lain"}`,
+      category: 'Transfer',
+      description: `Transfer ke ${dest?.name || "Akun Lain"}`,
       amount,
       type: "TRANSFER",
-      date: new Date().toISOString().slice(0, 10),
-      notes: formTransfer.notes || undefined,
+      transactionDate: new Date().toISOString().slice(0, 10),
+      notes: formTransfer.notes || null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     })
 
     setSaving(false)
@@ -235,7 +249,7 @@ const SaldoDigitalView = () => {
         {digitalAccounts.map((account) => {
           const accountTx = transactions
             .filter((t) => t.accountId === account.id)
-            .sort((a, b) => b.date.localeCompare(a.date))
+            .sort((a, b) => b.transactionDate.localeCompare(a.transactionDate))
             .slice(0, 5)
 
           return (
@@ -256,7 +270,7 @@ const SaldoDigitalView = () => {
                     <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
                       {account.name}
                     </h3>
-                    <p className="text-[10px] text-zinc-400">{account.institution || "Dompet Digital"}</p>
+                    <p className="text-[10px] text-zinc-400">{"Dompet Digital"}</p>
                   </div>
                 </div>
                 <span className="text-lg font-extrabold text-zinc-900 dark:text-white">
@@ -299,8 +313,8 @@ const SaldoDigitalView = () => {
                             )}
                           </div>
                           <div>
-                            <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.title}</p>
-                            <p className="text-[9px] text-zinc-400">{formatShortDate(t.date)}</p>
+                            <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">{t.description}</p>
+                            <p className="text-[9px] text-zinc-400">{formatShortDate(t.transactionDate)}</p>
                           </div>
                         </div>
                         <span
@@ -369,9 +383,9 @@ const SaldoDigitalView = () => {
                       )}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t.title}</p>
+                      <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t.description}</p>
                       <p className="text-[10px] text-zinc-400">
-                        {formatShortDate(t.date)} &middot; {account?.name || "—"}
+                        {formatShortDate(t.transactionDate)} &middot; {account?.name || "—"}
                       </p>
                     </div>
                   </div>

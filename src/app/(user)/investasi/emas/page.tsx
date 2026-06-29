@@ -44,8 +44,8 @@ const EmasPage = () => {
   const goldHoldings = useMemo(() => {
     const map = new Map<string, (typeof holdings)[0]>()
     for (const h of holdings) {
-      if (h.assetType === 'GOLD') {
-        map.set(h.symbol, { ...h, currentPrice: goldPriceInIdr || h.currentPrice })
+      if (h.type === 'GOLD') {
+        map.set(h.notes ?? '', { ...h, currentPrice: goldPriceInIdr || h.currentPrice })
       }
     }
     return Array.from(map.values())
@@ -56,7 +56,7 @@ const EmasPage = () => {
     [goldHoldings]
   )
   const totalCost = useMemo(
-    () => goldHoldings.reduce((sum, h) => sum + h.quantity * h.averageBuyPrice, 0),
+    () => goldHoldings.reduce((sum, h) => sum + h.quantity * h.averagePrice, 0),
     [goldHoldings]
   )
   const totalPL = totalValue - totalCost
@@ -70,33 +70,40 @@ const EmasPage = () => {
     const totalCostTxn = qtyNum * priceNum
     const txnId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
-    const existing = goldHoldings.find(h => h.symbol === 'XAU')
+    const existing = goldHoldings.find(h => h.notes === 'XAU')
 
     if (existing) {
       const newQty = existing.quantity + qtyNum
-      const newAvg = ((existing.quantity * existing.averageBuyPrice) + (qtyNum * priceNum)) / newQty
-      addHolding({ ...existing, quantity: newQty, averageBuyPrice: newAvg, currentPrice: goldPriceInIdr || priceNum })
+      const newAvg = ((existing.quantity * existing.averagePrice) + (qtyNum * priceNum)) / newQty
+      addHolding({ ...existing, quantity: newQty, averagePrice: newAvg, currentPrice: goldPriceInIdr || priceNum })
     } else {
       addHolding({
         id: txnId,
-        symbol: 'XAU',
+        userId: '',
+        notes: 'XAU',
         name: 'Gold (Emas)',
-        assetType: 'GOLD',
+        type: 'GOLD',
         quantity: qtyNum,
-        averageBuyPrice: priceNum,
+        averagePrice: priceNum,
         currentPrice: goldPriceInIdr || priceNum,
-        change24h: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       })
     }
 
     addTransaction({
       id: txnId,
+      userId: '',
       accountId: 'binance',
       category: 'Investasi Emas',
-      title: 'Beli Emas',
+      description: 'Beli Emas',
       amount: totalCostTxn,
       type: 'EXPENSE',
-      date: new Date().toISOString().slice(0, 10),
+      transactionDate: new Date().toISOString().slice(0, 10),
+      notes: null,
+      toAccountId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     })
 
     const binance = accounts.find(a => a.id === 'binance')
@@ -198,21 +205,22 @@ const EmasPage = () => {
           </div>
         )}
         {goldHoldings.map((holding) => {
+          const symbol = holding.notes ?? ''
           const totalHoldingValue = holding.quantity * holding.currentPrice
-          const holdingPL = (holding.currentPrice - holding.averageBuyPrice) * holding.quantity
-          const holdingPLPercent = holding.averageBuyPrice > 0
-            ? ((holding.currentPrice - holding.averageBuyPrice) / holding.averageBuyPrice) * 100
+          const holdingPL = (holding.currentPrice - holding.averagePrice) * holding.quantity
+          const holdingPLPercent = holding.averagePrice > 0
+            ? ((holding.currentPrice - holding.averagePrice) / holding.averagePrice) * 100
             : 0
 
           return (
-            <div key={holding.symbol} className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
+            <div key={symbol} className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-xl ${goldBadge.bg} ${goldBadge.text} flex items-center justify-center text-sm font-black`}>
                     Au
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-zinc-900 dark:text-white">{holding.symbol}</p>
+                    <p className="text-sm font-bold text-zinc-900 dark:text-white">{symbol}</p>
                     <p className="text-[10px] text-zinc-400">{holding.name}</p>
                   </div>
                 </div>
@@ -225,7 +233,7 @@ const EmasPage = () => {
                 </div>
                 <div>
                   <span className="text-[10px] text-zinc-400">Avg Buy Price</span>
-                  <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{formatCurrency(holding.averageBuyPrice)}</p>
+                  <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{formatCurrency(holding.averagePrice)}</p>
                 </div>
                 <div>
                   <span className="text-[10px] text-zinc-400">Current Price</span>

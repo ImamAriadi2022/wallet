@@ -47,12 +47,12 @@ export default function GoalShareDialog({
 
     const sharePayload = {
       id: updatedGoal.id,
-      name: updatedGoal.name,
-      targetAmount: updatedGoal.targetAmount,
-      currentAmount: updatedGoal.currentAmount,
+      name: updatedGoal.title,
+      targetAmount: updatedGoal.targetValue,
+      currentAmount: updatedGoal.currentValue,
       category: updatedGoal.category,
       color: updatedGoal.color,
-      deadline: updatedGoal.deadline,
+      deadline: updatedGoal.targetDate,
       milestones: updatedGoal.milestones || [],
       username: currentUser?.username || "user_nexai",
       imageUrl: updatedGoal.imageUrl,
@@ -75,12 +75,12 @@ export default function GoalShareDialog({
 
     const sharePayload = {
       id: updatedGoal.id,
-      name: updatedGoal.name,
-      targetAmount: updatedGoal.targetAmount,
-      currentAmount: updatedGoal.currentAmount,
+      name: updatedGoal.title,
+      targetAmount: updatedGoal.targetValue,
+      currentAmount: updatedGoal.currentValue,
       category: updatedGoal.category,
       color: updatedGoal.color,
-      deadline: updatedGoal.deadline,
+      deadline: updatedGoal.targetDate,
       milestones: updatedGoal.milestones || [],
       username: currentUser?.username || "user_nexai",
       imageUrl: "",
@@ -104,12 +104,12 @@ export default function GoalShareDialog({
 
       const sharePayload = {
         id: updatedGoal.id,
-        name: updatedGoal.name,
-        targetAmount: updatedGoal.targetAmount,
-        currentAmount: updatedGoal.currentAmount,
+        name: updatedGoal.title,
+        targetAmount: updatedGoal.targetValue,
+        currentAmount: updatedGoal.currentValue,
         category: updatedGoal.category,
         color: updatedGoal.color,
-        deadline: updatedGoal.deadline,
+        deadline: updatedGoal.targetDate,
         milestones: updatedGoal.milestones || [],
         username: currentUser?.username || "user_nexai",
         imageUrl: base64,
@@ -180,10 +180,10 @@ export default function GoalShareDialog({
                     }`}
                   >
                     <GoalShareCard
-                      goalName={goal.name}
-                      category={goal.category || "FINANCIAL"}
-                      targetAmount={goal.targetAmount}
-                      currentAmount={goal.currentAmount}
+                      goalName={goal.title}
+                      category={goal.category || "FINANCE"}
+                      targetAmount={goal.targetValue}
+                      currentAmount={goal.currentValue}
                       percentage={progress}
                       color={goal.color}
                       mode={shareFormat}

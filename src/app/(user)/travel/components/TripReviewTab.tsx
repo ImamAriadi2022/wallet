@@ -23,7 +23,7 @@ export default function TripReviewTab({ selectedTrip, onUpdateTrip }: TripReview
           <span className="text-[10px] text-zinc-400 uppercase font-semibold">Tingkat Efisiensi Biaya</span>
           <p className="text-2xl font-black text-emerald-500 mt-1">
             {selectedTrip.budget > 0 
-              ? `${((selectedTrip.budget - selectedTrip.spent) / selectedTrip.budget * 100).toFixed(0)}%` 
+              ? `${((selectedTrip.budget - selectedTrip.actualExpense) / selectedTrip.budget * 100).toFixed(0)}%` 
               : "0%"
             }
           </p>
@@ -32,11 +32,11 @@ export default function TripReviewTab({ selectedTrip, onUpdateTrip }: TripReview
 
         <div className="bg-zinc-50 dark:bg-zinc-950 p-5 rounded-2xl border border-zinc-150 dark:border-zinc-850 text-center">
           <span className="text-[10px] text-zinc-400 uppercase font-semibold">Selisih Pengeluaran</span>
-          <p className={`text-2xl font-black mt-1 ${selectedTrip.budget - selectedTrip.spent >= 0 ? "text-emerald-500" : "text-red-505"}`}>
-            {formatCurrency(selectedTrip.budget - selectedTrip.spent)}
+          <p className={`text-2xl font-black mt-1 ${selectedTrip.budget - selectedTrip.actualExpense >= 0 ? "text-emerald-500" : "text-red-505"}`}>
+            {formatCurrency(selectedTrip.budget - selectedTrip.actualExpense)}
           </p>
           <span className="text-[9px] text-zinc-400 block mt-0.5">
-            {selectedTrip.budget - selectedTrip.spent >= 0 ? "Lebih Hemat" : "Overbudget"}
+            {selectedTrip.budget - selectedTrip.actualExpense >= 0 ? "Lebih Hemat" : "Overbudget"}
           </span>
         </div>
 

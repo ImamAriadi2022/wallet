@@ -3,6 +3,7 @@
 import { useMemo } from "react"
 import { useApp } from "@/context/AppContext"
 import { formatCurrency } from "@/lib/formatter"
+import type { Account } from "@/types"
 
 const currentYear: number = 2026
 const currentMonth: number = 6
@@ -41,19 +42,19 @@ export function useFinance() {
   }
 
   const monthlyIncome = useMemo(
-    () => transactions.filter((t) => t?.type === "INCOME" && isCurrentMonth(t?.date || "")).reduce((s, t) => s + (t?.amount || 0), 0),
+    () => transactions.filter((t) => t?.type === "INCOME" && isCurrentMonth(t?.transactionDate || "")).reduce((s, t) => s + (t?.amount || 0), 0),
     [transactions]
   )
   const monthlyExpense = useMemo(
-    () => transactions.filter((t) => t?.type === "EXPENSE" && isCurrentMonth(t?.date || "")).reduce((s, t) => s + (t?.amount || 0), 0),
+    () => transactions.filter((t) => t?.type === "EXPENSE" && isCurrentMonth(t?.transactionDate || "")).reduce((s, t) => s + (t?.amount || 0), 0),
     [transactions]
   )
   const monthlyIncomePrev = useMemo(
-    () => transactions.filter((t) => t?.type === "INCOME" && isPrevMonth(t?.date || "")).reduce((s, t) => s + (t?.amount || 0), 0),
+    () => transactions.filter((t) => t?.type === "INCOME" && isPrevMonth(t?.transactionDate || "")).reduce((s, t) => s + (t?.amount || 0), 0),
     [transactions]
   )
   const monthlyExpensePrev = useMemo(
-    () => transactions.filter((t) => t?.type === "EXPENSE" && isPrevMonth(t?.date || "")).reduce((s, t) => s + (t?.amount || 0), 0),
+    () => transactions.filter((t) => t?.type === "EXPENSE" && isPrevMonth(t?.transactionDate || "")).reduce((s, t) => s + (t?.amount || 0), 0),
     [transactions]
   )
 
@@ -63,10 +64,10 @@ export function useFinance() {
   const sortedGoals = useMemo(
     () =>
       goals
-        .filter((g) => !g?.category || g.category === "FINANCIAL")
+        .filter((g) => !g?.category || g.category === "FINANCE")
         .map((g) => ({
           ...g,
-          progress: g.targetAmount > 0 ? (g.currentAmount / g.targetAmount) * 100 : 0,
+          progress: g.targetValue > 0 ? (g.currentValue / g.targetValue) * 100 : 0,
         }))
         .sort((a, b) => b.progress - a.progress)
         .slice(0, 3),
@@ -76,12 +77,12 @@ export function useFinance() {
   const recentTransactions = useMemo(
     () =>
       [...transactions]
-        .sort((a, b) => (b?.date || "").localeCompare(a?.date || ""))
+        .sort((a, b) => (b?.transactionDate || "").localeCompare(a?.transactionDate || ""))
         .slice(0, 5),
     [transactions]
   )
 
-  const accountMap = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts])
+  const accountMap = useMemo(() => new Map<string, Account>(accounts.map((a) => [a.id, a])), [accounts])
 
   const totalInvestmentValue = useMemo(
     () => holdings.reduce((s, h) => s + ((h?.quantity || 0) * (h?.currentPrice || 0)), 0),
@@ -90,7 +91,7 @@ export function useFinance() {
   const totalInvestmentPL = useMemo(
     () =>
       holdings.reduce(
-        (s, h) => s + (((h?.currentPrice || 0) - (h?.averageBuyPrice || 0)) * (h?.quantity || 0)),
+        (s, h) => s + (((h?.currentPrice || 0) - (h?.averagePrice || 0)) * (h?.quantity || 0)),
         0
       ),
     [holdings]

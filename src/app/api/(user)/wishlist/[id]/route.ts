@@ -3,7 +3,7 @@ import { authGuard } from '@/server/shared/auth/AuthGuard';
 import { WishlistService } from '@/server/user/wishlist/WishlistService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
-import { WishlistUpdateSchema } from '@/server/user/travel/TravelWishlistValidator';
+import { UpdateWishlistSchema } from '@/shared/validators/wishlist/WishlistValidator';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -23,7 +23,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const user = await authGuard(req);
     const { id } = await params;
     const body = await req.json();
-    const data = WishlistUpdateSchema.parse(body);
+    const data = UpdateWishlistSchema.parse(body);
     const service = new WishlistService();
     const item = await service.update(id, user.id, data);
     if (!item) return NextResponse.json({ success: false, message: 'Wishlist item not found' }, { status: 404 });

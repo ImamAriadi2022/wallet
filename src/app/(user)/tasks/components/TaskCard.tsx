@@ -60,10 +60,10 @@ export default function TaskCard({
         <div className="flex flex-wrap gap-1">
           {task.labels.map((l) => (
             <span
-              key={l}
+              key={l.id}
               className="text-[8px] font-black text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-850 px-1.5 py-0.5 rounded border border-zinc-200/10"
             >
-              {l}
+              {l.name}
             </span>
           ))}
         </div>

@@ -1,27 +1,14 @@
 import { BaseRepository } from "@/server/shared/lib/BaseRepository";
 import { Transaction, Prisma } from '@prisma/client';
 import prisma from "@/server/shared/database/Prisma";
-
-export interface TransactionFilter {
-  userId: string;
-  accountId?: string;
-  type?: string;
-  category?: string;
-  startDate?: string;
-  endDate?: string;
-  q?: string;
-  page?: number;
-  limit?: number;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-}
+import type { TransactionFilterDTO } from "@/shared/dto/finance/TransactionDTO";
 
 export class TransactionRepository extends BaseRepository<Transaction, Prisma.TransactionUncheckedCreateInput, Prisma.TransactionUncheckedUpdateInput> {
   constructor() {
     super(prisma, prisma.transaction);
   }
 
-  async findWithFilters(filter: TransactionFilter) {
+  async findWithFilters(filter: TransactionFilterDTO) {
     const { userId, accountId, type, category, startDate, endDate, q, page = 1, limit = 10, sortBy = 'transactionDate', sortOrder = 'desc' } = filter;
 
     const where: any = { userId };

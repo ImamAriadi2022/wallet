@@ -16,8 +16,8 @@ export default function ProfileView() {
 
   const testimonialStatus = getUserTestimonialStatus(currentUser.username)
 
-  const completedTasksCount = tasks.filter((t) => t.status === "Done").length
-  const completedGoalsCount = goals.filter((g) => g.currentAmount >= g.targetAmount).length
+  const completedTasksCount = tasks.filter((t) => t.status === "DONE").length
+  const completedGoalsCount = goals.filter((g) => g.currentValue >= g.targetValue).length
   const totalSavings = accounts
     .filter((a) => a.type === "DIGITAL_SAVINGS" || a.id === "seabank" || a.id === "jago" || a.id === "blu")
     .reduce((sum, a) => sum + a.balance, 0)

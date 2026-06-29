@@ -1,149 +1,121 @@
 import { BaseRepository } from "@/server/shared/lib/BaseRepository";
-import { Wishlist, Prisma } from '@prisma/client';
+import { Wishlist, Prisma, WishlistLink } from '@prisma/client';
 import prisma from "@/server/shared/database/Prisma";
+import { WishlistResponseDTO, MarketplaceLinkDTO, OfflineStoreDTO } from "@/shared/dto/wishlist/WishlistDTO";
+
+type NotesBlob = {
+  notes?: string;
+  marketplaceLinks?: MarketplaceLinkDTO[];
+  offlineStore?: OfflineStoreDTO | null;
+};
+
+function encodeNotes(notes: string | null | undefined, marketplaceLinks?: MarketplaceLinkDTO[], offlineStore?: OfflineStoreDTO | null): string {
+  const blob: NotesBlob = {};
+  if (notes !== undefined && notes !== null) blob.notes = notes;
+  if (marketplaceLinks !== undefined) blob.marketplaceLinks = marketplaceLinks;
+  if (offlineStore !== undefined) blob.offlineStore = offlineStore ?? null;
+  return JSON.stringify(blob);
+}
+
+function decodeNotes(raw: string | null): { notes: string | null; marketplaceLinks: MarketplaceLinkDTO[]; offlineStore: OfflineStoreDTO | null } {
+  if (!raw) return { notes: null, marketplaceLinks: [], offlineStore: null };
+  try {
+    const parsed = JSON.parse(raw) as NotesBlob;
+    return {
+      notes: parsed.notes ?? null,
+      marketplaceLinks: Array.isArray(parsed.marketplaceLinks) ? parsed.marketplaceLinks : [],
+      offlineStore: parsed.offlineStore ?? null,
+    };
+  } catch {
+    return { notes: raw, marketplaceLinks: [], offlineStore: null };
+  }
+}
+
+function toResponse(item: Wishlist & { links?: WishlistLink[] }): WishlistResponseDTO {
+  const decoded = decodeNotes(item.notes);
+  return {
+    id: item.id,
+    userId: item.userId,
+    title: item.title,
+    description: item.description,
+    targetPrice: item.targetPrice,
+    currentPrice: item.currentPrice,
+    savedAmount: item.savedAmount,
+    priority: item.priority,
+    status: item.status,
+    purchaseTargetDate: item.purchaseTargetDate,
+    storeName: item.storeName,
+    storeType: item.storeType,
+    storeLocation: item.storeLocation,
+    notes: decoded.notes,
+    marketplaceLinks: decoded.marketplaceLinks,
+    offlineStore: decoded.offlineStore,
+    links: (item.links ?? []).map(l => ({
+      id: l.id,
+      platform: l.platform,
+      url: l.url,
+    })),
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
+  };
+}
 
 export class WishlistRepository extends BaseRepository<Wishlist, Prisma.WishlistUncheckedCreateInput, Prisma.WishlistUncheckedUpdateInput> {
   constructor() {
     super(prisma, prisma.wishlist);
   }
 
-  private mapInput(data: any): any {
-    if (!data) return data;
-    const mapped = { ...data };
-    if (mapped.name !== undefined) {
-      mapped.title = mapped.name;
-      delete mapped.name;
-    }
-    if (mapped.estimatedPrice !== undefined) {
-      mapped.targetPrice = mapped.estimatedPrice;
-      delete mapped.estimatedPrice;
-    }
-    if (mapped.category !== undefined) {
-      mapped.storeType = mapped.category;
-      delete mapped.category;
-    }
-    if (mapped.isPurchased !== undefined) {
-      mapped.status = mapped.isPurchased ? 'PURCHASED' : (mapped.status || 'PLANNING');
-      delete mapped.isPurchased;
-    }
-
-    const notesObj: any = {};
-    if (mapped.notes !== undefined) notesObj.notes = mapped.notes;
-    if (mapped.marketplaceLinks !== undefined) notesObj.marketplaceLinks = mapped.marketplaceLinks;
-    if (mapped.offlineStore !== undefined) notesObj.offlineStore = mapped.offlineStore;
-
-    mapped.notes = JSON.stringify(notesObj);
-    delete mapped.marketplaceLinks;
-    delete mapped.offlineStore;
-    return mapped;
+  override async create(data: any): Promise<WishlistResponseDTO> {
+    const { marketplaceLinks, offlineStore, ...rest } = data;
+    const notes = encodeNotes(rest.notes, marketplaceLinks, offlineStore);
+    const result = await super.create({ ...rest, notes });
+    return toResponse(result);
   }
 
-  private mapOutput(item: any): any {
-    if (!item) return item;
-    const mapped = { ...item } as any;
-    mapped.name = item.title;
-    mapped.estimatedPrice = item.targetPrice;
-    mapped.category = item.storeType || '';
-    mapped.isPurchased = item.status === 'PURCHASED';
-
-    mapped.notes = '';
-    mapped.marketplaceLinks = [];
-    mapped.offlineStore = undefined;
-
-    if (item.notes) {
-      try {
-        const parsed = JSON.parse(item.notes);
-        if (parsed && typeof parsed === 'object') {
-          if (parsed.notes !== undefined) mapped.notes = parsed.notes;
-          if (parsed.marketplaceLinks !== undefined) mapped.marketplaceLinks = parsed.marketplaceLinks;
-          if (parsed.offlineStore !== undefined) mapped.offlineStore = parsed.offlineStore;
-        }
-      } catch (e) {
-        mapped.notes = item.notes;
-      }
-    }
-    return mapped;
-  }
-
-  override async create(data: any): Promise<any> {
-    const mappedInput = this.mapInput(data);
-    const result = await super.create(mappedInput);
-    return this.mapOutput(result);
-  }
-
-  override async update(id: string | number, data: any): Promise<any> {
+  override async update(id: string | number, data: any): Promise<WishlistResponseDTO> {
     const existing = await this.prisma.wishlist.findUnique({ where: { id: id as string } });
-    let existingNotes: any = {};
-    if (existing && existing.notes) {
-      try {
-        const parsed = JSON.parse(existing.notes);
-        if (parsed && typeof parsed === 'object') {
-          existingNotes = parsed;
-        }
-      } catch (e) {
-        existingNotes.notes = existing.notes;
-      }
-    }
+    let existingDecoded = existing ? decodeNotes(existing.notes) : { notes: null, marketplaceLinks: [], offlineStore: null };
 
-    const mapped = { ...data };
-    if (mapped.name !== undefined) {
-      mapped.title = mapped.name;
-      delete mapped.name;
-    }
-    if (mapped.estimatedPrice !== undefined) {
-      mapped.targetPrice = mapped.estimatedPrice;
-      delete mapped.estimatedPrice;
-    }
-    if (mapped.category !== undefined) {
-      mapped.storeType = mapped.category;
-      delete mapped.category;
-    }
-    if (mapped.isPurchased !== undefined) {
-      mapped.status = mapped.isPurchased ? 'PURCHASED' : (mapped.status || existing?.status || 'PLANNING');
-      delete mapped.isPurchased;
-    }
+    const { marketplaceLinks, offlineStore, ...rest } = data;
 
-    if (mapped.notes !== undefined) existingNotes.notes = mapped.notes;
-    if (mapped.marketplaceLinks !== undefined) existingNotes.marketplaceLinks = mapped.marketplaceLinks;
-    if (mapped.offlineStore !== undefined) existingNotes.offlineStore = mapped.offlineStore;
+    const mergedNotes = rest.notes !== undefined ? rest.notes : existingDecoded.notes;
+    const mergedMarketplaceLinks = marketplaceLinks !== undefined ? marketplaceLinks : existingDecoded.marketplaceLinks;
+    const mergedOfflineStore = offlineStore !== undefined ? offlineStore : existingDecoded.offlineStore;
 
-    mapped.notes = JSON.stringify(existingNotes);
-    delete mapped.marketplaceLinks;
-    delete mapped.offlineStore;
-
-    const result = await super.update(id, mapped);
-    return this.mapOutput(result);
+    const notes = encodeNotes(mergedNotes, mergedMarketplaceLinks, mergedOfflineStore);
+    const result = await super.update(id, { ...rest, notes });
+    return toResponse(result);
   }
 
-  async findAllByUserId(userId: string) {
+  async findAllByUserId(userId: string): Promise<WishlistResponseDTO[]> {
     const results = await this.prisma.wishlist.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
       include: { links: true },
     });
-    return results.map(item => this.mapOutput(item));
+    return results.map(item => toResponse(item));
   }
 
-  async findByIdAndUser(id: string, userId: string) {
+  async findByIdAndUser(id: string, userId: string): Promise<WishlistResponseDTO | null> {
     const result = await this.prisma.wishlist.findFirst({
       where: { id, userId },
       include: { links: true },
     });
-    return this.mapOutput(result);
+    return result ? toResponse(result) : null;
   }
 
-  override async findMany(args?: any): Promise<any[]> {
+  override async findMany(args?: any): Promise<WishlistResponseDTO[]> {
     const results = await super.findMany(args);
-    return results.map(item => this.mapOutput(item));
+    return results.map(item => toResponse(item));
   }
 
-  override async findFirst(args?: any): Promise<any | null> {
+  override async findFirst(args?: any): Promise<WishlistResponseDTO | null> {
     const result = await super.findFirst(args);
-    return this.mapOutput(result);
+    return result ? toResponse(result) : null;
   }
 
-  override async findUnique(args: any): Promise<any | null> {
+  override async findUnique(args: any): Promise<WishlistResponseDTO | null> {
     const result = await super.findUnique(args);
-    return this.mapOutput(result);
+    return result ? toResponse(result) : null;
   }
 }
