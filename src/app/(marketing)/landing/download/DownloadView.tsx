@@ -1,9 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
 import { useApp } from "@/context/AppContext"
-import { Download, Smartphone, ArrowRight } from "lucide-react"
+import { Download, Smartphone, ArrowRight, Globe, X } from "lucide-react"
 import Link from "next/link"
 import LandingNavbar from "../components/LandingNavbar"
 import InstallModal from "../components/InstallModal"
@@ -27,6 +27,7 @@ export default function DownloadView() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<ModalMode>("install")
+  const [showBrowserPrompt, setShowBrowserPrompt] = useState(false)
 
   useEffect(() => {
     const info = detectDevice()
@@ -50,6 +51,11 @@ export default function DownloadView() {
   const isIosDevice = isIOS(deviceInfo.platform)
 
   const handleCtaClick = () => {
+    setShowBrowserPrompt(true)
+  }
+
+  const handleBrowserPromptContinue = () => {
+    setShowBrowserPrompt(false)
     if (isSupported) {
       setModalMode("install")
     } else if (isIosDevice) {
@@ -71,6 +77,53 @@ export default function DownloadView() {
         mode={modalMode}
         deferredPrompt={deferredPrompt}
       />
+
+      <AnimatePresence>
+        {showBrowserPrompt && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl"
+            >
+              <button
+                onClick={() => setShowBrowserPrompt(false)}
+                className="float-right text-zinc-500 hover:text-zinc-300 transition-colors"
+                aria-label="Tutup"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="w-14 h-14 rounded-xl bg-violet-600/20 flex items-center justify-center mb-4">
+                <Globe className="w-7 h-7 text-violet-400" />
+              </div>
+
+              <h3 className="text-lg font-bold mb-2 text-white">
+                Gunakan Google Chrome
+              </h3>
+              <p className="text-zinc-400 text-sm leading-relaxed mb-6">
+                Untuk pengalaman instalasi dan performa terbaik, kami merekomendasikan
+                menggunakan browser <span className="text-white font-medium">Google Chrome</span>{" "}
+                versi terbaru. Chrome mendukung penuh fitur PWA (Progressive Web App)
+                sehingga proses instalasi dapat berjalan optimal.
+              </p>
+
+              <button
+                onClick={handleBrowserPromptContinue}
+                className="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-sm transition-colors"
+              >
+                Lanjutkan
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <main className="pt-16">
         <section className="relative overflow-hidden px-4 py-20 sm:py-28">

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import { useApp } from "@/context/AppContext"
-import { Shield, Smartphone, MapPin, Check, Eye, EyeOff } from "lucide-react"
+import { Smartphone, MapPin, Check, Eye, EyeOff } from "lucide-react"
 
 export default function SettingsSecurity() {
   const { activeSessions, loginHistory } = useApp()

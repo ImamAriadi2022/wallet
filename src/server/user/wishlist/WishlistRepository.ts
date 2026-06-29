@@ -74,7 +74,7 @@ export class WishlistRepository extends BaseRepository<Wishlist, Prisma.Wishlist
 
   override async update(id: string | number, data: any): Promise<WishlistResponseDTO> {
     const existing = await this.prisma.wishlist.findUnique({ where: { id: id as string } });
-    let existingDecoded = existing ? decodeNotes(existing.notes) : { notes: null, marketplaceLinks: [], offlineStore: null };
+    const existingDecoded = existing ? decodeNotes(existing.notes) : { notes: null, marketplaceLinks: [], offlineStore: null };
 
     const { marketplaceLinks, offlineStore, ...rest } = data;
 

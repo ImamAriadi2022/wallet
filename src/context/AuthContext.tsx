@@ -36,6 +36,8 @@ interface AuthContextType {
   lockScreen: () => void
   unlockScreen: () => void
   updateProfile: (data: Partial<UserProfile>) => Promise<{ success: boolean; error?: string; data?: any }>
+  updateUser: (data: { username?: string; email?: string }) => Promise<{ success: boolean; error?: string; data?: any }>
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string; data?: any }>
   updateSettings: (data: any) => Promise<{ success: boolean; error?: string; data?: any }>
   updatePrivacy: (data: any) => Promise<{ success: boolean; error?: string; data?: any }>
   setFeatureFlag: (flag: keyof FeatureFlags, val: boolean) => void
@@ -78,10 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     { id: "dev-1", deviceName: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", lastActive: "Aktif Sekarang", isCurrent: true },
     { id: "dev-2", deviceName: "iPhone 15 Pro (App)", location: "Jakarta, Indonesia", lastActive: "2 jam yang lalu", isCurrent: false },
   ])
-  const [loginHistory] = useState<LoginHistoryEntry[]>([
-    { id: "log-1", timestamp: "2026-06-21 08:30:15", ipAddress: "192.168.1.50", location: "Bandar Lampung", device: "Chrome / Windows", status: "Success" },
-    { id: "log-2", timestamp: "2026-06-20 19:45:12", ipAddress: "114.124.180.20", location: "Jakarta", device: "Safari / iOS", status: "Success" },
-  ])
+  const [loginHistory, setLoginHistory] = useState<LoginHistoryEntry[]>([])
   const [activeSessions] = useState<ActiveSession[]>([
     { id: "sess-1", device: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", ipAddress: "192.168.1.50", startedAt: "2026-06-21 08:30" },
     { id: "sess-2", device: "iPhone 15 Pro", location: "Jakarta, Indonesia", ipAddress: "114.124.180.20", startedAt: "2026-06-21 09:15" },
@@ -130,29 +129,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const loginUser = useCallback(async (email: string, password: string) => {
-    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: UserProfile }>('/api/auth/login', { usernameOrEmail: email, password })
-    if (res.success && res.data?.accessToken && res.data?.user) {
-      storageService.setItem('nexai_access_token', res.data.accessToken)
-      storageService.setItem('nexai_refresh_token', res.data.refreshToken)
-      apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
-      setCurrentUser(res.data.user)
-      return { success: true, user: res.data.user }
+  const mapUserToProfile = useCallback((user: any, profile?: any): UserProfile => {
+    return {
+      name: profile?.fullName || user.name || '',
+      email: user.email || '',
+      username: user.username || '',
+      bio: profile?.bio || '',
+      avatar: user.avatar || profile?.avatar || '',
+      plan: 'Pro',
     }
-    return res
   }, [])
 
-  const registerUser = useCallback(async (email: string, username: string, password: string) => {
-    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: UserProfile }>('/api/auth/register', { email, username, password })
+  const loginUser = useCallback(async (email: string, password: string) => {
+    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: any }>('/api/auth/login', { usernameOrEmail: email, password })
     if (res.success && res.data?.accessToken && res.data?.user) {
       storageService.setItem('nexai_access_token', res.data.accessToken)
       storageService.setItem('nexai_refresh_token', res.data.refreshToken)
       apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
-      setCurrentUser(res.data.user)
+      const mapped = mapUserToProfile(res.data.user)
+      setCurrentUser(mapped)
+      return { success: true, user: mapped }
+    }
+    return res
+  }, [mapUserToProfile])
+
+  const registerUser = useCallback(async (email: string, username: string, password: string) => {
+    const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: any }>('/api/auth/register', { email, username, password })
+    if (res.success && res.data?.accessToken && res.data?.user) {
+      storageService.setItem('nexai_access_token', res.data.accessToken)
+      storageService.setItem('nexai_refresh_token', res.data.refreshToken)
+      apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
+      const mapped = mapUserToProfile(res.data.user)
+      setCurrentUser(mapped)
       return { success: true }
     }
     return res
-  }, [])
+  }, [mapUserToProfile])
 
   const logout = useCallback(async () => {
     try {
@@ -170,16 +182,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const unlockScreen = useCallback(() => setIsUnlocked(true), [])
 
   const updateProfile = useCallback(async (data: Partial<UserProfile>) => {
-    const { name, email, username, bio, avatar } = data
+    const { name, bio, avatar } = data
     const profilePayload: Record<string, unknown> = {}
     if (name) profilePayload.fullName = name
     if (bio) profilePayload.bio = bio
     if (avatar) profilePayload.avatar = avatar
-    const res = await apiClient.put<{ user?: UserProfile }>('/api/me', profilePayload)
-    if (res.success && res.data?.user) {
-      setCurrentUser((prev) => ({ ...prev, ...res.data!.user }))
+    const res = await apiClient.put<{ fullName?: string; bio?: string | null; avatar?: string | null }>('/api/me', profilePayload)
+    if (res.success && res.data) {
+      setCurrentUser((prev) => ({
+        ...prev,
+        ...(res.data!.fullName ? { name: res.data!.fullName } : {}),
+        ...(res.data!.bio !== undefined ? { bio: res.data!.bio ?? '' } : {}),
+        ...(res.data!.avatar !== undefined ? { avatar: res.data!.avatar ?? '' } : {}),
+      }))
       return { success: true }
     }
+    return res
+  }, [])
+
+  const updateUser = useCallback(async (data: { username?: string; email?: string }) => {
+    const res = await apiClient.put<{ username?: string; email?: string }>('/api/me', data)
+    if (res.success && res.data) {
+      setCurrentUser((prev) => ({
+        ...prev,
+        ...(res.data!.username ? { username: res.data!.username } : {}),
+        ...(res.data!.email ? { email: res.data!.email } : {}),
+      }))
+      return { success: true }
+    }
+    return res
+  }, [])
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const res = await apiClient.put<{ success: boolean }>('/api/auth/change-password', { currentPassword, newPassword })
     return res
   }, [])
 
@@ -220,11 +255,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return
           }
 
-          const res = await apiClient.get<{ user?: UserProfile }>('/api/me')
+          const res = await apiClient.get<{ user?: any; profile?: any }>('/api/me')
           if (res.success && res.data?.user) {
-            setCurrentUser(res.data.user)
+            const mapped = mapUserToProfile(res.data.user, res.data.profile)
+            setCurrentUser(mapped)
             setIsLoggedIn(true)
             setIsUnlocked(false)
+
+            const sessionsRes = await apiClient.get<LoginHistoryEntry[]>('/api/auth/sessions')
+            if (sessionsRes.success && sessionsRes.data) {
+              setLoginHistory(sessionsRes.data)
+            }
           } else {
             storageService.removeItem('nexai_access_token')
             storageService.removeItem('nexai_refresh_token')
@@ -258,7 +299,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         activities, addActivityLog,
         login, loginUser, registerUser, logout,
         lockScreen, unlockScreen,
-        updateProfile, updateSettings, updatePrivacy,
+        updateProfile, updateUser, changePassword, updateSettings, updatePrivacy,
         setFeatureFlag, setAIConsent,
       }}
     >

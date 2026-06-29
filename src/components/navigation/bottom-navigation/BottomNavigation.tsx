@@ -5,7 +5,7 @@ import { useApp } from "@/context/AppContext"
 import {
   LayoutDashboard, ListTodo, FolderKanban, Plane, Users,
   Sparkles, MessageSquareQuote, ShieldCheck, Settings,
-  Gift, Server, Cpu, Activity
+  Gift, Server
 } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/user/theme/colors"

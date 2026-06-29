@@ -1,8 +1,10 @@
 "use client"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
+import { useApp } from "@/context/AppContext"
 import {
   LayoutDashboard, Wrench, Users, Cpu, Coins, Share2, Settings, Key, Terminal,
-  MessageSquareText, MessageSquareQuote, TrendingUp, Globe, User,
+  MessageSquareText, MessageSquareQuote, TrendingUp, Globe, User, LogOut,
 } from "lucide-react"
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime"
 import { cn } from "@/design-system/shared/utilities/cn"
@@ -17,6 +19,13 @@ interface AdminSidebarProps {
 }
 
 export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) {
+  const { logout } = useApp()
+  const navRouter = useRouter()
+
+  const handleLogout = () => {
+    logout()
+    navRouter.push("/landing")
+  }
   return (
     <aside className={cn("w-full md:w-64 p-6 flex flex-col justify-between shrink-0 border-r", colors.background.sidebar, colors.border.DEFAULT)}>
       <div className="space-y-8">
@@ -173,6 +182,20 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
             )
           })}
         </nav>
+
+        <div className="pt-4 mt-4 border-t border-zinc-800">
+          <button
+            onClick={handleLogout}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 w-full transition-all text-left outline-none",
+              radius.xl, typography.label.large,
+              "text-red-400 hover:bg-red-500/10 hover:text-red-300"
+            )}
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
     </aside>
   )

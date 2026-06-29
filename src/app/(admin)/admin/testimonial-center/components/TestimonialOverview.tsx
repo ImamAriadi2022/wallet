@@ -5,7 +5,6 @@ import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
 import { typography } from "@/design-system/desktop/admin/theme/typography"
-import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 import {
   MessageSquareQuote, Eye, ThumbsUp, Star, ThumbsDown,
   Users, Check, Target, TrendingUp,
@@ -17,7 +16,6 @@ interface Props {
   published: Testimonial[]
   pending: Testimonial[]
   rejected: Testimonial[]
-  featured: Testimonial[]
   avgRating: string | "N/A"
   adminUsers: AdminUser[]
   usersAlreadySubmitted: number
@@ -27,7 +25,7 @@ interface Props {
 }
 
 export default function TestimonialOverview({
-  testimonials, published, pending, rejected, featured,
+  testimonials, published, pending, rejected,
   avgRating, adminUsers, usersAlreadySubmitted, eligibleUsers,
   participationRate, renderTestimonialCard,
 }: Props) {

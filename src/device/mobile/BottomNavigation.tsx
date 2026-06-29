@@ -14,7 +14,7 @@ const itemVariants = {
 
 export default function MobileBottomNavigation() {
   const pathname = usePathname()
-  const { isInCategoryWorkspace, getNavItems, activeCategory, setActiveCategory } = useCategory()
+  const { isInCategoryWorkspace, getNavItems, setActiveCategory } = useCategory()
 
   if (!isInCategoryWorkspace) return null
 

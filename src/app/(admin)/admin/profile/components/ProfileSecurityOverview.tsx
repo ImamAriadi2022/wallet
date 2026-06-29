@@ -4,7 +4,6 @@ import { Shield, Clock, Smartphone, MapPin, Key, Check } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
-import { typography } from "@/design-system/desktop/admin/theme/typography"
 import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 
 interface LoginEntry {
@@ -13,11 +12,34 @@ interface LoginEntry {
   location: string
 }
 
-interface ProfileSecurityOverviewProps {
-  lastLogin: LoginEntry
+interface SecuritySession {
+  id: string
+  deviceName: string
+  ipAddress: string
+  createdAt: string
+  isCurrent: boolean
 }
 
-export default function ProfileSecurityOverview({ lastLogin }: ProfileSecurityOverviewProps) {
+interface ProfileSecurityOverviewProps {
+  lastLogin: LoginEntry
+  sessions: SecuritySession[]
+  recentActivity: { text: string }[]
+  passwordChangedAt: string | null
+}
+
+export default function ProfileSecurityOverview({ lastLogin, sessions, recentActivity, passwordChangedAt }: ProfileSecurityOverviewProps) {
+  const currentSession = sessions.find((s) => s.isCurrent) || sessions[sessions.length - 1]
+
+  const formatDate = (iso: string) => {
+    try {
+      return new Date(iso).toLocaleDateString("id-ID", {
+        year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"
+      })
+    } catch {
+      return iso
+    }
+  }
+
   return (
     <div className={cn("p-6 space-y-6", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
       <h3 className={cn("text-xs font-black uppercase tracking-wider flex items-center gap-2", colors.text.inverse)}>
@@ -32,9 +54,7 @@ export default function ProfileSecurityOverview({ lastLogin }: ProfileSecurityOv
             <span className="text-[9px] font-black uppercase tracking-wider">Last Login</span>
           </div>
           <p className={cn("text-xs font-bold", colors.text.inverse)}>
-            {new Date(lastLogin.timestamp).toLocaleDateString("id-ID", {
-              year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"
-            })}
+            {formatDate(lastLogin.timestamp)}
           </p>
           <p className={cn("text-[10px] font-semibold", colors.text.muted)}>
             {lastLogin.location} — {lastLogin.device}
@@ -47,11 +67,17 @@ export default function ProfileSecurityOverview({ lastLogin }: ProfileSecurityOv
             <span className="text-[9px] font-black uppercase tracking-wider">Login Devices</span>
           </div>
           <div className="space-y-2">
-            <p className={cn("text-xs font-bold", colors.text.inverse)}>Chrome pada Windows</p>
-            <p className={cn("text-[10px] font-semibold", colors.text.muted)}>192.168.1.1 — Jakarta, Indonesia</p>
-            <span className={cn("inline-block px-2 py-0.5 text-[8px] font-black uppercase bg-emerald-500/10", colors.success.text, radius.badge)}>
-              Perangkat Saat Ini
-            </span>
+            {currentSession ? (
+              <>
+                <p className={cn("text-xs font-bold", colors.text.inverse)}>{currentSession.deviceName}</p>
+                <p className={cn("text-[10px] font-semibold", colors.text.muted)}>{currentSession.ipAddress}</p>
+                <span className={cn("inline-block px-2 py-0.5 text-[8px] font-black uppercase bg-emerald-500/10", colors.success.text, radius.badge)}>
+                  Perangkat Saat Ini
+                </span>
+              </>
+            ) : (
+              <p className={cn("text-xs", colors.text.muted)}>Tidak ada data perangkat</p>
+            )}
           </div>
         </div>
 
@@ -61,12 +87,16 @@ export default function ProfileSecurityOverview({ lastLogin }: ProfileSecurityOv
             <span className="text-[9px] font-black uppercase tracking-wider">Recent Activity</span>
           </div>
           <div className="space-y-1.5">
-            {["Login dari Chrome • Jakarta", "Ubah pengaturan produk", "Akses audit log", "Lihat dashboard admin"].map((act, i) => (
+            {recentActivity.length > 0 ? recentActivity.map((act, i) => (
               <div key={i} className="flex items-center gap-2 text-[10px]">
                 <div className={cn("w-1 h-1", radius.full, colors.success.bg)} />
-                <span className={cn("font-semibold", "text-zinc-300")}>{act}</span>
+                <span className={cn("font-semibold", "text-zinc-300")}>
+                  {act.text.charAt(0).toUpperCase() + act.text.slice(1).toLowerCase()}
+                </span>
               </div>
-            ))}
+            )) : (
+              <p className={cn("text-[10px]", colors.text.muted)}>Belum ada aktivitas</p>
+            )}
           </div>
         </div>
 
@@ -76,7 +106,9 @@ export default function ProfileSecurityOverview({ lastLogin }: ProfileSecurityOv
             <span className="text-[9px] font-black uppercase tracking-wider">Password</span>
           </div>
           <p className={cn("text-xs font-bold", colors.text.inverse)}>Terakhir diubah:</p>
-          <p className={cn("text-[10px] font-semibold", colors.text.muted)}>15 Januari 2025</p>
+          <p className={cn("text-[10px] font-semibold", colors.text.muted)}>
+            {passwordChangedAt ? formatDate(passwordChangedAt) : 'Belum pernah diubah'}
+          </p>
           <div className={cn("flex items-center gap-1 text-[10px] font-bold", colors.success.text)}>
             <Check className="w-3 h-3" />
             <span>Kata sandi aman</span>

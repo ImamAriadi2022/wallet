@@ -189,7 +189,7 @@ function GoalShareContent() {
                 }}
               >
                 <div className="overflow-hidden bg-zinc-100 aspect-square rounded-sm">
-                  <img 
+                  {/* Image: external URL, keeping img tag */}<img 
                     src={goalData.imageUrl} 
                     alt={goalData.name} 
                     crossOrigin="anonymous"

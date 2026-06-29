@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useState } from "react"
+import { motion } from "framer-motion"
 import Image from "next/image"
 import { Mail, Key, User, UserCheck, Eye, EyeOff } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { AnimatePresence } from "framer-motion"
 import { Brain, DollarSign, BarChart2 } from "lucide-react"
 import { useApp } from "@/context/AppContext"
 import AdvisorFinance from "./AdvisorFinance"

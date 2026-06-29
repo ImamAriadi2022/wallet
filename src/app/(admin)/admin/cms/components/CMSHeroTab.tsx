@@ -1,6 +1,5 @@
 "use client"
 
-import type { LandingHero } from "@/types"
 import { useApp } from "@/context/AppContext"
 
 const inputClass = "w-full bg-zinc-800/50 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-violet-500/50 transition-colors"

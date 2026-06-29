@@ -1,6 +1,5 @@
 "use client"
 
-import { useApp } from "@/context/AppContext"
 
 const sectionClass = "bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6 mb-6"
 

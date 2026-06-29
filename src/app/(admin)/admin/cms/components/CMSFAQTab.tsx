@@ -1,6 +1,5 @@
 "use client"
 
-import type { LandingFAQ } from "@/types"
 import { useApp } from "@/context/AppContext"
 import { Plus, Trash2 } from "lucide-react"
 

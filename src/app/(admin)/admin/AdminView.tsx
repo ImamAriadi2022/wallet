@@ -40,9 +40,9 @@ export default function AdminView() {
 
 function AdminPageContent() {
   const { 
-    currentUser, aiFeedbackLogs, aiUsage, adminActivityLogs,
-    adminUsers, moduleFlags, productConfig, sharedContents,
-    coupons, setModuleFlag, updateSharedContentStatus
+    currentUser, aiUsage, adminActivityLogs,
+    adminUsers, moduleFlags, productConfig,
+    setModuleFlag
   } = useApp()
 
   const searchParams = useSearchParams()
@@ -152,7 +152,6 @@ function AdminPageContent() {
 
             {currentTab === "users" && (
               <AdminUserDirectory
-                adminUsers={adminUsers}
                 filteredUsers={filteredUsers}
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}

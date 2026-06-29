@@ -2,7 +2,7 @@
 
 import { AnimatePresence } from "framer-motion"
 import { Sparkles, X, Upload } from "lucide-react"
-import { Goal, GoalCategory } from "@/types"
+import { GoalCategory } from "@/types"
 import { formatCurrency } from "@/lib/formatter"
 
 interface GoalFormProps {
@@ -226,7 +226,7 @@ export default function GoalForm({
                 <div className="flex items-center gap-3">
                   {newImageUrl ? (
                     <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-955 flex-shrink-0">
-                      <img src={newImageUrl} className="w-full h-full object-cover" alt="Preview" />
+                      {/* Image: external URL, keeping img tag */}<img src={newImageUrl} className="w-full h-full object-cover" alt="Preview" />
                       <button
                         type="button"
                         onClick={() => setNewImageUrl("")}

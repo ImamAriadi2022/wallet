@@ -1,7 +1,6 @@
 "use client"
 
 import { AnimatePresence, motion } from "framer-motion"
-import { useApp } from "@/context/AppContext"
 import {
   Calendar, MoreVertical, Edit2, Copy, Sparkles,
   FolderKanban, Trash2

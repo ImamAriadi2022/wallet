@@ -5,13 +5,12 @@ import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
 import { typography } from "@/design-system/desktop/admin/theme/typography"
-import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  MessageSquareQuote, Star, ThumbsUp, ThumbsDown, BarChart3,
+  Star, ThumbsUp, BarChart3,
   Trash2, Check, Eye, Archive,
-  Sparkles, Target, TrendingUp, Users,
+  Sparkles, Target, TrendingUp,
 } from "lucide-react"
 import type { Testimonial, TestimonialStatus } from "@/types"
 import TestimonialOverview from "./TestimonialOverview"
@@ -170,7 +169,6 @@ export default function TestimonialCenter() {
           published={published}
           pending={pending}
           rejected={rejected}
-          featured={featured}
           avgRating={avgRating}
           adminUsers={adminUsers}
           usersAlreadySubmitted={usersAlreadySubmitted}

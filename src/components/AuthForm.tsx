@@ -8,8 +8,8 @@ import { Mail, Key, User, UserCheck, Eye, EyeOff } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/user/theme/colors"
 import { radius } from "@/design-system/desktop/user/theme/radius"
-import { typography } from "@/design-system/desktop/user/theme/typography"
 import { shadows } from "@/design-system/desktop/user/theme/shadows"
+
 
 interface Props {
   redirectTo: string
@@ -34,6 +34,15 @@ export default function AuthForm({ redirectTo, logo, logoAlt, title, subtitle }:
   const [forgotSent, setForgotSent] = useState(false)
   const [loading, setLoading] = useState(false)
 
+  const toErrorString = (err: unknown) => {
+    if (typeof err === 'string') return err
+    if (err && typeof err === 'object') {
+      const obj = err as Record<string, unknown>
+      return (obj.message as string) || (obj.details as string) || JSON.stringify(obj)
+    }
+    return 'Terjadi kesalahan'
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email || !password) {
@@ -47,7 +56,7 @@ export default function AuthForm({ redirectTo, logo, logoAlt, title, subtitle }:
       login(res.data?.user?.username === "admin" ? "admin" : "user", res.data?.user || undefined)
       router.push(redirectTo)
     } else {
-      setAuthError(res.error || "Email atau password salah!")
+      setAuthError(toErrorString(res.error) || "Email atau password salah!")
     }
     setLoading(false)
   }
@@ -65,7 +74,7 @@ export default function AuthForm({ redirectTo, logo, logoAlt, title, subtitle }:
       login("user", { name, email, username, plan: "Free" })
       router.push(redirectTo)
     } else {
-      setAuthError(res.error || "Registrasi gagal!")
+      setAuthError(toErrorString(res.error) || "Registrasi gagal!")
     }
     setLoading(false)
   }

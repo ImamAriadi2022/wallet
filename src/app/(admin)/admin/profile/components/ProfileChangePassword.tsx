@@ -1,10 +1,11 @@
 "use client"
 
+import { useState } from "react"
+import { Eye, EyeOff } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
-import { typography } from "@/design-system/desktop/admin/theme/typography"
-import { shadows } from "@/design-system/desktop/admin/theme/shadows"
+
 
 interface ProfileChangePasswordProps {
   showChangePassword: boolean
@@ -18,6 +19,7 @@ interface ProfileChangePasswordProps {
   passwordChanged: boolean
   handleChangePassword: () => void
   getPasswordStrength: (pw: string) => { label: string; color: string; bg: string; width: string }
+  saving: string | null
 }
 
 export default function ProfileChangePassword({
@@ -28,7 +30,12 @@ export default function ProfileChangePassword({
   passwordChanged,
   handleChangePassword,
   getPasswordStrength,
+  saving,
 }: ProfileChangePasswordProps) {
+  const [showCurrent, setShowCurrent] = useState(false)
+  const [showNew, setShowNew] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+
   return (
     <div className={cn("p-4 space-y-3", colors.surface.secondary, colors.border.DEFAULT, radius.dialog)}>
       <div className="flex items-center justify-between">
@@ -48,21 +55,39 @@ export default function ProfileChangePassword({
         <div className={cn("space-y-3 pt-2 border-t", colors.border.DEFAULT)}>
           <div>
             <label className={cn("text-[9px] font-semibold block mb-1", colors.text.muted)}>Current Password</label>
-            <input
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
-            />
+            <div className="relative">
+              <input
+                type={showCurrent ? "text" : "password"}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className={cn("w-full px-3 py-2 pr-10 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrent(!showCurrent)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+              >
+                {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
           <div>
             <label className={cn("text-[9px] font-semibold block mb-1", colors.text.muted)}>New Password</label>
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
-            />
+            <div className="relative">
+              <input
+                type={showNew ? "text" : "password"}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className={cn("w-full px-3 py-2 pr-10 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowNew(!showNew)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+              >
+                {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
             {newPassword && (
               <div className="mt-2 space-y-1">
                 <div className={cn("h-1.5 overflow-hidden", "bg-zinc-800", radius.full)}>
@@ -80,12 +105,21 @@ export default function ProfileChangePassword({
           </div>
           <div>
             <label className={cn("text-[9px] font-semibold block mb-1", colors.text.muted)}>Confirm Password</label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className={cn("w-full px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
-            />
+            <div className="relative">
+              <input
+                type={showConfirm ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className={cn("w-full px-3 py-2 pr-10 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirm(!showConfirm)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+              >
+                {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
             {confirmPassword && newPassword !== confirmPassword && (
               <p className={cn("text-[9px] font-bold mt-1", colors.danger.text)}>Password tidak cocok</p>
             )}
@@ -93,9 +127,10 @@ export default function ProfileChangePassword({
           <div className="flex gap-2">
             <button
               onClick={handleChangePassword}
+              disabled={saving === "password"}
               className={cn("px-4 py-2 text-[10px] font-bold transition-all", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button)}
             >
-              {passwordChanged ? "Password Diubah ✓" : "Ubah Password"}
+              {saving === "password" ? "Menyimpan..." : passwordChanged ? "Password Diubah ✓" : "Ubah Password"}
             </button>
             <button
               onClick={() => setShowChangePassword(false)}

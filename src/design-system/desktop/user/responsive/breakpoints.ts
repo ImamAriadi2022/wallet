@@ -1,5 +1,3 @@
-import { mediaQueries as mq } from "@/design-system/mobile/hooks/breakpoints"
-
 export { breakpoints, mediaQueries } from "@/design-system/mobile/hooks/breakpoints"
 
 export const responsive = {

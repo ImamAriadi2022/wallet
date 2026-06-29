@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import { useApp } from "@/context/AppContext"
-import { ArrowLeft, ListTodo, Target, FileText, CheckCircle2, Circle } from "lucide-react"
+import { ArrowLeft, ListTodo, Target, FileText, Circle } from "lucide-react"
 import { useCategory } from "@/context/CategoryContext"
 import { cn } from "@/design-system/shared/utilities/cn"
 import Link from "next/link"

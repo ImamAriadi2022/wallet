@@ -67,7 +67,6 @@ export default function SavingsForm({
   setFormTransfer,
   savingsAccounts,
   investmentAccounts,
-  accounts,
   handleSetor,
   handleTarik,
   handleTransferInvestasi,

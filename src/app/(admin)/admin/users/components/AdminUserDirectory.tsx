@@ -7,18 +7,16 @@ import type { AdminUser } from "@/types"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
-import { typography } from "@/design-system/desktop/admin/theme/typography"
 import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 import AdminHeader from "../../components/AdminHeader"
 
 interface AdminUserDirectoryProps {
-  adminUsers: AdminUser[]
   filteredUsers: AdminUser[]
   searchQuery: string
   setSearchQuery: (v: string) => void
 }
 
-export default function AdminUserDirectory({ adminUsers, filteredUsers, searchQuery, setSearchQuery }: AdminUserDirectoryProps) {
+export default function AdminUserDirectory({ filteredUsers, searchQuery, setSearchQuery }: AdminUserDirectoryProps) {
   const { updateAdminUser } = useApp()
   const [editingUser, setEditingUser] = React.useState<AdminUser | null>(null)
   const [editPlan, setEditPlan] = React.useState<AdminUser["plan"]>("FREE")

@@ -26,7 +26,7 @@ interface TripChecklistTabProps {
 const categories = ["Pakaian", "Dokumen", "Elektronik", "Mandi & Kosmetik", "Obat-obatan", "Perlengkapan", "Lain-lain"]
 
 export default function TripChecklistTab({
-  selectedTrip, newChecklistItem, onNewChecklistChange,
+  newChecklistItem, onNewChecklistChange,
   checklistFilter, onFilterChange,
   onAddChecklist, onToggleChecklist, onDeleteChecklist,
   filteredChecklist, onTriggerAI

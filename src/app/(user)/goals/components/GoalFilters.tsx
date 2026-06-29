@@ -1,7 +1,6 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Goal } from "@/types"
 
 interface GoalFiltersProps {
   activeTab: string

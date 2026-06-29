@@ -243,7 +243,7 @@ export default function GoalShareDialog({
                   <div className="flex items-center gap-3">
                     {goal.imageUrl ? (
                       <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-955 flex-shrink-0">
-                        <img src={goal.imageUrl} className="w-full h-full object-cover" alt="Preview" />
+                        {/* Image: external URL, keeping img tag */}<img src={goal.imageUrl} className="w-full h-full object-cover" alt="Preview" />
                         <button
                           type="button"
                           onClick={handleRemoveImage}

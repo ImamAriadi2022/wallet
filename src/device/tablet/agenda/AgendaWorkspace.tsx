@@ -45,7 +45,7 @@ export default function TabletAgendaWorkspace() {
 
       <div className="px-6">
         <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-600 mb-3">
-          Today's Timeline
+          Today&apos;s Timeline
         </h3>
         <div className="space-y-4">
           {activities.slice(0, 6).map((act, idx) => (

@@ -1,6 +1,5 @@
 "use client"
 
-import { motion } from "framer-motion"
 import { Plane, MapPin, CalendarRange, Send } from "lucide-react"
 import { Trip } from "@/types"
 import { formatShortDate } from "@/lib/formatter"
@@ -9,11 +8,6 @@ interface TripHeaderProps {
   selectedTrip: Trip
   onShare: () => void
   onStatusChange: (id: string, status: string) => void
-}
-
-const itemVariants = {
-  hidden: { y: 15, opacity: 0 },
-  show: { y: 0, opacity: 1, transition: { type: "spring" as const, stiffness: 120, damping: 20 } },
 }
 
 function getStatusBadgeClass(status: string) {

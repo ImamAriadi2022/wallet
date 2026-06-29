@@ -1,9 +1,7 @@
 "use client"
 
-import React from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "../theme/colors"
-import { radius } from "../theme/radius"
 
 interface UserLayoutProps {
   sidebar?: React.ReactNode

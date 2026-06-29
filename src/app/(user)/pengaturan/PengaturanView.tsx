@@ -4,12 +4,10 @@ import React, { useState } from "react"
 import { Settings, User, Shield, Database, Sparkles, MessageSquareText } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import SettingsProfile from "./components/SettingsProfile"
-import SettingsNotification from "./components/SettingsNotification"
 import SettingsSecurity from "./components/SettingsSecurity"
 import SettingsPrivacy from "./components/SettingsPrivacy"
 import SettingsFeedback from "./components/SettingsFeedback"
 import SettingsTheme from "./components/SettingsTheme"
-import SettingsCurrency from "./components/SettingsCurrency"
 
 const tabs = [
   { id: "umum", label: "Umum & Tampilan", icon: User },

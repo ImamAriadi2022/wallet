@@ -57,9 +57,9 @@ const SahamUsPage = () => {
     return () => clearInterval(interval)
   }, [fetchPrices])
 
-  const getDisplayPrice = (symbol: string, fallback: number): number => {
+  const getDisplayPrice = useCallback((symbol: string, fallback: number): number => {
     return livePrices[symbol]?.price || fallback
-  }
+  }, [livePrices])
 
   const getLiveChange = (symbol: string): number | undefined => {
     return livePrices[symbol]?.changePercent
@@ -74,7 +74,7 @@ const SahamUsPage = () => {
       }
     }
     return Array.from(map.values())
-  }, [holdings, livePrices])
+  }, [holdings, getDisplayPrice])
 
   const totalValue = useMemo(
     () => uniqueHoldings.reduce((sum, h) => sum + h.quantity * h.currentPrice, 0),
@@ -97,7 +97,6 @@ const SahamUsPage = () => {
     const totalCostTxn = qtyNum * priceNum
     const txnId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
     const livePrice = getDisplayPrice(selectedAsset, priceNum)
-    const liveChange = getLiveChange(selectedAsset)
 
     const existing = uniqueHoldings.find(h => (h.notes ?? '') === selectedAsset)
 

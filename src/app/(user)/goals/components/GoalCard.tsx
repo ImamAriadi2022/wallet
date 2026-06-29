@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   Target, Heart, Monitor, Plane, Bike, Shield, Briefcase, GraduationCap,
   TrendingUp, Calendar, ChevronDown, ChevronUp, Link2, ListTodo, FolderKanban,
-  CheckSquare, Sparkles, Edit2, Upload, X
+  Sparkles, Edit2, Upload
 } from "lucide-react"
 import { Goal } from "@/types"
 import { formatCurrency, formatDate } from "@/lib/formatter"
@@ -69,9 +69,7 @@ export default function GoalCard({
   onCompressAndSetImage,
   newMilestoneTitle,
   setNewMilestoneTitle,
-  showProgressModal,
   setShowProgressModal,
-  progressAmount,
   setProgressAmount,
   accounts,
   trips,
@@ -286,7 +284,7 @@ export default function GoalCard({
                     <div className="flex items-center gap-2">
                       {goal.imageUrl ? (
                         <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950 flex-shrink-0">
-                          <img src={goal.imageUrl} className="w-full h-full object-cover" alt="Preview" />
+                          {/* Image: external URL, keeping img tag */}<img src={goal.imageUrl} className="w-full h-full object-cover" alt="Preview" />
                           <button
                             type="button"
                             onClick={() => onUpdateGoal(goal.id, { imageUrl: "" })}

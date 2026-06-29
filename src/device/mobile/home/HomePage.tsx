@@ -5,7 +5,6 @@ import { Search, Clock, ArrowRight } from "lucide-react"
 import { useApp } from "@/context/AppContext"
 import { useCategory } from "@/context/CategoryContext"
 import CategoryGrid from "./CategoryGrid"
-import { cn } from "@/design-system/shared/utilities/cn"
 
 export default function MobileHomePage() {
   const { currentUser, activities } = useApp()

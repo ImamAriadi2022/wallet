@@ -16,7 +16,7 @@ interface Props {
   onUnlock: () => void
 }
 
-const LockScreen = React.memo(function LockScreen({ userName, userAvatar, customPin, hasLocalUnlockSetup, onUnlock }: Props) {
+const LockScreen = React.memo(function LockScreen({ userName, customPin, hasLocalUnlockSetup, onUnlock }: Props) {
   const [pinVal, setPinVal] = useState("")
   const [pinError, setPinError] = useState(false)
   const [bioScanning, setBioScanning] = useState(false)

@@ -71,13 +71,9 @@ async function main() {
 
   // Demo users are intentionally opt-in and must never be created in production.
   const adminPasswordHash = await bcrypt.hash('persib1933', 10);
-  const adminUser = await prisma.user.upsert({
+  await prisma.user.upsert({
     where: { email: 'admin@nexai.os' },
-    update: {
-      roles: {
-        connect: { id: adminRole.id },
-      },
-    },
+    update: {},
     create: {
       email: 'admin@nexai.os',
       username: 'admin',
@@ -90,13 +86,9 @@ async function main() {
   });
 
   const userPasswordHash = await bcrypt.hash('user123', 10);
-  const normalUser = await prisma.user.upsert({
+  await prisma.user.upsert({
     where: { email: 'user@nexai.os' },
-    update: {
-      roles: {
-        connect: { id: userRole.id },
-      },
-    },
+    update: {},
     create: {
       email: 'user@nexai.os',
       username: 'user',
@@ -112,8 +104,8 @@ async function main() {
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
+  .catch((_e) => {
+    console.error(_e);
     process.exit(1);
   })
   .finally(async () => {

@@ -6,10 +6,10 @@ import { useApp } from "@/context/AppContext"
 import { toPng } from "html-to-image"
 import TaskShareCard from "@/components/TaskShareCard"
 import {
-  ListTodo, KanbanSquare, Plus, X, Search, Calendar, FolderDot,
-  CheckCircle2, Trash2, Filter, MoreVertical, Copy, FolderKanban,
-  Sparkles, Edit2, AlertTriangle, Check, Send,
-  Play, Pause, Square, Flame, Zap, Clock, Trophy
+  ListTodo, KanbanSquare, Plus, X,
+  CheckCircle2, FolderKanban,
+  Sparkles, AlertTriangle, Send,
+  Clock
 } from "lucide-react"
 import { Task } from "@/types"
 import TaskStats from "./components/TaskStats"
@@ -597,7 +597,7 @@ export default function TasksView() {
                 {/* Mini background image preview if exists */}
                 {share.imageUrl && (
                   <div className="absolute inset-0 opacity-10 pointer-events-none">
-                    <img src={share.imageUrl} alt="" className="w-full h-full object-cover" />
+                    {/* Image: external URL, keeping img tag */}<img src={share.imageUrl} alt="" className="w-full h-full object-cover" />
                   </div>
                 )}
                 

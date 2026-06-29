@@ -52,7 +52,9 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     <BootstrapProvider>
       <AppInitializer ready={isAuthReady}>
         <WorkspaceRouter>
-          {!isLoggedIn ? (
+          {!isLoggedIn && isPublicRoute ? (
+            children
+          ) : !isLoggedIn ? (
             <AuthGate />
           ) : isLoggedIn && !isUnlocked && hasLocalUnlockSetup ? (
             <LockScreen

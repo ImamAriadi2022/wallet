@@ -9,7 +9,7 @@ import { cn } from "@/design-system/shared/utilities/cn"
 
 export default function TabletBottomNavigation() {
   const pathname = usePathname()
-  const { isInCategoryWorkspace, getNavItems, activeCategory, setActiveCategory } = useCategory()
+  const { isInCategoryWorkspace, getNavItems, setActiveCategory } = useCategory()
 
   if (!isInCategoryWorkspace) return null
 

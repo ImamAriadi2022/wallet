@@ -68,7 +68,6 @@ export default function CashForm({
   setForm3,
   cashAccounts,
   digitalAccounts,
-  accounts,
   handleTambahSaldo,
   handleTarikTunai,
   handleTransfer,

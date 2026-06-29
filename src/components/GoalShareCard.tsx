@@ -1,6 +1,5 @@
 "use client"
 
-import React from "react"
 import { Trophy, Target, Sparkles } from "lucide-react"
 import { formatCurrency } from "@/lib/formatter"
 
@@ -178,6 +177,7 @@ export default function GoalShareCard({
                 borderRadius: isExport ? "5px" : "3px",
               }}
             >
+              {/* dynamic imageUrl prop - keep as img for external/cdn support */}
               <img 
                 src={imageUrl} 
                 alt={goalName} 

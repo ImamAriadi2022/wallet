@@ -51,7 +51,7 @@ export default function MobileAgendaWorkspace() {
 
       <div className="px-4">
         <h3 className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 mb-2">
-          Today's Timeline
+          Today&apos;s Timeline
         </h3>
         <div className="space-y-3">
           {activities.slice(0, 4).map((act, idx) => (

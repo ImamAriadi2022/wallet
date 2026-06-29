@@ -5,7 +5,6 @@ import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
 import { typography } from "@/design-system/desktop/admin/theme/typography"
-import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 import {
   BarChart3, TrendingUp, Target, MessageSquareQuote, Vote, Sparkles, Eye, Clock,
 } from "lucide-react"
@@ -16,13 +15,6 @@ const campaignTypeIcons: Record<CampaignType, React.ElementType> = {
   TESTIMONIAL: MessageSquareQuote,
   ROADMAP_VOTING: Vote,
   FUTURE: Sparkles,
-}
-
-const campaignTypeColors: Record<CampaignType, string> = {
-  FEEDBACK: "text-blue-400 bg-blue-500/10",
-  TESTIMONIAL: "text-amber-400 bg-amber-500/10",
-  ROADMAP_VOTING: "text-violet-400 bg-violet-500/10",
-  FUTURE: "text-emerald-400 bg-emerald-500/10",
 }
 
 interface CampaignAnalyticsTabProps {

@@ -25,7 +25,7 @@ CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
 
 FROM node:22-alpine AS runner
 
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl wget
 
 WORKDIR /app
 

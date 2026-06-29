@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
 import { AnimatePresence } from "framer-motion"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/desktop/user/theme/colors"
 import { radius } from "@/design-system/desktop/user/theme/radius"
 import { shadows } from "@/design-system/desktop/user/theme/shadows"
 import OnboardingCarousel from "@/components/onboarding/OnboardingCarousel"
@@ -37,6 +36,15 @@ const AuthGate = React.memo(function AuthGate() {
     }
   }
 
+  const toErrorString = (err: unknown) => {
+    if (typeof err === 'string') return err
+    if (err && typeof err === 'object') {
+      const obj = err as Record<string, unknown>
+      return (obj.message as string) || (obj.details as string) || JSON.stringify(obj)
+    }
+    return 'Terjadi kesalahan'
+  }
+
   const handleLogin = async (email: string, password: string) => {
     if (!email || !password) { setAuthError("Email dan password harus diisi!"); return }
     const res = await loginUser(email, password)
@@ -46,7 +54,7 @@ const AuthGate = React.memo(function AuthGate() {
       if (user) setAuthenticatedUser({ name: user.name, email: user.email, username: user.username, plan: user.plan || "Free" })
       setStep("pin_setup")
     } else {
-      setAuthError(res.error || "Email atau password salah!")
+      setAuthError(toErrorString(res.error) || "Email atau password salah!")
     }
   }
 
@@ -56,7 +64,7 @@ const AuthGate = React.memo(function AuthGate() {
     if (res.success) {
       setStep("pin_setup")
     } else {
-      setAuthError(res.error || "Registrasi gagal!")
+      setAuthError(toErrorString(res.error) || "Registrasi gagal!")
     }
   }
 

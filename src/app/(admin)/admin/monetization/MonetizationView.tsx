@@ -1,9 +1,7 @@
 "use client"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
-import { radius } from "@/design-system/desktop/admin/theme/radius"
-import { typography } from "@/design-system/desktop/admin/theme/typography"
-import { shadows } from "@/design-system/desktop/admin/theme/shadows"
+
 import AdminPaymentGateway from "./components/AdminPaymentGateway"
 import AdminCoupons from "./components/AdminCoupons"
 

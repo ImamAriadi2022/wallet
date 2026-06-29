@@ -3,10 +3,8 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useApp } from "@/context/AppContext"
-import { formatCurrency, formatDate } from "@/lib/formatter"
-import {
-  Target, Plus, TrendingUp, Sparkles, Send, CheckCircle2, Copy, X
-} from "lucide-react"
+
+import { Target, Plus } from "lucide-react"
 import { Goal, GoalCategory } from "@/types"
 import GoalShareCard from "@/components/GoalShareCard"
 import { toPng } from "html-to-image"

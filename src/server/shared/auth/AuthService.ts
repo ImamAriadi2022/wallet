@@ -364,6 +364,23 @@ export class AuthService {
   /**
    * Updates PIN settings.
    */
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundError('User not found');
+
+    const passwordMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!passwordMatch) throw new UnauthorizedError('Current password is incorrect');
+
+    const newHashedPassword = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: newHashedPassword },
+    });
+
+    await this.auditLog.log({ userId, action: 'PASSWORD_CHANGED', resource: 'User', resourceId: userId, metadata: {}, severity: 'HIGH' });
+    return { success: true };
+  }
+
   async setupPin(userId: string, pin: string) {
     const hashedPin = await bcrypt.hash(pin, 10);
     await prisma.user.update({

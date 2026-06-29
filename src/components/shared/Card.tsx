@@ -1,10 +1,8 @@
 "use client"
 
-import React from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/user/theme/colors"
 import { radius } from "@/design-system/desktop/user/theme/radius"
-import { typography } from "@/design-system/desktop/user/theme/typography"
 import { shadows } from "@/design-system/desktop/user/theme/shadows"
 
 type CardVariant = "elevated" | "outlined" | "flat" | "interactive"

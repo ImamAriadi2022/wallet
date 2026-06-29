@@ -1,6 +1,5 @@
 "use client"
 
-import React from "react"
 import { Clock, CheckCircle2, Zap, Flame, Trophy, Sparkles } from "lucide-react"
 
 export interface TaskShareCardProps {
@@ -139,6 +138,7 @@ export default function TaskShareCard({
                 borderRadius: isExport ? "5px" : "3px",
               }}
             >
+              {/* dynamic imageUrl prop - keep as img for external/cdn support */}
               <img 
                 src={imageUrl} 
                 alt="Productivity Documentation" 

@@ -117,7 +117,6 @@ export class TestimonialRepository extends BaseRepository<Testimonial, Prisma.Te
     const mapped = { ...data };
     const merged = { ...existingPayload, ...mapped };
     
-    const content = merged.content || merged.message || '';
     const rating = merged.rating !== undefined ? merged.rating : existing?.rating || 5;
     const status = merged.status || existing?.status || 'PENDING';
     const socialLink = merged.socialLink || (merged.socialMedia && merged.socialMedia[0]?.url) || existing?.socialLink || '';

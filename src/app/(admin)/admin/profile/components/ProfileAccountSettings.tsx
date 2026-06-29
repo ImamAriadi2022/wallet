@@ -5,7 +5,6 @@ import { User, Save } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
-import { typography } from "@/design-system/desktop/admin/theme/typography"
 import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 
 interface ProfileAccountSettingsProps {
@@ -24,7 +23,9 @@ interface ProfileAccountSettingsProps {
   setConfirmEmail: (v: string) => void
   emailVerified: boolean
   handleSaveDisplayName: () => void
+  handleSaveUsername: () => void
   handleVerifyEmail: () => void
+  saving: string | null
   children?: React.ReactNode
 }
 
@@ -38,7 +39,9 @@ export default function ProfileAccountSettings({
   confirmEmail, setConfirmEmail,
   emailVerified,
   handleSaveDisplayName,
+  handleSaveUsername,
   handleVerifyEmail,
+  saving,
   children,
 }: ProfileAccountSettingsProps) {
   return (
@@ -67,10 +70,11 @@ export default function ProfileAccountSettings({
                 />
                 <button
                   onClick={handleSaveDisplayName}
+                  disabled={saving === "displayName"}
                   className={cn("px-3 py-2 text-[10px] font-bold transition-all flex items-center gap-1", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button)}
                 >
                   <Save className="w-3.5 h-3.5" />
-                  Simpan
+                  {saving === "displayName" ? "Menyimpan..." : "Simpan"}
                 </button>
               </div>
             </div>
@@ -85,11 +89,12 @@ export default function ProfileAccountSettings({
                   className={cn("flex-1 px-3 py-2 text-xs font-bold outline-none", colors.background.card, colors.border.DEFAULT, colors.border.focus, radius.input, colors.text.inverse)}
                 />
                 <button
-                  onClick={() => alert("Username berhasil diperbarui! (Mock)")}
+                  onClick={handleSaveUsername}
+                  disabled={saving === "username"}
                   className={cn("px-3 py-2 text-[10px] font-bold transition-all flex items-center gap-1", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button)}
                 >
                   <Save className="w-3.5 h-3.5" />
-                  Simpan
+                  {saving === "username" ? "Menyimpan..." : "Simpan"}
                 </button>
               </div>
             </div>
@@ -140,9 +145,10 @@ export default function ProfileAccountSettings({
                   <div className="flex gap-2">
                     <button
                       onClick={handleVerifyEmail}
+                      disabled={saving === "email"}
                       className={cn("px-4 py-2 text-[10px] font-bold transition-all", colors.success.bg, colors.success.hover, colors.text.inverse, radius.button)}
                     >
-                      {emailVerified ? "Email Terverifikasi ✓" : "Verifikasi Email"}
+                      {saving === "email" ? "Menyimpan..." : emailVerified ? "Email Terverifikasi ✓" : "Verifikasi Email"}
                     </button>
                     <button
                       onClick={() => setShowChangeEmail(false)}
