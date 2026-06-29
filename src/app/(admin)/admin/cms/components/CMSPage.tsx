@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useCallback, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  Settings, Globe, ImageIcon, FileText, MessageSquare, Download, HelpCircle, Star, Save,
+  Settings, Globe, ImageIcon, FileText, MessageSquare, Download, HelpCircle, Star, Save, Loader2,
 } from "lucide-react"
+import { useApp } from "@/context/AppContext"
 import CMSHeroTab from "./CMSHeroTab"
 import CMSFeaturesTab from "./CMSFeaturesTab"
 import CMSPhilosophyTab from "./CMSPhilosophyTab"
@@ -30,11 +31,22 @@ const cmsTabs: { id: CMSTab; label: string; icon: React.ReactNode }[] = [
 export default function CMSPage() {
   const [activeTab, setActiveTab] = useState<CMSTab>("hero")
   const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const errorTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const { saveLandingContent, isSaving } = useApp()
 
-  const showSaved = () => {
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
-  }
+  const handleSave = useCallback(async () => {
+    setError(null)
+    const res = await saveLandingContent()
+    if (res.success) {
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } else {
+      setError(res.error || 'Gagal menyimpan')
+      clearTimeout(errorTimer.current)
+      errorTimer.current = setTimeout(() => setError(null), 4000)
+    }
+  }, [saveLandingContent])
 
   const renderTab = () => {
     switch (activeTab) {
@@ -108,13 +120,26 @@ export default function CMSPage() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-4">
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              className="text-red-400 text-sm font-medium"
+            >
+              {error}
+            </motion.div>
+          )}
+        </AnimatePresence>
         <button
-          onClick={showSaved}
-          className="flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3 rounded-xl text-sm font-bold transition-all "
+          onClick={handleSave}
+          disabled={isSaving}
+          className="flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3 rounded-xl text-sm font-bold transition-all disabled:opacity-50"
         >
-          <Save className="w-4 h-4" />
-          Simpan Perubahan
+          {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
         </button>
       </div>
     </div>

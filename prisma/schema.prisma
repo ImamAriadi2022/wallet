@@ -882,3 +882,10 @@ model AnalyticsEvent {
   @@index([eventName, createdAt])
   @@index([eventCategory, createdAt])
 }
+
+model LandingContent {
+  id        String   @id @default(uuid())
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

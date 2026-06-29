@@ -1,65 +1,442 @@
-prisma:query SELECT COUNT(*) AS `_count$_all` FROM (SELECT `Transaction`.`id` FROM `Transaction` WHERE `Transaction`.`userId` = ?) AS `sub`
-prisma:query SELECT `Testimonial`.`id`, `Testimonial`.`userId`, `Testimonial`.`message`, `Testimonial`.`rating`, `Testimonial`.`socialLink`, `Testimonial`.`status`, `Testimonial`.`createdAt`, `Testimonial`.`updatedAt` FROM `Testimonial` WHERE 1=1 ORDER BY `Testimonial`.`createdAt` DESC
-prisma:query SELECT `TripChecklist`.`id`, `TripChecklist`.`tripId`, `TripChecklist`.`title`, `TripChecklist`.`category`, `TripChecklist`.`isCompleted`, `TripChecklist`.`notes`, `TripChecklist`.`createdAt`, `TripChecklist`.`updatedAt` FROM `TripChecklist` WHERE `TripChecklist`.`tripId` IN (NULL)
-prisma:query SELECT `TripAgenda`.`id`, `TripAgenda`.`tripId`, `TripAgenda`.`title`, `TripAgenda`.`description`, `TripAgenda`.`location`, `TripAgenda`.`agendaDate`, `TripAgenda`.`startTime`, `TripAgenda`.`endTime`, `TripAgenda`.`notes`, `TripAgenda`.`createdAt`, `TripAgenda`.`updatedAt` FROM `TripAgenda` WHERE `TripAgenda`.`tripId` IN (NULL) ORDER BY `TripAgenda`.`agendaDate` ASC
-prisma:query SELECT `Account`.`id`, `Account`.`name`, `Account`.`color`, `Account`.`icon` FROM `Account` WHERE `Account`.`id` IN (NULL)
- GET /api/finance/transactions?limit=100 200 in 1186ms
-prisma:query SELECT `Survey`.`id`, `Survey`.`title`, `Survey`.`description`, `Survey`.`isActive`, `Survey`.`startDate`, `Survey`.`endDate`, `Survey`.`createdAt`, `Survey`.`updatedAt` FROM `Survey` WHERE 1=1 ORDER BY `Survey`.`createdAt` DESC
-prisma:query SELECT COUNT(*) AS `_count$_all` FROM (SELECT `Campaign`.`id` FROM `Campaign` WHERE 1=1) AS `sub`
-prisma:query SELECT `TripReview`.`id`, `TripReview`.`tripId`, `TripReview`.`rating`, `TripReview`.`review`, `TripReview`.`totalSpent`, `TripReview`.`lessonsLearned`, `TripReview`.`createdAt`, `TripReview`.`updatedAt` FROM `TripReview` WHERE `TripReview`.`tripId` IN (NULL)
-prisma:query SELECT `Debt`.`id`, `Debt`.`userId`, `Debt`.`name`, `Debt`.`type`, `Debt`.`amount`, `Debt`.`remainingAmount`, `Debt`.`dueDate`, `Debt`.`status`, `Debt`.`notes`, `Debt`.`createdAt`, `Debt`.`updatedAt` FROM `Debt` WHERE `Debt`.`userId` = ? ORDER BY `Debt`.`createdAt` DESC
- GET /api/finance/debts 200 in 1191ms
-prisma:query SELECT `Project`.`id`, `Project`.`name` FROM `Project` WHERE `Project`.`id` IN (NULL)
-prisma:query SELECT `TaskLabel`.`id`, `TaskLabel`.`name`, `TaskLabel`.`color`, `t0`.`A` AS `TaskLabelRelation@Task` FROM `TaskLabel` INNER JOIN `_TaskLabelRelation` AS `t0` ON `t0`.`B` = `TaskLabel`.`id` WHERE (1=1 AND `t0`.`A` IN (NULL))
- GET /api/tasks?limit=200 200 in 1193ms
-prisma:query SELECT `GoalMilestone`.`id`, `GoalMilestone`.`goalId`, `GoalMilestone`.`title`, `GoalMilestone`.`description`, `GoalMilestone`.`isCompleted`, `GoalMilestone`.`completedAt`, `GoalMilestone`.`order`, `GoalMilestone`.`createdAt`, `GoalMilestone`.`updatedAt` FROM `GoalMilestone` WHERE `GoalMilestone`.`goalId` IN (NULL) ORDER BY `GoalMilestone`.`order` ASC
- GET /api/goals 200 in 1195ms
-prisma:query SELECT `User`.`id`, `User`.`username`, `User`.`name`, `User`.`avatar` FROM `User` WHERE `User`.`id` IN (NULL)
- GET /api/testimonials 200 in 1195ms
-prisma:query SELECT `TeamMember`.`id`, `TeamMember`.`teamId`, `TeamMember`.`userId`, `TeamMember`.`role`, `TeamMember`.`joinedAt`, `TeamMember`.`createdAt`, `TeamMember`.`updatedAt` FROM `TeamMember` WHERE `TeamMember`.`teamId` IN (NULL)
-prisma:query SELECT `TripResearch`.`id`, `TripResearch`.`tripId`, `TripResearch`.`title`, `TripResearch`.`type`, `TripResearch`.`provider`, `TripResearch`.`price`, `TripResearch`.`url`, `TripResearch`.`notes`, `TripResearch`.`createdAt`, `TripResearch`.`updatedAt` FROM `TripResearch` WHERE `TripResearch`.`tripId` IN (NULL)
- GET /api/trips 200 in 1199ms
-prisma:query SELECT `SurveyQuestion`.`id`, `SurveyQuestion`.`surveyId`, `SurveyQuestion`.`question`, `SurveyQuestion`.`type`, `SurveyQuestion`.`required`, `SurveyQuestion`.`sortOrder`, `SurveyQuestion`.`createdAt`, `SurveyQuestion`.`updatedAt` FROM `SurveyQuestion` WHERE `SurveyQuestion`.`surveyId` IN (NULL) ORDER BY `SurveyQuestion`.`sortOrder` ASC
- GET /api/surveys 200 in 1200ms
-prisma:query SELECT `TeamMember`.`id`, `TeamMember`.`teamId`, `TeamMember`.`userId`, `TeamMember`.`role`, `TeamMember`.`joinedAt`, `TeamMember`.`createdAt`, `TeamMember`.`updatedAt` FROM `TeamMember` WHERE `TeamMember`.`userId` = ?
-prisma:query -- Implicit "ROLLBACK" query via underlying driver
-prisma:error 
-Invalid `this.modelDelegate.create()` invocation in
-/workspaces/wallet/.next/server/chunks/[root-of-the-server]__954e51ac._.js:304:49
+admin?tab=cms:1 Loading the stylesheet 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap' violates the following Content Security Policy directive: "style-src 'self' 'unsafe-inline'". Note that 'style-src-elem' was not explicitly set, so 'style-src' is used as a fallback. The action has been blocked.
+react-dom-client.development.js:25630 Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+/api/me:1  Failed to load resource: the server responded with a status of 401 ()
+/api/cms/landing:1  Failed to load resource: the server responded with a status of 500 ()
+LandingContext.tsx:109 [LandingContext] using default content: fetch failed
+/api/cms/landing:1  Failed to load resource: the server responded with a status of 500 ()
+LandingContext.tsx:109 [LandingContext] using default content: fetch failed
+admin?tab=cms:1 Loading the stylesheet 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap' violates the following Content Security Policy directive: "style-src 'self' 'unsafe-inline'". Note that 'style-src-elem' was not explicitly set, so 'style-src' is used as a fallback. The action has been blocked.
+api-client.ts:68  PUT https://musical-space-eureka-56rw49qjpw6h7p74-3000.app.github.dev/api/cms/landing 500 (Internal Server Error)
+request @ api-client.ts:68
+put @ api-client.ts:152
+(anonymous) @ LandingContext.tsx:120
+(anonymous) @ CMSPage.tsx:40
+executeDispatch @ react-dom-client.development.js:16970
+runWithFiberInDEV @ react-dom-client.development.js:871
+processDispatchQueue @ react-dom-client.development.js:17020
+(anonymous) @ react-dom-client.development.js:17621
+batchedUpdates$1 @ react-dom-client.development.js:3311
+dispatchEventForPluginEventSystem @ react-dom-client.development.js:17174
+dispatchEvent @ react-dom-client.development.js:21357
+dispatchDiscreteEvent @ react-dom-client.development.js:21325
+<button>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+CMSPage @ CMSPage.tsx:136
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<CMSPage>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminPageContent @ AdminView.tsx:199
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminPageContent>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminView @ AdminView.tsx:36
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminView>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminPage @ page.tsx:4
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminPage>
+(anonymous) @ react-jsx-runtime.development.js:323
+ClientPageRoot @ client-page.tsx:60
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10806
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+LandingContext.tsx:123 [LandingContext] save failed: {success: false, error: {…}, details: undefined}
+error @ intercept-console-error.ts:44
+(anonymous) @ LandingContext.tsx:123
+await in (anonymous)
+(anonymous) @ CMSPage.tsx:40
+executeDispatch @ react-dom-client.development.js:16970
+runWithFiberInDEV @ react-dom-client.development.js:871
+processDispatchQueue @ react-dom-client.development.js:17020
+(anonymous) @ react-dom-client.development.js:17621
+batchedUpdates$1 @ react-dom-client.development.js:3311
+dispatchEventForPluginEventSystem @ react-dom-client.development.js:17174
+dispatchEvent @ react-dom-client.development.js:21357
+dispatchDiscreteEvent @ react-dom-client.development.js:21325
+<button>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+CMSPage @ CMSPage.tsx:136
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<CMSPage>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminPageContent @ AdminView.tsx:199
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminPageContent>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminView @ AdminView.tsx:36
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminView>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminPage @ page.tsx:4
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminPage>
+(anonymous) @ react-jsx-runtime.development.js:323
+ClientPageRoot @ client-page.tsx:60
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10806
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+CMSPage.tsx:126 Error: Objects are not valid as a React child (found: object with keys {details}). If you meant to render a collection of children, use an array instead.
+    at throwOnInvalidObjectType (react-dom-client.development.js:5253:13)
+    at reconcileChildFibersImpl (react-dom-client.development.js:6188:11)
+    at react-dom-client.development.js:6228:33
+    at reconcileChildren (react-dom-client.development.js:8782:13)
+    at beginWork (react-dom-client.development.js:11128:13)
+    at runWithFiberInDEV (react-dom-client.development.js:871:30)
+    at performUnitOfWork (react-dom-client.development.js:15726:22)
+    at workLoopSync (react-dom-client.development.js:15546:41)
+    at renderRootSync (react-dom-client.development.js:15526:11)
+    at performWorkOnRoot (react-dom-client.development.js:15033:44)
+    at performWorkOnRootViaSchedulerTask (react-dom-client.development.js:16815:7)
+    at MessagePort.performWorkUntilDeadline (scheduler.development.js:45:48)
 
-  301 }
-  302 async create(data) {
-  303     const start = Date.now();
-→ 304     const result = await this.modelDelegate.create(
-The provided value for the column is too long for the column's type. Column: name
-Error seeding campaigns: Error [PrismaClientKnownRequestError]: 
-Invalid `this.modelDelegate.create()` invocation in
-/workspaces/wallet/.next/server/chunks/[root-of-the-server]__954e51ac._.js:304:49
-
-  301 }
-  302 async create(data) {
-  303     const start = Date.now();
-→ 304     const result = await this.modelDelegate.create(
-The provided value for the column is too long for the column's type. Column: name
-    at <unknown> (src/server/shared/lib/BaseRepository.ts:73:45)
-    at async CampaignRepository.create (src/server/shared/lib/BaseRepository.ts:73:20)
-    at async CampaignRepository.create (src/server/admin/campaigns/CampaignRepository.ts:138:20)
-    at async CampaignRepository.checkAndSeed (src/server/admin/campaigns/CampaignRepository.ts:53:11)
-    at async CampaignRepository.findMany (src/server/admin/campaigns/CampaignRepository.ts:188:5)
-    at async GET (src/app/api/(user)/campaigns/route.ts:13:23)
-  71 |   async create(data: CreateInput): Promise<T> {
-  72 |     const start = Date.now();
-> 73 |     const result = await this.modelDelegate.create({ data });
-     |                                             ^
-  74 |     logger.info('DB', `${this.modelName}.create`, {
-  75 |       duration: `${Date.now() - start}ms`,
-  76 |       id: (result as any)?.id, {
-  code: 'P2000',
-  meta: [Object],
-  clientVersion: '7.8.0'
-}
-prisma:query SELECT `Team`.`id`, `Team`.`ownerId`, `Team`.`name`, `Team`.`description`, `Team`.`inviteCode`, `Team`.`isActive`, `Team`.`createdAt`, `Team`.`updatedAt` FROM `Team` WHERE `Team`.`id` IN (NULL)
- GET /api/teams 200 in 1351ms
-prisma:query SELECT `Campaign`.`id`, `Campaign`.`name`, `Campaign`.`type`, `Campaign`.`isActive`, `Campaign`.`startDate`, `Campaign`.`endDate`, `Campaign`.`targetAudience`, `Campaign`.`createdAt`, `Campaign`.`updatedAt` FROM `Campaign` WHERE 1=1 ORDER BY `Campaign`.`createdAt` DESC
-[NEXAI][2026-06-29T08:43:30.031Z][INFO][DB] Campaign.findMany | data={"duration":"15ms","count":0,"args":{"orderBy":{"createdAt":"desc"}}}
- GET /api/campaigns 200 in 1352ms
+The above error occurred in the <div> component. It was handled by the <ErrorBoundary> error boundary.
+onCaughtError @ error-boundary-callbacks.ts:90
+logCaughtError @ react-dom-client.development.js:8527
+runWithFiberInDEV @ react-dom-client.development.js:871
+(anonymous) @ react-dom-client.development.js:8574
+callCallback @ react-dom-client.development.js:6553
+commitCallbacks @ react-dom-client.development.js:6573
+runWithFiberInDEV @ react-dom-client.development.js:871
+commitClassCallbacks @ react-dom-client.development.js:12506
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13124
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13163
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13163
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13163
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13163
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13246
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13215
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13163
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13163
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13052
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13052
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13052
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13052
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13047
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13254
+recursivelyTraverseLayoutEffects @ react-dom-client.development.js:14120
+commitLayoutEffectOnFiber @ react-dom-client.development.js:13129
+flushLayoutEffects @ react-dom-client.development.js:16155
+commitRoot @ react-dom-client.development.js:15996
+commitRootWhenReady @ react-dom-client.development.js:15227
+performWorkOnRoot @ react-dom-client.development.js:15146
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<div>
+(anonymous) @ react.development.js:1044
+(anonymous) @ use-render.ts:52
+MotionDOMComponent @ index.tsx:138
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateForwardRef @ react-dom-client.development.js:8806
+beginWork @ react-dom-client.development.js:11196
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:15033
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<ForwardRef(motion.div)>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+CMSPage @ CMSPage.tsx:126
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:15033
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<CMSPage>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminPageContent @ AdminView.tsx:199
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminPageContent>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminView @ AdminView.tsx:36
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminView>
+(anonymous) @ react-jsx-dev-runtime.development.js:323
+AdminPage @ page.tsx:4
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10857
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+<AdminPage>
+(anonymous) @ react-jsx-runtime.development.js:323
+ClientPageRoot @ client-page.tsx:60
+react_stack_bottom_frame @ react-dom-client.development.js:23583
+renderWithHooksAgain @ react-dom-client.development.js:6892
+renderWithHooks @ react-dom-client.development.js:6804
+updateFunctionComponent @ react-dom-client.development.js:9246
+beginWork @ react-dom-client.development.js:10806
+runWithFiberInDEV @ react-dom-client.development.js:871
+performUnitOfWork @ react-dom-client.development.js:15726
+workLoopSync @ react-dom-client.development.js:15546
+renderRootSync @ react-dom-client.development.js:15526
+performWorkOnRoot @ react-dom-client.development.js:14990
+performWorkOnRootViaSchedulerTask @ react-dom-client.development.js:16815
+performWorkUntilDeadline @ scheduler.development.js:45
+ErrorBoundary.tsx:26 [ERROR_BOUNDARY][WORKSPACE] React crash caught {name: 'Error', message: 'Objects are not valid as a React child (found: obj…r a collection of children, use an array instead.', stack: 'Error: Objects are not valid as a React child (fou…modules_next_dist_compiled_5150ccfd._.js:2601:64)', componentStack: '\n    at div (<anonymous>)\n    at MotionDOMComponen…e_modules_next_dist_client_cf1d9188._.js:9906:11)', Symbol(next.console.error.digest): 'NEXT_CONSOLE_ERROR'}

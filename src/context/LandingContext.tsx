@@ -1,6 +1,7 @@
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from "react"
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useRef } from "react"
+import { apiClient } from "@/lib/api-client"
 import type { LandingContent } from "@/types"
 
 const defaultLandingContent: LandingContent = {
@@ -76,6 +77,8 @@ const defaultLandingContent: LandingContent = {
 
 interface LandingContextType {
   landingContent: LandingContent
+  saveLandingContent: () => Promise<{ success: boolean; error?: string }>
+  isSaving: boolean
   updateLandingContent: (updates: Partial<LandingContent>) => void
   updateLandingHero: (hero: LandingContent["hero"]) => void
   updateLandingFeature: (featureId: string, updates: Partial<LandingContent["features"][0]>) => void
@@ -94,6 +97,34 @@ const LandingContext = createContext<LandingContextType | undefined>(undefined)
 
 export function LandingProvider({ children }: { children: ReactNode }) {
   const [landingContent, setLandingContent] = useState<LandingContent>(defaultLandingContent)
+  const [isSaving, setIsSaving] = useState(false)
+
+  useEffect(() => {
+    const fetchContent = async () => {
+      const res = await apiClient.get<LandingContent>('/api/cms/landing', { skipAuth: true })
+      if (res.success && res.data) {
+        console.log('[LandingContext] loaded content from API')
+        setLandingContent(res.data)
+      } else {
+        console.log('[LandingContext] using default content:', res.success ? 'API returned null' : 'fetch failed', res.error)
+      }
+    }
+    fetchContent()
+  }, [])
+
+  const contentRef = useRef(landingContent)
+  contentRef.current = landingContent
+
+  const saveLandingContent = useCallback(async () => {
+    setIsSaving(true)
+    const res = await apiClient.put<{ success: boolean }>('/api/cms/landing', contentRef.current)
+    setIsSaving(false)
+    if (res.success) return { success: true }
+    console.error('[LandingContext] save failed:', res)
+    const errObj = res.error as any
+    const errMsg = errObj && typeof errObj === 'object' ? String(errObj.details || errObj.message || JSON.stringify(errObj)) : String(res.error || '')
+    return { success: false, error: errMsg || 'Gagal menyimpan' }
+  }, [])
 
   const updateLandingContent = useCallback((updates: Partial<LandingContent>) => {
     setLandingContent((prev) => ({ ...prev, ...updates }))
@@ -146,7 +177,8 @@ export function LandingProvider({ children }: { children: ReactNode }) {
   return (
     <LandingContext.Provider
       value={{
-        landingContent, updateLandingContent, updateLandingHero,
+        landingContent, saveLandingContent, isSaving,
+        updateLandingContent, updateLandingHero,
         updateLandingFeature, addLandingFeature, deleteLandingFeature,
         updateLandingPhilosophy, updateLandingDeveloper, updateLandingDownload,
         updateLandingContact, updateLandingFAQ, addLandingFAQ, deleteLandingFAQ,
