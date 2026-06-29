@@ -43,6 +43,18 @@ type MeResponse = {
     bio?: string | null
     avatar?: string | null
   } | null
+  settings?: {
+    theme?: "LIGHT" | "DARK" | "SYSTEM"
+    language?: string
+    currency?: string
+    timezone?: string
+    dateFormat?: string
+    firstDayOfWeek?: "MONDAY" | "SUNDAY" | "SATURDAY"
+    featureBilling?: boolean
+    featurePaymentGateway?: boolean
+    featureAiPremium?: boolean
+    featureTeams?: boolean
+  } | null
 }
 
 type MeUser = NonNullable<MeResponse["user"]>
@@ -55,6 +67,14 @@ interface AuthContextType {
   customPin: string
   currentUser: UserProfile
   featureFlags: FeatureFlags
+  userSettings: {
+    theme: "LIGHT" | "DARK" | "SYSTEM"
+    language: string
+    currency: string
+    timezone: string
+    dateFormat: string
+    firstDayOfWeek: "MONDAY" | "SUNDAY" | "SATURDAY"
+  }
   aiConsents: AIConsents
   trustedDevices: TrustedDevice[]
   loginHistory: LoginHistoryEntry[]
@@ -62,6 +82,7 @@ interface AuthContextType {
   aiAccessHistory: AIAccessHistoryEntry[]
 
   setCustomPin: (pin: string) => void
+  setupPin: (pin: string) => Promise<{ success: boolean; error?: string; data?: any }>
   login: (role: "admin" | "user", userDetails?: { name: string; email: string; username: string; plan: string }) => void
   loginUser: (email: string, password: string) => Promise<{ success: boolean; error?: string; data?: any }>
   registerUser: (email: string, username: string, password: string) => Promise<{ success: boolean; error?: string; data?: any }>
@@ -102,6 +123,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ENABLE_TEAMS: true,
     ENABLE_AI_PREMIUM: true,
   })
+  const [userSettings, setUserSettings] = useState<{
+    theme: "LIGHT" | "DARK" | "SYSTEM"
+    language: string
+    currency: string
+    timezone: string
+    dateFormat: string
+    firstDayOfWeek: "MONDAY" | "SUNDAY" | "SATURDAY"
+  }>({
+    theme: "SYSTEM",
+    language: "en",
+    currency: "USD",
+    timezone: "UTC",
+    dateFormat: "DD/MM/YYYY",
+    firstDayOfWeek: "MONDAY",
+  })
   const [aiConsents, setAiConsents] = useState<AIConsents>({
     analyzeData: true,
     analyzeFinance: true,
@@ -111,10 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   })
   const [trustedDevices, setTrustedDevices] = useState<TrustedDevice[]>([])
   const [loginHistory, setLoginHistory] = useState<LoginHistoryEntry[]>([])
-  const [activeSessions] = useState<ActiveSession[]>([
-    { id: "sess-1", device: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", ipAddress: "192.168.1.50", startedAt: "2026-06-21 08:30" },
-    { id: "sess-2", device: "iPhone 15 Pro", location: "Jakarta, Indonesia", ipAddress: "114.124.180.20", startedAt: "2026-06-21 09:15" },
-  ])
+  const [activeSessions, setActiveSessions] = useState<ActiveSession[]>([])
   const [aiAccessHistory] = useState<AIAccessHistoryEntry[]>([
     { id: "ai-1", timestamp: "2026-06-21 10:45", action: "Financial Goal Analysis", accessedData: ["Goals", "Financial Records"] },
     { id: "ai-2", timestamp: "2026-06-20 14:20", action: "Task Breakdown generation", accessedData: ["Tasks", "Projects"] },
@@ -132,6 +165,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setHasLocalUnlockSetup(true)
   }, [])
 
+  const setupPin = useCallback(async (pin: string) => {
+    const res = await apiClient.put<{ success: boolean }>('/api/auth/pin', { pin })
+    if (res.success) {
+      setCustomPinState(pin)
+      storageService.setItem("nexai_custom_pin", pin)
+      storageService.setItem("nexai_local_unlock_ready", "true")
+      setHasLocalUnlockSetup(true)
+    }
+    return res
+  }, [])
+
   const mapPlanToUserPlan = useCallback((subscription?: MeUser["subscription"]) => {
     const slug = subscription?.plan?.slug?.toLowerCase() || ""
     if (slug === "lifetime") return "AI Premium"
@@ -139,6 +183,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (slug === "pro") return "Pro"
     return "Free"
   }, [])
+
+  const mapSettingsToFeatureFlags = useCallback((settings?: MeResponse["settings"]) => ({
+    ENABLE_BILLING: settings?.featureBilling ?? true,
+    ENABLE_PAYMENT_GATEWAY: settings?.featurePaymentGateway ?? true,
+    ENABLE_PREMIUM_FEATURES: settings?.featureAiPremium ?? true,
+    ENABLE_TEAMS: settings?.featureTeams ?? true,
+    ENABLE_AI_PREMIUM: settings?.featureAiPremium ?? true,
+  }), [])
+
+  const mapSettingsToUserSettings = useCallback((settings?: MeResponse["settings"]) => ({
+    theme: settings?.theme ?? "SYSTEM",
+    language: settings?.language ?? "en",
+    currency: settings?.currency ?? "USD",
+    timezone: settings?.timezone ?? "UTC",
+    dateFormat: settings?.dateFormat ?? "DD/MM/YYYY",
+    firstDayOfWeek: settings?.firstDayOfWeek ?? "MONDAY",
+  }), [])
 
   const mapMeResponseToProfile = useCallback((payload: MeResponse): UserProfile | null => {
     const user = payload.user
@@ -160,6 +221,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await apiClient.get<TrustedDevice[]>('/api/profile/trusted-devices')
     if (res.success && res.data) {
       setTrustedDevices(res.data)
+    }
+  }, [])
+
+  const loadSecuritySessions = useCallback(async () => {
+    const res = await apiClient.get<{ sessions?: ActiveSession[] }>('/api/auth/security')
+    if (res.success && res.data?.sessions) {
+      setActiveSessions(res.data.sessions)
     }
   }, [])
 
@@ -215,12 +283,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const mapped = mapMeResponseToProfile(res.data)
       if (mapped) {
         setCurrentUser(mapped)
+        setFeatureFlags(mapSettingsToFeatureFlags(res.data.settings))
+        setUserSettings(mapSettingsToUserSettings(res.data.settings))
         await loadTrustedDevices()
+        await loadSecuritySessions()
         return mapped
       }
     }
     return null
-  }, [mapMeResponseToProfile, loadTrustedDevices])
+  }, [mapMeResponseToProfile, loadTrustedDevices, loadSecuritySessions, mapSettingsToFeatureFlags, mapSettingsToUserSettings])
 
   const loginUser = useCallback(async (email: string, password: string) => {
     const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: any }>('/api/auth/login', { usernameOrEmail: email, password })
@@ -232,10 +303,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const mapped = meProfile || mapUserToProfile(res.data.user)
       setCurrentUser(mapped)
       await loadTrustedDevices()
+      await loadSecuritySessions()
       return { success: true, user: mapped }
     }
     return res
-  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices])
+  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices, loadSecuritySessions])
 
   const registerUser = useCallback(async (email: string, username: string, password: string) => {
     const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: any }>('/api/auth/register', { email, username, password })
@@ -247,10 +319,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const mapped = meProfile || mapUserToProfile(res.data.user)
       setCurrentUser(mapped)
       await loadTrustedDevices()
+      await loadSecuritySessions()
       return { success: true, user: mapped }
     }
     return res
-  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices])
+  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices, loadSecuritySessions])
 
   const logout = useCallback(async () => {
     try {
@@ -260,6 +333,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     storageService.removeItem('nexai_refresh_token')
     apiClient.clearTokens()
     setCurrentUser({ name: "Imam Ariadi", email: "imam@example.com", username: "imam_ariadi", bio: "Tech Enthusiast & Software Engineer.", avatar: "IA", plan: "Free" })
+    setTrustedDevices([])
+    setLoginHistory([])
+    setActiveSessions([])
     setIsLoggedIn(false)
     setIsUnlocked(false)
   }, [])
@@ -305,8 +381,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const updateSettings = useCallback(async (data: any) => {
-    return apiClient.put<{ settings: any }>('/api/settings', data)
-  }, [])
+    const res = await apiClient.put<{ settings: any }>('/api/settings', data)
+    if (res.success && res.data) {
+      setUserSettings((prev) => ({ ...prev, ...mapSettingsToUserSettings(res.data) }))
+      if ("featureBilling" in data || "featurePaymentGateway" in data || "featureAiPremium" in data || "featureTeams" in data) {
+        setFeatureFlags((prev) => ({
+          ...prev,
+          ...(typeof data.featureBilling === "boolean" ? { ENABLE_BILLING: data.featureBilling } : {}),
+          ...(typeof data.featurePaymentGateway === "boolean" ? { ENABLE_PAYMENT_GATEWAY: data.featurePaymentGateway } : {}),
+          ...(typeof data.featureAiPremium === "boolean" ? { ENABLE_PREMIUM_FEATURES: data.featureAiPremium, ENABLE_AI_PREMIUM: data.featureAiPremium } : {}),
+          ...(typeof data.featureTeams === "boolean" ? { ENABLE_TEAMS: data.featureTeams } : {}),
+        }))
+      }
+    }
+    return res
+  }, [mapSettingsToUserSettings])
 
   const updatePrivacy = useCallback(async (data: any) => {
     return apiClient.put<{ privacy: any }>('/api/privacy', data)
@@ -314,6 +403,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setFeatureFlag = useCallback((flag: keyof FeatureFlags, val: boolean) => {
     setFeatureFlags((prev) => ({ ...prev, [flag]: val }))
+    const payload =
+      flag === "ENABLE_BILLING" ? { featureBilling: val } :
+      flag === "ENABLE_PAYMENT_GATEWAY" ? { featurePaymentGateway: val } :
+      flag === "ENABLE_TEAMS" ? { featureTeams: val } :
+      flag === "ENABLE_PREMIUM_FEATURES" || flag === "ENABLE_AI_PREMIUM" ? { featureAiPremium: val } :
+      {}
+    void apiClient.put('/api/settings', payload)
   }, [])
 
   const setAIConsent = useCallback((consent: keyof AIConsents, val: boolean) => {
@@ -344,7 +440,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const res = await apiClient.get<MeResponse>('/api/me')
           if (res.success && res.data?.user) {
             const mapped = mapMeResponseToProfile(res.data)
-            if (mapped) setCurrentUser(mapped)
+            if (mapped) {
+              setCurrentUser(mapped)
+              setFeatureFlags(mapSettingsToFeatureFlags(res.data.settings))
+              setUserSettings(mapSettingsToUserSettings(res.data.settings))
+            }
             setIsLoggedIn(true)
             setIsUnlocked(false)
             await loadTrustedDevices()
@@ -364,7 +464,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     initAuth()
-  }, [loadTrustedDevices, mapMeResponseToProfile])
+  }, [loadTrustedDevices, loadSecuritySessions, mapMeResponseToProfile, mapSettingsToFeatureFlags, mapSettingsToUserSettings])
 
   useEffect(() => {
     apiClient.setTokenRefreshHandler((accessToken, refreshToken) => {
@@ -380,8 +480,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        isAuthReady, isLoggedIn, isUnlocked, hasLocalUnlockSetup, customPin, setCustomPin,
-        currentUser, featureFlags, aiConsents,
+        isAuthReady, isLoggedIn, isUnlocked, hasLocalUnlockSetup, customPin, setCustomPin, setupPin,
+        currentUser, featureFlags, userSettings, aiConsents,
         trustedDevices, loginHistory, activeSessions, aiAccessHistory,
         activities, addActivityLog,
         login, loginUser, registerUser, logout,

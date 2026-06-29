@@ -5,19 +5,26 @@ import { useApp } from "@/context/AppContext"
 import { Smartphone, MapPin, Check, Eye, EyeOff } from "lucide-react"
 
 export default function SettingsSecurity() {
-  const { activeSessions, loginHistory } = useApp()
+  const { activeSessions, loginHistory, setupPin } = useApp()
   const [pinInput, setPinInput] = useState("")
   const [showPin, setShowPin] = useState(false)
   const [pinSuccess, setPinSuccess] = useState(false)
+  const [pinError, setPinError] = useState("")
 
-  const handleSavePin = (e: React.FormEvent) => {
+  const handleSavePin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (pinInput.length === 4) {
-      setPinSuccess(true)
-      setTimeout(() => {
-        setPinSuccess(false)
-        setPinInput("")
-      }, 2000)
+      setPinError("")
+      const res = await setupPin(pinInput)
+      if (res.success) {
+        setPinSuccess(true)
+        setTimeout(() => {
+          setPinSuccess(false)
+          setPinInput("")
+        }, 2000)
+      } else {
+        setPinError(res.error || "Gagal menyimpan PIN")
+      }
     }
   }
 
@@ -59,6 +66,9 @@ export default function SettingsSecurity() {
           <span className="text-[10px] font-bold text-emerald-500 mt-2 flex items-center gap-1">
             <Check className="w-3.5 h-3.5" /> PIN Keamanan Baru Berhasil Diaktifkan!
           </span>
+        )}
+        {pinError && (
+          <span className="text-[10px] font-bold text-red-500 mt-2 block">{pinError}</span>
         )}
       </div>
 

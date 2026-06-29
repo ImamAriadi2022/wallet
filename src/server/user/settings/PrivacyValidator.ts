@@ -25,6 +25,7 @@ const PrivacyPreferenceSchema = z.object({
   allowTeamInvitations: z.boolean().optional(),
   allowActivityTracking: z.boolean().optional(),
   allowAnalytics: z.boolean().optional(),
+  localDataEncryption: z.boolean().optional(),
 });
 
 export const PrivacyUpdateSchema = z.object({

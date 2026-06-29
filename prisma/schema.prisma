@@ -152,6 +152,10 @@ model UserSettings {
   timezone       String   @default("UTC")
   dateFormat     String   @default("DD/MM/YYYY")
   firstDayOfWeek String   @default("MONDAY")
+  featureBilling Boolean  @default(true)
+  featurePaymentGateway Boolean @default(true)
+  featureAiPremium Boolean @default(true)
+  featureTeams   Boolean  @default(true)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -204,6 +208,7 @@ model PrivacyPreference {
   allowTeamInvitations   Boolean  @default(true)
   allowActivityTracking  Boolean  @default(true)
   allowAnalytics         Boolean  @default(true)
+  localDataEncryption    Boolean  @default(false)
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
   user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)

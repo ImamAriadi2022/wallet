@@ -7,6 +7,10 @@ export const SettingsUpdateSchema = z.object({
   timezone: z.string().min(1).optional(),
   dateFormat: z.string().min(1).optional(),
   firstDayOfWeek: z.enum(['MONDAY', 'SUNDAY', 'SATURDAY']).optional(),
+  featureBilling: z.boolean().optional(),
+  featurePaymentGateway: z.boolean().optional(),
+  featureAiPremium: z.boolean().optional(),
+  featureTeams: z.boolean().optional(),
 });
 
 export type SettingsUpdateInput = z.infer<typeof SettingsUpdateSchema>;
