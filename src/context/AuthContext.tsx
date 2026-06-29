@@ -14,6 +14,39 @@ import type {
   ActivityLog,
 } from "@/types"
 
+type MeResponse = {
+  user?: {
+    id?: string
+    email?: string
+    username?: string
+    name?: string
+    avatar?: string | null
+    createdAt?: string
+    subscription?: {
+      status?: string
+      startedAt?: string
+      expiresAt?: string | null
+      isLifetime?: boolean
+      plan?: {
+        name?: string
+        slug?: string
+        dailyAIQuota?: number
+      }
+    } | null
+    aiQuota?: {
+      dailyLimit?: number
+      usedToday?: number
+    } | null
+  }
+  profile?: {
+    fullName?: string | null
+    bio?: string | null
+    avatar?: string | null
+  } | null
+}
+
+type MeUser = NonNullable<MeResponse["user"]>
+
 interface AuthContextType {
   isAuthReady: boolean
   isLoggedIn: boolean
@@ -76,10 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     analyzeTasks: true,
     analyzeWishlist: true,
   })
-  const [trustedDevices] = useState<TrustedDevice[]>([
-    { id: "dev-1", deviceName: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", lastActive: "Aktif Sekarang", isCurrent: true },
-    { id: "dev-2", deviceName: "iPhone 15 Pro (App)", location: "Jakarta, Indonesia", lastActive: "2 jam yang lalu", isCurrent: false },
-  ])
+  const [trustedDevices, setTrustedDevices] = useState<TrustedDevice[]>([])
   const [loginHistory, setLoginHistory] = useState<LoginHistoryEntry[]>([])
   const [activeSessions] = useState<ActiveSession[]>([
     { id: "sess-1", device: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", ipAddress: "192.168.1.50", startedAt: "2026-06-21 08:30" },
@@ -100,6 +130,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     storageService.setItem("nexai_custom_pin", pin)
     storageService.setItem("nexai_local_unlock_ready", "true")
     setHasLocalUnlockSetup(true)
+  }, [])
+
+  const mapPlanToUserPlan = useCallback((subscription?: MeUser["subscription"]) => {
+    const slug = subscription?.plan?.slug?.toLowerCase() || ""
+    if (slug === "lifetime") return "AI Premium"
+    if (slug === "enterprise") return "Team"
+    if (slug === "pro") return "Pro"
+    return "Free"
+  }, [])
+
+  const mapMeResponseToProfile = useCallback((payload: MeResponse): UserProfile | null => {
+    const user = payload.user
+    if (!user) return null
+
+    const safeName = payload.profile?.fullName || user.name || user.username || "User"
+    return {
+      name: safeName,
+      email: user.email || "",
+      username: user.username || "",
+      bio: payload.profile?.bio || "",
+      avatar: user.avatar || payload.profile?.avatar || safeName.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase() || "UX",
+      plan: mapPlanToUserPlan(user.subscription),
+      joinedAt: user.createdAt,
+    }
+  }, [mapPlanToUserPlan])
+
+  const loadTrustedDevices = useCallback(async () => {
+    const res = await apiClient.get<TrustedDevice[]>('/api/profile/trusted-devices')
+    if (res.success && res.data) {
+      setTrustedDevices(res.data)
+    }
   }, [])
 
   const login = useCallback((role: "admin" | "user", userDetails?: { name: string; email: string; username: string; plan: string }) => {
@@ -130,15 +191,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const mapUserToProfile = useCallback((user: any, profile?: any): UserProfile => {
+    const safeName = profile?.fullName || user.name || user.username || "User"
     return {
-      name: profile?.fullName || user.name || '',
+      name: safeName,
       email: user.email || '',
       username: user.username || '',
       bio: profile?.bio || '',
-      avatar: user.avatar || profile?.avatar || '',
-      plan: 'Pro',
+      avatar: user.avatar || profile?.avatar || safeName.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase() || 'UX',
+      plan: user.subscription?.plan?.slug === "lifetime"
+        ? "AI Premium"
+        : user.subscription?.plan?.slug === "enterprise"
+          ? "Team"
+          : user.subscription?.plan?.slug === "pro"
+            ? "Pro"
+            : "Free",
+      joinedAt: user.createdAt,
     }
   }, [])
+
+  const refreshCurrentUserFromMe = useCallback(async () => {
+    const res = await apiClient.get<MeResponse>('/api/me')
+    if (res.success && res.data?.user) {
+      const mapped = mapMeResponseToProfile(res.data)
+      if (mapped) {
+        setCurrentUser(mapped)
+        await loadTrustedDevices()
+        return mapped
+      }
+    }
+    return null
+  }, [mapMeResponseToProfile, loadTrustedDevices])
 
   const loginUser = useCallback(async (email: string, password: string) => {
     const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: any }>('/api/auth/login', { usernameOrEmail: email, password })
@@ -146,12 +228,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       storageService.setItem('nexai_access_token', res.data.accessToken)
       storageService.setItem('nexai_refresh_token', res.data.refreshToken)
       apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
-      const mapped = mapUserToProfile(res.data.user)
+      const meProfile = await refreshCurrentUserFromMe()
+      const mapped = meProfile || mapUserToProfile(res.data.user)
       setCurrentUser(mapped)
+      await loadTrustedDevices()
       return { success: true, user: mapped }
     }
     return res
-  }, [mapUserToProfile])
+  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices])
 
   const registerUser = useCallback(async (email: string, username: string, password: string) => {
     const res = await apiClient.post<{ accessToken: string; refreshToken: string; user: any }>('/api/auth/register', { email, username, password })
@@ -159,12 +243,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       storageService.setItem('nexai_access_token', res.data.accessToken)
       storageService.setItem('nexai_refresh_token', res.data.refreshToken)
       apiClient.setTokens(res.data.accessToken, res.data.refreshToken)
-      const mapped = mapUserToProfile(res.data.user)
+      const meProfile = await refreshCurrentUserFromMe()
+      const mapped = meProfile || mapUserToProfile(res.data.user)
       setCurrentUser(mapped)
-      return { success: true }
+      await loadTrustedDevices()
+      return { success: true, user: mapped }
     }
     return res
-  }, [mapUserToProfile])
+  }, [mapUserToProfile, refreshCurrentUserFromMe, loadTrustedDevices])
 
   const logout = useCallback(async () => {
     try {
@@ -255,12 +341,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return
           }
 
-          const res = await apiClient.get<{ user?: any; profile?: any }>('/api/me')
+          const res = await apiClient.get<MeResponse>('/api/me')
           if (res.success && res.data?.user) {
-            const mapped = mapUserToProfile(res.data.user, res.data.profile)
-            setCurrentUser(mapped)
+            const mapped = mapMeResponseToProfile(res.data)
+            if (mapped) setCurrentUser(mapped)
             setIsLoggedIn(true)
             setIsUnlocked(false)
+            await loadTrustedDevices()
 
             const sessionsRes = await apiClient.get<LoginHistoryEntry[]>('/api/auth/sessions')
             if (sessionsRes.success && sessionsRes.data) {
@@ -277,7 +364,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     initAuth()
-  }, [])
+  }, [loadTrustedDevices, mapMeResponseToProfile])
 
   useEffect(() => {
     apiClient.setTokenRefreshHandler((accessToken, refreshToken) => {

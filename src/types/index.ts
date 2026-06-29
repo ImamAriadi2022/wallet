@@ -253,6 +253,7 @@ export interface UserProfile {
   bio: string;
   avatar: string;
   plan: "Free" | "Pro" | "Team" | "AI Premium";
+  joinedAt?: string;
 }
 
 export interface TeamMember {

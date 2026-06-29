@@ -9,7 +9,11 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
-export default function PWARegister() {
+interface PWARegisterCoreProps {
+  showInstallPrompt?: boolean
+}
+
+function PWARegisterCore({ showInstallPrompt = true }: PWARegisterCoreProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
@@ -39,7 +43,7 @@ export default function PWARegister() {
       setDeferredPrompt(e as BeforeInstallPromptEvent);
 
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
-      if (!isStandalone) {
+      if (showInstallPrompt && !isStandalone) {
         setShowInstallBanner(true);
       }
     };
@@ -184,4 +188,8 @@ export default function PWARegister() {
       )}
     </>
   );
+}
+
+export default function PWARegister({ showInstallPrompt = true }: PWARegisterCoreProps) {
+  return <PWARegisterCore showInstallPrompt={showInstallPrompt} />
 }

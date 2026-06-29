@@ -75,7 +75,7 @@ export default React.memo(function AppShell({ children }: { children: React.Reac
             {children}
           </ErrorBoundary>
         </RootDeviceLayout>
-        <PWARegister />
+        <PWARegister showInstallPrompt={false} />
         <AnimatePresence>
           {showCampaignPopup && (
             <EngagementPopup onClose={() => setShowCampaignPopup(false)} />
@@ -106,7 +106,7 @@ export default React.memo(function AppShell({ children }: { children: React.Reac
         {pathname !== "/admin" && <Footer />}
       </div>
 
-      <PWARegister />
+      <PWARegister showInstallPrompt={false} />
 
       <AnimatePresence>
         {showCampaignPopup && (

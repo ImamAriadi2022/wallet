@@ -1,23 +1,50 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { useApp } from "@/context/AppContext"
-import { Check } from "lucide-react"
+import { Check, AlertCircle } from "lucide-react"
 
 export default function SettingsProfile() {
-  const { currentUser } = useApp()
+  const { currentUser, updateProfile, updateUser } = useApp()
   const [name, setName] = useState(currentUser.name)
   const [username, setUsername] = useState(currentUser.username)
   const [bio, setBio] = useState(currentUser.bio)
   const [saveProfileSuccess, setSaveProfileSuccess] = useState(false)
+  const [saveProfileError, setSaveProfileError] = useState("")
+  const [isSaving, setIsSaving] = useState(false)
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  useEffect(() => {
+    setName(currentUser.name)
+    setUsername(currentUser.username)
+    setBio(currentUser.bio)
+  }, [currentUser.name, currentUser.username, currentUser.bio])
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()
-    currentUser.name = name
-    currentUser.username = username
-    currentUser.bio = bio
-    setSaveProfileSuccess(true)
-    setTimeout(() => setSaveProfileSuccess(false), 2000)
+    setIsSaving(true)
+    setSaveProfileError("")
+    setSaveProfileSuccess(false)
+
+    try {
+      const [profileRes, userRes] = await Promise.all([
+        updateProfile({ name, bio }),
+        updateUser({ username }),
+      ])
+
+      if (profileRes.success && userRes.success) {
+        setSaveProfileSuccess(true)
+        setTimeout(() => setSaveProfileSuccess(false), 2000)
+        return
+      }
+
+      const errorMessage =
+        profileRes.error ||
+        userRes.error ||
+        "Gagal memperbarui profil."
+      setSaveProfileError(errorMessage)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -57,6 +84,11 @@ export default function SettingsProfile() {
         </div>
 
         <div className="flex justify-between items-center pt-2">
+          {saveProfileError && (
+            <span className="text-[10px] font-bold text-red-500 flex items-center gap-1">
+              <AlertCircle className="w-3.5 h-3.5" /> {saveProfileError}
+            </span>
+          )}
           {saveProfileSuccess && (
             <span className="text-[10px] font-bold text-emerald-500 flex items-center gap-1">
               <Check className="w-3.5 h-3.5" /> Profil berhasil diperbarui!
@@ -64,9 +96,10 @@ export default function SettingsProfile() {
           )}
           <button
             type="submit"
-            className="ml-auto nx-btn-primary-solid text-white rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-sm"
+            disabled={isSaving}
+            className="ml-auto nx-btn-primary-solid text-white rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Simpan Perubahan
+            {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
           </button>
         </div>
       </form>

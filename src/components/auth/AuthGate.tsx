@@ -50,9 +50,19 @@ const AuthGate = React.memo(function AuthGate() {
     const res = await loginUser(email, password)
     if (res.success) {
       const user = 'user' in res ? (res as any).user : null
-      setRole(user?.username === "admin" ? "admin" : "user")
-      if (user) setAuthenticatedUser({ name: user.name, email: user.email, username: user.username, plan: user.plan || "Free" })
-      setStep("pin_setup")
+      const resolvedUser = user ? {
+        name: user.name,
+        email: user.email,
+        username: user.username,
+        plan: user.plan || "Free",
+      } : null
+
+      setRole(resolvedUser?.username === "admin" ? "admin" : "user")
+      if (resolvedUser) setAuthenticatedUser(resolvedUser)
+
+      // Login hanya memvalidasi kredensial, bukan membuat PIN baru.
+      login(resolvedUser?.username === "admin" ? "admin" : "user", resolvedUser || undefined)
+      router.push(resolvedUser?.username === "admin" ? "/admin" : "/workspace")
     } else {
       setAuthError(toErrorString(res.error) || "Email atau password salah!")
     }

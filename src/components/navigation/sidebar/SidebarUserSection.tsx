@@ -28,16 +28,16 @@ export default function SidebarUserSection() {
   return (
     <div className={cn("relative pt-4 border-t flex items-center justify-between mt-2", "border-zinc-100 dark:border-zinc-900")} ref={menuRef}>
       <div onClick={() => setShowMenu(!showMenu)}
-        className="flex items-center gap-2 select-none cursor-pointer group flex-1"
+        className="flex items-center gap-2 select-none cursor-pointer group flex-1 min-w-0"
       >
         <div className={cn("w-8 h-8 bg-gradient-to-br from-violet-600 to-indigo-650 flex items-center justify-center font-bold text-xs text-white", radius.full, shadows.sm)}>
           {currentUser.avatar}
         </div>
-        <div className="truncate max-w-[120px]">
-          <p className="text-xs font-bold text-zinc-800 dark:text-zinc-205 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
             {currentUser.name}
           </p>
-          <p className="text-[9px] text-zinc-405 dark:text-zinc-550 capitalize">
+          <p className="truncate text-[9px] text-zinc-500 dark:text-zinc-500 capitalize">
             {currentUser.plan} Plan
           </p>
         </div>

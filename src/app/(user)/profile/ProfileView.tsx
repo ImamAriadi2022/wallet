@@ -1,7 +1,8 @@
 "use client"
 
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { useApp } from "@/context/AppContext"
+import { apiClient } from "@/lib/api-client"
 import { User, Mail, HardDrive, Smartphone, MapPin, Clock, Calendar, CheckCircle2, Target, PiggyBank, Star, MessageSquareQuote } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/user/theme/colors"
@@ -11,10 +12,83 @@ import { shadows } from "@/design-system/desktop/user/theme/shadows"
 import { gradients } from "@/design-system/shared/tokens"
 import { Badge, StatCard, PageHeader, EmptyState, ProgressBar } from "@/components/user"
 
+type ProfileSnapshot = {
+  user?: {
+    createdAt?: string
+    subscription?: {
+      startedAt?: string
+      expiresAt?: string | null
+      isLifetime?: boolean
+      status?: string
+      plan?: {
+        name?: string
+        slug?: string
+        dailyAIQuota?: number
+      }
+    } | null
+    aiQuota?: {
+      dailyLimit?: number
+      usedToday?: number
+    } | null
+  }
+  profile?: {
+    fullName?: string | null
+    bio?: string | null
+    avatar?: string | null
+  } | null
+}
+
+function formatJoinedDate(value?: string) {
+  if (!value) return "Baru bergabung"
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "Baru bergabung"
+  return new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(date)
+}
+
+function planToStorageLimit(plan?: string) {
+  return 100
+}
+
+function planToLabel(snapshot?: ProfileSnapshot | null, fallbackPlan?: string) {
+  const slug = snapshot?.user?.subscription?.plan?.slug?.toLowerCase()
+  if (slug === "lifetime") return "AI Premium"
+  if (slug === "enterprise") return "Team"
+  if (slug === "pro") return "Pro"
+  return fallbackPlan || "Free"
+}
+
 export default function ProfileView() {
   const { currentUser, trustedDevices, tasks, goals, accounts, getUserTestimonialStatus } = useApp()
+  const [profileSnapshot, setProfileSnapshot] = useState<ProfileSnapshot | null>(null)
 
   const testimonialStatus = getUserTestimonialStatus(currentUser.username)
+
+  useEffect(() => {
+    let alive = true
+    const loadProfile = async () => {
+      const res = await apiClient.get<ProfileSnapshot>("/api/me")
+      if (alive && res.success && res.data?.user) {
+        setProfileSnapshot(res.data)
+      }
+    }
+
+    void loadProfile()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const displayName = profileSnapshot?.profile?.fullName || currentUser.name
+  const displayBio = profileSnapshot?.profile?.bio || currentUser.bio
+  const displayAvatar = profileSnapshot?.profile?.avatar || currentUser.avatar
+  const displayEmail = currentUser.email
+  const displayPlan = planToLabel(profileSnapshot, currentUser.plan)
+  const joinedAt = profileSnapshot?.user?.createdAt || currentUser.joinedAt
+  const totalStorage = planToStorageLimit(displayPlan)
+  const usedStorage = Math.min(
+    totalStorage,
+    Math.max(4, (tasks.length * 1.8) + (goals.length * 1.6) + (accounts.length * 1.2))
+  )
 
   const completedTasksCount = tasks.filter((t) => t.status === "DONE").length
   const completedGoalsCount = goals.filter((g) => g.currentValue >= g.targetValue).length
@@ -30,8 +104,6 @@ export default function ProfileView() {
     }).format(num)
   }
 
-  const usedStorage = 3.7
-  const totalStorage = currentUser.plan === "Pro" ? 20 : currentUser.plan === "AI Premium" ? 100 : 5
   const storagePercentage = (usedStorage / totalStorage) * 100
 
   const testimonialBadge = () => {
@@ -57,13 +129,13 @@ export default function ProfileView() {
           <div className={cn("absolute top-0 inset-x-0 h-24 opacity-10 dark:opacity-20", gradients.primary)} />
 
           <div className={cn("w-24 h-24 relative mt-6 flex items-center justify-center text-white text-3xl font-extrabold shadow-lg border-4", gradients.primary, radius.avatar, colors.border.DEFAULT)}>
-            {currentUser.avatar}
+            {displayAvatar}
           </div>
 
-          <h2 className={cn(typography.title.large, colors.text.primary, "mt-4 font-black")}>{currentUser.name}</h2>
+          <h2 className={cn(typography.title.large, colors.text.primary, "mt-4 font-black")}>{displayName}</h2>
 
           <span className={cn("text-xs font-bold px-3 py-1 mt-1.5 border", colors.accent.purple.soft, radius.badge)}>
-            Plan: {currentUser.plan}
+            Plan: {displayPlan}
           </span>
 
           {badge && (
@@ -74,7 +146,7 @@ export default function ProfileView() {
           )}
 
           <p className={cn(typography.body.small, colors.text.secondary, "mt-4 leading-relaxed font-medium max-w-xs")}>
-            &ldquo;{currentUser.bio}&rdquo;
+            &ldquo;{displayBio}&rdquo;
           </p>
 
           <div className={cn("w-full my-5 border-t", colors.border.light)} />
@@ -86,11 +158,11 @@ export default function ProfileView() {
             </div>
             <div className="flex items-center gap-2.5">
               <Mail className={cn("w-4 h-4", colors.text.muted)} />
-              <span className="truncate">{currentUser.email}</span>
+              <span className="truncate">{displayEmail}</span>
             </div>
             <div className="flex items-center gap-2.5">
               <Calendar className={cn("w-4 h-4", colors.text.muted)} />
-              <span>Bergabung Juni 2026</span>
+              <span>Bergabung {formatJoinedDate(joinedAt)}</span>
             </div>
           </div>
         </div>
@@ -138,7 +210,7 @@ export default function ProfileView() {
               size="md"
               variant="primary"
               showLabel
-              label={`${usedStorage} GB terpakai`}
+              label={`${usedStorage.toFixed(0)} MB terpakai`}
             />
             <p className={cn(typography.timestamp, colors.text.muted, "mt-2")}>
               Persentase pemakaian: <span className={cn("font-semibold", colors.primary.text)}>{storagePercentage.toFixed(1)}%</span>
