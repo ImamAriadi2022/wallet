@@ -23,6 +23,13 @@ export default function AdminUserDirectory({ filteredUsers, searchQuery, setSear
   const [editStatus, setEditStatus] = React.useState<AdminUser["status"]>("ACTIVE")
   const [editExpiredAt, setEditExpiredAt] = React.useState("")
 
+  const openUserEditor = (user: AdminUser) => {
+    setEditingUser(user)
+    setEditPlan(user.plan)
+    setEditStatus(user.status)
+    setEditExpiredAt(/^\d{4}-\d{2}-\d{2}$/.test(user.expiredAt) ? user.expiredAt : "")
+  }
+
   const handleSaveUserEdit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingUser) return
@@ -108,10 +115,7 @@ export default function AdminUserDirectory({ filteredUsers, searchQuery, setSear
                     <td className="py-3.5 text-right">
                       <button
                         onClick={() => {
-                          setEditingUser(u)
-                          setEditPlan(u.plan)
-                          setEditStatus(u.status)
-                          setEditExpiredAt(u.expiredAt)
+                          openUserEditor(u)
                         }}
                         className={cn("px-3 py-1.5 text-[10px] font-black transition-all outline-none inline-flex items-center gap-1", "bg-zinc-800 hover:bg-zinc-700", "text-zinc-300 hover:text-white", radius.button)}
                       >

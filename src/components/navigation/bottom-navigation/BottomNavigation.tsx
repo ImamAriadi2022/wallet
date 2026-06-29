@@ -23,7 +23,6 @@ export default function BottomNavigation() {
     { id: "campaigns", href: "/admin?tab=campaigns", label: "Campaigns", icon: Sparkles },
     { id: "users", href: "/admin?tab=users", label: "Users", icon: Users },
     { id: "subscriptions", href: "/admin?tab=subscriptions", label: "Subs", icon: Gift },
-    { id: "feature-flags", href: "/admin?tab=feature-flags", label: "Flags", icon: Settings },
     { id: "system-health", href: "/admin?tab=system-health", label: "Health", icon: Server },
   ]
 

@@ -758,6 +758,26 @@ export interface AIFeedbackLog {
   promptType: string;
   originalOutput: unknown;
   revisedOutput: unknown;
+  rating?: number;
+  feedback?: string;
+  feature?: string;
+}
+
+export interface AIAnalyticsSummary {
+  totalRequests: number;
+  todayRequests: number;
+  quotaConsumption: number;
+  quotaConsumptionRate?: number;
+  mostUsedFeature: string | null;
+  topUsers: { user: { id: string; username?: string; name?: string; avatar?: string }; requests: number; totalTokens: number }[];
+  planDistribution: Record<string, number>;
+  totalTokens?: number;
+  estimatedCost?: number;
+  mostUsedFeatures?: { feature: string; count: number }[];
+  avgRating?: number;
+  satisfactionScore?: number;
+  totalFeedback?: number;
+  quotaTrend?: { date: string; requests: number }[];
 }
 
 export interface LandingContent {

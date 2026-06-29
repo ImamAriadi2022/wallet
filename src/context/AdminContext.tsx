@@ -7,6 +7,7 @@ import type {
   AdminUser, ModuleFlags, FeatureStatus, ProductConfig,
   PromptRegistry, SharedContent, PaymentGatewayConfig,
   AdminActivityLog, Coupon, AIFeedbackLog, ApiIntegrationItem,
+  AIAnalyticsSummary,
 } from "@/types"
 
 interface AdminContextType {
@@ -14,6 +15,7 @@ interface AdminContextType {
   moduleFlags: ModuleFlags
   productConfig: ProductConfig
   promptRegistry: PromptRegistry
+  aiAnalytics: AIAnalyticsSummary | null
   sharedContents: SharedContent[]
   paymentGatewayConfig: PaymentGatewayConfig
   adminActivityLogs: AdminActivityLog[]
@@ -28,7 +30,7 @@ interface AdminContextType {
   updateProductConfig: (updates: Partial<ProductConfig>) => void
   updateAdminUser: (userId: string, updates: Partial<AdminUser>) => void
   addAdminUser: (user: AdminUser) => void
-  updatePrompt: (key: keyof PromptRegistry, val: string) => void
+  updatePrompt: (key: keyof PromptRegistry, val: string) => Promise<boolean>
   updateSharedContentStatus: (id: string, status: SharedContent["status"]) => Promise<boolean>
   updatePaymentGatewayConfig: (gateway: keyof PaymentGatewayConfig, status: PaymentGatewayConfig[keyof PaymentGatewayConfig]) => void
   addAdminActivityLog: (action: string, details: string) => void
@@ -54,6 +56,51 @@ type AuditLogRecord = {
   createdAt: string
 }
 
+type AdminUserRecord = {
+  id: string
+  email: string
+  username: string
+  name: string
+  avatar?: string | null
+  status: string
+  createdAt: string
+  updatedAt: string
+  subscription?: {
+    status: string
+    startedAt: string
+    expiresAt?: string | null
+    isLifetime: boolean
+    plan: { name: string; slug: string }
+  } | null
+  aiQuota?: {
+    dailyLimit: number
+  } | null
+}
+
+type PromptRegistryRecord = {
+  id: string
+  name: string
+  feature: string
+  promptTemplate: string
+  version: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+type AIAnalyticsPayload = {
+  ai: AIAnalyticsSummary
+  quotaTrend?: { date: string; requests: number }[]
+}
+
+const PROMPT_KEY_MAP: Record<keyof PromptRegistry, { feature: string; name: string }> = {
+  goalRoadmap: { feature: "GOAL_ROADMAP", name: "Goal Roadmap Prompt" },
+  taskBreakdown: { feature: "TASK_BREAKDOWN", name: "Task Breakdown Prompt" },
+  travelPlanner: { feature: "TRAVEL_PLANNER", name: "Travel Planner Prompt" },
+  wishlistPlanner: { feature: "WISHLIST_SAVING_PLAN", name: "Wishlist Planner Prompt" },
+  projectMilestone: { feature: "PROJECT_MILESTONE", name: "Project Milestone Prompt" },
+}
+
 function prettifyAction(action: string) {
   return action
     .replace(/_/g, " ")
@@ -72,6 +119,49 @@ function parseMetadata(metadata: string | null | undefined) {
 
 function formatTimestamp(value: string | Date) {
   return new Date(value).toISOString().replace("T", " ").slice(0, 16)
+}
+
+function formatDateOnly(value?: string | Date | null) {
+  if (!value) return ""
+  return new Date(value).toISOString().slice(0, 10)
+}
+
+function getPlanMeta(planSlug?: string | null) {
+  switch ((planSlug || "").toLowerCase()) {
+    case "pro":
+      return { plan: "PRO" as const, dailyAiQuota: 50, storageLimit: "2 GB" }
+    case "lifetime":
+      return { plan: "LIFETIME" as const, dailyAiQuota: 100, storageLimit: "20 GB" }
+    case "enterprise":
+      return { plan: "ENTERPRISE" as const, dailyAiQuota: 999999, storageLimit: "100 GB" }
+    default:
+      return { plan: "FREE" as const, dailyAiQuota: 3, storageLimit: "50 MB" }
+  }
+}
+
+function mapAdminUserRecordToAdminUser(user: AdminUserRecord): AdminUser {
+  const planSlug = user.subscription?.plan.slug || "free"
+  const planMeta = getPlanMeta(planSlug)
+  const startedAt = formatDateOnly(user.subscription?.startedAt || user.createdAt)
+  const expiredAt = user.subscription?.isLifetime
+    ? "Never"
+    : formatDateOnly(user.subscription?.expiresAt) || "N/A"
+
+  return {
+    id: user.id,
+    name: user.name || user.username,
+    email: user.email,
+    username: user.username,
+    joined: formatDateOnly(user.createdAt),
+    plan: planMeta.plan,
+    status: user.subscription?.isLifetime
+      ? "LIFETIME"
+      : (user.subscription?.status?.toUpperCase() as AdminUser["status"]) || "ACTIVE",
+    startedAt,
+    expiredAt,
+    dailyAiQuota: user.aiQuota?.dailyLimit ?? planMeta.dailyAiQuota,
+    storageLimit: planMeta.storageLimit,
+  }
 }
 
 function mapApiIntegrationsToProductConfig(items: ApiIntegrationItem[]): Partial<ProductConfig> {
@@ -95,6 +185,29 @@ function mapApiIntegrationsToProductConfig(items: ApiIntegrationItem[]): Partial
       next.apiMetalsEndpoint = item.endpoint
     }
   }
+  return next
+}
+
+function mapPromptRecordsToRegistry(records: PromptRegistryRecord[]): PromptRegistry {
+  const next: PromptRegistry = {
+    goalRoadmap: "",
+    taskBreakdown: "",
+    travelPlanner: "",
+    wishlistPlanner: "",
+    projectMilestone: "",
+  }
+
+  for (const key of Object.keys(PROMPT_KEY_MAP) as (keyof PromptRegistry)[]) {
+    const config = PROMPT_KEY_MAP[key]
+    const record = [...records]
+      .filter((item) => item.isActive && (item.feature === config.feature || item.name === config.name))
+      .sort((a, b) => b.version - a.version)[0]
+
+    if (record) {
+      next[key] = record.promptTemplate
+    }
+  }
+
   return next
 }
 
@@ -154,10 +267,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   })
 
   const [sharedContents, setSharedContents] = useState<SharedContent[]>([])
+  const [aiAnalytics, setAiAnalytics] = useState<AIAnalyticsSummary | null>(null)
   const [paymentGatewayConfig, setPaymentGatewayConfig] = useState<PaymentGatewayConfig>({ stripe: "OFF", midtrans: "ACTIVE", xendit: "OFF" })
   const [adminActivityLogs, setAdminActivityLogs] = useState<AdminActivityLog[]>([])
   const [coupons, setCoupons] = useState<Coupon[]>([])
   const [apiIntegrations, setApiIntegrations] = useState<ApiIntegrationItem[]>([])
+  const [promptRegistryRows, setPromptRegistryRows] = useState<PromptRegistryRecord[]>([])
   const [aiUsage, setAiUsage] = useState<{ date: string; used: number; limit: number }>(() => {
     const today = new Date().toISOString().split("T")[0]
     return { date: today, used: 0, limit: 3 }
@@ -181,6 +296,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     void loadAdminActivityLogs()
   }, [loadAdminActivityLogs])
 
+  const loadAdminUsers = useCallback(async () => {
+    if (!isAuthReady || !isLoggedIn) {
+      setAdminUsers([])
+      return
+    }
+
+    const res = await apiClient.getPaginated<AdminUserRecord>("/api/admin/users", 1, 100)
+    if (res.success && res.data?.data) {
+      setAdminUsers(res.data.data.map(mapAdminUserRecordToAdminUser))
+    }
+  }, [isAuthReady, isLoggedIn])
+
+  useEffect(() => {
+    void loadAdminUsers()
+  }, [loadAdminUsers])
+
   const loadApiIntegrations = useCallback(async () => {
     if (!isAuthReady || !isLoggedIn) {
       setApiIntegrations([])
@@ -199,6 +330,31 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     void loadApiIntegrations()
   }, [loadApiIntegrations])
 
+  const loadPromptRegistry = useCallback(async () => {
+    if (!isAuthReady || !isLoggedIn) {
+      setPromptRegistryRows([])
+      setPromptRegistry({
+        goalRoadmap: "",
+        taskBreakdown: "",
+        travelPlanner: "",
+        wishlistPlanner: "",
+        projectMilestone: "",
+      })
+      return
+    }
+
+    const res = await apiClient.get<PromptRegistryRecord[]>('/api/admin/prompt-registry')
+    if (res.success && res.data) {
+      const records = res.data ?? []
+      setPromptRegistryRows(records)
+      setPromptRegistry(mapPromptRecordsToRegistry(records))
+    }
+  }, [isAuthReady, isLoggedIn])
+
+  useEffect(() => {
+    void loadPromptRegistry()
+  }, [loadPromptRegistry])
+
   const loadProductConfig = useCallback(async () => {
     const res = await apiClient.get<ProductConfig>('/api/product-config', { skipAuth: true })
     if (res.success && res.data) {
@@ -209,6 +365,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void loadProductConfig()
   }, [loadProductConfig])
+
+  const loadAIAnalytics = useCallback(async () => {
+    if (!isAuthReady || !isLoggedIn) {
+      setAiAnalytics(null)
+      return
+    }
+
+    const res = await apiClient.get<AIAnalyticsPayload>('/api/admin/analytics/ai?days=30')
+    if (res.success && res.data) {
+      setAiAnalytics(res.data.ai)
+    }
+  }, [isAuthReady, isLoggedIn])
+
+  useEffect(() => {
+    void loadAIAnalytics()
+  }, [loadAIAnalytics])
 
   const loadSharedContents = useCallback(async () => {
     if (!isAuthReady || !isLoggedIn) {
@@ -225,6 +397,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void loadSharedContents()
   }, [loadSharedContents])
+
+  const loadAIFeedbackLogs = useCallback(async () => {
+    if (!isAuthReady || !isLoggedIn) {
+      setAiFeedbackLogs([])
+      return
+    }
+
+    const res = await apiClient.get<AIFeedbackLog[]>('/api/admin/ai-feedback')
+    if (res.success && res.data) {
+      setAiFeedbackLogs(res.data ?? [])
+    }
+  }, [isAuthReady, isLoggedIn])
+
+  useEffect(() => {
+    void loadAIFeedbackLogs()
+  }, [loadAIFeedbackLogs])
 
   const logAIFeedback = useCallback(async (promptType: string, originalOutput: unknown, revisedOutput: unknown) => {
     const res = await apiClient.post<AIFeedbackLog>('/api/ai/feedback', { promptType, originalOutput, revisedOutput })
@@ -302,10 +490,31 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     }
   }, [adminUsers, addAdminActivityLog])
 
-  const updatePrompt = useCallback((key: keyof PromptRegistry, val: string) => {
-    setPromptRegistry((prev) => ({ ...prev, [key]: val }))
-    addAdminActivityLog("Prompt Registry Updated", `Prompt untuk ${key} diperbarui.`)
-  }, [addAdminActivityLog])
+  const updatePrompt = useCallback(async (key: keyof PromptRegistry, val: string) => {
+    const config = PROMPT_KEY_MAP[key]
+    const existing = promptRegistryRows
+      .filter((item) => item.feature === config.feature || item.name === config.name)
+      .sort((a, b) => b.version - a.version)[0]
+
+    const payload = {
+      name: config.name,
+      feature: config.feature,
+      promptTemplate: val,
+      version: existing ? existing.version + 1 : 1,
+      isActive: true,
+    }
+
+    const res = existing
+      ? await apiClient.put<PromptRegistryRecord>(`/api/admin/prompt-registry/${existing.id}`, payload)
+      : await apiClient.post<PromptRegistryRecord>('/api/admin/prompt-registry', payload)
+
+    if (res.success) {
+      addAdminActivityLog("Prompt Registry Updated", `Prompt untuk ${key} diperbarui dan disimpan ke database.`)
+      await loadPromptRegistry()
+      return true
+    }
+    return false
+  }, [addAdminActivityLog, loadPromptRegistry, promptRegistryRows])
 
   const updateSharedContentStatus = useCallback(async (id: string, status: SharedContent["status"]) => {
     const current = sharedContents.find((c) => c.id === id)
@@ -375,6 +584,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     <AdminContext.Provider
       value={{
         adminUsers, moduleFlags, productConfig, promptRegistry,
+        aiAnalytics,
         sharedContents, paymentGatewayConfig, adminActivityLogs,
         apiIntegrations,
         coupons, aiUsage, aiQuotaModal,
