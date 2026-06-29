@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { useApp } from "@/context/AppContext"
+import { apiClient } from "@/lib/api-client"
 import { formatCurrency } from "@/lib/formatter"
 import { Plane, Plus, Info, Wallet, CalendarRange, CheckSquare, Search, Award, BookOpen } from "lucide-react"
 import { Trip, TravelChecklistItem, TravelResearchItem, TravelReview, TravelKnowledgeItem, TravelAgendaItem } from "@/types"
@@ -380,7 +381,16 @@ export default function TravelView() {
         localStorage.setItem(`shared_trip_${selectedTrip.id}`, JSON.stringify(shareData))
       }
       const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'
-      return `${origin}/travel/share?id=${selectedTrip.id}&by=${currentUser.username}`
+      const shareLink = `${origin}/travel/share?id=${selectedTrip.id}&by=${currentUser.username}`
+      void apiClient.post("/api/public-shares", {
+        resourceType: "TRIP",
+        resourceId: selectedTrip.id,
+        title: selectedTrip.title,
+        owner: currentUser.username || "user_nexai",
+        shareUrl: shareLink,
+        payload: shareData,
+      })
+      return shareLink
     } catch (e) {
       console.error(e)
       return ""

@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useApp } from "@/context/AppContext"
+import { apiClient } from "@/lib/api-client"
 
 import { Target, Plus } from "lucide-react"
 import { Goal, GoalCategory } from "@/types"
@@ -370,6 +371,14 @@ export default function GoalsView() {
     if (typeof window !== "undefined") {
       localStorage.setItem(`shared_goal_${goal.id}`, JSON.stringify(sharePayload))
     }
+    void apiClient.post("/api/public-shares", {
+      resourceType: "GOAL",
+      resourceId: goal.id,
+      title: goal.title,
+      owner: currentUser?.username || "user_nexai",
+      shareUrl: getShareLink(goal),
+      payload: sharePayload,
+    })
     setShareModalGoal(goal)
   }
 

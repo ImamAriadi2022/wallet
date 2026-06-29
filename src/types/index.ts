@@ -436,12 +436,18 @@ export interface PaymentGatewayConfig {
 
 export interface SharedContent {
   id: string;
+  resourceId?: string;
   type: "GOAL" | "TRIP";
   title: string;
   owner: string;
+  shareUrl?: string;
+  moderationNote?: string;
+  payload?: Record<string, unknown>;
   sharedAt: string;
   views: number;
   status: "VISIBLE" | "HIDDEN" | "ARCHIVED";
+  createdById?: string;
+  updatedAt?: string;
 }
 
 export interface ProductConfig {

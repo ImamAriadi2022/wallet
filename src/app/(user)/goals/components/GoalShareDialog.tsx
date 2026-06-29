@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion"
 import { Sparkles, Copy, CheckCircle2, Upload } from "lucide-react"
 import { Goal } from "@/types"
+import { apiClient } from "@/lib/api-client"
 import GoalShareCard from "@/components/GoalShareCard"
 
 interface GoalShareDialogProps {
@@ -40,6 +41,16 @@ export default function GoalShareDialog({
 }: GoalShareDialogProps) {
   if (!goal) return null
 
+  const syncSharedGoal = (sharePayload: Record<string, unknown>) => {
+    void apiClient.post("/api/public-shares", {
+      resourceType: "GOAL",
+      resourceId: goal.id,
+      title: goal.title,
+      owner: currentUser?.username || "user_nexai",
+      payload: sharePayload,
+    })
+  }
+
   const handleQuoteChange = (val: string) => {
     const updatedGoal = { ...goal, quote: val }
     onUpdateShareModalGoal(updatedGoal)
@@ -66,6 +77,7 @@ export default function GoalShareDialog({
     if (typeof window !== "undefined") {
       localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
     }
+    syncSharedGoal(sharePayload)
   }
 
   const handleRemoveImage = () => {
@@ -94,6 +106,7 @@ export default function GoalShareDialog({
     if (typeof window !== "undefined") {
       localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
     }
+    syncSharedGoal(sharePayload)
   }
 
   const handleUploadImage = (file: File) => {
@@ -123,6 +136,7 @@ export default function GoalShareDialog({
       if (typeof window !== "undefined") {
         localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
       }
+      syncSharedGoal(sharePayload)
     })
   }
 

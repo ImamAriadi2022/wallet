@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
+import { apiClient } from "@/lib/api-client"
 import { 
   Trophy, ArrowLeft, Info, Sparkles, CheckSquare, 
   Copy, CheckCircle2, ShieldCheck, Target
@@ -60,6 +61,12 @@ function GoalShareContent() {
 
     if (parsed) {
       setGoalData(parsed)
+      if (idParam) {
+        void apiClient.post("/api/public-shares/view", {
+          resourceType: "GOAL",
+          resourceId: idParam,
+        })
+      }
     } else {
       setError("Data target pencapaian tidak ditemukan. Tautan mungkin salah, kedaluwarsa, atau tidak tersimpan di browser Anda.")
     }

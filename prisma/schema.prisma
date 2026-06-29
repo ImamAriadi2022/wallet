@@ -44,6 +44,7 @@ model User {
   feedbacks            Feedback[]
   surveyResponses      SurveyResponse[]
   testimonials         Testimonial[]
+  sharedContents       SharedContent[]
   subscription        Subscription?
   aiQuota             AIQuota?
   aiUsages            AIUsage[]
@@ -914,4 +915,27 @@ model LandingContent {
   content   Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model SharedContent {
+  id             String   @id @default(uuid())
+  resourceType   String
+  resourceId     String
+  title          String
+  owner          String
+  shareUrl       String?
+  payload        Json?
+  status         String   @default("VISIBLE")
+  views          Int      @default(0)
+  moderationNote String?
+  sharedAt       DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  createdById    String?
+  user           User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([resourceType, resourceId])
+  @@index([resourceType])
+  @@index([status])
+  @@index([sharedAt])
+  @@index([createdById])
 }

@@ -29,7 +29,7 @@ interface AdminContextType {
   updateAdminUser: (userId: string, updates: Partial<AdminUser>) => void
   addAdminUser: (user: AdminUser) => void
   updatePrompt: (key: keyof PromptRegistry, val: string) => void
-  updateSharedContentStatus: (id: string, status: SharedContent["status"]) => void
+  updateSharedContentStatus: (id: string, status: SharedContent["status"]) => Promise<boolean>
   updatePaymentGatewayConfig: (gateway: keyof PaymentGatewayConfig, status: PaymentGatewayConfig[keyof PaymentGatewayConfig]) => void
   addAdminActivityLog: (action: string, details: string) => void
   addCoupon: (coupon: Coupon) => void
@@ -210,6 +210,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     void loadProductConfig()
   }, [loadProductConfig])
 
+  const loadSharedContents = useCallback(async () => {
+    if (!isAuthReady || !isLoggedIn) {
+      setSharedContents([])
+      return
+    }
+
+    const res = await apiClient.get<SharedContent[]>('/api/admin/public-shares')
+    if (res.success && res.data) {
+      setSharedContents(res.data)
+    }
+  }, [isAuthReady, isLoggedIn])
+
+  useEffect(() => {
+    void loadSharedContents()
+  }, [loadSharedContents])
+
   const logAIFeedback = useCallback(async (promptType: string, originalOutput: unknown, revisedOutput: unknown) => {
     const res = await apiClient.post<AIFeedbackLog>('/api/ai/feedback', { promptType, originalOutput, revisedOutput })
     if (res.success && res.data) {
@@ -291,13 +307,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     addAdminActivityLog("Prompt Registry Updated", `Prompt untuk ${key} diperbarui.`)
   }, [addAdminActivityLog])
 
-  const updateSharedContentStatus = useCallback((id: string, status: SharedContent["status"]) => {
+  const updateSharedContentStatus = useCallback(async (id: string, status: SharedContent["status"]) => {
+    const current = sharedContents.find((c) => c.id === id)
+    if (!current) return false
+
     setSharedContents((prev) => prev.map((item) => item.id === id ? { ...item, status } : item))
-    const content = sharedContents.find((c) => c.id === id)
-    if (content) {
-      addAdminActivityLog("Shared Content Moderated", `Konten "${content.title}" diatur ke status ${status}.`)
+
+    const res = await apiClient.put<SharedContent>(`/api/admin/public-shares/${id}`, { status })
+    if (res.success && res.data) {
+      setSharedContents((prev) => prev.map((item) => item.id === id ? res.data! : item))
+      addAdminActivityLog("Shared Content Moderated", `Konten "${current.title}" diatur ke status ${status}.`)
+      return true
     }
-  }, [sharedContents, addAdminActivityLog])
+
+    void loadSharedContents()
+    return false
+  }, [sharedContents, addAdminActivityLog, loadSharedContents])
 
   const updatePaymentGatewayConfig = useCallback((gateway: keyof PaymentGatewayConfig, status: PaymentGatewayConfig[keyof PaymentGatewayConfig]) => {
     setPaymentGatewayConfig((prev) => ({ ...prev, [gateway]: status }))
