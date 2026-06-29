@@ -768,7 +768,7 @@ model ApiIntegrationSetting {
 model ProductConfigSetting {
   id         String   @id @default(uuid())
   configKey  String   @unique
-  configJson String
+  configJson String   @db.Text
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 

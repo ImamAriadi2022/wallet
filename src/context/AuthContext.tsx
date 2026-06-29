@@ -383,7 +383,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateSettings = useCallback(async (data: any) => {
     const res = await apiClient.put<{ settings: any }>('/api/settings', data)
     if (res.success && res.data) {
-      setUserSettings((prev) => ({ ...prev, ...mapSettingsToUserSettings(res.data) }))
+      setUserSettings((prev) => ({ ...prev, ...mapSettingsToUserSettings(res.data?.settings) }))
       if ("featureBilling" in data || "featurePaymentGateway" in data || "featureAiPremium" in data || "featureTeams" in data) {
         setFeatureFlags((prev) => ({
           ...prev,

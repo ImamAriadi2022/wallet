@@ -128,13 +128,17 @@ export default function ProfileView() {
         <div className={cn("lg:col-span-1 flex flex-col items-center text-center relative overflow-hidden", colors.background.card, colors.border.DEFAULT, radius["3xl"], spacingPaddingLg, shadows.card)}>
           <div className={cn("absolute top-0 inset-x-0 h-24 opacity-10 dark:opacity-20", gradients.primary)} />
 
-          <div className={cn("w-24 h-24 relative mt-6 flex items-center justify-center text-white text-3xl font-extrabold shadow-lg border-4", gradients.primary, radius.avatar, colors.border.DEFAULT)}>
-            {displayAvatar}
+          <div className={cn("w-24 h-24 relative mt-6 flex items-center justify-center text-white text-3xl font-extrabold shadow-lg border-4 overflow-hidden", gradients.primary, radius.avatar, colors.border.DEFAULT)}>
+            {displayAvatar && (displayAvatar.startsWith("/") || displayAvatar.startsWith("http")) ? (
+              <img src={displayAvatar} alt="Avatar" className="w-full h-full object-cover" />
+            ) : (
+              displayAvatar
+            )}
           </div>
 
           <h2 className={cn(typography.title.large, colors.text.primary, "mt-4 font-black")}>{displayName}</h2>
 
-          <span className={cn("text-xs font-bold px-3 py-1 mt-1.5 border", colors.accent.purple.soft, radius.badge)}>
+          <span className={cn("text-xs font-bold px-3 py-1 mt-1.5 border hidden", colors.accent.purple.soft, radius.badge)}>
             Plan: {displayPlan}
           </span>
 

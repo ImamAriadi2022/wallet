@@ -14,15 +14,12 @@ export default function SettingsTheme() {
         <h3 className="text-xs font-bold text-zinc-900 dark:text-white">Preferensi Fitur Pengguna</h3>
         </div>
         <p className="text-[10px] text-zinc-400 mb-4 leading-relaxed font-semibold">
-          Atur preferensi fitur yang memengaruhi pengalaman Anda di halaman Billing, Teams, dan modul AI. Perubahan akan disimpan ke database akun Anda.
+          Atur preferensi fitur yang memengaruhi pengalaman Anda di halaman Teams. Perubahan akan disimpan ke database akun Anda.
         </p>
 
         <div className="space-y-2.5">
           {[
-            { key: "ENABLE_BILLING" as const, label: "Aktifkan Modul Billing", desc: "Membuka halaman penawaran paket / pembayaran / billing." },
-            { key: "ENABLE_TEAMS" as const, label: "Aktifkan Modul Teams", desc: "Membuka halaman workspace kolaboratif tim / delegasi tugas." },
-            { key: "ENABLE_AI_PREMIUM" as const, label: "Aktifkan AI Premium Advisor", desc: "Membuka fitur asisten AI keuangan & goals tingkat lanjut." },
-            { key: "ENABLE_PAYMENT_GATEWAY" as const, label: "Aktifkan Midtrans Sandbox Gateway", desc: "Membuka interface form pengisian kartu pembayaran demo." }
+            { key: "ENABLE_TEAMS" as const, label: "Aktifkan Modul Teams", desc: "Membuka halaman workspace kolaboratif tim / delegasi tugas." }
           ].map((item) => (
             <div key={item.key} className="flex items-center justify-between p-3.5 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-150 dark:border-zinc-850 rounded-2xl">
               <div>
