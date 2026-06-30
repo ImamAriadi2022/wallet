@@ -11,7 +11,7 @@ export default function TabletCategoryGrid({ onSelectCategory }: CategoryGridPro
   const { categories, lastCategory } = useCategory()
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 px-6 pb-6">
+    <div className="grid grid-cols-3 gap-4 px-6 pb-6">
       {categories.map((cat, idx) => (
         <TabletCategoryCard
           key={cat.id}
@@ -36,8 +36,6 @@ function getItemCount(categoryId: string): string | undefined {
       return "2 Upcoming Trips"
     case "wishlist":
       return "15 Saved Items"
-    case "agenda":
-      return "Today's Schedule"
     default:
       return undefined
   }

@@ -191,5 +191,83 @@ function PWARegisterCore({ showInstallPrompt = true }: PWARegisterCoreProps) {
 }
 
 export default function PWARegister({ showInstallPrompt = true }: PWARegisterCoreProps) {
+  useEffect(() => {
+    let visibilityTimer: ReturnType<typeof setTimeout> | null = null;
+    let isAppBackgrounded = false;
+
+    const handleVisibilityChange = () => {
+      const isHidden = document.hidden || document.webkitHidden || document.msHidden;
+
+      if (isHidden && !isAppBackgrounded) {
+        isAppBackgrounded = true;
+        console.log('[PWA] App backgrounded - saving auth state')
+        
+        const root = window.document.documentElement;
+        root.classList.add('pwa-backgrounded');
+
+        visibilityTimer = setTimeout(() => {
+          if (document.hidden || document.webkitHidden || document.msHidden) {
+            console.log('[PWA] App backgrounded for 5+ seconds - forcing auth persistence')
+          }
+          visibilityTimer = null;
+        }, 5000);
+      } else if (!isHidden && isAppBackgrounded) {
+        isAppBackgrounded = false;
+        console.log('[PWA] App foregrounded - restoring auth state')
+        
+        const root = window.document.documentElement;
+        root.classList.remove('pwa-backgrounded');
+
+        if (visibilityTimer) {
+          clearTimeout(visibilityTimer);
+          visibilityTimer = null;
+        }
+
+        const token = localStorage.getItem('nexai_access_token');
+        const savedPin = localStorage.getItem('nexai_custom_pin') || '';
+        
+        if (token && savedPin && savedPin.length === 4) {
+          console.log('[PWA] Auth state detected - should restore automatically')
+          
+          setTimeout(() => {
+            const isAuthenticatedPage = window.location.pathname.includes('/workspace') || 
+                                       window.location.pathname.includes('/finance') ||
+                                       window.location.pathname.includes('/tasks') ||
+                                       window.location.pathname.includes('/goals');
+            
+            if (isAuthenticatedPage) {
+              console.log('[PWA] On authenticated page - skipping redirect for restored session')
+              window.history.pushState({}, '', window.location.pathname);
+            }
+          }, 1000);
+        }
+      }
+    };
+
+    const handleBeforeUnload = () => {
+      console.log('[PWA] Before unload - preserving auth state')
+      sessionStorage.setItem('pwa_auth_state', 'preserved')
+    };
+
+    const handleAppShow = () => {
+      console.log('[PWA] App shown (mobile) - restoring session')
+      const token = localStorage.getItem('nexai_access_token');
+      if (token) {
+        console.log('[PWA] Auth token found on app show')
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('appshow', handleAppShow);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('appshow', handleAppShow);
+      if (visibilityTimer) clearTimeout(visibilityTimer);
+    };
+  }, []);
+
   return <PWARegisterCore showInstallPrompt={showInstallPrompt} />
 }

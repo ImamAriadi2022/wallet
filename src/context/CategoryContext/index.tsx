@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useRef } from "react"
 
-export type CategoryId = "home" | "finance" | "productivity" | "travel" | "wishlist" | "privacy" | "collaboration" | "agenda"
+export type CategoryId = "home" | "finance" | "productivity" | "travel" | "wishlist" | "collaboration" | "settings"
 
 export interface BottomNavItem {
   id: string
@@ -64,20 +64,6 @@ const CATEGORIES: CategoryConfig[] = [
     ],
   },
   {
-    id: "privacy",
-    name: "Privacy",
-    description: "Vault & Passwords",
-    icon: "Shield",
-    color: "rose",
-    navItems: [
-      { id: "home", label: "Home", href: "/workspace", icon: "LayoutDashboard" },
-      { id: "vault", label: "Vault", href: "/pengaturan", icon: "Shield" },
-      { id: "passwords", label: "Passwords", href: "/pengaturan", icon: "Key" },
-      { id: "secure-notes", label: "Secure Notes", href: "/projects", icon: "FileLock" },
-      { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
-    ],
-  },
-  {
     id: "travel",
     name: "Travel",
     description: "Trip & Planning",
@@ -106,17 +92,17 @@ const CATEGORIES: CategoryConfig[] = [
     ],
   },
   {
-    id: "agenda",
-    name: "Agenda",
-    description: "Calendar & Reminder",
-    icon: "Calendar",
+    id: "settings",
+    name: "Pengaturan",
+    description: "Konfigurasi & Keamanan",
+    icon: "Settings",
     color: "amber",
     navItems: [
       { id: "home", label: "Home", href: "/workspace", icon: "LayoutDashboard" },
-      { id: "calendar", label: "Calendar", href: "/kalender", icon: "Calendar" },
-      { id: "timeline", label: "Timeline", href: "/activity", icon: "Timeline" },
-      { id: "reminder", label: "Reminder", href: "/notifications", icon: "Bell" },
-      { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
+      { id: "profile", label: "Profile", href: "/pengaturan", icon: "User" },
+      { id: "security", label: "Security", href: "/pengaturan", icon: "Shield" },
+      { id: "theme", label: "Theme", href: "/pengaturan", icon: "Palette" },
+      { id: "feedback", label: "Feedback", href: "/pengaturan", icon: "MessageSquareText" },
     ],
   },
 ]

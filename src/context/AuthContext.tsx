@@ -341,6 +341,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {}
     storageService.removeItem('nexai_access_token')
     storageService.removeItem('nexai_refresh_token')
+    storageService.removeItem('nexai_custom_pin')
+    storageService.removeItem('nexai_local_unlock_ready')
     apiClient.clearTokens()
     setCurrentUser({ name: "Imam Ariadi", email: "imam@example.com", username: "imam_ariadi", bio: "Tech Enthusiast & Software Engineer.", avatar: "IA", plan: "Free" })
     setTrustedDevices([])
@@ -350,6 +352,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAiAccessHistory([])
     setIsLoggedIn(false)
     setIsUnlocked(false)
+    setHasLocalUnlockSetup(false)
+    setCustomPinState("")
   }, [])
 
   const lockScreen = useCallback(() => setIsUnlocked(false), [])
