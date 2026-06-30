@@ -5,7 +5,7 @@ import { apiClient } from "@/lib/api-client"
 import { useAuth } from "./AuthContext"
 import type { Trip } from "@/types"
 
-const EXTRA_FIELDS = ['budgetBreakdown', 'checklist', 'research', 'agenda', 'review', 'knowledgeBase', 'goalId'] as const
+const EXTRA_FIELDS = ['budgetBreakdown', 'checklist', 'research', 'agenda', 'review', 'knowledgeBase', 'goalId', 'savingAccountId'] as const
 
 function serializeExtra(t: Partial<Trip>): string {
   const extra: Record<string, any> = {}
@@ -40,7 +40,7 @@ interface TravelContextType {
   trips: Trip[]
   addTrip: (t: Trip) => Promise<Trip>
   addTripExpense: (tripId: string, amount: number) => Promise<void>
-  addTripSaving: (tripId: string, amount: number, sourceAccountId: string) => Promise<void>
+  addTripSaving: (tripId: string, amount: number, sourceAccountId: string) => Promise<boolean>
   setTripStatus: (tripId: string, status: Trip["status"]) => Promise<void>
   updateTrip: (tripId: string, updatedTrip: Partial<Trip>) => Promise<void>
   deleteTrip: (tripId: string) => Promise<void>
@@ -116,12 +116,14 @@ export function TravelProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const addTripSaving = useCallback(async (tripId: string, amount: number, sourceAccountId: string) => {
-    const res = await apiClient.post<Trip>(`/api/trips/${tripId}/savings`, { amount, sourceAccountId })
+  const addTripSaving = useCallback(async (tripId: string, amount: number, sourceAccountId: string): Promise<boolean> => {
+    const res = await apiClient.post<Trip>(`/api/trips/${tripId}/savings`, { amount, accountId: sourceAccountId })
     if (res.success && res.data) {
       const deserialized = deserialize(res.data)
       setTrips((prev) => prev.map((t) => (t.id === tripId ? deserialized : t)))
+      return true
     }
+    return false
   }, [])
 
   const setTripStatus = useCallback(async (tripId: string, status: Trip["status"]) => {

@@ -20,6 +20,7 @@ interface FinanceContextType {
   updateAccount: (accountId: string, updates: Partial<Account>) => Promise<void>
   deleteAccount: (accountId: string) => Promise<void>
 
+  refreshAccounts: () => Promise<void>
   addGoal: (g: Goal) => Promise<void>
   addGoalProgress: (goalId: string, amount: number) => Promise<void>
   addGoalMilestone: (goalId: string, title: string) => Promise<void>
@@ -46,6 +47,17 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const [goals, setGoals] = useState<Goal[]>([])
   const [holdings, setHoldings] = useState<Holding[]>([])
   const [debts, setDebts] = useState<Debt[]>([])
+
+  const refreshAccounts = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Account[]>('/api/finance/accounts')
+      if (res.success && res.data) {
+        setAccounts(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to refresh accounts:", err)
+    }
+  }, [])
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -230,6 +242,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         accounts, transactions, goals, holdings, debts,
         addTransaction, updateTransaction, deleteTransaction,
         updateAccountBalance, addAccount, updateAccount, deleteAccount,
+        refreshAccounts,
         addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone,
         updateGoal, deleteGoal,
         addHolding, updateHolding, deleteHolding,

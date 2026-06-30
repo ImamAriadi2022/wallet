@@ -41,7 +41,7 @@ export default function TripSavingTab({ selectedTrip, accounts, onAddSaving }: T
   const [showSuccess, setShowSuccess] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  const activeAccounts = accounts.filter((a) => !a.isArchived)
+  const activeAccounts = accounts.filter((a) => !a.isArchived && a.type !== "DIGITAL_SAVINGS")
   const budget = selectedTrip.budget || 0
   const saved = selectedTrip.savedAmount || 0
   const progress = budget > 0 ? Math.min((saved / budget) * 100, 100) : 0
@@ -169,30 +169,6 @@ export default function TripSavingTab({ selectedTrip, accounts, onAddSaving }: T
         </button>
       </div>
 
-      <div className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-850 p-5 rounded-2xl space-y-3">
-        <h4 className="font-extrabold text-xs text-zinc-900 dark:text-white uppercase tracking-wider">Daftar Akun & Saldo</h4>
-        <div className="space-y-2">
-          {Object.entries(groupedAccounts).map(([group, accs]) => (
-            <div key={group}>
-              <h5 className="text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                {group}
-              </h5>
-              {accs.map((a) => {
-                const Icon = accountTypeIcons[a.type] || Wallet
-                return (
-                  <div key={a.id} className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900">
-                    <div className="flex items-center gap-2">
-                      <Icon className="w-3.5 h-3.5 text-zinc-400" />
-                      <span className="text-xs font-semibold text-zinc-900 dark:text-white">{a.name}</span>
-                    </div>
-                    <span className="text-xs font-black text-zinc-700 dark:text-zinc-300">{formatCurrency(a.balance)}</span>
-                  </div>
-                )
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
 
       {showSuccess && (
         <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 animate-in slide-in-from-bottom-2 fade-in">

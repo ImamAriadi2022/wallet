@@ -44,7 +44,7 @@ export default function TravelView() {
   const { 
     trips, addTrip, addTripExpense, addTripSaving, 
     updateTrip, accounts, addActivityLog, addNotification,
-    currentUser
+    currentUser, refreshAccounts
   } = useApp()
 
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null)
@@ -183,6 +183,7 @@ export default function TravelView() {
     }
 
     const savedTrip = await addTrip(tripData)
+    await refreshAccounts()
     addActivityLog({
       id: `act-add-trip-${Date.now()}`,
       type: "TRAVEL",
@@ -196,21 +197,26 @@ export default function TravelView() {
     setShowAddModal(false)
   }
 
-  const handleAddSaving = () => {
+  const handleAddSaving = async () => {
     if (!savingAmount || !savingSourceAccount || !selectedTrip) return
     const amount = Number(savingAmount)
-    addTripSaving(selectedTrip.id, amount, savingSourceAccount)
-    addNotification({
-      id: `notif-save-${Date.now()}`,
-      category: "FINANCE",
-      title: "Tabungan Perjalanan Berhasil",
-      description: `Berhasil menyisihkan ${formatCurrency(amount)} untuk trip '${selectedTrip.title}'.`,
-      time: "Baru saja",
-      unread: true,
-    })
-    setSavingAmount("")
-    setSavingSourceAccount("")
-    setShowSavingModal(false)
+    const success = await addTripSaving(selectedTrip.id, amount, savingSourceAccount)
+    if (success) {
+      await refreshAccounts()
+      addNotification({
+        id: `notif-save-${Date.now()}`,
+        category: "FINANCE",
+        title: "Tabungan Perjalanan Berhasil",
+        description: `Berhasil menyisihkan ${formatCurrency(amount)} untuk trip '${selectedTrip.title}'.`,
+        time: "Baru saja",
+        unread: true,
+      })
+      setSavingAmount("")
+      setSavingSourceAccount("")
+      setShowSavingModal(false)
+    } else {
+      alert("Gagal menyetor tabungan. Mohon periksa saldo dompet Anda.")
+    }
   }
 
   const handleAddExpenseClick = () => {
@@ -569,6 +575,7 @@ export default function TravelView() {
       accounts={accounts}
       onAddSaving={async (id, amount, accountId) => {
         await addTripSaving(id, amount, accountId)
+        await refreshAccounts()
         addNotification({
           id: `notif-save-${Date.now()}`,
           category: "FINANCE",

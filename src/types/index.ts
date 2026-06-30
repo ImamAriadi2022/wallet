@@ -193,6 +193,7 @@ export interface Trip {
   endDate: string;
   destination: string;
   goalId?: string;
+  savingAccountId?: string;
   notes?: string;
   checklist?: TravelChecklistItem[];
   research?: TravelResearchItem[];

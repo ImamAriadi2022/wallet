@@ -63,6 +63,7 @@ const modalContentVariants = {
 
 const PengeluaranView = () => {
   const { accounts, transactions, addTransaction, updateAccountBalance } = useApp()
+  const expenseAccounts = accounts.filter((a) => !a.isArchived && a.type !== 'DIGITAL_SAVINGS')
 
   const [categories, setCategories] = useState<{ id: string; name: string; color: string }[]>([])
   const [loadingCategories, setLoadingCategories] = useState(true)
@@ -484,15 +485,15 @@ const PengeluaranView = () => {
                     <option value="" disabled>
                       Pilih akun...
                     </option>
-                    {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Pengeluaran accounts dropdown', { count: accounts.length }); return null })()}
-                    {accounts.map((acc, idx) => {
-                      if (typeof console !== 'undefined') console.log('[RENDER] AccountOption', { index: idx, id: acc?.id, name: acc?.name, balance: acc?.balance })
-                      return (
-                      <option key={acc?.id || idx} value={acc?.id || ''}>
-                        {acc?.name || '—'} ({formatCurrency(acc?.balance || 0)})
-                      </option>
-                      )
-                    })}
+                     {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Pengeluaran accounts dropdown', { count: expenseAccounts.length }); return null })()}
+                     {expenseAccounts.map((acc, idx) => {
+                       if (typeof console !== 'undefined') console.log('[RENDER] AccountOption', { index: idx, id: acc?.id, name: acc?.name, balance: acc?.balance })
+                       return (
+                       <option key={acc?.id || idx} value={acc?.id || ''}>
+                         {acc?.name || '—'} ({formatCurrency(acc?.balance || 0)})
+                       </option>
+                       )
+                     })}
                   </select>
                 </div>
 

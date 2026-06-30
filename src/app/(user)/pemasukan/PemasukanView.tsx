@@ -108,7 +108,7 @@ const PemasukanView = () => {
 
   const targetAccounts = useMemo(
     () => accounts.filter((a) =>
-      ["PHYSICAL_CASH", "DIGITAL_BALANCE", "DIGITAL_SAVINGS", "BANK", "EWALLET", "CASH"].includes(a.type)
+      !a.isArchived && ["PHYSICAL_CASH", "DIGITAL_BALANCE", "BANK", "EWALLET", "CASH"].includes(a.type)
     ),
     [accounts]
   )

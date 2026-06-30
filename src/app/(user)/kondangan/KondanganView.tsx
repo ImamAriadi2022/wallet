@@ -69,6 +69,7 @@ function generateId() {
 
 export default function KondanganView() {
   const { weddingEvents, addWeddingEvent, accounts, addTransaction } = useApp()
+  const paymentAccounts = accounts.filter((a) => !a.isArchived && a.type !== 'DIGITAL_SAVINGS')
   const currentYear = new Date().getFullYear()
 
   const [modalOpen, setModalOpen] = useState(false)
@@ -103,7 +104,7 @@ export default function KondanganView() {
       eventDate: todayString(),
       location: '',
       amount: '',
-      accountId: accounts.length > 0 ? accounts[0].id : '',
+      accountId: paymentAccounts.length > 0 ? paymentAccounts[0].id : '',
       notes: '',
     })
     setModalOpen(true)
@@ -419,7 +420,7 @@ export default function KondanganView() {
                       className="w-full bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-violet-500 transition-all appearance-none"
                       required
                     >
-                      {accounts.map((a) => (
+                      {paymentAccounts.map((a) => (
                         <option key={a.id} value={a.id}>{a.name} ({formatCurrency(a.balance)})</option>
                       ))}
                     </select>

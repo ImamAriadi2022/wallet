@@ -5,7 +5,7 @@ testimoni (done)
 trust user - biarin statis aja dulu
 campains done
 tim workspace done
-travel page (singkronisasi dengan tabungan) kerjakan lagi setelah urusan finance selesai
+travel page done
 bank/saldo digital done
 cash fisik done
 pemasukan done
@@ -13,4 +13,4 @@ pengeluaran done
 tabungan done
 hutang piutang done
 kondangan done
-
+dashboard keuangan done
