@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Banknote, ArrowUpCircle, ArrowDownCircle, Send } from "lucide-react"
+import { Banknote, ArrowUpCircle, ArrowDownCircle } from "lucide-react"
 import type { Account, Transaction } from "@/types"
 import { formatCurrency, formatShortDate } from "@/lib/formatter"
 import SavingsEmptyState from "./SavingsEmptyState"
@@ -14,11 +14,13 @@ const itemVariants = {
 interface SavingsTransactionListProps {
   recentTransactions: Transaction[]
   accounts: Account[]
+  savingsIds: Set<string>
 }
 
 export default function SavingsTransactionList({
   recentTransactions,
   accounts,
+  savingsIds,
 }: SavingsTransactionListProps) {
   return (
     <motion.div
@@ -39,7 +41,12 @@ export default function SavingsTransactionList({
       ) : (
         <div className="space-y-2">
           {recentTransactions.map((t) => {
-            const account = accounts.find((a) => a.id === t.accountId)
+            const isTransferToSavings = t.type === "TRANSFER" && !!t.toAccountId && savingsIds.has(t.toAccountId)
+            const isTransferFromSavings = t.type === "TRANSFER" && savingsIds.has(t.accountId)
+            const isIncome = t.type === "INCOME" || isTransferToSavings
+            const partnerId = isTransferToSavings ? t.accountId : (isTransferFromSavings ? t.toAccountId : null)
+            const account = accounts.find((a) => a.id === (isTransferToSavings ? t.toAccountId : t.accountId))
+            const partner = partnerId ? accounts.find((a) => a.id === partnerId) : null
             return (
               <div
                 key={t.id}
@@ -48,38 +55,33 @@ export default function SavingsTransactionList({
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                      t.type === "INCOME"
+                      isIncome
                         ? "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
-                        : t.type === "EXPENSE"
-                          ? "bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400"
-                          : "bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400"
+                        : "bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400"
                     }`}
                   >
-                    {t.type === "INCOME" ? (
+                    {isIncome ? (
                       <ArrowUpCircle className="w-4 h-4" />
-                    ) : t.type === "EXPENSE" ? (
-                      <ArrowDownCircle className="w-4 h-4" />
                     ) : (
-                      <Send className="w-4 h-4" />
+                      <ArrowDownCircle className="w-4 h-4" />
                     )}
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t.description}</p>
                     <p className="text-[10px] text-zinc-400">
                       {formatShortDate(t.transactionDate)} &middot; {account?.name || "—"}
+                      {partner ? <span className="text-zinc-300 dark:text-zinc-600"> &rarr; {partner.name}</span> : null}
                     </p>
                   </div>
                 </div>
                 <span
                   className={`text-sm font-extrabold ${
-                    t.type === "INCOME"
+                    isIncome
                       ? "text-emerald-600 dark:text-emerald-400"
-                      : t.type === "EXPENSE"
-                        ? "text-red-600 dark:text-red-400"
-                        : "text-blue-600 dark:text-blue-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
-                  {t.type === "INCOME" ? "+" : t.type === "EXPENSE" ? "-" : "↔"}
+                  {isIncome ? "+" : "-"}
                   {formatCurrency(t.amount)}
                 </span>
               </div>

@@ -19,6 +19,8 @@ export const CreateGoalDTOSchema = z.object({
   notes: z.string().optional().nullable(),
   color: z.string().optional(),
   icon: z.string().optional(),
+  linkedAccountId: z.string().optional(),
+  savingsType: z.enum(['FISIK', 'SALDO', 'REKSA_DANA', 'SAHAM', 'CRYPTO']).optional(),
 })
 
 export const UpdateGoalDTOSchema = z.object({
@@ -32,6 +34,7 @@ export const UpdateGoalDTOSchema = z.object({
   notes: z.string().optional().nullable(),
   color: z.string().optional(),
   icon: z.string().optional(),
+  savingsType: z.enum(['FISIK', 'SALDO', 'REKSA_DANA', 'SAHAM', 'CRYPTO']).optional(),
 })
 
 export type CreateGoalDTO = z.infer<typeof CreateGoalDTOSchema>

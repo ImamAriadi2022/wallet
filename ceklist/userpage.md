@@ -10,6 +10,7 @@ bank/saldo digital done
 cash fisik done
 pemasukan done
 pengeluaran done 
+tabungan done
 
 
 feature baru

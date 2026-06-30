@@ -13,12 +13,16 @@ export class GoalRepository extends BaseRepository<Goal, Prisma.GoalCreateInput,
     if (result.notes !== undefined) extra.notes = result.notes;
     if (result.color !== undefined) extra.color = result.color;
     if (result.icon !== undefined) extra.icon = result.icon;
+    if (result.linkedAccountId !== undefined) extra.linkedAccountId = result.linkedAccountId;
+    if (result.savingsType !== undefined) extra.savingsType = result.savingsType;
     if (Object.keys(extra).length > 0) {
       result.description = JSON.stringify(extra);
     }
     delete result.notes;
     delete result.color;
     delete result.icon;
+    delete result.linkedAccountId;
+    delete result.savingsType;
     return result;
   }
 
@@ -35,6 +39,8 @@ export class GoalRepository extends BaseRepository<Goal, Prisma.GoalCreateInput,
           if (parsed.notes !== undefined) result.notes = parsed.notes;
           if (parsed.color !== undefined) result.color = parsed.color;
           if (parsed.icon !== undefined) result.icon = parsed.icon;
+          if (parsed.linkedAccountId !== undefined) result.linkedAccountId = parsed.linkedAccountId;
+          if (parsed.savingsType !== undefined) result.savingsType = parsed.savingsType;
         }
       } catch (e) {
         result.notes = item.description;
@@ -67,11 +73,15 @@ export class GoalRepository extends BaseRepository<Goal, Prisma.GoalCreateInput,
     if (mapped.notes !== undefined) existingExtra.notes = mapped.notes;
     if (mapped.color !== undefined) existingExtra.color = mapped.color;
     if (mapped.icon !== undefined) existingExtra.icon = mapped.icon;
+    if (mapped.linkedAccountId !== undefined) existingExtra.linkedAccountId = mapped.linkedAccountId;
+    if (mapped.savingsType !== undefined) existingExtra.savingsType = mapped.savingsType;
 
     mapped.description = JSON.stringify(existingExtra);
     delete mapped.notes;
     delete mapped.color;
     delete mapped.icon;
+    delete mapped.linkedAccountId;
+    delete mapped.savingsType;
 
     const result = await super.update(id, mapped);
     return this.deserializeFromDescription(result);

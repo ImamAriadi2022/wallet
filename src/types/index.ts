@@ -84,6 +84,8 @@ export interface Goal {
   category?: GoalCategory;
   status?: string;
   notes?: string;
+  linkedAccountId?: string;
+  savingsType?: "FISIK" | "SALDO" | "REKSA_DANA" | "SAHAM" | "CRYPTO";
   milestones?: GoalMilestone[];
   relatedTasks?: string[];
   relatedProjects?: string[];
