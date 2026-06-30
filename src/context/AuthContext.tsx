@@ -124,14 +124,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ENABLE_AI_PREMIUM: true,
   })
   const [userSettings, setUserSettings] = useState<{
-    theme: "LIGHT" | "DARK" | "SYSTEM"
     language: string
     currency: string
     timezone: string
     dateFormat: string
     firstDayOfWeek: "MONDAY" | "SUNDAY" | "SATURDAY"
   }>({
-    theme: "SYSTEM",
     language: "en",
     currency: "USD",
     timezone: "UTC",

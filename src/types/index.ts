@@ -231,6 +231,8 @@ export interface Task {
   assigneeId?: string;
   assignee?: { id: string; name: string; username: string; avatar: string };
   checklist?: { id: string; title: string; isDone: boolean }[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Project {

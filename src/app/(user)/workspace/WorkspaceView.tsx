@@ -29,6 +29,7 @@ export default function WorkspaceView() {
     transactions,
     weddingEvents,
     activities,
+    currentUser,
     updateTaskStatus,
     addActivityLog,
   } = useApp()
@@ -44,6 +45,14 @@ export default function WorkspaceView() {
   })
 
   const [currentTime, setCurrentTime] = useState('')
+
+  const getGreeting = () => {
+    const hour = new Date().getHours()
+    if (hour >= 5 && hour < 11) return 'Selamat Pagi'
+    if (hour >= 11 && hour < 15) return 'Selamat Siang'
+    if (hour >= 15 && hour < 18) return 'Selamat Sore'
+    return 'Selamat Malam'
+  }
 
   useEffect(() => {
     const updateTime = () => {
@@ -167,10 +176,11 @@ export default function WorkspaceView() {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-violet-400 font-bold text-xs uppercase tracking-widest bg-violet-950/40 border border-violet-800/30 px-3 py-1 rounded-full w-fit">
               <Brain className="w-3.5 h-3.5" />
-              <span>NEXAI Personal OS v2.0</span>
+              <span>NEXAI Personal OS v1.3</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black tracking-tight mt-2">
-              Selamat Datang, Imam Ariadi
+              {getGreeting()},{' '}
+              <span className="text-violet-400">{currentUser?.name || 'Pengguna'}</span>
             </h1>
             <p className="text-zinc-400 text-sm max-w-xl">
               Hari ini adalah hari yang produktif. Anda memiliki{' '}
@@ -188,9 +198,6 @@ export default function WorkspaceView() {
           <div className="flex flex-row md:flex-col items-end gap-2 md:text-right bg-zinc-900/60 backdrop-blur-md p-4 rounded-2xl border border-zinc-800/60 w-fit self-start md:self-center">
             <span className="text-2xl font-black text-white tracking-widest tabular-nums">
               {currentTime || '11:12:00'}
-            </span>
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
-              Minggu, 21 Juni 2026
             </span>
           </div>
         </div>

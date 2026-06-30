@@ -1,6 +1,6 @@
 "use client"
 
-import { Clock, CheckCircle2, Sparkles, Send, Zap, Flame, Check, Trophy, Play, Pause, Square } from "lucide-react"
+import { Clock, CheckCircle2, Send, Zap, Flame, Check, Trophy, Play, Pause, Square, RotateCcw } from "lucide-react"
 
 interface TaskStatsProps {
   focusMinutesToday: number
@@ -8,7 +8,6 @@ interface TaskStatsProps {
   completedTasksCount: number
   totalTasksCount: number
   productivityScore: number
-  aiMotivation: string
   getIndonesianDate: () => string
   setShowShareModal: (v: boolean) => void
   // Timer props
@@ -29,17 +28,110 @@ interface TaskStatsProps {
   setPomodoroCycleMode: (m: "focus" | "break") => void
   handleQuickLogFocus: (mins: number) => void
   handleStopwatchFinish: () => void
+  focusTarget: number
+  onFocusTargetChange: (v: number) => void
+  activities?: any[]
+  onResetFocusTime: () => void
 }
 
 export default function TaskStats(props: TaskStatsProps) {
   const {
     focusMinutesToday, dailyFocusProgress, completedTasksCount, totalTasksCount,
-    productivityScore, aiMotivation, getIndonesianDate, setShowShareModal,
+    productivityScore, getIndonesianDate, setShowShareModal,
     timerActive, timerPaused, timerMode, timerSeconds, focusDuration, breakDuration,
     pomodoroCycleMode, formatTime, setTimerMode, setTimerActive, setTimerPaused,
     setTimerSeconds, setFocusDuration, setBreakDuration, setPomodoroCycleMode,
     handleQuickLogFocus, handleStopwatchFinish,
+    focusTarget, onFocusTargetChange, activities, onResetFocusTime
   } = props
+
+  const getCurrentMonthDays = () => {
+    const now = new Date()
+    const year = now.getFullYear()
+    const month = now.getMonth()
+    const todayStr = now.toISOString().split("T")[0]
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+    // first day of month (0=Sun,1=Mon,...)
+    let startDay = new Date(year, month, 1).getDay()
+    // adjust to Mon-first grid
+    startDay = startDay === 0 ? 6 : startDay - 1
+
+    const activeDatesSet = new Set<string>();
+    (activities || []).forEach((act) => {
+      if (act.timestamp) activeDatesSet.add(act.timestamp.split("T")[0])
+    })
+
+    const cells: { dateNum: number | null; dateStr: string | null; isToday: boolean; active: boolean }[] = []
+    // leading empty cells
+    for (let i = 0; i < startDay; i++) {
+      cells.push({ dateNum: null, dateStr: null, isToday: false, active: false })
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const mm = String(month + 1).padStart(2, "0")
+      const dd = String(d).padStart(2, "0")
+      const dateStr = `${year}-${mm}-${dd}`
+      cells.push({
+        dateNum: d,
+        dateStr,
+        isToday: dateStr === todayStr,
+        active: activeDatesSet.has(dateStr)
+      })
+    }
+    return { cells, monthLabel: now.toLocaleString("id-ID", { month: "long", year: "numeric" }) }
+  }
+
+  const { cells: monthCells, monthLabel } = getCurrentMonthDays()
+
+  const calculateStreak = () => {
+    // Build set of all dates with any activity from the DB
+    const activeDates = new Set<string>()
+    ;(activities || []).forEach((act) => {
+      if (act.timestamp) {
+        // handle both ISO "2026-06-30T..." and space-separated "2026-06-30 ..."
+        activeDates.add(act.timestamp.split("T")[0].split(" ")[0])
+      }
+    })
+
+    // Walk backwards from today collecting consecutive active dates
+    const streakDates = new Set<string>()
+    let streak = 0
+    const checkDate = new Date()
+    const todayStr = checkDate.toISOString().split("T")[0]
+
+    // Decide start: if today is active start from today, else start from yesterday
+    if (activeDates.has(todayStr)) {
+      // count forward from today
+      let cursor = new Date()
+      while (true) {
+        const ds = cursor.toISOString().split("T")[0]
+        if (activeDates.has(ds)) {
+          streakDates.add(ds)
+          streak++
+          cursor.setDate(cursor.getDate() - 1)
+        } else break
+      }
+    } else {
+      // start from yesterday
+      const yesterday = new Date()
+      yesterday.setDate(yesterday.getDate() - 1)
+      const yd = yesterday.toISOString().split("T")[0]
+      if (activeDates.has(yd)) {
+        let cursor = new Date(yesterday)
+        while (true) {
+          const ds = cursor.toISOString().split("T")[0]
+          if (activeDates.has(ds)) {
+            streakDates.add(ds)
+            streak++
+            cursor.setDate(cursor.getDate() - 1)
+          } else break
+        }
+      }
+    }
+
+    return { streak, streakDates }
+  }
+
+  const { streak: activeStreak, streakDates } = calculateStreak()
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -236,7 +328,33 @@ export default function TaskStats(props: TaskStatsProps) {
                 <Clock className="w-3.5 h-3.5 text-violet-500" />
                 Waktu Fokus Produktif
               </span>
-              <span className="font-extrabold text-zinc-800 dark:text-white">{focusMinutesToday} / 240 Menit</span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-extrabold text-zinc-800 dark:text-white">{focusMinutesToday} /</span>
+                <input
+                  type="number"
+                  min="1"
+                  max="1440"
+                  value={focusTarget}
+                  onChange={(e) => {
+                    const val = Math.max(1, parseInt(e.target.value, 10) || 240)
+                    onFocusTargetChange(val)
+                  }}
+                  className="w-12 px-1 py-0.5 rounded bg-zinc-50 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-white text-center font-mono font-bold text-[10px] focus:outline-none focus:border-violet-500"
+                />
+                <span className="text-[9px] text-zinc-450 dark:text-zinc-550 font-bold">Min</span>
+                <button
+                  type="button"
+                  title="Reset waktu fokus hari ini ke 0"
+                  onClick={() => {
+                    if (window.confirm("Reset waktu fokus hari ini ke 0 menit? Aktivitas yang sudah ada tidak akan dihapus, hanya penghitung akan di-reset.")) {
+                      onResetFocusTime()
+                    }
+                  }}
+                  className="ml-0.5 flex items-center justify-center w-5 h-5 rounded-md bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                </button>
+              </div>
             </div>
             <div className="w-full bg-zinc-100 dark:bg-zinc-955 rounded-full h-2 overflow-hidden">
               <div
@@ -266,13 +384,6 @@ export default function TaskStats(props: TaskStatsProps) {
         </div>
 
         <div className="space-y-3">
-          <div className="bg-violet-500/5 border border-violet-550/15 rounded-2xl p-3 flex gap-2 text-left">
-            <Sparkles className="w-4 h-4 text-violet-500 shrink-0 mt-0.5 animate-pulse" />
-            <div className="text-[9px] font-semibold text-zinc-650 dark:text-zinc-355 leading-relaxed">
-              <span className="font-black text-violet-650 dark:text-violet-400 block mb-0.5">Analisis Produktivitas AI</span>
-              {aiMotivation}
-            </div>
-          </div>
 
           <button
             type="button"
@@ -285,51 +396,62 @@ export default function TaskStats(props: TaskStatsProps) {
         </div>
       </div>
 
-      {/* 3. WEEKLY STREAK & CONSISTENCY */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+      {/* 3. MONTHLY CONSISTENCY */}
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 shadow-sm flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-2.5">
-          <span className="text-[10px] font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Konsistensi Mingguan</span>
-          <span className="text-[9px] font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md flex items-center gap-0.5">
+          <div>
+            <span className="text-[10px] font-black text-zinc-400 dark:text-zinc-550 uppercase tracking-wider">Konsistensi Bulanan</span>
+            <span className="block text-[8px] text-zinc-400 dark:text-zinc-600 mt-0.5 capitalize">{monthLabel}</span>
+          </div>
+          <span className="text-[9px] font-black text-amber-605 dark:text-amber-405 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md flex items-center gap-0.5">
             <Flame className="w-3.5 h-3.5 fill-current animate-pulse text-amber-500" />
-            <span>3 Hari Beruntun</span>
+            <span>{activeStreak} Hari Beruntun</span>
           </span>
         </div>
 
-        <div className="py-4 flex justify-between items-center">
-          {[
-            { day: "Sen", isToday: true, active: focusMinutesToday > 0 || completedTasksCount > 0 },
-            { day: "Sel", isToday: false, active: false },
-            { day: "Rab", isToday: false, active: false },
-            { day: "Kam", isToday: false, active: false },
-            { day: "Jum", isToday: false, active: false },
-            { day: "Sab", isToday: false, active: true },
-            { day: "Min", isToday: false, active: true },
-          ].map((d, idx) => (
-            <div key={idx} className="flex flex-col items-center gap-1.5">
-              <span className={`text-[8px] font-black uppercase ${d.isToday ? "text-violet-550 dark:text-violet-400" : "text-zinc-400"}`}>
-                {d.day}
-              </span>
-              <div
-                className={`w-7.5 h-7.5 rounded-full flex items-center justify-center text-[9px] font-bold border transition-all ${
-                  d.active
-                    ? "bg-gradient-to-br from-violet-600 to-indigo-650 text-white border-transparent shadow-md shadow-violet-550/20"
-                    : d.isToday
-                    ? "border-violet-550 dark:border-violet-450 bg-violet-500/5 text-violet-550 dark:text-violet-405 ring-2 ring-violet-500/10 animate-pulse"
-                    : "border-zinc-200 dark:border-zinc-800 text-zinc-400"
-                }`}
-              >
-                {d.active ? (
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                ) : (
-                  <span>{idx === 0 ? "22" : idx === 1 ? "23" : idx === 2 ? "24" : idx === 3 ? "25" : idx === 4 ? "26" : idx === 5 ? "20" : "21"}</span>
-                )}
-              </div>
+        {/* Day-of-week headers */}
+        <div className="grid grid-cols-7 gap-1 text-center">
+          {["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map((d) => (
+            <span key={d} className="text-[7px] font-black uppercase text-zinc-400 dark:text-zinc-600">{d}</span>
+          ))}
+        </div>
+
+        {/* Calendar grid */}
+        <div className="grid grid-cols-7 gap-1">
+          {monthCells.map((cell, idx) => (
+            <div key={idx} className="flex items-center justify-center">
+              {cell.dateNum === null ? (
+                <div className="w-6 h-6" />
+              ) : (() => {
+                const isStreak = cell.dateStr ? streakDates.has(cell.dateStr) : false
+                return (
+                  <div
+                    className={`w-6 h-6 rounded-full flex items-center justify-center font-bold transition-all ${
+                      isStreak
+                        ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm shadow-amber-400/40"
+                        : cell.active
+                        ? "bg-gradient-to-br from-violet-600 to-indigo-650 text-white shadow-sm shadow-violet-500/30"
+                        : cell.isToday
+                        ? "border-2 border-violet-500 text-violet-500 dark:text-violet-400 animate-pulse"
+                        : "text-zinc-400 dark:text-zinc-600"
+                    }`}
+                  >
+                    {isStreak ? (
+                      <span className="text-[10px] leading-none">🔥</span>
+                    ) : cell.active ? (
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    ) : (
+                      <span className="text-[8px]">{cell.dateNum}</span>
+                    )}
+                  </div>
+                )
+              })()}
             </div>
           ))}
         </div>
 
-        <div className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3 flex items-center gap-2.5 text-left">
-          <div className="w-8 h-8 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+        <div className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3 flex items-center gap-2.5 text-left mt-auto">
+          <div className="w-8 h-8 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
             <Trophy className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-[9px] font-semibold text-zinc-550 dark:text-zinc-400 leading-relaxed">

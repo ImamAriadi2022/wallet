@@ -9,7 +9,7 @@ import {
   ListTodo, KanbanSquare, Plus, X,
   CheckCircle2, FolderKanban,
   Sparkles, AlertTriangle, Send,
-  Clock
+  Clock, TrendingUp
 } from "lucide-react"
 import { Task } from "@/types"
 import TaskStats from "./components/TaskStats"
@@ -22,14 +22,11 @@ const priorities = ["HIGH", "MEDIUM", "LOW"] as const
 const statuses = ["TODO", "IN_PROGRESS", "REVIEW", "DONE", "CANCELLED"] as const
 
 const statusColors: Record<Task["status"], string> = {
-  TODO: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900/30",
-  IN_PROGRESS:
-    "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/30",
-  REVIEW:
-    "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-900/30",
-  DONE: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30",
-  CANCELLED:
-    "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border-red-100 dark:border-red-900/30",
+  TODO: "bg-blue-600 text-white border-blue-700",
+  IN_PROGRESS: "bg-amber-500 text-white border-amber-600",
+  REVIEW: "bg-purple-600 text-white border-purple-700",
+  DONE: "bg-emerald-600 text-white border-emerald-700",
+  CANCELLED: "bg-red-600 text-white border-red-700",
 }
 
 const compressAndSetImage = (file: File, callback: (base64: string) => void) => {
@@ -86,15 +83,68 @@ export default function TasksView() {
   const { 
     tasks, projects, addTask, updateTask, updateTaskStatus, 
     deleteTask, duplicateTask, convertTaskToProject, logAIFeedback, addActivityLog,
-    verifyAIQuota, incrementAIUsage
+    verifyAIQuota, incrementAIUsage, activities
   } = useApp()
 
   console.log('[TASKS] Page mounted', { tasksCount: tasks?.length, projectsCount: projects?.length })
 
-  const [viewMode, setViewMode] = useState<"board" | "list">("board")
+  const [viewMode, setViewMode] = useState<"stats" | "list">("stats")
+  const [focusTarget, setFocusTarget] = useState<number>(240)
+  const [focusResetTime, setFocusResetTime] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedTarget = localStorage.getItem("pomodoro_daily_target_minutes")
+      if (savedTarget) setFocusTarget(parseInt(savedTarget, 10))
+
+      // Load today's reset timestamp
+      const todayStr = new Date().toISOString().split("T")[0]
+      const savedReset = localStorage.getItem(`focus_reset_time_${todayStr}`)
+      if (savedReset) setFocusResetTime(savedReset)
+    }
+  }, [])
+
+  const handleFocusTargetChange = (val: number) => {
+    setFocusTarget(val)
+    if (typeof window !== "undefined") {
+      localStorage.setItem("pomodoro_daily_target_minutes", val.toString())
+    }
+  }
+
+  const handleResetFocusTime = () => {
+    const now = new Date().toISOString()
+    const todayStr = now.split("T")[0]
+    setFocusResetTime(now)
+    if (typeof window !== "undefined") {
+      localStorage.setItem(`focus_reset_time_${todayStr}`, now)
+    }
+  }
+
+  // Dynamically calculate focus minutes today from activities database logs
+  // Only count activities AFTER the last manual reset (if any)
+  const focusMinutesToday = (() => {
+    const todayStr = new Date().toISOString().split("T")[0] // YYYY-MM-DD
+    let total = 0
+    ;(activities || []).forEach((act) => {
+      if (act.timestamp && act.timestamp.startsWith(todayStr)) {
+        // Skip activities that happened before the reset time
+        if (focusResetTime && act.timestamp <= focusResetTime) return
+        if (
+          act.title === "Sesi Fokus Selesai" ||
+          act.title === "Focus Time Ditambahkan" ||
+          act.title === "Sesi Fokus Stopwatch Selesai"
+        ) {
+          const match = act.description.match(/(\d+)\s+menit/)
+          if (match) {
+            total += parseInt(match[1], 10)
+          }
+        }
+      }
+    })
+    return total
+  })()
 
   // Focus & Productivity states
-  const [focusMinutesToday, setFocusMinutesToday] = useState(0)
   const [focusDuration, setFocusDuration] = useState(25) // in minutes
   const [breakDuration, setBreakDuration] = useState(5) // in minutes
   const [pomodoroCycleMode, setPomodoroCycleMode] = useState<"focus" | "break">("focus")
@@ -123,12 +173,6 @@ export default function TasksView() {
   // Load focus minutes and recent shares on mount
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const todayStr = new Date().toISOString().split("T")[0]
-      const savedMinutes = localStorage.getItem(`focus_minutes_${todayStr}`)
-      if (savedMinutes) {
-        setFocusMinutesToday(parseInt(savedMinutes, 10))
-      }
-
       const savedFocus = localStorage.getItem("pomodoro_focus_duration")
       const savedBreak = localStorage.getItem("pomodoro_break_duration")
       let initialFocus = 25
@@ -227,14 +271,6 @@ export default function TasksView() {
 
               if (pomodoroCycleMode === "focus") {
                 // Focus finished -> transition to break
-                setFocusMinutesToday((m) => {
-                  const nextVal = m + focusDuration
-                  if (typeof window !== "undefined") {
-                    const todayStr = new Date().toISOString().split("T")[0]
-                    localStorage.setItem(`focus_minutes_${todayStr}`, nextVal.toString())
-                  }
-                  return nextVal
-                })
 
                 addActivityLog({
                   id: `act-pomodoro-focus-done-${Date.now()}`,
@@ -278,15 +314,6 @@ export default function TasksView() {
 
   // Log manual focus minutes
   const handleQuickLogFocus = (mins: number) => {
-    setFocusMinutesToday((m) => {
-      const nextVal = m + mins
-      if (typeof window !== "undefined") {
-        const todayStr = new Date().toISOString().split("T")[0]
-        localStorage.setItem(`focus_minutes_${todayStr}`, nextVal.toString())
-      }
-      return nextVal
-    })
-
     addActivityLog({
       id: `act-manual-focus-${Date.now()}`,
       type: "TASK",
@@ -299,14 +326,6 @@ export default function TasksView() {
   // Terminate/Finish Stopwatch focus session
   const handleStopwatchFinish = () => {
     const minutes = Math.max(1, Math.round(timerSeconds / 60))
-    setFocusMinutesToday((m) => {
-      const nextVal = m + minutes
-      if (typeof window !== "undefined") {
-        const todayStr = new Date().toISOString().split("T")[0]
-        localStorage.setItem(`focus_minutes_${todayStr}`, nextVal.toString())
-      }
-      return nextVal
-    })
 
     addActivityLog({
       id: `act-stopwatch-done-${Date.now()}`,
@@ -325,11 +344,7 @@ export default function TasksView() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<Task | null>(null)
   const [showConvertConfirm, setShowConvertConfirm] = useState<Task | null>(null)
   
-  // AI Breakdown states
-  const [showAIModal, setShowAIModal] = useState<Task | null>(null)
-  const [aiOriginalOutput, setAiOriginalOutput] = useState<string>("")
-  const [aiUserRevision, setAiUserRevision] = useState<string>("")
-  const [aiFeedbackReason, setAiFeedbackReason] = useState<string>("")
+
 
   const [activeTaskMenu, setActiveTaskMenu] = useState<string | null>(null)
 
@@ -427,43 +442,6 @@ export default function TasksView() {
     }
   }
 
-  // Trigger AI Breakdown Simulation
-  const triggerAIBreakdown = (task: Task) => {
-    if (!verifyAIQuota("task_breakdown")) return
-
-    incrementAIUsage("task_breakdown")
-
-    const rawBreakdown = 
-`=== RENCANA AKSI SUB-TUGAS (AI) ===
-- Uraian 1: Identifikasi requirement inti dan batasan spesifikasi teknis dari tugas "${task.title}".
-- Uraian 2: Implementasi mock UI statis dengan validasi contrast WCAG AA.
-- Uraian 3: Lakukan uji verifikasi menyeluruh untuk memastikan konsistensi alur data.`
-
-    setAiOriginalOutput(rawBreakdown)
-    setAiUserRevision(rawBreakdown)
-    setAiFeedbackReason("")
-    setShowAIModal(task)
-    setActiveTaskMenu(null)
-  }
-
-  // Save AI Breakdown feedback dataset
-  const saveAIBreakdownFeedback = () => {
-    if (!showAIModal) return
-    // Save to task description
-    const updatedDesc = showAIModal.description 
-      ? `${showAIModal.description}\n\n${aiUserRevision}`
-      : aiUserRevision
-    
-    updateTask(showAIModal.id, { description: updatedDesc })
-
-    logAIFeedback("task_breakdown", aiOriginalOutput, {
-      revision: aiUserRevision,
-      reason: aiFeedbackReason || "Penyelarasan bahasa & urutan tugas developer lokal"
-    })
-
-    alert("Sub-tugas berhasil disisipkan ke deskripsi tugas dan feedback dataset AI telah disimpan!")
-    setShowAIModal(null)
-  }
 
   const getProjectName = (projId?: string) => {
     if (!projId) return ""
@@ -476,20 +454,31 @@ export default function TasksView() {
   }
 
   // Helper calculations for productivity dashboard
-  const completedTasksCount = tasks.filter(t => t.status === "DONE").length
-  const totalTasksCount = tasks.length
-  const dailyFocusProgress = Math.min(100, (focusMinutesToday / 240) * 100)
-  
-  const productivityScore = Math.min(100, Math.round((focusMinutesToday / 240) * 60 + (totalTasksCount > 0 ? (completedTasksCount / totalTasksCount) * 40 : 0)))
+  const completedTasksCount = (() => {
+    const todayStr = new Date().toISOString().split("T")[0]
+    return tasks.filter((t) => {
+      const taskDueDate = t.dueDate ? t.dueDate.split("T")[0] : ""
+      const isDueToday = taskDueDate === todayStr
+      const isCompletedToday = t.status === "DONE" && t.updatedAt && t.updatedAt.startsWith(todayStr)
+      return (isDueToday || isCompletedToday) && t.status === "DONE"
+    }).length
+  })()
 
-  let aiMotivation = "Mulai sesi fokus pertama Anda hari ini untuk membangun kebiasaan produktif!"
-  if (focusMinutesToday > 0 && focusMinutesToday < 60) {
-    aiMotivation = "Kerja bagus untuk awal hari! Yuk, fokus 30 menit lagi untuk mencapai target minimal."
-  } else if (focusMinutesToday >= 60 && focusMinutesToday < 180) {
-    aiMotivation = "Luar biasa! Konsentrasi Anda sangat baik hari ini. Pertahankan ritme ini."
-  } else if (focusMinutesToday >= 185) {
-    aiMotivation = "Status: Ultra Fokus! Anda telah melampaui rata-rata waktu produktif harian. Istirahat sejenak ya!"
-  }
+  const totalTasksCount = (() => {
+    const todayStr = new Date().toISOString().split("T")[0]
+    return tasks.filter((t) => {
+      const taskDueDate = t.dueDate ? t.dueDate.split("T")[0] : ""
+      const isDueToday = taskDueDate === todayStr
+      const isCompletedToday = t.status === "DONE" && t.updatedAt && t.updatedAt.startsWith(todayStr)
+      return isDueToday || isCompletedToday
+    }).length
+  })()
+
+  const dailyFocusProgress = Math.min(100, (focusMinutesToday / focusTarget) * 100)
+  
+  const productivityScore = Math.min(100, Math.round((focusMinutesToday / focusTarget) * 60 + (totalTasksCount > 0 ? (completedTasksCount / totalTasksCount) * 40 : 0)))
+
+
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60)
@@ -512,32 +501,6 @@ export default function TasksView() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* View Toggler */}
-          <div className="flex items-center bg-zinc-100 dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200/50 dark:border-zinc-800/80">
-            <button
-              onClick={() => setViewMode("board")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === "board"
-                  ? "bg-white dark:bg-zinc-850 text-violet-605 dark:text-violet-405 shadow-sm"
-                  : "text-zinc-500 dark:text-zinc-405"
-              }`}
-            >
-              <KanbanSquare className="w-3.5 h-3.5" />
-              <span>Board</span>
-            </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === "list"
-                  ? "bg-white dark:bg-zinc-850 text-violet-605 dark:text-violet-405 shadow-sm"
-                  : "text-zinc-500 dark:text-zinc-405"
-              }`}
-            >
-              <ListTodo className="w-3.5 h-3.5" />
-              <span>List</span>
-            </button>
-          </div>
- 
           <button
             onClick={() => setShowAddModal(true)}
             className="flex items-center gap-2 nx-btn-primary-solid text-primary-foreground px-4 py-2.5 rounded-xl text-xs font-black active:scale-95 transition-all cursor-pointer"
@@ -547,114 +510,130 @@ export default function TasksView() {
           </button>
         </div>
       </div>
- 
-      <TaskStats
-        focusMinutesToday={focusMinutesToday}
-        dailyFocusProgress={dailyFocusProgress}
-        completedTasksCount={completedTasksCount}
-        totalTasksCount={totalTasksCount}
-        productivityScore={productivityScore}
-        aiMotivation={aiMotivation}
-        getIndonesianDate={getIndonesianDate}
-        setShowShareModal={setShowShareModal}
-        timerActive={timerActive}
-        timerPaused={timerPaused}
-        timerMode={timerMode}
-        timerSeconds={timerSeconds}
-        focusDuration={focusDuration}
-        breakDuration={breakDuration}
-        pomodoroCycleMode={pomodoroCycleMode}
-        formatTime={formatTime}
-        setTimerMode={setTimerMode}
-        setTimerActive={setTimerActive}
-        setTimerPaused={setTimerPaused}
-        setTimerSeconds={setTimerSeconds}
-        setFocusDuration={setFocusDuration}
-        setBreakDuration={setBreakDuration}
-        setPomodoroCycleMode={setPomodoroCycleMode}
-        handleQuickLogFocus={handleQuickLogFocus}
-        handleStopwatchFinish={handleStopwatchFinish}
-      />
 
-      {/* RECENT SHARES */}
-      {recentShares.length > 0 && (
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-3">
-            <div className="flex flex-col text-left">
-              <span className="text-[10px] font-black text-zinc-400 dark:text-zinc-550 uppercase tracking-wider">Recent Shares (Pamer Terakhir)</span>
-              <span className="text-[8px] text-zinc-450 dark:text-zinc-500 font-bold mt-0.5">Daftar kartu produktif yang telah Anda bagikan/unduh</span>
+      <div className="flex border-b border-zinc-200 dark:border-zinc-800/80">
+        <button
+          onClick={() => setViewMode("stats")}
+          className={`flex items-center gap-2 px-6 py-3 border-b-2 text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+            viewMode === "stats"
+              ? "border-violet-500 text-violet-605 dark:text-violet-405 font-extrabold"
+              : "border-transparent text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300"
+          }`}
+        >
+          <TrendingUp className="w-4 h-4" />
+          <span>Statistik &amp; Timer</span>
+        </button>
+        <button
+          onClick={() => setViewMode("list")}
+          className={`flex items-center gap-2 px-6 py-3 border-b-2 text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+            viewMode === "list"
+              ? "border-violet-500 text-violet-605 dark:text-violet-405 font-extrabold"
+              : "border-transparent text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300"
+          }`}
+        >
+          <ListTodo className="w-4 h-4" />
+          <span>Task List</span>
+        </button>
+      </div>
+
+      {viewMode === "stats" && (
+        <div className="space-y-6">
+          <TaskStats
+            focusMinutesToday={focusMinutesToday}
+            dailyFocusProgress={dailyFocusProgress}
+            completedTasksCount={completedTasksCount}
+            totalTasksCount={totalTasksCount}
+            productivityScore={productivityScore}
+            getIndonesianDate={getIndonesianDate}
+            setShowShareModal={setShowShareModal}
+            timerActive={timerActive}
+            timerPaused={timerPaused}
+            timerMode={timerMode}
+            timerSeconds={timerSeconds}
+            focusDuration={focusDuration}
+            breakDuration={breakDuration}
+            pomodoroCycleMode={pomodoroCycleMode}
+            formatTime={formatTime}
+            setTimerMode={setTimerMode}
+            setTimerActive={setTimerActive}
+            setTimerPaused={setTimerPaused}
+            setTimerSeconds={setTimerSeconds}
+            setFocusDuration={setFocusDuration}
+            setBreakDuration={setBreakDuration}
+            setPomodoroCycleMode={setPomodoroCycleMode}
+            handleQuickLogFocus={handleQuickLogFocus}
+            handleStopwatchFinish={handleStopwatchFinish}
+            focusTarget={focusTarget}
+            onFocusTargetChange={handleFocusTargetChange}
+            activities={activities}
+            onResetFocusTime={handleResetFocusTime}
+          />
+
+          {/* RECENT SHARES */}
+          {recentShares.length > 0 && (
+            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-3">
+                <div className="flex flex-col text-left">
+                  <span className="text-[10px] font-black text-zinc-400 dark:text-zinc-550 uppercase tracking-wider">Bagikan Terakhir</span>
+                  <span className="text-[8px] text-zinc-455 dark:text-zinc-500 font-bold mt-0.5">Daftar kartu produktif yang telah Anda bagikan/unduh</span>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {recentShares.map((share) => (
+                  <button 
+                    key={share.id} 
+                    type="button"
+                    onClick={() => handleOpenPastShare(share)}
+                    className="bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-850 rounded-2xl p-3 cursor-pointer hover:border-violet-500/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group relative overflow-hidden h-40 w-full"
+                  >
+                    {share.imageUrl && (
+                      <div className="absolute inset-0 opacity-10 pointer-events-none">
+                        <img src={share.imageUrl} alt="" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    
+                    <div className="relative z-10 space-y-1">
+                      <span className="text-[7px] font-black uppercase text-violet-550 block">{share.dateStr}</span>
+                      <span className="text-[9px] font-bold text-zinc-800 dark:text-zinc-200 line-clamp-2 italic leading-relaxed">&ldquo;{share.quote}&rdquo;</span>
+                    </div>
+                    
+                    <div className="relative z-10 border-t border-zinc-200 dark:border-zinc-800/80 pt-2 mt-2 flex justify-between items-center text-[8px] font-bold text-zinc-500 w-full">
+                      <span className="flex items-center gap-0.5"><Clock className="w-2.5 h-2.5" /> {share.focusMinutes}m</span>
+                      <span className="flex items-center gap-0.5"><CheckCircle2 className="w-2.5 h-2.5" /> {share.completedCount}/{share.totalCount}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {recentShares.map((share) => (
-              <button 
-                key={share.id} 
-                type="button"
-                onClick={() => handleOpenPastShare(share)}
-                className="bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-850 rounded-2xl p-3 cursor-pointer hover:border-violet-500/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group relative overflow-hidden h-40 w-full"
-              >
-                {/* Mini background image preview if exists */}
-                {share.imageUrl && (
-                  <div className="absolute inset-0 opacity-10 pointer-events-none">
-                    {/* Image: external URL, keeping img tag */}<img src={share.imageUrl} alt="" className="w-full h-full object-cover" />
-                  </div>
-                )}
-                
-                <div className="relative z-10 space-y-1">
-                  <span className="text-[7px] font-black uppercase text-violet-550 block">{share.dateStr}</span>
-                  <span className="text-[9px] font-bold text-zinc-800 dark:text-zinc-200 line-clamp-2 italic leading-relaxed">&ldquo;{share.quote}&rdquo;</span>
-                </div>
-                
-                <div className="relative z-10 border-t border-zinc-200 dark:border-zinc-800/80 pt-2 mt-2 flex justify-between items-center text-[8px] font-bold text-zinc-500 w-full">
-                  <span className="flex items-center gap-0.5"><Clock className="w-2.5 h-2.5" /> {share.focusMinutes}m</span>
-                  <span className="flex items-center gap-0.5"><CheckCircle2 className="w-2.5 h-2.5" /> {share.completedCount}/{share.totalCount}</span>
-                </div>
-              </button>
-            ))}
-          </div>
+          )}
         </div>
       )}
 
-      <TaskFilters
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        filterPriority={filterPriority}
-        onPriorityChange={setFilterPriority}
-        filterProject={filterProject}
-        onProjectChange={setFilterProject}
-        projects={projects}
-      />
+      {viewMode === "list" && (
+        <>
+          <TaskFilters
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            filterPriority={filterPriority}
+            onPriorityChange={setFilterPriority}
+            filterProject={filterProject}
+            onProjectChange={setFilterProject}
+            projects={projects}
+          />
 
-      {/* CONTENT */}
-      {viewMode === "board" ? (
-        <TaskBoard
-          filteredTasks={filteredTasks}
-          statuses={statuses}
-          statusColors={statusColors}
-          activeMenuId={activeTaskMenu}
-          onToggleMenu={setActiveTaskMenu}
-          onOpenEdit={openEditModal}
-          onDuplicate={duplicateTask}
-          onAIBreakdown={triggerAIBreakdown}
-          onConvertToProject={setShowConvertConfirm}
-          onDelete={setShowDeleteConfirm}
-          getProjectName={getProjectName}
-          getProjectColor={getProjectColor}
-        />
-      ) : (
-        <TaskList
-          tasks={filteredTasks}
-          statuses={statuses}
-          statusColors={statusColors}
-          onStatusChange={handleStatusChange}
-          onOpenEdit={openEditModal}
-          onDuplicate={duplicateTask}
-          onAIBreakdown={triggerAIBreakdown}
-          onDelete={setShowDeleteConfirm}
-          getProjectName={getProjectName}
-          getProjectColor={getProjectColor}
-        />
+          <TaskList
+            tasks={filteredTasks}
+            statuses={statuses}
+            statusColors={statusColors}
+            onStatusChange={handleStatusChange}
+            onOpenEdit={openEditModal}
+            onDuplicate={duplicateTask}
+            onDelete={setShowDeleteConfirm}
+            getProjectName={getProjectName}
+            getProjectColor={getProjectColor}
+          />
+        </>
       )}
 
       <TaskForm
@@ -776,82 +755,6 @@ export default function TasksView() {
         )}
       </AnimatePresence>
 
-      {/* AI TASK BREAKDOWN EDITABLE DIALOG */}
-      <AnimatePresence>
-        {showAIModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowAIModal(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 15 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 15 }}
-              className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-lg p-6 shadow-2xl z-10 space-y-4"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-3">
-                <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-5 h-5 text-violet-500 animate-bounce" />
-                  <h3 className="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-wider">
-                    NEXAI Uraikan Sub-Tugas Cerdas
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setShowAIModal(null)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-3 text-xs">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Hasil Analisis Sub-tugas AI (Dapat Diedit):</label>
-                  <textarea
-                    value={aiUserRevision}
-                    onChange={(e) => setAiUserRevision(e.target.value)}
-                    rows={6}
-                    className="w-full p-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl font-mono text-[10px] leading-relaxed text-zinc-800 dark:text-zinc-300 focus:outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">
-                    Mengapa Anda Mengoreksi Sub-tugas Ini? (Untuk AI Learning)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Misal: Saya ingin menambahkan sub-tugas uji API gateway..."
-                    value={aiFeedbackReason}
-                    onChange={(e) => setAiFeedbackReason(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-205 dark:border-zinc-800 text-[11px] font-semibold text-zinc-900 dark:text-white placeholder-zinc-450 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 text-xs pt-2">
-                <button
-                  onClick={() => setShowAIModal(null)}
-                  className="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 dark:text-white rounded-xl font-bold transition-all"
-                >
-                  Batal
-                </button>
-                <button
-                  onClick={saveAIBreakdownFeedback}
-                  className="flex-1 py-2.5 nx-btn-primary-solid text-primary-foreground rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  Sisipkan &amp; Simpan Umpan Balik AI
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* PRODUCTIVITY SHARE MODAL */}
       <AnimatePresence>
@@ -882,7 +785,7 @@ export default function TasksView() {
               <div className="flex-1 space-y-4 text-xs text-left">
                 <div>
                   <h3 className="text-base font-black text-zinc-955 dark:text-white">
-                    Pamer Sesi Produktif
+                    Bagikan Sesi Produktif
                   </h3>
                   <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-semibold mt-1">
                     Sesuaikan quotes motivasi, upload dokumentasi, dan bagikan pencapaian fokus harian Anda ke IG Story atau WhatsApp Status.

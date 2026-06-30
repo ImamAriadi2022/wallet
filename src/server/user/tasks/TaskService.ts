@@ -169,8 +169,8 @@ export class TaskService {
 
     const isOwner = task.userId === userId || (teamOwnerId && teamOwnerId === userId);
     const isAssignee = task.assigneeId === userId;
-
-    const canEditProgress = isAssignee || (!task.assigneeId && isOwner);
+    // Allow: owner, assignee, or any team member who can see the task (no assignee set)
+    const canEditProgress = isOwner || isAssignee || !task.assigneeId;
     if (!canEditProgress) {
       throw new AppError(403, 'Hanya penanggung jawab tugas ini yang dapat mengubah status progres');
     }

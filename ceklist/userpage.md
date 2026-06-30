@@ -15,6 +15,9 @@ hutang piutang done
 kondangan done
 dashboard keuangan done
 goals done
+project page done
+task list done
+command center done
 
 goals dan wishlist jadikan 1 fitur
 project dan task jadikan 1 fitur

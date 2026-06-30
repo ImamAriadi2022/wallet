@@ -30,7 +30,6 @@ export default function SettingsProfile() {
   const [name, setName] = useState(currentUser.name)
   const [username, setUsername] = useState(currentUser.username)
   const [bio, setBio] = useState(currentUser.bio)
-  const [theme, setTheme] = useState(userSettings.theme)
   const [language, setLanguage] = useState(userSettings.language)
   const [currency, setCurrency] = useState(userSettings.currency)
   const [timezone, setTimezone] = useState(userSettings.timezone)
@@ -145,7 +144,6 @@ export default function SettingsProfile() {
         updateProfile({ name, bio }),
         updateUser({ username }),
         updateSettings({
-          theme,
           language,
           currency,
           timezone,
@@ -263,18 +261,6 @@ export default function SettingsProfile() {
           </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Tema</label>
-            <select
-              value={theme}
-              onChange={(e) => setTheme(e.target.value as typeof theme)}
-              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
-            >
-              <option value="SYSTEM">System</option>
-              <option value="LIGHT">Light</option>
-              <option value="DARK">Dark</option>
-            </select>
-          </div>
           <div className="space-y-1.5">
             <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Bahasa</label>
             <input

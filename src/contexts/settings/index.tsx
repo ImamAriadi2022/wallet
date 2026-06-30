@@ -5,6 +5,8 @@ import React, { createContext, useContext, useState, useCallback, ReactNode } fr
 interface SettingsContextType {
   locale: string
   setLocale: (locale: string) => void
+  theme: "DARK"
+  setTheme: (theme: "DARK") => void
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined)
@@ -12,8 +14,11 @@ const SettingsContext = createContext<SettingsContextType | undefined>(undefined
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState("id")
   const setLocale = useCallback((l: string) => setLocaleState(l), [])
+
+  const setTheme = useCallback((t: "DARK") => {}, [])
+
   return (
-    <SettingsContext.Provider value={{ locale, setLocale }}>
+    <SettingsContext.Provider value={{ locale, setLocale, theme: "DARK", setTheme }}>
       {children}
     </SettingsContext.Provider>
   )
