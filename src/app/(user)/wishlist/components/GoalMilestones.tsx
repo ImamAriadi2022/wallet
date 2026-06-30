@@ -9,7 +9,6 @@ interface GoalMilestonesProps {
   onToggleMilestone: (goalId: string, milestoneId: string) => void
   onDeleteMilestone: (goalId: string, milestoneId: string) => void
   onAddMilestone: (goalId: string) => void
-  onTriggerAIRoadmap: (goalId: string) => void
   newMilestoneTitle: string
   setNewMilestoneTitle: (v: string) => void
 }
@@ -20,24 +19,15 @@ export default function GoalMilestones({
   onToggleMilestone,
   onDeleteMilestone,
   onAddMilestone,
-  onTriggerAIRoadmap,
   newMilestoneTitle,
   setNewMilestoneTitle,
 }: GoalMilestonesProps) {
   return (
-    <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-2">
+    <div className="p-3 bg-zinc-50 dark:bg-zinc-955 border border-zinc-150 dark:border-zinc-850 rounded-2xl space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-[8px] font-black uppercase text-zinc-400 tracking-wider flex items-center gap-1">
           <CheckSquare className="w-3 h-3 text-violet-500" /> Milestones Checklist
         </span>
-        <button
-          type="button"
-          onClick={() => onTriggerAIRoadmap(goalId)}
-          className="text-[9px] font-black text-violet-600 dark:text-violet-400 hover:text-violet-500 flex items-center gap-0.5"
-        >
-          <Sparkles className="w-2.5 h-2.5 text-violet-500" />
-          <span>✨ Buat Roadmap AI</span>
-        </button>
       </div>
 
       <div className="space-y-1.5">

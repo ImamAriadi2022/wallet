@@ -6,10 +6,10 @@ interface GoalFiltersProps {
   activeTab: string
   setActiveTab: (tab: string) => void
   totalGoalsCount: number
-  financialGoalsCount: number
   careerGoalsCount: number
   educationGoalsCount: number
-  projectGoalsCount: number
+  personalGoalsCount: number
+  otherGoalsCount: number
   itemVariants: any
 }
 
@@ -17,18 +17,18 @@ export default function GoalFilters({
   activeTab,
   setActiveTab,
   totalGoalsCount,
-  financialGoalsCount,
   careerGoalsCount,
   educationGoalsCount,
-  projectGoalsCount,
+  personalGoalsCount,
+  otherGoalsCount,
   itemVariants,
 }: GoalFiltersProps) {
   const tabs = [
     { id: "ALL", label: `Semua (${totalGoalsCount})` },
-    { id: "FINANCIAL", label: `Keuangan (${financialGoalsCount})` },
     { id: "CAREER", label: `Karier (${careerGoalsCount})` },
     { id: "EDUCATION", label: `Pendidikan (${educationGoalsCount})` },
-    { id: "PROJECT", label: `Proyek (${projectGoalsCount})` },
+    { id: "PERSONAL", label: `Pribadi (${personalGoalsCount})` },
+    { id: "OTHER", label: `Lainnya (${otherGoalsCount})` },
   ]
 
   return (

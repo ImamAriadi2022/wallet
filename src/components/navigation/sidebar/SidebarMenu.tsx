@@ -103,7 +103,6 @@ export default function SidebarMenu({ isAdmin }: Props) {
         active={pathname === "/workspace" || pathname === "/"} />
       <NavLink href="/tasks" icon={ListTodo} label="Tasks" active={pathname === "/tasks"} />
       <NavLink href="/projects" icon={FolderKanban} label="Projects" active={pathname === "/projects"} />
-      <NavLink href="/goals" icon={Target} label="Goals OS" active={pathname === "/goals"} />
       <NavLink href="/wishlist" icon={Gift} label="Wishlist" active={pathname === "/wishlist"} />
 
       <span className="text-[9px] font-black uppercase text-zinc-405 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-4 mb-1 block">Modules</span>

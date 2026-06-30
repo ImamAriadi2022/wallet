@@ -18,7 +18,8 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
 
   const isPublicRoute = pathname?.startsWith("/travel/share") || pathname?.startsWith("/trust") ||
     pathname?.startsWith("/landing") || pathname === "/login" || pathname === "/register" ||
-    pathname === "/forgot-password" || pathname?.startsWith("/admin/login")
+    pathname === "/forgot-password" || pathname?.startsWith("/admin/login") ||
+    pathname?.startsWith("/wishlist/share")
 
   const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname === "/admin/login"
 

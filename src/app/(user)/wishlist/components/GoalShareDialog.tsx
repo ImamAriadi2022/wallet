@@ -56,28 +56,27 @@ export default function GoalShareDialog({
     onUpdateShareModalGoal(updatedGoal)
     onUpdateGoal(goal.id, { quote: val })
 
-    const sharePayload = {
-      id: updatedGoal.id,
-      name: updatedGoal.title,
-      targetAmount: updatedGoal.targetValue,
-      currentAmount: updatedGoal.currentValue,
-      category: updatedGoal.category,
-      color: updatedGoal.color,
-      deadline: updatedGoal.targetDate,
-      milestones: updatedGoal.milestones || [],
-      username: currentUser?.username || "user_nexai",
-      imageUrl: updatedGoal.imageUrl,
-      quote: val,
-      completedAt: new Date().toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      })
+    const compressed = {
+      i: updatedGoal.id,
+      n: updatedGoal.title,
+      t: 100,
+      c: updatedGoal.currentValue,
+      g: updatedGoal.category || "PERSONAL",
+      o: updatedGoal.color,
+      d: updatedGoal.targetDate,
+      u: currentUser?.username || "user_nexai",
+      s: updatedGoal.createdAt,
+      q: val,
+      p: updatedGoal.imageUrl || "",
+      m: (updatedGoal.milestones || []).map((m: any) => ({
+        t: m.title,
+        c: m.isCompleted ? 1 : 0
+      }))
     }
     if (typeof window !== "undefined") {
-      localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
+      localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(compressed))
     }
-    syncSharedGoal(sharePayload)
+    syncSharedGoal(compressed)
   }
 
   const handleRemoveImage = () => {
@@ -85,28 +84,27 @@ export default function GoalShareDialog({
     onUpdateShareModalGoal(updatedGoal)
     onUpdateGoal(goal.id, { imageUrl: "" })
 
-    const sharePayload = {
-      id: updatedGoal.id,
-      name: updatedGoal.title,
-      targetAmount: updatedGoal.targetValue,
-      currentAmount: updatedGoal.currentValue,
-      category: updatedGoal.category,
-      color: updatedGoal.color,
-      deadline: updatedGoal.targetDate,
-      milestones: updatedGoal.milestones || [],
-      username: currentUser?.username || "user_nexai",
-      imageUrl: "",
-      quote: updatedGoal.quote,
-      completedAt: new Date().toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      })
+    const compressed = {
+      i: updatedGoal.id,
+      n: updatedGoal.title,
+      t: 100,
+      c: updatedGoal.currentValue,
+      g: updatedGoal.category || "PERSONAL",
+      o: updatedGoal.color,
+      d: updatedGoal.targetDate,
+      u: currentUser?.username || "user_nexai",
+      s: updatedGoal.createdAt,
+      q: updatedGoal.quote || "",
+      p: "",
+      m: (updatedGoal.milestones || []).map((m: any) => ({
+        t: m.title,
+        c: m.isCompleted ? 1 : 0
+      }))
     }
     if (typeof window !== "undefined") {
-      localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
+      localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(compressed))
     }
-    syncSharedGoal(sharePayload)
+    syncSharedGoal(compressed)
   }
 
   const handleUploadImage = (file: File) => {
@@ -115,28 +113,27 @@ export default function GoalShareDialog({
       onUpdateShareModalGoal(updatedGoal)
       onUpdateGoal(goal.id, { imageUrl: base64 })
 
-      const sharePayload = {
-        id: updatedGoal.id,
-        name: updatedGoal.title,
-        targetAmount: updatedGoal.targetValue,
-        currentAmount: updatedGoal.currentValue,
-        category: updatedGoal.category,
-        color: updatedGoal.color,
-        deadline: updatedGoal.targetDate,
-        milestones: updatedGoal.milestones || [],
-        username: currentUser?.username || "user_nexai",
-        imageUrl: base64,
-        quote: updatedGoal.quote,
-        completedAt: new Date().toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        })
+      const compressed = {
+        i: updatedGoal.id,
+        n: updatedGoal.title,
+        t: 100,
+        c: updatedGoal.currentValue,
+        g: updatedGoal.category || "PERSONAL",
+        o: updatedGoal.color,
+        d: updatedGoal.targetDate,
+        u: currentUser?.username || "user_nexai",
+        s: updatedGoal.createdAt,
+        q: updatedGoal.quote || "",
+        p: base64,
+        m: (updatedGoal.milestones || []).map((m: any) => ({
+          t: m.title,
+          c: m.isCompleted ? 1 : 0
+        }))
       }
       if (typeof window !== "undefined") {
-        localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(sharePayload))
+        localStorage.setItem(`shared_goal_${updatedGoal.id}`, JSON.stringify(compressed))
       }
-      syncSharedGoal(sharePayload)
+      syncSharedGoal(compressed)
     })
   }
 
@@ -195,7 +192,7 @@ export default function GoalShareDialog({
                   >
                     <GoalShareCard
                       goalName={goal.title}
-                      category={goal.category || "FINANCE"}
+                      category={goal.category || "PERSONAL"}
                       targetAmount={goal.targetValue}
                       currentAmount={goal.currentValue}
                       percentage={progress}
@@ -203,6 +200,8 @@ export default function GoalShareDialog({
                       mode={shareFormat}
                       imageUrl={goal.imageUrl}
                       quote={goal.quote}
+                      startDate={goal.createdAt}
+                      targetDate={goal.targetDate}
                     />
                   </div>
                 </div>

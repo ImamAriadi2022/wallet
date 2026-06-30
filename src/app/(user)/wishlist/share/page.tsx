@@ -23,6 +23,28 @@ const itemVariants = {
   show: { y: 0, opacity: 1, transition: { type: "spring" as const, stiffness: 120, damping: 20 } },
 }
 
+const decompressPayload = (compressed: any) => {
+  if (!compressed) return null
+  return {
+    id: compressed.i,
+    name: compressed.n,
+    targetAmount: compressed.t,
+    currentAmount: compressed.c,
+    category: compressed.g,
+    color: compressed.o,
+    deadline: compressed.d,
+    username: compressed.u,
+    startDate: compressed.s,
+    quote: compressed.q,
+    imageUrl: compressed.p,
+    milestones: (compressed.m || []).map((m: any) => ({
+      title: m.t,
+      completed: m.c === 1
+    })),
+    completedAt: compressed.s ? new Date(compressed.s).toLocaleDateString("id-ID", { day: 'numeric', month: 'long', year: 'numeric' }) : ""
+  }
+}
+
 function GoalShareContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -42,7 +64,11 @@ function GoalShareContent() {
       const stored = localStorage.getItem(`shared_goal_${idParam}`)
       if (stored) {
         try {
-          parsed = JSON.parse(stored)
+          let rawParsed = JSON.parse(stored)
+          if (rawParsed && (rawParsed.n !== undefined || rawParsed.i !== undefined)) {
+            rawParsed = decompressPayload(rawParsed)
+          }
+          parsed = rawParsed
         } catch (e) {
           console.error("[JSON_PARSE] Failed to parse stored goal data", { error: e, key: `shared_goal_${idParam}`, rawPreview: stored?.substring(0, 200) })
         }
@@ -53,7 +79,11 @@ function GoalShareContent() {
     if (!parsed && dataParam) {
       try {
         const decodedJson = decodeURIComponent(escape(atob(dataParam)))
-        parsed = JSON.parse(decodedJson)
+        let rawParsed = JSON.parse(decodedJson)
+        if (rawParsed && (rawParsed.n !== undefined || rawParsed.i !== undefined)) {
+          rawParsed = decompressPayload(rawParsed)
+        }
+        parsed = rawParsed
       } catch (e) {
         console.error("[JSON_PARSE] Failed to decode goal data parameter", { error: e, dataPreview: dataParam?.substring(0, 100) })
       }
@@ -85,7 +115,7 @@ function GoalShareContent() {
           {error}
         </p>
         <button
-          onClick={() => router.push("/goals")}
+          onClick={() => router.push("/wishlist")}
           className="mt-6 px-4 py-2.5 rounded-xl nx-btn-primary-solid text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-md"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -137,7 +167,7 @@ function GoalShareContent() {
         {/* Navigation header */}
         <motion.div variants={itemVariants} className="w-full flex items-center justify-between">
           <button
-            onClick={() => router.push("/goals")}
+            onClick={() => router.push("/wishlist")}
             className="flex items-center gap-1.5 text-xs font-bold text-zinc-450 hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />

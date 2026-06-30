@@ -16,6 +16,8 @@ export interface GoalShareCardProps {
   color?: string
   isExport?: boolean
   imageUrl?: string
+  startDate?: string
+  targetDate?: string
 }
 
 export default function GoalShareCard({
@@ -31,6 +33,8 @@ export default function GoalShareCard({
   color = "#8b5cf6",
   isExport = false,
   imageUrl,
+  startDate,
+  targetDate,
 }: GoalShareCardProps) {
   const isDone = percentage >= 100
   const isFinancial = category === "FINANCIAL" || category === "Keuangan" || category === ""
@@ -354,6 +358,48 @@ export default function GoalShareCard({
           </div>
         )}
 
+        {!isFinancial && (startDate || targetDate) && (
+          <div
+            className="grid grid-cols-2 gap-3"
+            style={{
+              gap: isExport ? "16px" : "10px",
+            }}
+          >
+            {startDate && (
+              <div
+                className="bg-zinc-900/40 border border-zinc-800/40 text-center"
+                style={{
+                  padding: isExport 
+                    ? (mode === "story" ? "18px" : "12px") 
+                    : "8px",
+                  borderRadius: isExport ? "18px" : "12px",
+                }}
+              >
+                <span className={`font-bold uppercase tracking-wider text-zinc-500 block ${textSubScale}`}>Dimulai</span>
+                <span className={`font-black text-white ${isExport ? (mode === "story" ? "text-2xl" : "text-xl") : "text-sm"}`}>
+                  {new Date(startDate).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                </span>
+              </div>
+            )}
+            {targetDate && (
+              <div
+                className="bg-zinc-900/40 border border-zinc-800/40 text-center"
+                style={{
+                  padding: isExport 
+                    ? (mode === "story" ? "18px" : "12px") 
+                    : "8px",
+                  borderRadius: isExport ? "18px" : "12px",
+                }}
+              >
+                <span className={`font-bold uppercase tracking-wider text-zinc-500 block ${textSubScale}`}>Target Selesai</span>
+                <span className={`font-black text-amber-500 ${isExport ? (mode === "story" ? "text-2xl" : "text-xl") : "text-sm"}`}>
+                  {new Date(targetDate).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Motivational Quotes */}
         <div
           className="bg-zinc-900/30 border border-zinc-800/20 text-center"
@@ -382,8 +428,8 @@ export default function GoalShareCard({
           <span className={`font-bold text-zinc-550 uppercase tracking-widest ${isExport ? "text-sm" : "text-[5px]"}`}>CREATED BY</span>
           <span className={`font-black text-violet-400 ${isExport ? "text-lg" : "text-[8px]"}`}>@imam_ariadi</span>
         </div>
-        <span className={`font-black tracking-widest text-zinc-650 uppercase ${isExport ? "text-lg" : "text-[7px]"}`}>
-          BUILT WITH WALLET AI
+        <span className={`font-black tracking-widest text-zinc-655 uppercase ${isExport ? "text-lg" : "text-[7px]"}`}>
+          BUILT WITH NEXAI-OS
         </span>
       </div>
     </div>

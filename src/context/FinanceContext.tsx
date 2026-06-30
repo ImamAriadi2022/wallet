@@ -25,6 +25,7 @@ interface FinanceContextType {
   addGoalProgress: (goalId: string, amount: number) => Promise<void>
   addGoalMilestone: (goalId: string, title: string) => Promise<void>
   toggleGoalMilestone: (goalId: string, milestoneId: string) => Promise<void>
+  deleteGoalMilestone: (goalId: string, milestoneId: string) => Promise<void>
   updateGoal: (goalId: string, updatedGoal: Partial<Goal>) => Promise<void>
   deleteGoal: (goalId: string) => Promise<void>
 
@@ -173,6 +174,21 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const deleteGoalMilestone = useCallback(async (goalId: string, milestoneId: string) => {
+    const res = await apiClient.delete(`/api/goals/milestones/${milestoneId}?goalId=${goalId}`)
+    if (res.success) {
+      setGoals((prev) => prev.map((g) => {
+        if (g.id === goalId) {
+          return {
+            ...g,
+            milestones: (g.milestones || []).filter((m) => m.id !== milestoneId)
+          }
+        }
+        return g
+      }))
+    }
+  }, [])
+
   const updateGoal = useCallback(async (goalId: string, updatedGoal: Partial<Goal>) => {
     const res = await apiClient.put<Goal>(`/api/goals/${goalId}`, updatedGoal)
     if (res.success && res.data) {
@@ -243,7 +259,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         addTransaction, updateTransaction, deleteTransaction,
         updateAccountBalance, addAccount, updateAccount, deleteAccount,
         refreshAccounts,
-        addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone,
+        addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone, deleteGoalMilestone,
         updateGoal, deleteGoal,
         addHolding, updateHolding, deleteHolding,
         addDebt, updateDebt, deleteDebt, payDebt,

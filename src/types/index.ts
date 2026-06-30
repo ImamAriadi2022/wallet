@@ -93,6 +93,8 @@ export interface Goal {
   syncId?: string;
   imageUrl?: string;
   quote?: string;
+  createdAt?: string;
+  startDate?: string;
 }
 
 export interface Holding {

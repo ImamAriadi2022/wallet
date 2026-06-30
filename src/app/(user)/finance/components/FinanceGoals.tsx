@@ -23,7 +23,7 @@ export default function FinanceGoals({ goals }: Props) {
           Financial Goals
         </h3>
         <Link
-          href="/goals"
+          href="/wishlist"
           className="text-[10px] font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
         >
           <span>Lihat Semua</span>

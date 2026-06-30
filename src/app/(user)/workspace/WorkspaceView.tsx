@@ -24,21 +24,18 @@ export default function WorkspaceView() {
   const {
     tasks,
     goals,
-    wishlist,
     trips,
     accounts,
     transactions,
     weddingEvents,
     activities,
     updateTaskStatus,
-    toggleWishlistPurchased,
     addActivityLog,
   } = useApp()
 
   console.log('[WORKSPACE] Page mounted', {
     tasksCount: tasks?.length,
     goalsCount: goals?.length,
-    wishlistCount: wishlist?.length,
     tripsCount: trips?.length,
     accountsCount: accounts?.length,
     transactionsCount: transactions?.length,
@@ -119,14 +116,7 @@ export default function WorkspaceView() {
 
   // 5. Goals Stats
   console.log('[WORKSPACE] Goals processing', { total: goals.length })
-  const activeGoals = goals.slice(0, 3)
-
-  // 6. Wishlist Stats
-  console.log('[WORKSPACE] Wishlist processing', { total: wishlist.length })
-  const pendingWishlist = wishlist.filter((w) => {
-    if (!w) { console.log('[WORKSPACE] Undefined wishlist item'); return false }
-    return w.status !== 'PURCHASED'
-  }).slice(0, 3)
+  const activeGoals = goals.filter((g) => g && g.category !== "FINANCE" && g.category !== "TRAVEL").slice(0, 3)
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -156,19 +146,7 @@ export default function WorkspaceView() {
     })
   }
 
-  const handleWishlistToggle = (itemId: string, title: string, isPurchased: boolean) => {
-    toggleWishlistPurchased(itemId)
 
-    addActivityLog({
-      id: `act-${Date.now()}`,
-      type: 'FINANCE',
-      title: isPurchased ? 'Wishlist Diaktifkan' : 'Wishlist Terbeli',
-      description: `${
-        isPurchased ? 'Membatalkan pembelian' : 'Membeli'
-      } item '${title}' dari wishlist.`,
-      timestamp: new Date().toISOString(),
-    })
-  }
 
   return (
     <motion.div
@@ -299,74 +277,7 @@ export default function WorkspaceView() {
           </motion.div>
 
           {/* ACTIVE WISHLIST */}
-          <motion.div
-            variants={itemVariants}
-            className="glass-card rounded-2xl p-5 border border-zinc-200/50 dark:border-zinc-800/80 shadow-sm"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                <Gift className="w-4 h-4 text-pink-500" />
-                Daftar Impian Aktif ({pendingWishlist.length})
-              </h3>
-              <Link
-                href="/wishlist"
-                className="text-[10px] font-bold text-pink-600 dark:text-pink-400 hover:underline flex items-center gap-0.5"
-              >
-                <span>Lihat Wishlist</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
 
-            {pendingWishlist.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {pendingWishlist.map((w, idx) => {
-                  if (typeof console !== 'undefined') console.log('[RENDER] Wishlist', { index: idx, id: w?.id, title: w?.title, storeType: w?.storeType, status: w?.status, hasCurrentPrice: typeof w?.currentPrice === 'number', hasTargetPrice: typeof w?.targetPrice === 'number' })
-                  const hasDiscount = w.currentPrice < w.targetPrice
-                  return (
-                    <div
-                      key={w.id}
-                      className="bg-zinc-50 dark:bg-zinc-900/40 p-4 rounded-xl border border-zinc-100 dark:border-zinc-800/60 flex flex-col justify-between"
-                    >
-                      <div>
-                        <span className="text-[8px] font-bold text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-950/30 px-2 py-0.5 rounded-full uppercase">
-                          {w.storeType}
-                        </span>
-                        <h4 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 mt-2 line-clamp-1">
-                          {w.title}
-                        </h4>
-                        <p className="text-[10px] text-zinc-400 mt-1 line-clamp-2">
-                          {w.notes || 'Tidak ada catatan.'}
-                        </p>
-                      </div>
-
-                      <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-end justify-between">
-                        <div>
-                          <p className="text-[8px] text-zinc-400 line-through">
-                            {hasDiscount && formatCurrency(w.targetPrice)}
-                          </p>
-                          <p className="text-xs font-extrabold text-zinc-900 dark:text-white">
-                            {formatCurrency(w.currentPrice)}
-                          </p>
-                        </div>
-
-                        <button
-                          onClick={() => handleWishlistToggle(w.id, w.title, w.status === 'PURCHASED')}
-                          className="text-[9px] font-bold bg-pink-100 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400 border border-pink-200/50 dark:border-pink-900/30 px-2 py-1 rounded-lg hover:bg-pink-600 hover:text-white dark:hover:bg-pink-500 dark:hover:text-white transition-colors"
-                        >
-                          Beli
-                        </button>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-8 text-zinc-400">
-                <Gift className="w-8 h-8 text-zinc-300 mb-2" />
-                <p className="text-xs">Belum ada wishlist aktif.</p>
-              </div>
-            )}
-          </motion.div>
 
           {/* RECENT ACTIVITIES */}
           <motion.div
@@ -493,10 +404,10 @@ export default function WorkspaceView() {
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
                 <Target className="w-4 h-4 text-violet-500" />
-                Goals OS ({goals.length})
+                Wishlist ({goals.filter(g => g && g.category !== 'FINANCE' && g.category !== 'TRAVEL').length})
               </h3>
               <Link
-                href="/goals"
+                href="/wishlist"
                 className="text-[10px] font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
               >
                 <span>Lihat Semua</span>

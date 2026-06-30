@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import { useApp } from "@/context/AppContext"
-import { ArrowLeft, ListTodo, Target, FileText, Circle } from "lucide-react"
+import { ArrowLeft, ListTodo, Target, FileText, Circle, Gift } from "lucide-react"
 import { useCategory } from "@/context/CategoryContext"
 import { cn } from "@/design-system/shared/utilities/cn"
 import Link from "next/link"
@@ -12,7 +12,7 @@ export default function TabletProductivityWorkspace() {
   const { setActiveCategory } = useCategory()
 
   const activeTasks = tasks.filter((t) => t?.status !== "DONE").slice(0, 6)
-  const activeGoals = goals.slice(0, 4)
+  const activeGoals = goals.filter((g) => g && g.category !== "FINANCE" && g.category !== "TRAVEL").slice(0, 4)
 
   const handleTaskToggle = (taskId: string, currentStatus: string, title: string) => {
     const nextStatus = currentStatus === "DONE" ? "TODO" : "DONE"
@@ -38,14 +38,14 @@ export default function TabletProductivityWorkspace() {
         </button>
         <div>
           <h1 className="text-xl font-black text-white">Productivity</h1>
-          <p className="text-xs text-zinc-500">Task, Notes & Goals</p>
+          <p className="text-xs text-zinc-500">Task, Notes & Wishlist</p>
         </div>
       </div>
 
       <div className="px-6 mb-6 flex gap-3">
         {[
           { label: "Tasks", icon: ListTodo, href: "/tasks", color: "text-violet-400 bg-violet-500/10" },
-          { label: "Goals", icon: Target, href: "/goals", color: "text-emerald-400 bg-emerald-500/10" },
+          { label: "Wishlist", icon: Gift, href: "/wishlist", color: "text-emerald-400 bg-emerald-500/10" },
           { label: "Notes", icon: FileText, href: "/projects", color: "text-sky-400 bg-sky-500/10" },
         ].map((item) => {
           const Icon = item.icon
@@ -86,10 +86,10 @@ export default function TabletProductivityWorkspace() {
           </div>
         </div>
 
-        {/* Goals */}
+        {/* Wishlist */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-600 mb-3">
-            Goals ({goals.length})
+            Wishlist ({goals.filter((g) => g && g.category !== "FINANCE" && g.category !== "TRAVEL").length})
           </h3>
           <div className="space-y-3">
             {activeGoals.map((g) => {

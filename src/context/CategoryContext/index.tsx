@@ -38,13 +38,13 @@ const CATEGORIES: CategoryConfig[] = [
   {
     id: "productivity",
     name: "Productivity",
-    description: "Task, Notes & Goals",
+    description: "Task, Notes & Wishlist",
     icon: "CheckSquare",
     color: "violet",
     navItems: [
       { id: "home", label: "Home", href: "/workspace", icon: "LayoutDashboard" },
       { id: "tasks", label: "Tasks", href: "/tasks", icon: "ListTodo" },
-      { id: "goals", label: "Goals", href: "/goals", icon: "Target" },
+      { id: "wishlist", label: "Wishlist", href: "/wishlist", icon: "Gift" },
       { id: "notes", label: "Notes", href: "/projects", icon: "FileText" },
       { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
     ],

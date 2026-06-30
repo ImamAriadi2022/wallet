@@ -50,8 +50,7 @@ export default function TopNavbar() {
         return "Workspace / Tugas"
       case "/projects":
         return "Workspace / Proyek"
-      case "/goals":
-        return "Workspace / Goals OS"
+
       case "/wishlist":
         return "Workspace / Wishlist"
       case "/finance":
