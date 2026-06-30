@@ -43,8 +43,6 @@ const drawerVariants = {
   exit: { x: "100%", transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
 }
 
-const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-
 const COLOR_OPTIONS = [
   { label: "Biru DANA", value: "#0086d6" },
   { label: "Hijau GoPay", value: "#00a13d" },
@@ -107,13 +105,12 @@ const SaldoDigitalView = () => {
   }
 
   const handleTambahAkun = async () => {
-    if (!formTambah.name || !formTambah.initialBalance) return
+    if (!formTambah.name) return
     setSaving(true)
 
-    const initialBalance = Number(formTambah.initialBalance)
-
-    addAccount({
-      id: genId(),
+    const initialBalance = Number(formTambah.initialBalance) || 0
+    await addAccount({
+      id: "",
       userId: "",
       name: formTambah.name,
       type: "DIGITAL_BALANCE",
@@ -122,26 +119,9 @@ const SaldoDigitalView = () => {
       color: formTambah.color,
       icon: "wallet",
       isArchived: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: "",
+      updatedAt: "",
     })
-
-    if (initialBalance > 0) {
-      addTransaction({
-        id: genId(),
-        userId: '',
-        accountId: formTambah.name,
-        category: 'Saldo Awal',
-        description: `Saldo Awal ${formTambah.name}`,
-        amount: initialBalance,
-        type: "INCOME",
-        transactionDate: new Date().toISOString().slice(0, 10),
-        notes: "Setoran awal pembukaan akun",
-        toAccountId: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      })
-    }
 
     setSaving(false)
     setActiveModal(null)
@@ -153,30 +133,28 @@ const SaldoDigitalView = () => {
     setSaving(true)
 
     const amount = Number(formTransfer.amount)
-    const source = accounts.find((a) => a.id === formTransfer.sourceId)
     const dest = accounts.find((a) => a.id === formTransfer.destId)
 
-    if (source) {
-      updateAccountBalance(formTransfer.sourceId, source.balance - amount)
-    }
-    if (dest) {
-      updateAccountBalance(formTransfer.destId, dest.balance + amount)
-    }
-
-    addTransaction({
-      id: genId(),
-      userId: '',
+    const created = await addTransaction({
+      id: "",
+      userId: "",
       accountId: formTransfer.sourceId,
-      category: 'Transfer',
+      category: "Transfer",
       description: `Transfer ke ${dest?.name || "Akun Lain"}`,
       amount,
       type: "TRANSFER",
       transactionDate: new Date().toISOString().slice(0, 10),
       notes: formTransfer.notes || null,
-      toAccountId: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      toAccountId: formTransfer.destId,
+      createdAt: "",
+      updatedAt: "",
     })
+
+    if (created) {
+      const source = accounts.find((a) => a.id === formTransfer.sourceId)
+      if (source) await updateAccountBalance(formTransfer.sourceId, source.balance - amount)
+      if (dest) await updateAccountBalance(formTransfer.destId, dest.balance + amount)
+    }
 
     setSaving(false)
     setActiveModal(null)
@@ -577,7 +555,13 @@ const SaldoDigitalView = () => {
                     </label>
                     <select
                       value={formTransfer.sourceId}
-                      onChange={(e) => setFormTransfer({ ...formTransfer, sourceId: e.target.value })}
+                      onChange={(e) => {
+                        const newSource = e.target.value
+                        const newDest = newSource === formTransfer.destId
+                          ? (digitalAccounts.find((a) => a.id !== newSource)?.id || "")
+                          : formTransfer.destId
+                        setFormTransfer({ ...formTransfer, sourceId: newSource, destId: newDest })
+                      }}
                       className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-colors"
                     >
                       <option value="" disabled>Pilih akun sumber</option>
@@ -594,7 +578,7 @@ const SaldoDigitalView = () => {
                       Ke Akun
                     </label>
                     <select
-                      value={formTransfer.destId}
+                      value={eligibleDestAccounts.find((a) => a.id === formTransfer.destId) ? formTransfer.destId : ""}
                       onChange={(e) => setFormTransfer({ ...formTransfer, destId: e.target.value })}
                       className="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-colors"
                     >

@@ -12,11 +12,11 @@ interface FinanceContextType {
   holdings: Holding[]
   debts: Debt[]
 
-  addTransaction: (t: Transaction) => Promise<void>
+  addTransaction: (t: Transaction) => Promise<Transaction | null>
   updateTransaction: (transactionId: string, updates: Partial<Transaction>) => Promise<void>
   deleteTransaction: (transactionId: string) => Promise<void>
   updateAccountBalance: (accountId: string, newBalance: number) => Promise<void>
-  addAccount: (a: Account) => Promise<void>
+  addAccount: (a: Account) => Promise<Account | null>
   updateAccount: (accountId: string, updates: Partial<Account>) => Promise<void>
   deleteAccount: (accountId: string) => Promise<void>
 
@@ -84,7 +84,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     const res = await apiClient.post<Transaction>('/api/finance/transactions', t)
     if (res.success && res.data != null) {
       setTransactions((prev) => [res.data as Transaction, ...prev])
+      return res.data as Transaction
     }
+    return null
   }, [])
 
   const updateTransaction = useCallback(async (transactionId: string, updates: Partial<Transaction>) => {
@@ -112,7 +114,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     const res = await apiClient.post<Account>('/api/finance/accounts', a)
     if (res.success && res.data != null) {
       setAccounts((prev) => [...prev, res.data as Account])
+      return res.data as Account
     }
+    return null
   }, [])
 
   const updateAccount = useCallback(async (accountId: string, updates: Partial<Account>) => {
