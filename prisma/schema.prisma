@@ -59,6 +59,7 @@ model User {
   campaignInteractions   UserCampaignInteraction[]
   teamFiles              TeamFile[]
   categories             Category[]
+  weddingEvents          WeddingEvent[]
 
   @@index([status])
   @@index([email])
@@ -1022,4 +1023,21 @@ model UserCampaignInteraction {
   @@unique([campaignId, userId])
   @@index([userId])
   @@index([campaignId])
+}
+
+model WeddingEvent {
+  id          String   @id @default(uuid())
+  userId      String
+  personName  String
+  eventType   String
+  eventDate   DateTime
+  location    String
+  amount      Float
+  accountId   String
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

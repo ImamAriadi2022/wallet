@@ -77,11 +77,8 @@ export default function TopNavbar() {
       case "/travel":
         return "Workspace / Rencana Travel"
       case "/kondangan":
-        return "Sosial / Amplop Kondangan"
-      case "/kenangan":
-        return "Sosial / Kenangan"
-      case "/harga-pertemanan":
-        return "Sosial / Harga Pertemanan"
+        return "Modul Finansial / Amplop Kondangan"
+
       case "/statistik":
         return "Analisis / Statistik"
       case "/laporan":

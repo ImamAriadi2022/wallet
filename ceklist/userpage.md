@@ -12,8 +12,5 @@ pemasukan done
 pengeluaran done 
 tabungan done
 hutang piutang done
-
-feature baru
-investasi (pengembangan lanjutan)
-travel trip bisa invite orang
+kondangan done
 

@@ -10,6 +10,7 @@ interface SocialContextType {
   weddingEvents: WeddingEvent[]
 
   refreshTeams: () => Promise<void>
+  refreshWeddingEvents: () => Promise<void>
 
   addTeam: (team: Team) => Promise<void>
   updateTeam: (teamId: string, updates: Partial<Team>) => Promise<void>
@@ -19,7 +20,9 @@ interface SocialContextType {
   addTeamFile: (teamId: string, name: string, size: string, sizeInBytes: number) => Promise<void>
   deleteTeamFile: (teamId: string, fileId: string) => Promise<void>
 
-  addWeddingEvent: (w: WeddingEvent) => void
+  addWeddingEvent: (w: Omit<WeddingEvent, 'id'>) => Promise<void>
+  updateWeddingEvent: (id: string, updates: Partial<WeddingEvent>) => Promise<void>
+  deleteWeddingEvent: (id: string) => Promise<void>
 }
 
 const SocialContext = createContext<SocialContextType | undefined>(undefined)
@@ -28,25 +31,6 @@ export function SocialProvider({ children }: { children: ReactNode }) {
   const { isLoggedIn } = useAuth()
   const [teams, setTeams] = useState<Team[]>([])
   const [weddingEvents, setWeddingEvents] = useState<WeddingEvent[]>([])
-
-  // Load weddingEvents from localStorage on mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("nexai_wedding_events")
-      if (saved) {
-        setWeddingEvents(JSON.parse(saved))
-      }
-    } catch (e) {
-      console.error("[JSON_PARSE] Failed to parse wedding events from localStorage", { error: e })
-    }
-  }, [])
-
-  // Save weddingEvents to localStorage when it changes
-  useEffect(() => {
-    if (weddingEvents.length > 0) {
-      localStorage.setItem("nexai_wedding_events", JSON.stringify(weddingEvents))
-    }
-  }, [weddingEvents])
 
   const refreshTeams = useCallback(async () => {
     try {
@@ -59,14 +43,27 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const refreshWeddingEvents = useCallback(async () => {
+    try {
+      const res = await apiClient.get<WeddingEvent[]>('/api/finance/weddings')
+      if (res.success && res.data) {
+        setWeddingEvents(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to load wedding events:", err)
+    }
+  }, [])
+
   useEffect(() => {
     if (!isLoggedIn) {
       setTeams([])
+      setWeddingEvents([])
       return
     }
 
     refreshTeams()
-  }, [isLoggedIn, refreshTeams])
+    refreshWeddingEvents()
+  }, [isLoggedIn, refreshTeams, refreshWeddingEvents])
 
   const addTeam = useCallback(async (team: Team) => {
     const res = await apiClient.post<Team>('/api/teams', team)
@@ -122,17 +119,34 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const addWeddingEvent = useCallback((w: WeddingEvent) => {
-    setWeddingEvents((prev) => [w, ...prev])
+  const addWeddingEvent = useCallback(async (w: Omit<WeddingEvent, 'id'>) => {
+    const res = await apiClient.post<WeddingEvent>('/api/finance/weddings', w)
+    if (res.success && res.data) {
+      setWeddingEvents((prev) => [res.data!, ...prev])
+    }
+  }, [])
+
+  const updateWeddingEvent = useCallback(async (id: string, updates: Partial<WeddingEvent>) => {
+    const res = await apiClient.put<WeddingEvent>(`/api/finance/weddings/${id}`, updates)
+    if (res.success && res.data) {
+      setWeddingEvents((prev) => prev.map((w) => (w.id === id ? res.data! : w)))
+    }
+  }, [])
+
+  const deleteWeddingEvent = useCallback(async (id: string) => {
+    const res = await apiClient.delete(`/api/finance/weddings/${id}`)
+    if (res.success) {
+      setWeddingEvents((prev) => prev.filter((w) => w.id !== id))
+    }
   }, [])
 
   return (
     <SocialContext.Provider
       value={{
-        teams, weddingEvents, refreshTeams,
+        teams, weddingEvents, refreshTeams, refreshWeddingEvents,
         addTeam, updateTeam, deleteTeam, addTeamMember, removeTeamMember,
         addTeamFile, deleteTeamFile,
-        addWeddingEvent,
+        addWeddingEvent, updateWeddingEvent, deleteWeddingEvent,
       }}
     >
       {children}

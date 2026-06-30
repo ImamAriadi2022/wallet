@@ -7,11 +7,7 @@ import { formatCurrency, formatDate } from '@/lib/formatter'
 import {
   Gift,
   Calendar,
-  Sparkles,
-  HeartHandshake,
-  BarChart3,
   MapPin,
-  ChevronRight,
   TrendingUp,
   Hash,
   Calculator,
@@ -25,7 +21,6 @@ import {
   FileText,
   Banknote,
 } from 'lucide-react'
-import Link from 'next/link'
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -73,7 +68,7 @@ function generateId() {
 }
 
 export default function KondanganView() {
-  const { weddingEvents, addWeddingEvent, accounts, addTransaction, updateAccountBalance } = useApp()
+  const { weddingEvents, addWeddingEvent, accounts, addTransaction } = useApp()
   const currentYear = new Date().getFullYear()
 
   const [modalOpen, setModalOpen] = useState(false)
@@ -131,10 +126,7 @@ export default function KondanganView() {
     const account = accounts.find((a) => a.id === form.accountId)
     if (!account) return
 
-    const eventId = generateId()
-
     const weddingEvent = {
-      id: eventId,
       personName: form.personName.trim(),
       eventType: form.eventType,
       eventDate: form.eventDate,
@@ -159,9 +151,8 @@ export default function KondanganView() {
       updatedAt: new Date().toISOString(),
     }
 
-    addWeddingEvent(weddingEvent)
+    await addWeddingEvent(weddingEvent)
     addTransaction(transaction)
-    updateAccountBalance(form.accountId, account.balance - amount)
 
     setSaving(false)
     closeModal()
@@ -253,58 +244,6 @@ export default function KondanganView() {
         </div>
       </motion.div>
 
-      {/* Quick Links */}
-      <motion.div variants={itemVariants}>
-        <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4">
-          Menu Cepat
-        </h3>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Link
-            href="/kenangan"
-            className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80 hover:border-violet-300 dark:hover:border-violet-700 transition-all duration-300 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <p className="text-sm font-bold text-zinc-900 dark:text-white">Kenangan</p>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Cerita di balik amplop</p>
-          </Link>
-
-          <Link
-            href="/kalender"
-            className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80 hover:border-violet-300 dark:hover:border-violet-700 transition-all duration-300 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <p className="text-sm font-bold text-zinc-900 dark:text-white">Kalender</p>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Jadwal acara sosial</p>
-          </Link>
-
-          <Link
-            href="/harga-pertemanan"
-            className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80 hover:border-violet-300 dark:hover:border-violet-700 transition-all duration-300 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-              <HeartHandshake className="w-5 h-5" />
-            </div>
-            <p className="text-sm font-bold text-zinc-900 dark:text-white">Harga Pertemanan</p>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Ranking & statistik</p>
-          </Link>
-
-          <Link
-            href="/statistik"
-            className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80 hover:border-violet-300 dark:hover:border-violet-700 transition-all duration-300 group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-              <BarChart3 className="w-5 h-5" />
-            </div>
-            <p className="text-sm font-bold text-zinc-900 dark:text-white">Statistik</p>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Analisis mendalam</p>
-          </Link>
-        </div>
-      </motion.div>
-
       {/* Recent Events */}
       <motion.div variants={itemVariants} className="glass-card rounded-2xl p-5 shadow-sm border border-zinc-200/50 dark:border-zinc-800/80">
         <div className="flex items-center justify-between mb-4">
@@ -312,13 +251,7 @@ export default function KondanganView() {
             <Gift className="w-4 h-4 text-violet-500" />
             Acara Terbaru
           </h3>
-          <Link
-            href="/kenangan"
-            className="text-[10px] font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
-          >
-            <span>Lihat Semua</span>
-            <ChevronRight className="w-3 h-3" />
-          </Link>
+
         </div>
         <div className="space-y-3">
           {recentEvents.map((event) => (
