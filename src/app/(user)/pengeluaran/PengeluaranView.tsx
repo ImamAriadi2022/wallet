@@ -152,7 +152,7 @@ const PengeluaranView = () => {
   )
 
   const totalYear = useMemo(() => {
-    const result = expenseTransactions
+    const result = filteredTransactions
       .filter((t) => {
         if (!t || !t.transactionDate) {
           console.log('[PENGELUARAN] Transaction missing date in totalYear', { id: t?.id })
@@ -163,21 +163,21 @@ const PengeluaranView = () => {
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     console.log('[PENGELUARAN] totalYear calculated', { result })
     return result
-  }, [expenseTransactions, currentYear])
+  }, [filteredTransactions, currentYear])
 
   const totalMonth = useMemo(() => {
-    const result = expenseTransactions
+    const result = filteredTransactions
       .filter((t) => {
         if (!t || !t.transactionDate) return false
         return t.transactionDate.startsWith(`${currentYear}-${String(currentMonth).padStart(2, '0')}-`)
       })
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     return result
-  }, [expenseTransactions, currentYear, currentMonth])
+  }, [filteredTransactions, currentYear, currentMonth])
 
   const monthsWithData = useMemo(() => {
     const months = new Set(
-      expenseTransactions
+      filteredTransactions
         .filter((t) => {
           if (!t || !t.transactionDate) return false
           return t.transactionDate.startsWith(`${currentYear}-`)
@@ -187,7 +187,7 @@ const PengeluaranView = () => {
     const result = months.size || 1
     console.log('[PENGELUARAN] monthsWithData', { result })
     return result
-  }, [expenseTransactions, currentYear])
+  }, [filteredTransactions, currentYear])
 
   const monthlyAvg = useMemo(
     () => totalYear / monthsWithData,
