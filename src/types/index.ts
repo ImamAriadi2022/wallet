@@ -112,7 +112,6 @@ export interface TravelChecklistItem {
   id: string;
   title: string;
   category: TravelChecklistCategory;
-  estimatedCost: number;
   isCompleted: boolean;
   notes?: string;
   referenceLinks?: string;
@@ -142,6 +141,13 @@ export interface TravelAgendaItem {
   notes?: string;
 }
 
+export interface BudgetSubItem {
+  label: string;
+  amount: number;
+  departure?: string;
+  arrival?: string;
+}
+
 export interface BudgetBreakdown {
   transport: number;
   accommodation: number;
@@ -150,6 +156,12 @@ export interface BudgetBreakdown {
   shopping: number;
   emergencyFund: number;
   other: number;
+  transportDetails: BudgetSubItem[];
+  accommodationDetails: BudgetSubItem[];
+  foodDetails: BudgetSubItem[];
+  tourismDetails: BudgetSubItem[];
+  shoppingDetails: BudgetSubItem[];
+  otherDetails: BudgetSubItem[];
 }
 
 export interface TravelReview {
@@ -179,6 +191,7 @@ export interface Trip {
   endDate: string;
   destination: string;
   goalId?: string;
+  notes?: string;
   checklist?: TravelChecklistItem[];
   research?: TravelResearchItem[];
   budgetBreakdown?: BudgetBreakdown;

@@ -18,7 +18,7 @@ export const TripSchema = z.object({
   budget: z.number().min(0).default(0),
   savedAmount: z.number().min(0).default(0),
   actualExpense: z.number().min(0).default(0),
-  notes: z.string().max(1000).optional().nullable(),
+  notes: z.string().optional().nullable(),
 });
 
 export const TripUpdateSchema = z.object({
@@ -31,7 +31,7 @@ export const TripUpdateSchema = z.object({
   budget: z.number().min(0).optional(),
   savedAmount: z.number().min(0).optional(),
   actualExpense: z.number().min(0).optional(),
-  notes: z.string().max(1000).optional().nullable(),
+  notes: z.string().optional().nullable(),
 });
 
 export const TripChecklistSchema = z.object({

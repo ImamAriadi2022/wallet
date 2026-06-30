@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarRange, ShieldCheck, Coins, Sparkles, ShieldAlert, Plus } from "lucide-react"
+import { ShieldCheck, Coins, ShieldAlert, Plus } from "lucide-react"
 import { Trip } from "@/types"
 import { formatCurrency } from "@/lib/formatter"
 
@@ -10,12 +10,11 @@ interface TripOverviewTabProps {
   emergencyStats: { percent: number; text: string; color: string }
   onOpenSaving: () => void
   onOpenExpense: () => void
-  onTriggerItinerary: () => void
 }
 
 export default function TripOverviewTab({
   selectedTrip, getTripProgress, emergencyStats,
-  onOpenSaving, onOpenExpense, onTriggerItinerary
+  onOpenSaving, onOpenExpense
 }: TripOverviewTabProps) {
   return (
     <div className="space-y-6">
@@ -87,15 +86,6 @@ export default function TripOverviewTab({
             </div>
           </div>
 
-          <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-bold bg-white dark:bg-zinc-900/60 p-3 rounded-xl border border-zinc-100 dark:border-zinc-800 leading-relaxed">
-            💡 **Saran AI**: {
-              emergencyStats.percent < 5 
-                ? "Alokasi sangat rendah! Tingkatkan dana darurat minimal hingga 10% untuk memitigasi risiko perjalanan tak terduga."
-                : emergencyStats.percent <= 15
-                  ? "Anggaran darurat cukup baik. Namun jika bepergian jauh, pertimbangkan meningkatkannya hingga 15%."
-                  : "Persentase dana darurat Anda sangat aman. Perjalanan Anda terlindungi dari risiko finansial mendadak!"
-            }
-          </div>
         </div>
       </div>
 
@@ -134,31 +124,7 @@ export default function TripOverviewTab({
         </div>
       )}
 
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 rounded-2xl space-y-4">
-        <div className="flex items-center justify-between">
-          <h4 className="font-extrabold text-xs text-zinc-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-            <CalendarRange className="w-4.5 h-4.5 text-violet-500" />
-            Rencana Itinerary Perjalanan
-          </h4>
-          <button
-            onClick={onTriggerItinerary}
-            className="flex items-center gap-1 text-[10px] font-black uppercase text-violet-650 hover:text-violet-500 bg-violet-500/10 px-2.5 py-1.5 rounded-xl cursor-pointer"
-          >
-            <Sparkles className="w-3 h-3" />
-            ✨ Susun Rencana AI
-          </button>
-        </div>
-        
-        <div className="bg-zinc-50 dark:bg-zinc-955 p-4 rounded-xl text-xs font-semibold leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-line border border-zinc-150 dark:border-zinc-850 min-h-[100px]">
-          {selectedTrip.review?.notes ? (
-            selectedTrip.review.notes
-          ) : (
-            <div className="text-center py-6 text-zinc-400 dark:text-zinc-500 font-medium">
-              Belum ada Itinerary. Gunakan tombol &quot;✨ Susun Rencana AI&quot; untuk membuat rancangan perjalanan harian instan.
-            </div>
-          )}
-        </div>
-      </div>
+
     </div>
   )
 }

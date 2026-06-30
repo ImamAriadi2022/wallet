@@ -1,15 +1,13 @@
 "use client"
 
-import { Sparkles, Check, Trash2 } from "lucide-react"
+import { Check, Trash2 } from "lucide-react"
 import { Trip, TravelChecklistItem } from "@/types"
-import { formatCurrency } from "@/lib/formatter"
 
 interface TripChecklistTabProps {
   selectedTrip: Trip
   newChecklistItem: {
     title: string
     category: any
-    estimatedCost: string
     notes: string
     referenceLinks: string
   }
@@ -20,7 +18,6 @@ interface TripChecklistTabProps {
   onToggleChecklist: (id: string) => void
   onDeleteChecklist: (id: string) => void
   filteredChecklist: TravelChecklistItem[]
-  onTriggerAI: () => void
 }
 
 const categories = ["Pakaian", "Dokumen", "Elektronik", "Mandi & Kosmetik", "Obat-obatan", "Perlengkapan", "Lain-lain"]
@@ -29,29 +26,18 @@ export default function TripChecklistTab({
   newChecklistItem, onNewChecklistChange,
   checklistFilter, onFilterChange,
   onAddChecklist, onToggleChecklist, onDeleteChecklist,
-  filteredChecklist, onTriggerAI
+  filteredChecklist
 }: TripChecklistTabProps) {
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h4 className="font-extrabold text-xs text-zinc-900 dark:text-white uppercase tracking-wider">Kebutuhan &amp; Checklist Barang</h4>
-          <p className="text-[10px] text-zinc-400 font-semibold mt-0.5">Centang kebutuhan yang selesai dipersiapkan.</p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={onTriggerAI}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-500/10 text-violet-650 hover:bg-violet-500/20 text-xs font-black uppercase tracking-wider cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4 animate-bounce" />
-            ✨ Rekomendasi Checklist AI
-          </button>
-        </div>
+      <div>
+        <h4 className="font-extrabold text-xs text-zinc-900 dark:text-white uppercase tracking-wider">Kebutuhan &amp; Checklist Barang</h4>
+        <p className="text-[10px] text-zinc-400 font-semibold mt-0.5">Centang kebutuhan yang selesai dipersiapkan.</p>
       </div>
 
       <div className="bg-zinc-50 dark:bg-zinc-950 p-4.5 rounded-2xl border border-zinc-150 dark:border-zinc-850 space-y-3">
         <h5 className="font-extrabold text-[10px] text-zinc-450 dark:text-zinc-500 uppercase tracking-wider">Tambah Item Kebutuhan</h5>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input
             type="text"
             placeholder="Nama barang / kebutuhan"
@@ -68,13 +54,6 @@ export default function TripChecklistTab({
               <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
-          <input
-            type="number"
-            placeholder="Estimasi biaya (opsional)"
-            value={newChecklistItem.estimatedCost}
-            onChange={(e) => onNewChecklistChange({ ...newChecklistItem, estimatedCost: e.target.value })}
-            className="w-full px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-900 dark:text-white"
-          />
           <button
             onClick={onAddChecklist}
             className="w-full px-4 py-2 rounded-xl nx-btn-primary-solid text-white text-xs font-bold shadow-sm cursor-pointer"
@@ -123,7 +102,6 @@ export default function TripChecklistTab({
               <th className="p-3 w-10">Status</th>
               <th className="p-3">Nama Item</th>
               <th className="p-3">Kategori</th>
-              <th className="p-3">Estimasi Biaya</th>
               <th className="p-3">Catatan / Link</th>
               <th className="p-3 w-10 text-center">Hapus</th>
             </tr>
@@ -151,9 +129,6 @@ export default function TripChecklistTab({
                     {item.category}
                   </span>
                 </td>
-                <td className="p-3 font-bold text-zinc-800 dark:text-zinc-200">
-                  {item.estimatedCost > 0 ? formatCurrency(item.estimatedCost) : "-"}
-                </td>
                 <td className="p-3 text-zinc-500 dark:text-zinc-400 max-w-[200px] truncate text-[11px]">
                   {item.notes && <span className="block font-medium">{item.notes}</span>}
                   {item.referenceLinks && (
@@ -180,7 +155,7 @@ export default function TripChecklistTab({
 
             {filteredChecklist.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-10 text-center text-zinc-400 font-medium">
+                <td colSpan={5} className="p-10 text-center text-zinc-400 font-medium">
                   Belum ada kebutuhan di kategori ini.
                 </td>
               </tr>

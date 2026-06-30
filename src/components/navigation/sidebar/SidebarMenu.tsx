@@ -58,7 +58,7 @@ export default function SidebarMenu({ isAdmin }: Props) {
   const isFinanceActive =
     pathname === "/finance" || pathname === "/pemasukan" || pathname === "/pengeluaran" ||
     pathname === "/cash-fisik" || pathname === "/saldo-digital" || pathname === "/tabungan" ||
-    pathname === "/hutang-piutang" || pathname?.startsWith("/investasi")
+    pathname === "/hutang-piutang"
 
   const isSocialActive =
     pathname === "/kondangan" || pathname === "/kenangan" || pathname === "/harga-pertemanan"
@@ -141,7 +141,6 @@ export default function SidebarMenu({ isAdmin }: Props) {
                 { href: "/saldo-digital", label: "Saldo Digital" },
                 { href: "/tabungan", label: "Tabungan" },
                 { href: "/hutang-piutang", label: "Hutang Piutang" },
-                { href: "/investasi", label: "Investasi" },
               ].map(item => (
                 <Link key={item.href} href={item.href}
                   className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg,

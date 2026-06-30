@@ -5,7 +5,6 @@ import { useFinance } from "./hooks/useFinance"
 import FinanceHero from "./components/FinanceHero"
 import FinanceOverviewCards from "./components/FinanceOverviewCards"
 import FinanceIncomeExpense from "./components/FinanceIncomeExpense"
-import FinancePortfolioSummary from "./components/FinancePortfolioSummary"
 import FinanceGoals from "./components/FinanceGoals"
 import FinanceRecentTransactions from "./components/FinanceRecentTransactions"
 import FinanceAccountsList from "./components/FinanceAccountsList"
@@ -24,7 +23,6 @@ export default function FinanceView() {
     cashFisik,
     saldoDigital,
     tabungan,
-    investasi,
     monthlyIncome,
     monthlyExpense,
     incomeChange,
@@ -32,9 +30,6 @@ export default function FinanceView() {
     sortedGoals,
     recentTransactions,
     accountMap,
-    totalInvestmentValue,
-    totalInvestmentPL,
-    holdings,
     formatCompactCurrency,
     accounts,
   } = useFinance()
@@ -71,7 +66,6 @@ export default function FinanceView() {
         cashFisik={cashFisik}
         saldoDigital={saldoDigital}
         tabungan={tabungan}
-        investasi={investasi}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -82,9 +76,6 @@ export default function FinanceView() {
             incomeChange={incomeChange}
             expenseChange={expenseChange}
           />
-          {holdings.length > 0 && (
-            <FinancePortfolioSummary totalValue={totalInvestmentValue} totalPL={totalInvestmentPL} />
-          )}
         </div>
         <div className="space-y-6">
           <FinanceGoals goals={sortedGoals} />

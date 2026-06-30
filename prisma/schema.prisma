@@ -450,7 +450,7 @@ model TripResearch {
   provider  String?
   price     Float    @default(0)
   url       String?
-  notes     String?
+  notes         String?  @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
