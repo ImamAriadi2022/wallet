@@ -215,6 +215,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const safeName = payload.profile?.fullName || user.name || user.username || "User"
     return {
+      id: user.id,
       name: safeName,
       email: user.email || "",
       username: user.username || "",
@@ -269,6 +270,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const mapUserToProfile = useCallback((user: any, profile?: any): UserProfile => {
     const safeName = profile?.fullName || user.name || user.username || "User"
     return {
+      id: user.id,
       name: safeName,
       email: user.email || '',
       username: user.username || '',

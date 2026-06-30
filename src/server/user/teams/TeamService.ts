@@ -28,6 +28,7 @@ export class TeamService {
       name: team.name,
       description: team.description || '',
       inviteCode: team.inviteCode,
+      ownerId: team.ownerId,
       projects: team.projects ? team.projects.map((p: any) => p.id) : [],
       tasks: team.tasks ? team.tasks.map((t: any) => t.id) : [],
       members: team.members ? team.members.map((m: any) => {
@@ -38,11 +39,20 @@ export class TeamService {
 
         return {
           id: m.id,
+          userId: m.userId,
           name: m.user?.name || m.user?.username || 'Member',
           avatar: m.user?.avatar || (m.user?.name || m.user?.username || 'M').slice(0, 1).toUpperCase(),
           role,
         };
       }) : [],
+      files: team.files ? team.files.map((f: any) => ({
+        id: f.id,
+        name: f.name,
+        size: f.size,
+        uploader: f.user?.name || f.user?.username || 'Member',
+        uploaderId: f.userId,
+        date: new Date(f.createdAt).toISOString().split('T')[0],
+      })) : [],
     };
   }
 

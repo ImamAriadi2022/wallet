@@ -23,6 +23,7 @@ export class TeamRepository extends BaseRepository<Team, Prisma.TeamUncheckedCre
         members: { include: { user: { select: { id: true, username: true, name: true, avatar: true } } } },
         projects: true,
         tasks: true,
+        files: { include: { user: { select: { id: true, name: true, username: true } } } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -35,6 +36,7 @@ export class TeamRepository extends BaseRepository<Team, Prisma.TeamUncheckedCre
         members: { include: { user: { select: { id: true, username: true, name: true, avatar: true } } } },
         projects: true,
         tasks: true,
+        files: { include: { user: { select: { id: true, name: true, username: true } } } },
       },
     });
   }

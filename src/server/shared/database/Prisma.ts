@@ -13,6 +13,7 @@ const getPrismaInstance = () => {
     user: dbUrl.username,
     password: decodeURIComponent(dbUrl.password),
     database: dbUrl.pathname.replace(/^\//, ''),
+    allowPublicKeyRetrieval: true,
   });
 
   return new PrismaClient({

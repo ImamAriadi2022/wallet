@@ -23,6 +23,7 @@ export class TeamMemberRepository extends BaseRepository<TeamMember, Prisma.Team
             members: { include: { user: { select: { id: true, username: true, name: true, avatar: true } } } },
             projects: true,
             tasks: true,
+            files: { include: { user: { select: { id: true, name: true, username: true } } } },
           }
         }
       },

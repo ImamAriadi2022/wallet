@@ -201,6 +201,7 @@ export interface WeddingEvent {
 
 export interface Task {
   id: string;
+  userId?: string;
   title: string;
   description: string;
   priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
@@ -209,6 +210,9 @@ export interface Task {
   labels: { id: string; name: string; color: string }[];
   projectId?: string;
   teamId?: string;
+  assigneeId?: string;
+  assignee?: { id: string; name: string; username: string; avatar: string };
+  checklist?: { id: string; title: string; isDone: boolean }[];
 }
 
 export interface Project {
@@ -219,6 +223,11 @@ export interface Project {
   status: "PLANNING" | "ACTIVE" | "COMPLETED" | "ON_HOLD" | "CANCELLED";
   color: string;
   teamId?: string;
+  userId?: string;
+  taskCount?: number;
+  startDate?: string;
+  endDate?: string;
+  createdAt?: string;
 }
 
 export interface OfflineStoreDetails {
@@ -249,6 +258,7 @@ export interface ActivityLog {
 }
 
 export interface UserProfile {
+  id?: string;
   name: string;
   email: string;
   username: string;
@@ -260,18 +270,31 @@ export interface UserProfile {
 
 export interface TeamMember {
   id: string;
+  userId: string;
   name: string;
   avatar: string;
   role: "Owner" | "Admin" | "Member" | "Viewer";
+}
+
+export interface TeamFile {
+  id: string;
+  name: string;
+  size: string;
+  uploader: string;
+  uploaderId?: string;
+  date: string;
 }
 
 export interface Team {
   id: string;
   name: string;
   description: string;
+  inviteCode: string;
+  ownerId: string;
   members: TeamMember[];
   projects: string[]; // project ids
   tasks: string[]; // task ids
+  files: TeamFile[];
 }
 
 export interface TrustedDevice {
@@ -329,6 +352,7 @@ export interface NotificationItem {
   description: string;
   time: string;
   unread: boolean;
+  metadata?: string;
 }
 
 export type FeatureStatus = "ENABLED" | "DISABLED" | "BETA" | "DEPRECATED";

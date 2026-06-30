@@ -59,7 +59,7 @@ export class TaskService {
   }
 
   async create(userId: string, data: any) {
-    const { labelIds, labels, ...rest } = data;
+    const { labelIds, labels, checklist, ...rest } = data;
 
     if (rest.projectId) {
       const project = await this.projectRepo.findByIdAndUser(rest.projectId, userId);
@@ -73,10 +73,17 @@ export class TaskService {
         userId,
         ...rest,
         ...(resolvedIds.length > 0 ? { labels: { connect: resolvedIds.map((id: string) => ({ id })) } } : {}),
+        ...(checklist && checklist.length > 0 ? {
+          checklist: {
+            create: checklist.map((item: any) => ({ title: item.title, isDone: item.isDone || false }))
+          }
+        } : {}),
       },
       include: {
         project: { select: { id: true, name: true } },
         labels: { select: { id: true, name: true, color: true } },
+        assignee: { select: { id: true, name: true, username: true, avatar: true } },
+        checklist: true,
       },
     });
     await this.notifGen.taskCreated(userId, result.title, result.id);
@@ -85,9 +92,40 @@ export class TaskService {
   }
 
   async update(id: string, userId: string, data: any) {
-    const { labelIds, labels, ...rest } = data;
+    const { labelIds, labels, checklist, ...rest } = data;
     const task = await this.repository.findByIdAndUser(id, userId);
     if (!task) return null;
+
+    let teamOwnerId: string | null = null;
+    if (task.teamId) {
+      const team = await prisma.team.findUnique({ where: { id: task.teamId } });
+      if (team) teamOwnerId = team.ownerId;
+    }
+
+    const isOwner = task.userId === userId || (teamOwnerId && teamOwnerId === userId);
+    const isAssignee = task.assigneeId === userId;
+
+    const hasDetailChanges = rest.title !== undefined || 
+                             rest.description !== undefined || 
+                             rest.priority !== undefined || 
+                             rest.dueDate !== undefined || 
+                             rest.assigneeId !== undefined || 
+                             rest.projectId !== undefined || 
+                             labelIds !== undefined || 
+                             labels !== undefined;
+
+    const hasProgressChanges = rest.status !== undefined || checklist !== undefined;
+
+    if (hasDetailChanges && !isOwner) {
+      throw new AppError(403, 'Hanya owner tim atau pembuat tugas yang dapat mengubah rincian tugas ini');
+    }
+
+    if (hasProgressChanges) {
+      const canEditProgress = isAssignee || (!task.assigneeId && isOwner);
+      if (!canEditProgress) {
+        throw new AppError(403, 'Hanya penanggung jawab tugas ini yang dapat mengubah progres');
+      }
+    }
 
     if (rest.projectId) {
       const project = await this.projectRepo.findByIdAndUser(rest.projectId, userId);
@@ -95,6 +133,21 @@ export class TaskService {
     }
 
     const resolvedIds = await this.resolveLabels(userId, labels, labelIds);
+
+    if (checklist) {
+      await prisma.taskChecklistItem.deleteMany({
+        where: { taskId: id }
+      });
+      if (checklist.length > 0) {
+        await prisma.taskChecklistItem.createMany({
+          data: checklist.map((item: any) => ({
+            taskId: id,
+            title: item.title,
+            isDone: item.isDone,
+          }))
+        });
+      }
+    }
 
     const result = await this.repository.updateWithLabels(id, userId, rest, resolvedIds);
     if (result && data.status === 'DONE' && task.status !== 'DONE') {
@@ -107,6 +160,21 @@ export class TaskService {
   async updateStatus(id: string, userId: string, status: string) {
     const task = await this.repository.findByIdAndUser(id, userId);
     if (!task) return null;
+
+    let teamOwnerId: string | null = null;
+    if (task.teamId) {
+      const team = await prisma.team.findUnique({ where: { id: task.teamId } });
+      if (team) teamOwnerId = team.ownerId;
+    }
+
+    const isOwner = task.userId === userId || (teamOwnerId && teamOwnerId === userId);
+    const isAssignee = task.assigneeId === userId;
+
+    const canEditProgress = isAssignee || (!task.assigneeId && isOwner);
+    if (!canEditProgress) {
+      throw new AppError(403, 'Hanya penanggung jawab tugas ini yang dapat mengubah status progres');
+    }
+
     const result = await this.repository.update(id, { status });
     if (result && status === 'DONE' && task.status !== 'DONE') {
       await this.notifGen.taskCompleted(userId, result.title, result.id);

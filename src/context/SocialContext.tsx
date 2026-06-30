@@ -9,11 +9,15 @@ interface SocialContextType {
   teams: Team[]
   weddingEvents: WeddingEvent[]
 
+  refreshTeams: () => Promise<void>
+
   addTeam: (team: Team) => Promise<void>
   updateTeam: (teamId: string, updates: Partial<Team>) => Promise<void>
   deleteTeam: (teamId: string) => Promise<void>
-  addTeamMember: (teamId: string, member: TeamMember) => Promise<void>
+  addTeamMember: (teamId: string, memberName: string, role: string) => Promise<void>
   removeTeamMember: (teamId: string, memberId: string) => Promise<void>
+  addTeamFile: (teamId: string, name: string, size: string, sizeInBytes: number) => Promise<void>
+  deleteTeamFile: (teamId: string, fileId: string) => Promise<void>
 
   addWeddingEvent: (w: WeddingEvent) => void
 }
@@ -44,25 +48,25 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     }
   }, [weddingEvents])
 
+  const refreshTeams = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Team[]>('/api/teams')
+      if (res.success && res.data) {
+        setTeams(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to load teams:", err)
+    }
+  }, [])
+
   useEffect(() => {
     if (!isLoggedIn) {
       setTeams([])
       return
     }
 
-    const loadTeams = async () => {
-      try {
-        const res = await apiClient.get<Team[]>('/api/teams')
-        if (res.success && res.data) {
-          setTeams(res.data)
-        }
-      } catch (err) {
-        console.error("Failed to load teams:", err)
-      }
-    }
-
-    loadTeams()
-  }, [isLoggedIn])
+    refreshTeams()
+  }, [isLoggedIn, refreshTeams])
 
   const addTeam = useCallback(async (team: Team) => {
     const res = await apiClient.post<Team>('/api/teams', team)
@@ -85,15 +89,34 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const addTeamMember = useCallback(async (teamId: string, member: TeamMember) => {
-    const res = await apiClient.post<Team>(`/api/teams/${teamId}/members`, member)
-    if (res.success && res.data) {
-      setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
+  const addTeamMember = useCallback(async (teamId: string, memberName: string, role: string) => {
+    const res = await apiClient.post<any>(`/api/teams/${teamId}/members`, { name: memberName, role })
+    if (res.success) {
+      if (res.data) {
+        setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
+      }
+      alert(res.message || "Undangan tim berhasil dikirim!")
+    } else {
+      alert(res.message || "Gagal mengirim undangan.")
     }
   }, [])
 
   const removeTeamMember = useCallback(async (teamId: string, memberId: string) => {
     const res = await apiClient.delete<Team>(`/api/teams/${teamId}/members/${memberId}`)
+    if (res.success && res.data) {
+      setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
+    }
+  }, [])
+
+  const addTeamFile = useCallback(async (teamId: string, name: string, size: string, sizeInBytes: number) => {
+    const res = await apiClient.post<Team>(`/api/teams/${teamId}/files`, { name, size, sizeInBytes })
+    if (res.success && res.data) {
+      setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
+    }
+  }, [])
+
+  const deleteTeamFile = useCallback(async (teamId: string, fileId: string) => {
+    const res = await apiClient.delete<Team>(`/api/teams/${teamId}/files/${fileId}`)
     if (res.success && res.data) {
       setTeams((prev) => prev.map((t) => (t.id === teamId ? res.data! : t)))
     }
@@ -106,8 +129,9 @@ export function SocialProvider({ children }: { children: ReactNode }) {
   return (
     <SocialContext.Provider
       value={{
-        teams, weddingEvents,
+        teams, weddingEvents, refreshTeams,
         addTeam, updateTeam, deleteTeam, addTeamMember, removeTeamMember,
+        addTeamFile, deleteTeamFile,
         addWeddingEvent,
       }}
     >

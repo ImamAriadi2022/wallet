@@ -74,6 +74,8 @@ export class TaskRepository extends BaseRepository<Task, Prisma.TaskUncheckedCre
         include: {
           project: { select: { id: true, name: true } },
           labels: { select: { id: true, name: true, color: true } },
+          assignee: { select: { id: true, name: true, username: true, avatar: true } },
+          checklist: true,
         },
       }),
       this.prisma.task.count({ where }),
@@ -102,6 +104,8 @@ export class TaskRepository extends BaseRepository<Task, Prisma.TaskUncheckedCre
       include: {
         project: { select: { id: true, name: true } },
         labels: { select: { id: true, name: true, color: true } },
+        assignee: { select: { id: true, name: true, username: true, avatar: true } },
+        checklist: true,
       },
     });
   }
@@ -119,6 +123,8 @@ export class TaskRepository extends BaseRepository<Task, Prisma.TaskUncheckedCre
       include: {
         project: { select: { id: true, name: true } },
         labels: { select: { id: true, name: true, color: true } },
+        assignee: { select: { id: true, name: true, username: true, avatar: true } },
+        checklist: true,
       },
     });
   }

@@ -77,11 +77,19 @@ export class ProjectRepository extends BaseRepository<Project, Prisma.ProjectCre
     });
     const teamIds = memberships.map(m => m.teamId);
 
+    const ownedTeams = await this.prisma.team.findMany({
+      where: { ownerId: userId },
+      select: { id: true }
+    });
+    const ownedTeamIds = ownedTeams.map(t => t.id);
+
+    const allTeamIds = Array.from(new Set([...teamIds, ...ownedTeamIds]));
+
     const results = await this.prisma.project.findMany({
       where: {
         OR: [
           { userId },
-          { teamId: { in: teamIds } }
+          { teamId: { in: allTeamIds } }
         ]
       },
       orderBy: { createdAt: 'desc' },
@@ -100,12 +108,20 @@ export class ProjectRepository extends BaseRepository<Project, Prisma.ProjectCre
     });
     const teamIds = memberships.map(m => m.teamId);
 
+    const ownedTeams = await this.prisma.team.findMany({
+      where: { ownerId: userId },
+      select: { id: true }
+    });
+    const ownedTeamIds = ownedTeams.map(t => t.id);
+
+    const allTeamIds = Array.from(new Set([...teamIds, ...ownedTeamIds]));
+
     const result = await this.prisma.project.findFirst({
       where: {
         id,
         OR: [
           { userId },
-          { teamId: { in: teamIds } }
+          { teamId: { in: allTeamIds } }
         ]
       },
       include: { _count: { select: { tasks: true } } },

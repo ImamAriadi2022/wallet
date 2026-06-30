@@ -35,7 +35,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         hour: '2-digit',
         minute: '2-digit'
       }),
-      unread: !n.isRead
+      unread: !n.isRead,
+      metadata: n.metadata || undefined
     }
   }, [])
 
@@ -100,7 +101,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       value={{
         notifications, unreadCount,
         markAllNotificationsAsRead, toggleNotificationRead,
-        deleteNotification, addNotification,
+        deleteNotification, addNotification, loadNotifications,
       }}
     >
       {children}

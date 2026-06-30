@@ -22,11 +22,14 @@ export default function TeamsView() {
       id: `team-${Date.now()}`,
       name: teamName,
       description: teamDescription,
+      inviteCode: "",
+      ownerId: "mock-owner",
       members: [
-        { id: `m-owner-${Date.now()}`, name: "Imam Ariadi", avatar: "IA", role: "Owner" as const }
+        { id: `m-owner-${Date.now()}`, userId: "mock-owner", name: "Imam Ariadi", avatar: "IA", role: "Owner" as const }
       ],
       projects: [],
-      tasks: []
+      tasks: [],
+      files: []
     }
 
     addTeam(newTeam)

@@ -44,7 +44,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ success: false, message: `${targetUser.name || targetUser.username} sudah bergabung di tim ini.` }, { status: 400 });
     }
 
-    const inviterName = user.name || user.username || 'Seseorang';
+    const inviter = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { name: true, username: true }
+    });
+    const inviterName = inviter?.name || inviter?.username || 'Seseorang';
     const roleUpper = role.toUpperCase();
     const message = `${inviterName} mengundang Anda bergabung dengan tim '${team.name}' sebagai ${role}.`;
 
