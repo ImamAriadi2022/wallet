@@ -96,7 +96,6 @@ export default function HutangPiutangView() {
         type: form.type,
         name: form.name.trim(),
         amount,
-        remainingAmount: amount,
         dueDate: form.dueDate || null,
         notes: form.notes.trim(),
       })

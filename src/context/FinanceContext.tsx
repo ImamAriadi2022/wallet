@@ -218,7 +218,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const payDebt = useCallback(async (id: string, paymentAmount: number) => {
-    const res = await apiClient.put<Debt>(`/api/finance/debts/${id}/pay`, { paymentAmount })
+    const res = await apiClient.put<Debt>(`/api/debts/${id}/pay`, { paymentAmount })
     if (res.success && res.data != null) {
       setDebts((prev) => prev.map((d) => (d.id === id ? res.data as Debt : d)))
     }
