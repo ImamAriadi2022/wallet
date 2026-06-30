@@ -7,57 +7,58 @@ generator client {
 }
 
 model User {
-  id                   String          @id @default(uuid())
-  email                String          @unique
-  username             String          @unique
-  passwordHash         String
-  name                 String?
-  avatar               String?
-  status               String          @default("ACTIVE")
-  pinHash              String?
-  biometricEnabled     Boolean         @default(false)
-  webauthnCredentialId String?
-  webauthnPublicKey    String?
-  createdAt            DateTime        @default(now())
-  updatedAt            DateTime        @updatedAt
-  roles                Role[]          @relation("UserRoles")
-  sessions             Session[]
-  refreshTokens        RefreshToken[]
-  trustedDevices       TrustedDevice[]
-  profile              Profile?
-  settings             UserSettings?
-  aiConsent            AIConsent?
+  id                     String                    @id @default(uuid())
+  email                  String                    @unique
+  username               String                    @unique
+  passwordHash           String
+  name                   String?
+  avatar                 String?
+  status                 String                    @default("ACTIVE")
+  pinHash                String?
+  biometricEnabled       Boolean                   @default(false)
+  webauthnCredentialId   String?
+  webauthnPublicKey      String?
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+  roles                  Role[]                    @relation("UserRoles")
+  sessions               Session[]
+  refreshTokens          RefreshToken[]
+  trustedDevices         TrustedDevice[]
+  profile                Profile?
+  settings               UserSettings?
+  aiConsent              AIConsent?
   notificationPreference NotificationPreference?
-  privacyPreference    PrivacyPreference?
-  accounts             Account[]
-  transactions         Transaction[]
-  holdings             Holding[]
-  debts                Debt[]
-  tasks                Task[]
-  assignedTasks        Task[]          @relation("TaskAssigneeRelation")
-  taskLabels           TaskLabel[]
-  projects             Project[]
-  goals                Goal[]
-  trips                Trip[]
-  wishlists            Wishlist[]
-  teams                Team[]           @relation("TeamOwner")
-  teamMembers          TeamMember[]
-  feedbacks            Feedback[]
-  surveyResponses      SurveyResponse[]
-  testimonials         Testimonial[]
-  sharedContents       SharedContent[]
-  subscription        Subscription?
-  aiQuota             AIQuota?
-  aiUsages            AIUsage[]
-  aiFeedbacks         AIFeedback[]
-  invoices            Invoice[]
-  auditLogs           AuditLog[]
-  notifications       Notification[]
-  announcementReads   AnnouncementRead[]
-  userReminders        UserReminder[]
-  analyticsEvents      AnalyticsEvent[]
-  campaignInteractions UserCampaignInteraction[]
-  teamFiles            TeamFile[]
+  privacyPreference      PrivacyPreference?
+  accounts               Account[]
+  transactions           Transaction[]
+  holdings               Holding[]
+  debts                  Debt[]
+  tasks                  Task[]
+  assignedTasks          Task[]                    @relation("TaskAssigneeRelation")
+  taskLabels             TaskLabel[]
+  projects               Project[]
+  goals                  Goal[]
+  trips                  Trip[]
+  wishlists              Wishlist[]
+  teams                  Team[]                    @relation("TeamOwner")
+  teamMembers            TeamMember[]
+  feedbacks              Feedback[]
+  surveyResponses        SurveyResponse[]
+  testimonials           Testimonial[]
+  sharedContents         SharedContent[]
+  subscription           Subscription?
+  aiQuota                AIQuota?
+  aiUsages               AIUsage[]
+  aiFeedbacks            AIFeedback[]
+  invoices               Invoice[]
+  auditLogs              AuditLog[]
+  notifications          Notification[]
+  announcementReads      AnnouncementRead[]
+  userReminders          UserReminder[]
+  analyticsEvents        AnalyticsEvent[]
+  campaignInteractions   UserCampaignInteraction[]
+  teamFiles              TeamFile[]
+  categories             Category[]
 
   @@index([status])
   @@index([email])
@@ -131,51 +132,51 @@ model PasswordResetToken {
 }
 
 model Profile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
+  id          String    @id @default(uuid())
+  userId      String    @unique
   fullName    String?
   bio         String?
   avatar      String?
   phone       String?
   dateOfBirth DateTime?
-  timezone    String   @default("UTC")
-  language    String   @default("en")
+  timezone    String    @default("UTC")
+  language    String    @default("en")
   country     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model UserSettings {
-  id             String   @id @default(uuid())
-  userId         String   @unique
-  theme          String   @default("SYSTEM")
-  language       String   @default("en")
-  currency       String   @default("USD")
-  timezone       String   @default("UTC")
-  dateFormat     String   @default("DD/MM/YYYY")
-  firstDayOfWeek String   @default("MONDAY")
-  featureBilling Boolean  @default(true)
-  featurePaymentGateway Boolean @default(true)
-  featureAiPremium Boolean @default(true)
-  featureTeams   Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  theme                 String   @default("SYSTEM")
+  language              String   @default("en")
+  currency              String   @default("USD")
+  timezone              String   @default("UTC")
+  dateFormat            String   @default("DD/MM/YYYY")
+  firstDayOfWeek        String   @default("MONDAY")
+  featureBilling        Boolean  @default(true)
+  featurePaymentGateway Boolean  @default(true)
+  featureAiPremium      Boolean  @default(true)
+  featureTeams          Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model AIConsent {
-  id                   String   @id @default(uuid())
-  userId               String   @unique
-  allowAI              Boolean  @default(false)
-  allowFinanceAnalysis Boolean  @default(false)
-  allowTaskAnalysis    Boolean  @default(false)
-  allowGoalAnalysis    Boolean  @default(false)
-  allowTravelAnalysis  Boolean  @default(false)
-  allowWishlistAnalysis Boolean @default(false)
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  allowAI               Boolean  @default(false)
+  allowFinanceAnalysis  Boolean  @default(false)
+  allowTaskAnalysis     Boolean  @default(false)
+  allowGoalAnalysis     Boolean  @default(false)
+  allowTravelAnalysis   Boolean  @default(false)
+  allowWishlistAnalysis Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model NotificationPreference {
@@ -217,19 +218,34 @@ model PrivacyPreference {
   user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+model Category {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  color     String   @default("#6366f1")
+  type      String   @default("EXPENSE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name, type])
+  @@index([userId])
+  @@index([type])
+}
+
 model Account {
-  id         String        @id @default(uuid())
-  userId     String
-  name       String
-  type       String        @default("CASH")
-  balance    Float         @default(0)
-  currency   String        @default("USD")
-  color      String        @default("#6366f1")
-  icon       String        @default("wallet")
-  isArchived Boolean       @default(false)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
-  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String        @id @default(uuid())
+  userId       String
+  name         String
+  type         String        @default("CASH")
+  balance      Float         @default(0)
+  currency     String        @default("USD")
+  color        String        @default("#6366f1")
+  icon         String        @default("wallet")
+  isArchived   Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
 
   @@index([userId])
@@ -260,35 +276,35 @@ model Transaction {
 }
 
 model Holding {
-  id            String   @id @default(uuid())
-  userId        String
-  name          String
-  type          String   @default("OTHER")
-  quantity      Float    @default(0)
-  averagePrice  Float    @default(0)
-  currentPrice  Float    @default(0)
-  notes         String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  userId       String
+  name         String
+  type         String   @default("OTHER")
+  quantity     Float    @default(0)
+  averagePrice Float    @default(0)
+  currentPrice Float    @default(0)
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([type])
 }
 
 model Debt {
-  id              String   @id @default(uuid())
+  id              String    @id @default(uuid())
   userId          String
   name            String
-  type            String   @default("DEBT")
-  amount          Float    @default(0)
-  remainingAmount Float    @default(0)
+  type            String    @default("DEBT")
+  amount          Float     @default(0)
+  remainingAmount Float     @default(0)
   dueDate         DateTime?
-  status          String   @default("ACTIVE")
+  status          String    @default("ACTIVE")
   notes           String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([status])
@@ -327,24 +343,24 @@ model TaskLabel {
 }
 
 model Task {
-  id          String      @id @default(uuid())
+  id          String              @id @default(uuid())
   userId      String
   projectId   String?
   teamId      String?
   assigneeId  String?
   title       String
   description String?
-  status      String      @default("TODO")
-  priority    String      @default("MEDIUM")
+  status      String              @default("TODO")
+  priority    String              @default("MEDIUM")
   dueDate     DateTime?
   completedAt DateTime?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  project     Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  team        Team?       @relation(fields: [teamId], references: [id], onDelete: SetNull)
-  assignee    User?       @relation("TaskAssigneeRelation", fields: [assigneeId], references: [id], onDelete: SetNull)
-  labels      TaskLabel[] @relation("TaskLabelRelation")
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project     Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  team        Team?               @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  assignee    User?               @relation("TaskAssigneeRelation", fields: [assigneeId], references: [id], onDelete: SetNull)
+  labels      TaskLabel[]         @relation("TaskLabelRelation")
   checklist   TaskChecklistItem[]
 
   @@index([userId])
@@ -369,18 +385,18 @@ model TaskChecklistItem {
 }
 
 model Goal {
-  id           String         @id @default(uuid())
+  id           String          @id @default(uuid())
   userId       String
   title        String
   description  String?
-  category     String         @default("OTHER")
-  targetValue  Float          @default(0)
-  currentValue Float          @default(0)
+  category     String          @default("OTHER")
+  targetValue  Float           @default(0)
+  currentValue Float           @default(0)
   targetDate   DateTime?
-  status       String         @default("ACTIVE")
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status       String          @default("ACTIVE")
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   milestones   GoalMilestone[]
 
   @@index([userId])
@@ -389,16 +405,16 @@ model Goal {
 }
 
 model GoalMilestone {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   goalId      String
   title       String
   description String?
-  isCompleted Boolean  @default(false)
+  isCompleted Boolean   @default(false)
   completedAt DateTime?
-  order       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  goal        Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  goal        Goal      @relation(fields: [goalId], references: [id], onDelete: Cascade)
 
   @@index([goalId])
 }
@@ -450,7 +466,7 @@ model TripResearch {
   provider  String?
   price     Float    @default(0)
   url       String?
-  notes         String?  @db.Text
+  notes     String?  @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
@@ -603,15 +619,15 @@ model Survey {
 }
 
 model SurveyQuestion {
-  id        String           @id @default(uuid())
-  surveyId   String
+  id        String   @id @default(uuid())
+  surveyId  String
   question  String
-  type      String           @default("TEXT")
-  required  Boolean          @default(true)
-  sortOrder Int              @default(0)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
-  survey    Survey           @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  type      String   @default("TEXT")
+  required  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  survey    Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
 
   @@index([surveyId])
 }
@@ -645,82 +661,82 @@ model Testimonial {
 }
 
 model Campaign {
-  id             String   @id @default(uuid())
-  name           String   @db.Text
-  type           String   @default("FEEDBACK")
-  isActive       Boolean  @default(true)
+  id             String                    @id @default(uuid())
+  name           String                    @db.Text
+  type           String                    @default("FEEDBACK")
+  isActive       Boolean                   @default(true)
   startDate      DateTime?
   endDate        DateTime?
-  targetAudience String   @default("ALL_USERS")
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  targetAudience String                    @default("ALL_USERS")
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
   interactions   UserCampaignInteraction[]
 }
 
 model Plan {
-  id            String   @id @default(uuid())
-  name          String   @unique
-  slug          String   @unique
+  id            String         @id @default(uuid())
+  name          String         @unique
+  slug          String         @unique
   description   String?
-  price         Float    @default(0)
-  durationDays  Int      @default(0)
-  dailyAIQuota  Int      @default(3)
-  maxTeams      Int      @default(2)
-  maxProjects   Int      @default(5)
-  maxGoals      Int      @default(10)
-  maxTrips      Int      @default(5)
-  maxWishlist   Int      @default(10)
-  isLifetime    Boolean  @default(false)
-  isActive      Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  price         Float          @default(0)
+  durationDays  Int            @default(0)
+  dailyAIQuota  Int            @default(3)
+  maxTeams      Int            @default(2)
+  maxProjects   Int            @default(5)
+  maxGoals      Int            @default(10)
+  maxTrips      Int            @default(5)
+  maxWishlist   Int            @default(10)
+  isLifetime    Boolean        @default(false)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   subscriptions Subscription[]
 }
 
 model Subscription {
-  id         String   @id @default(uuid())
-  userId     String   @unique
+  id         String    @id @default(uuid())
+  userId     String    @unique
   planId     String
-  status     String   @default("ACTIVE")
-  startedAt  DateTime @default(now())
+  status     String    @default("ACTIVE")
+  startedAt  DateTime  @default(now())
   expiresAt  DateTime?
-  isLifetime Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  plan       Plan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+  isLifetime Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan       Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
   invoices   Invoice[]
 }
 
 model Coupon {
-  id          String         @id @default(uuid())
-  code        String         @unique
-  description String?
-  type        String         @default("PERCENTAGE")
-  value       Float          @default(0)
-  maxUsage    Int            @default(1)
-  usedCount   Int            @default(0)
-  allowedPlans String?       @default("")
-  expiresAt   DateTime?
-  isActive    Boolean        @default(true)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id           String    @id @default(uuid())
+  code         String    @unique
+  description  String?
+  type         String    @default("PERCENTAGE")
+  value        Float     @default(0)
+  maxUsage     Int       @default(1)
+  usedCount    Int       @default(0)
+  allowedPlans String?   @default("")
+  expiresAt    DateTime?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 model Invoice {
-  id               String   @id @default(uuid())
+  id               String       @id @default(uuid())
   userId           String
   subscriptionId   String
-  invoiceNumber    String   @unique
-  amount           Float    @default(0)
-  status           String   @default("PENDING")
-  paymentMethod    String   @default("MANUAL")
+  invoiceNumber    String       @unique
+  amount           Float        @default(0)
+  status           String       @default("PENDING")
+  paymentMethod    String       @default("MANUAL")
   paymentReference String?
-  issuedAt         DateTime @default(now())
+  issuedAt         DateTime     @default(now())
   paidAt           DateTime?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   subscription     Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
 
   @@index([userId])
@@ -774,14 +790,14 @@ model AIFeedback {
 }
 
 model PromptRegistry {
-  id              String   @id @default(uuid())
-  name            String   @unique
-  feature         String   @default("OTHER")
-  promptTemplate  String
-  version         Int      @default(1)
-  isActive        Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id             String   @id @default(uuid())
+  name           String   @unique
+  feature        String   @default("OTHER")
+  promptTemplate String
+  version        Int      @default(1)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 model FeatureFlag {
@@ -843,19 +859,19 @@ model AuditLog {
 }
 
 model Notification {
-  id        String   @id @default(uuid())
-  userId    String
-  title     String
-  message   String
-  type      String   @default("INFO")
-  category  String   @default("SYSTEM")
-  priority  String   @default("MEDIUM")
-  isRead    Boolean  @default(false)
-  readAt    DateTime?
-  metadata  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String                 @id @default(uuid())
+  userId     String
+  title      String
+  message    String
+  type       String                 @default("INFO")
+  category   String                 @default("SYSTEM")
+  priority   String                 @default("MEDIUM")
+  isRead     Boolean                @default(false)
+  readAt     DateTime?
+  metadata   String?
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   deliveries NotificationDelivery[]
 
   @@index([userId])
@@ -878,13 +894,13 @@ model NotificationTemplate {
 }
 
 model NotificationDelivery {
-  id             String   @id @default(uuid())
+  id             String       @id @default(uuid())
   notificationId String
-  channel        String   @default("IN_APP")
-  status         String   @default("PENDING")
+  channel        String       @default("IN_APP")
+  status         String       @default("PENDING")
   sentAt         DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
   notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
 
   @@index([notificationId])
@@ -893,15 +909,15 @@ model NotificationDelivery {
 }
 
 model Announcement {
-  id        String   @id @default(uuid())
+  id        String             @id @default(uuid())
   title     String
   content   String
-  priority  String   @default("NORMAL")
-  isActive  Boolean  @default(true)
+  priority  String             @default("NORMAL")
+  isActive  Boolean            @default(true)
   startDate DateTime?
   endDate   DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
   reads     AnnouncementRead[]
 
   @@index([isActive])
@@ -910,11 +926,11 @@ model Announcement {
 }
 
 model AnnouncementRead {
-  id             String   @id @default(uuid())
+  id             String       @id @default(uuid())
   announcementId String
   userId         String
-  readAt         DateTime @default(now())
-  createdAt      DateTime @default(now())
+  readAt         DateTime     @default(now())
+  createdAt      DateTime     @default(now())
   announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -923,16 +939,16 @@ model AnnouncementRead {
 }
 
 model UserReminder {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   userId      String
   type        String
   targetId    String?
   dismissedAt DateTime?
   remindAt    DateTime?
   completedAt DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([type])
@@ -940,17 +956,17 @@ model UserReminder {
 }
 
 model AnalyticsEvent {
-  id             String   @id @default(uuid())
-  userId         String?
-  eventName      String
-  eventCategory  String
-  eventSource    String?
-  metadata       String?
-  ipAddress      String?
-  userAgent      String?
-  sessionId      String?
-  createdAt      DateTime @default(now())
-  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  id            String   @id @default(uuid())
+  userId        String?
+  eventName     String
+  eventCategory String
+  eventSource   String?
+  metadata      String?
+  ipAddress     String?
+  userAgent     String?
+  sessionId     String?
+  createdAt     DateTime @default(now())
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([eventName])
@@ -991,17 +1007,17 @@ model SharedContent {
 }
 
 model UserCampaignInteraction {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   campaignId  String
   userId      String
-  status      String   // "DISMISSED", "REMIND_LATER", "COMPLETED"
+  status      String // "DISMISSED", "REMIND_LATER", "COMPLETED"
   dismissedAt DateTime?
   remindedAt  DateTime?
   completedAt DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign    Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   @@unique([campaignId, userId])
   @@index([userId])

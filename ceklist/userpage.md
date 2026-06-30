@@ -8,7 +8,8 @@ tim workspace done
 travel page (singkronisasi dengan tabungan) kerjakan lagi setelah urusan finance selesai
 bank/saldo digital done
 cash fisik done
-
+pemasukan done
+pengeluaran done 
 
 
 feature baru
