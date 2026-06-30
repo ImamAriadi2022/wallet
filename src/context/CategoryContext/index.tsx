@@ -32,7 +32,6 @@ const CATEGORIES: CategoryConfig[] = [
       { id: "accounts", label: "Accounts", href: "/finance", icon: "Wallet" },
       { id: "transactions", label: "Transactions", href: "/laporan", icon: "ArrowLeftRight" },
       { id: "reports", label: "Reports", href: "/statistik", icon: "BarChart3" },
-      { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
     ],
   },
   {

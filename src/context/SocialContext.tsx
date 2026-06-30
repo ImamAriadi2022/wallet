@@ -44,8 +44,10 @@ export function SocialProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const refreshWeddingEvents = useCallback(async () => {
+    console.log("refreshWeddingEvents is called")
     try {
       const res = await apiClient.get<WeddingEvent[]>('/api/finance/weddings')
+      console.log("refreshWeddingEvents API response:", JSON.stringify(res))
       if (res.success && res.data) {
         setWeddingEvents(res.data)
       }

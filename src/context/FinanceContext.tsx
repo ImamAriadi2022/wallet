@@ -21,6 +21,9 @@ interface FinanceContextType {
   deleteAccount: (accountId: string) => Promise<void>
 
   refreshAccounts: () => Promise<void>
+  refreshTransactions: () => Promise<void>
+  refreshGoals: () => Promise<void>
+  refreshDebts: () => Promise<void>
   addGoal: (g: Goal) => Promise<void>
   addGoalProgress: (goalId: string, amount: number) => Promise<void>
   addGoalMilestone: (goalId: string, title: string) => Promise<void>
@@ -57,6 +60,39 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       console.error("Failed to refresh accounts:", err)
+    }
+  }, [])
+
+  const refreshTransactions = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Transaction[]>('/api/finance/transactions?limit=100')
+      if (res.success && res.data) {
+        setTransactions(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to refresh transactions:", err)
+    }
+  }, [])
+
+  const refreshGoals = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Goal[]>('/api/goals')
+      if (res.success && res.data) {
+        setGoals(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to refresh goals:", err)
+    }
+  }, [])
+
+  const refreshDebts = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Debt[]>('/api/finance/debts')
+      if (res.success && res.data) {
+        setDebts(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to refresh debts:", err)
     }
   }, [])
 
@@ -258,7 +294,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         accounts, transactions, goals, holdings, debts,
         addTransaction, updateTransaction, deleteTransaction,
         updateAccountBalance, addAccount, updateAccount, deleteAccount,
-        refreshAccounts,
+        refreshAccounts, refreshTransactions, refreshGoals, refreshDebts,
         addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone, deleteGoalMilestone,
         updateGoal, deleteGoal,
         addHolding, updateHolding, deleteHolding,
