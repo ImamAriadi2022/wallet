@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import Link from "next/link"
 import {
   Clock, ArrowRight, Eye, EyeOff, Sun, Moon, Monitor,
-  Wallet, ListTodo, BarChart3, Settings, CheckCircle2,
+  Wallet, ListTodo, Settings, CheckCircle2,
   Circle, TrendingUp, TrendingDown,
 } from "lucide-react"
 import { useState, useEffect, useMemo } from "react"
@@ -250,11 +250,10 @@ export default function MobileHomePage() {
 
       {/* Quick Actions */}
       <div className="px-4 mb-6">
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2.5">
           {[
             { label: "Keuangan", href: "/finance", icon: Wallet },
             { label: "Tugas", href: "/tasks", icon: ListTodo },
-            { label: "Statistik", href: "/statistik", icon: BarChart3 },
             { label: "Setelan", href: "/pengaturan", icon: Settings },
           ].map((action) => {
             const Icon = action.icon
