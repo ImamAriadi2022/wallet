@@ -108,7 +108,7 @@ const PemasukanView = () => {
 
   const targetAccounts = useMemo(
     () => accounts.filter((a) =>
-      ["PHYSICAL_CASH", "DIGITAL_BALANCE", "DIGITAL_SAVINGS"].includes(a.type)
+      !a.isArchived && ["PHYSICAL_CASH", "DIGITAL_BALANCE", "BANK", "EWALLET", "CASH"].includes(a.type)
     ),
     [accounts]
   )
@@ -122,30 +122,28 @@ const PemasukanView = () => {
 
     setSaving(true)
 
-    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
     const amount = Number(form.amount)
+    const targetAccount = accounts.find((a) => a.id === form.accountId)
 
-    const newTransaction = {
-      id,
-      userId: '',
+    const created = await addTransaction({
+      id: "",
+      userId: "",
       accountId: form.accountId,
       category: form.category,
       description: form.title,
       amount,
-      type: "INCOME" as const,
+      type: "INCOME",
       transactionDate: form.date,
       notes: null,
       toAccountId: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: "",
+      updatedAt: "",
+    })
+
+    if (created && targetAccount) {
+      await updateAccountBalance(form.accountId, targetAccount.balance + amount)
     }
 
-    const targetAccount = accounts.find((a) => a.id === form.accountId)
-    if (targetAccount) {
-      updateAccountBalance(form.accountId, targetAccount.balance + amount)
-    }
-
-    addTransaction(newTransaction)
     setForm(initialForm)
     setModalOpen(false)
     setSaving(false)

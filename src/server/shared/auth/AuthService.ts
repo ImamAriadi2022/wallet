@@ -10,6 +10,7 @@ import { AuditLogService } from "@/server/admin/audit/AuditLogService";
 import { AnalyticsTrackingService } from "@/server/admin/analytics/AnalyticsTrackingService";
 import { AppError, ConflictError, UnauthorizedError, NotFoundError } from "@/server/shared/errors/AppError";
 import prisma from "@/server/shared/database/Prisma";
+import { SubscriptionService } from "@/server/user/billing/SubscriptionService";
 
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) throw new Error('JWT_SECRET environment variable is required');
@@ -30,12 +31,61 @@ export class AuthService {
   private resetTokenRepo = new PasswordResetTokenRepository();
   private auditLog = new AuditLogService();
   private analytics = new AnalyticsTrackingService();
+  private subscriptionService = new SubscriptionService();
 
   /**
    * Hashes plain-text string using SHA-256 for token storage.
    */
   private hashSha256(val: string): string {
     return crypto.createHash('sha256').update(val).digest('hex');
+  }
+
+  private async ensureUserRole() {
+    return prisma.role.upsert({
+      where: { name: 'USER' },
+      update: {
+        description: 'Standard system user',
+      },
+      create: {
+        name: 'USER',
+        description: 'Standard system user',
+      },
+    });
+  }
+
+  private async ensureFreePlan() {
+    return prisma.plan.upsert({
+      where: { slug: 'free' },
+      update: {
+        name: 'FREE',
+        description: 'Free tier for new users',
+        price: 0,
+        durationDays: 0,
+        dailyAIQuota: 3,
+        maxTeams: 2,
+        maxProjects: 5,
+        maxGoals: 10,
+        maxTrips: 5,
+        maxWishlist: 10,
+        isLifetime: false,
+        isActive: true,
+      },
+      create: {
+        name: 'FREE',
+        slug: 'free',
+        description: 'Free tier for new users',
+        price: 0,
+        durationDays: 0,
+        dailyAIQuota: 3,
+        maxTeams: 2,
+        maxProjects: 5,
+        maxGoals: 10,
+        maxTrips: 5,
+        maxWishlist: 10,
+        isLifetime: false,
+        isActive: true,
+      },
+    });
   }
 
   /**
@@ -53,6 +103,7 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(data.password, 10);
+    const userRole = await this.ensureUserRole();
 
     // Create user and link to USER role
     const newUser = await prisma.user.create({
@@ -62,7 +113,7 @@ export class AuthService {
         passwordHash: hashedPassword,
         name: data.name || null,
         roles: {
-          connect: { name: 'USER' },
+          connect: { id: userRole.id },
         },
         profile: {
           create: { fullName: data.name || null },
@@ -76,6 +127,11 @@ export class AuthService {
         privacyPreference: {
           create: {},
         },
+        aiQuota: {
+          create: {
+            dailyLimit: 3,
+          },
+        },
       },
       include: {
         roles: {
@@ -83,6 +139,9 @@ export class AuthService {
         },
       },
     });
+
+    await this.ensureFreePlan();
+    await this.subscriptionService.createDefaultSubscription(newUser.id);
 
     await this.auditLog.log({ userId: newUser.id, action: 'USER_REGISTERED', resource: 'User', resourceId: newUser.id, metadata: { email: newUser.email, username: newUser.username }, requestId });
     await this.analytics.trackUserEvent(newUser.id, 'USER_REGISTERED', 'AUTH', { email: newUser.email });

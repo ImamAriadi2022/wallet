@@ -14,12 +14,10 @@ import MobileTravelWorkspace from "./mobile/travel/TravelWorkspace"
 import TabletTravelWorkspace from "./tablet/travel/TravelWorkspace"
 import MobileWishlistWorkspace from "./mobile/wishlist/WishlistWorkspace"
 import TabletWishlistWorkspace from "./tablet/wishlist/WishlistWorkspace"
-import MobilePrivacyWorkspace from "./mobile/privacy/PrivacyWorkspace"
-import TabletPrivacyWorkspace from "./tablet/privacy/PrivacyWorkspace"
+import MobileSettingsWorkspace from "./mobile/settings/SettingsWorkspace"
+import TabletSettingsWorkspace from "./tablet/settings/SettingsWorkspace"
 import MobileCollaborationWorkspace from "./mobile/collaboration/CollaborationWorkspace"
 import TabletCollaborationWorkspace from "./tablet/collaboration/CollaborationWorkspace"
-import MobileAgendaWorkspace from "./mobile/agenda/AgendaWorkspace"
-import TabletAgendaWorkspace from "./tablet/agenda/AgendaWorkspace"
 import MobileHomePage from "./mobile/home/HomePage"
 import TabletHomePage from "./tablet/home/HomePage"
 
@@ -28,9 +26,8 @@ const workspaceMap: Record<string, { mobile: React.ReactNode; tablet: React.Reac
   productivity: { mobile: <MobileProductivityWorkspace />, tablet: <TabletProductivityWorkspace /> },
   travel: { mobile: <MobileTravelWorkspace />, tablet: <TabletTravelWorkspace /> },
   wishlist: { mobile: <MobileWishlistWorkspace />, tablet: <TabletWishlistWorkspace /> },
-  privacy: { mobile: <MobilePrivacyWorkspace />, tablet: <TabletPrivacyWorkspace /> },
+  settings: { mobile: <MobileSettingsWorkspace />, tablet: <TabletSettingsWorkspace /> },
   collaboration: { mobile: <MobileCollaborationWorkspace />, tablet: <TabletCollaborationWorkspace /> },
-  agenda: { mobile: <MobileAgendaWorkspace />, tablet: <TabletAgendaWorkspace /> },
 }
 
 export default function RootDeviceLayout({ children }: { children: React.ReactNode }) {

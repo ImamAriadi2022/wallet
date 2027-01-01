@@ -84,6 +84,8 @@ export interface Goal {
   category?: GoalCategory;
   status?: string;
   notes?: string;
+  linkedAccountId?: string;
+  savingsType?: "FISIK" | "SALDO" | "REKSA_DANA" | "SAHAM" | "CRYPTO";
   milestones?: GoalMilestone[];
   relatedTasks?: string[];
   relatedProjects?: string[];
@@ -91,6 +93,8 @@ export interface Goal {
   syncId?: string;
   imageUrl?: string;
   quote?: string;
+  createdAt?: string;
+  startDate?: string;
 }
 
 export interface Holding {
@@ -112,7 +116,6 @@ export interface TravelChecklistItem {
   id: string;
   title: string;
   category: TravelChecklistCategory;
-  estimatedCost: number;
   isCompleted: boolean;
   notes?: string;
   referenceLinks?: string;
@@ -142,6 +145,13 @@ export interface TravelAgendaItem {
   notes?: string;
 }
 
+export interface BudgetSubItem {
+  label: string;
+  amount: number;
+  departure?: string;
+  arrival?: string;
+}
+
 export interface BudgetBreakdown {
   transport: number;
   accommodation: number;
@@ -150,6 +160,12 @@ export interface BudgetBreakdown {
   shopping: number;
   emergencyFund: number;
   other: number;
+  transportDetails: BudgetSubItem[];
+  accommodationDetails: BudgetSubItem[];
+  foodDetails: BudgetSubItem[];
+  tourismDetails: BudgetSubItem[];
+  shoppingDetails: BudgetSubItem[];
+  otherDetails: BudgetSubItem[];
 }
 
 export interface TravelReview {
@@ -179,6 +195,8 @@ export interface Trip {
   endDate: string;
   destination: string;
   goalId?: string;
+  savingAccountId?: string;
+  notes?: string;
   checklist?: TravelChecklistItem[];
   research?: TravelResearchItem[];
   budgetBreakdown?: BudgetBreakdown;
@@ -201,6 +219,7 @@ export interface WeddingEvent {
 
 export interface Task {
   id: string;
+  userId?: string;
   title: string;
   description: string;
   priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
@@ -208,6 +227,12 @@ export interface Task {
   dueDate: string;
   labels: { id: string; name: string; color: string }[];
   projectId?: string;
+  teamId?: string;
+  assigneeId?: string;
+  assignee?: { id: string; name: string; username: string; avatar: string };
+  checklist?: { id: string; title: string; isDone: boolean }[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Project {
@@ -217,6 +242,12 @@ export interface Project {
   progress: number;
   status: "PLANNING" | "ACTIVE" | "COMPLETED" | "ON_HOLD" | "CANCELLED";
   color: string;
+  teamId?: string;
+  userId?: string;
+  taskCount?: number;
+  startDate?: string;
+  endDate?: string;
+  createdAt?: string;
 }
 
 export interface OfflineStoreDetails {
@@ -247,28 +278,43 @@ export interface ActivityLog {
 }
 
 export interface UserProfile {
+  id?: string;
   name: string;
   email: string;
   username: string;
   bio: string;
   avatar: string;
   plan: "Free" | "Pro" | "Team" | "AI Premium";
+  joinedAt?: string;
 }
 
 export interface TeamMember {
   id: string;
+  userId: string;
   name: string;
   avatar: string;
   role: "Owner" | "Admin" | "Member" | "Viewer";
+}
+
+export interface TeamFile {
+  id: string;
+  name: string;
+  size: string;
+  uploader: string;
+  uploaderId?: string;
+  date: string;
 }
 
 export interface Team {
   id: string;
   name: string;
   description: string;
+  inviteCode: string;
+  ownerId: string;
   members: TeamMember[];
   projects: string[]; // project ids
   tasks: string[]; // task ids
+  files: TeamFile[];
 }
 
 export interface TrustedDevice {
@@ -318,6 +364,7 @@ export interface NotificationItem {
   description: string;
   time: string;
   unread: boolean;
+  metadata?: string;
 }
 
 export type FeatureStatus = "ENABLED" | "DISABLED" | "BETA" | "DEPRECATED";
@@ -417,12 +464,18 @@ export interface PaymentGatewayConfig {
 
 export interface SharedContent {
   id: string;
+  resourceId?: string;
   type: "GOAL" | "TRIP";
   title: string;
   owner: string;
+  shareUrl?: string;
+  moderationNote?: string;
+  payload?: Record<string, unknown>;
   sharedAt: string;
   views: number;
   status: "VISIBLE" | "HIDDEN" | "ARCHIVED";
+  createdById?: string;
+  updatedAt?: string;
 }
 
 export interface ProductConfig {
@@ -441,6 +494,29 @@ export interface ProductConfig {
   apiFinnhubEndpoint: string;
   apiMetalsKey: string;
   apiMetalsEndpoint: string;
+}
+
+export interface ApiIntegrationConfig {
+  apiCoinGeckoKey: string;
+  apiCoinGeckoEndpoint: string;
+  apiExchangeRateKey: string;
+  apiExchangeRateEndpoint: string;
+  apiFinnhubKey: string;
+  apiFinnhubEndpoint: string;
+  apiMetalsKey: string;
+  apiMetalsEndpoint: string;
+}
+
+export interface ApiIntegrationItem {
+  id: string;
+  slot: string;
+  provider: string;
+  name: string;
+  apiKey: string;
+  endpoint: string;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AdminActivityLog {
@@ -725,5 +801,3 @@ export interface Debt {
   createdAt: string
   updatedAt: string
 }
-
-

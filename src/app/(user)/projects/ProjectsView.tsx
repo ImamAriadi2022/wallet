@@ -11,8 +11,6 @@ import {
   Circle,
   ChevronDown,
   ChevronUp,
-  Sparkles,
-  Send,
 } from 'lucide-react'
 import { Project } from '@/types'
 

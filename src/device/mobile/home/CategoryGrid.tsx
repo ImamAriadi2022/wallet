@@ -11,7 +11,7 @@ export default function CategoryGrid({ onSelectCategory }: CategoryGridProps) {
   const { categories, lastCategory } = useCategory()
 
   return (
-    <div className="space-y-3 px-4 pb-4">
+    <div className="grid grid-cols-3 gap-3 px-4 pb-4">
       {categories.map((cat, idx) => (
         <CategoryCard
           key={cat.id}
@@ -36,8 +36,6 @@ function getItemCount(categoryId: string): string | undefined {
       return "2 Upcoming Trips"
     case "wishlist":
       return "15 Saved Items"
-    case "agenda":
-      return "Today's Schedule"
     default:
       return undefined
   }

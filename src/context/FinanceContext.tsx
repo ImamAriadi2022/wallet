@@ -12,18 +12,23 @@ interface FinanceContextType {
   holdings: Holding[]
   debts: Debt[]
 
-  addTransaction: (t: Transaction) => Promise<void>
+  addTransaction: (t: Transaction) => Promise<Transaction | null>
   updateTransaction: (transactionId: string, updates: Partial<Transaction>) => Promise<void>
   deleteTransaction: (transactionId: string) => Promise<void>
   updateAccountBalance: (accountId: string, newBalance: number) => Promise<void>
-  addAccount: (a: Account) => Promise<void>
+  addAccount: (a: Account) => Promise<Account | null>
   updateAccount: (accountId: string, updates: Partial<Account>) => Promise<void>
   deleteAccount: (accountId: string) => Promise<void>
 
+  refreshAccounts: () => Promise<void>
+  refreshTransactions: () => Promise<void>
+  refreshGoals: () => Promise<void>
+  refreshDebts: () => Promise<void>
   addGoal: (g: Goal) => Promise<void>
   addGoalProgress: (goalId: string, amount: number) => Promise<void>
   addGoalMilestone: (goalId: string, title: string) => Promise<void>
   toggleGoalMilestone: (goalId: string, milestoneId: string) => Promise<void>
+  deleteGoalMilestone: (goalId: string, milestoneId: string) => Promise<void>
   updateGoal: (goalId: string, updatedGoal: Partial<Goal>) => Promise<void>
   deleteGoal: (goalId: string) => Promise<void>
 
@@ -46,6 +51,50 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const [goals, setGoals] = useState<Goal[]>([])
   const [holdings, setHoldings] = useState<Holding[]>([])
   const [debts, setDebts] = useState<Debt[]>([])
+
+  const refreshAccounts = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Account[]>('/api/finance/accounts')
+      if (res.success && res.data) {
+        setAccounts(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to refresh accounts:", err)
+    }
+  }, [])
+
+  const refreshTransactions = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Transaction[]>('/api/finance/transactions?limit=100')
+      if (res.success && res.data) {
+        setTransactions(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to refresh transactions:", err)
+    }
+  }, [])
+
+  const refreshGoals = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Goal[]>('/api/goals')
+      if (res.success && res.data) {
+        setGoals(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to refresh goals:", err)
+    }
+  }, [])
+
+  const refreshDebts = useCallback(async () => {
+    try {
+      const res = await apiClient.get<Debt[]>('/api/finance/debts')
+      if (res.success && res.data) {
+        setDebts(res.data)
+      }
+    } catch (err) {
+      console.error("Failed to refresh debts:", err)
+    }
+  }, [])
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -84,7 +133,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     const res = await apiClient.post<Transaction>('/api/finance/transactions', t)
     if (res.success && res.data != null) {
       setTransactions((prev) => [res.data as Transaction, ...prev])
+      return res.data as Transaction
     }
+    return null
   }, [])
 
   const updateTransaction = useCallback(async (transactionId: string, updates: Partial<Transaction>) => {
@@ -112,7 +163,9 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     const res = await apiClient.post<Account>('/api/finance/accounts', a)
     if (res.success && res.data != null) {
       setAccounts((prev) => [...prev, res.data as Account])
+      return res.data as Account
     }
+    return null
   }, [])
 
   const updateAccount = useCallback(async (accountId: string, updates: Partial<Account>) => {
@@ -154,6 +207,21 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     const res = await apiClient.put<Goal>(`/api/goals/${goalId}/milestones/${milestoneId}/toggle`, {})
     if (res.success && res.data) {
       setGoals((prev) => prev.map((g) => (g.id === goalId ? res.data! : g)))
+    }
+  }, [])
+
+  const deleteGoalMilestone = useCallback(async (goalId: string, milestoneId: string) => {
+    const res = await apiClient.delete(`/api/goals/milestones/${milestoneId}?goalId=${goalId}`)
+    if (res.success) {
+      setGoals((prev) => prev.map((g) => {
+        if (g.id === goalId) {
+          return {
+            ...g,
+            milestones: (g.milestones || []).filter((m) => m.id !== milestoneId)
+          }
+        }
+        return g
+      }))
     }
   }, [])
 
@@ -214,7 +282,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const payDebt = useCallback(async (id: string, paymentAmount: number) => {
-    const res = await apiClient.put<Debt>(`/api/finance/debts/${id}/pay`, { paymentAmount })
+    const res = await apiClient.put<Debt>(`/api/debts/${id}/pay`, { paymentAmount })
     if (res.success && res.data != null) {
       setDebts((prev) => prev.map((d) => (d.id === id ? res.data as Debt : d)))
     }
@@ -226,7 +294,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         accounts, transactions, goals, holdings, debts,
         addTransaction, updateTransaction, deleteTransaction,
         updateAccountBalance, addAccount, updateAccount, deleteAccount,
-        addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone,
+        refreshAccounts, refreshTransactions, refreshGoals, refreshDebts,
+        addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone, deleteGoalMilestone,
         updateGoal, deleteGoal,
         addHolding, updateHolding, deleteHolding,
         addDebt, updateDebt, deleteDebt, payDebt,

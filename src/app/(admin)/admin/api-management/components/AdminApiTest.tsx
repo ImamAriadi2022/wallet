@@ -1,18 +1,44 @@
 "use client"
 import React from "react"
-import { Activity, DollarSign, TrendingUp, Sparkles, RefreshCw } from "lucide-react"
+import { Activity, DollarSign, TrendingUp, Sparkles, RefreshCw, Plus, Trash2 } from "lucide-react"
 import { useApp } from "@/context/AppContext"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
 import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 import AdminHeader from "../../components/AdminHeader"
+import type { ApiIntegrationItem } from "@/types"
+
+type TestStatus = { loading: boolean; result: "idle" | "success" | "error"; message: string; time?: string }
+
+const EMPTY_ITEM = (slot = ""): ApiIntegrationItem => ({
+  id: `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  slot,
+  provider: "",
+  name: "",
+  apiKey: "",
+  endpoint: "",
+  isActive: true,
+})
 
 export default function AdminApiTest() {
-  const { productConfig, updateProductConfig } = useApp()
-
-  type TestStatus = { loading: boolean; result: "idle" | "success" | "error"; message: string; time?: string }
+  const { apiIntegrations, saveApiIntegrations } = useApp()
   const [apiTests, setApiTests] = React.useState<Record<string, TestStatus>>({})
+  const [isSaving, setIsSaving] = React.useState(false)
+  const [form, setForm] = React.useState<ApiIntegrationItem[]>([])
+
+  React.useEffect(() => {
+    setForm(
+      apiIntegrations.length > 0
+        ? apiIntegrations
+        : [
+            { ...EMPTY_ITEM("crypto"), name: "Crypto Prices", provider: "CoinGecko", slot: "crypto" },
+            { ...EMPTY_ITEM("exchange_rate"), name: "Currency Exchange", provider: "ExchangeRate API", slot: "exchange_rate" },
+            { ...EMPTY_ITEM("stocks"), name: "US Stock Prices", provider: "Finnhub", slot: "stocks" },
+            { ...EMPTY_ITEM("metals"), name: "Gold Prices", provider: "Metals API", slot: "metals" },
+          ]
+    )
+  }, [apiIntegrations])
 
   const getInitialTest = (): TestStatus => ({ loading: false, result: "idle", message: "" })
 
@@ -40,17 +66,18 @@ export default function AdminApiTest() {
         <button
           onClick={() => runApiTest(name, testFn)}
           disabled={state.loading}
-          className={cn("flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold transition-all", radius.button,
-            state.result === "success" ? cn("bg-emerald-500/10", colors.success.text) :
-            state.result === "error" ? cn("bg-red-500/10", colors.danger.text) :
-            cn("bg-zinc-800 hover:bg-zinc-700", "text-zinc-300"),
-          "disabled:opacity-50")}
-        >
-          {state.loading ? (
-            <RefreshCw className="w-3 h-3 animate-spin" />
-          ) : (
-            <Activity className="w-3 h-3" />
+          className={cn(
+            "flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold transition-all",
+            radius.button,
+            state.result === "success"
+              ? cn("bg-emerald-500/10", colors.success.text)
+              : state.result === "error"
+                ? cn("bg-red-500/10", colors.danger.text)
+                : cn("bg-zinc-800 hover:bg-zinc-700", "text-zinc-300"),
+            "disabled:opacity-50",
           )}
+        >
+          {state.loading ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Activity className="w-3 h-3" />}
           {state.loading ? "Menguji..." : "Test Koneksi"}
         </button>
         {state.message && (
@@ -62,201 +89,204 @@ export default function AdminApiTest() {
     )
   }
 
+  const updateItem = (id: string, patch: Partial<ApiIntegrationItem>) => {
+    setForm((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)))
+  }
+
+  const addCustomIntegration = () => {
+    setForm((prev) => [...prev, EMPTY_ITEM(`custom_${prev.length + 1}`)])
+  }
+
+  const removeIntegration = (id: string) => {
+    setForm((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  const saveIntegrations = async () => {
+    setIsSaving(true)
+    try {
+      const cleaned = form
+        .map((item) => ({
+          ...item,
+          slot: item.slot.trim(),
+          provider: item.provider.trim(),
+          name: item.name.trim(),
+          apiKey: item.apiKey.trim(),
+          endpoint: item.endpoint.trim(),
+        }))
+        .filter((item) => item.slot && item.provider && item.name)
+
+      const ok = await saveApiIntegrations(cleaned)
+      alert(ok ? "API integrations berhasil disimpan ke database." : "Gagal menyimpan API integrations.")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <AdminHeader
-        title="API Integrations Management"
-        description="Konfigurasi API key dan endpoint untuk layanan eksternal (harga crypto, saham, emas, dan kurs)."
+        title="API Integration Managements"
+        description="Kelola provider, endpoint, dan API key secara dinamis dari database."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
-          <div className="flex items-center gap-3">
-            <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-emerald-500/10", colors.success.text, radius.button)}>
-              <Activity className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className={cn("text-sm font-bold", colors.text.inverse)}>CoinGecko API</h3>
-              <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>Crypto Prices</p>
-            </div>
-          </div>
-          <div className="space-y-3">
-            <div>
-              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>API Key (opsional)</label>
-              <input
-                type="password"
-                value={productConfig.apiCoinGeckoKey}
-                onChange={(e) => updateProductConfig({ apiCoinGeckoKey: e.target.value })}
-                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
-                placeholder="Pro API key (kosongkan untuk free tier)"
-              />
-            </div>
-            <div>
-              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>Base URL</label>
-              <input
-                type="text"
-                value={productConfig.apiCoinGeckoEndpoint}
-                onChange={(e) => updateProductConfig({ apiCoinGeckoEndpoint: e.target.value })}
-                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
-                placeholder="https://api.coingecko.com/api/v3"
-              />
-            </div>
-            <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
-              {testApiButton("coingecko", async () => {
-                const url = productConfig.apiCoinGeckoKey
-                  ? `${productConfig.apiCoinGeckoEndpoint}/simple/price?ids=bitcoin&vs_currencies=usd&x_cg_pro_api_key=${productConfig.apiCoinGeckoKey}`
-                  : `${productConfig.apiCoinGeckoEndpoint}/simple/price?ids=bitcoin&vs_currencies=usd`
-                const res = await fetch(url)
-                if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${res.statusText}` }
-                const data = await res.json()
-                if (!data?.bitcoin?.usd) return { ok: false, error: "Respons tidak valid" }
-                return { ok: true }
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
-          <div className="flex items-center gap-3">
-            <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-blue-500/10", colors.info.text, radius.button)}>
-              <DollarSign className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className={cn("text-sm font-bold", colors.text.inverse)}>ExchangeRate-API</h3>
-              <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>USD → IDR Conversion</p>
-            </div>
-          </div>
-          <div className="space-y-3">
-            <div>
-              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>API Key</label>
-              <input
-                type="password"
-                value={productConfig.apiExchangeRateKey}
-                onChange={(e) => updateProductConfig({ apiExchangeRateKey: e.target.value })}
-                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-blue-500")}
-                placeholder="exchangerate-api key"
-              />
-            </div>
-            <div>
-              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>Base URL</label>
-              <input
-                type="text"
-                value={productConfig.apiExchangeRateEndpoint}
-                onChange={(e) => updateProductConfig({ apiExchangeRateEndpoint: e.target.value })}
-                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-blue-500")}
-                placeholder="https://v6.exchangerate-api.com/v6"
-              />
-            </div>
-            <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
-              {testApiButton("exchangerate", async () => {
-                if (!productConfig.apiExchangeRateKey) return { ok: false, error: "API key kosong" }
-                const url = `${productConfig.apiExchangeRateEndpoint}/${productConfig.apiExchangeRateKey}/latest/USD`
-                const res = await fetch(url)
-                if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
-                const data = await res.json()
-                if (data.result !== "success") return { ok: false, error: data["error-type"] || "Gagal" }
-                return { ok: true }
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
-          <div className="flex items-center gap-3">
-            <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-violet-500/10", colors.primary.text, radius.button)}>
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className={cn("text-sm font-bold", colors.text.inverse)}>Finnhub API</h3>
-              <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>US Stock Prices</p>
-            </div>
-          </div>
-          <div className="space-y-3">
-            <div>
-              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>API Key</label>
-              <input
-                type="password"
-                value={productConfig.apiFinnhubKey}
-                onChange={(e) => updateProductConfig({ apiFinnhubKey: e.target.value })}
-                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-violet-500")}
-                placeholder="finnhub API key"
-              />
-            </div>
-            <div>
-              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>Base URL</label>
-              <input
-                type="text"
-                value={productConfig.apiFinnhubEndpoint}
-                onChange={(e) => updateProductConfig({ apiFinnhubEndpoint: e.target.value })}
-                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-violet-500")}
-                placeholder="https://finnhub.io/api/v1"
-              />
-            </div>
-            <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
-              {testApiButton("finnhub", async () => {
-                if (!productConfig.apiFinnhubKey) return { ok: false, error: "API key kosong" }
-                const url = `${productConfig.apiFinnhubEndpoint}/quote?symbol=AAPL&token=${productConfig.apiFinnhubKey}`
-                const res = await fetch(url)
-                if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
-                const data = await res.json()
-                if (data.c === undefined || data.c === 0) return { ok: false, error: "Respons invalid (mungkin key salah/limit)" }
-                return { ok: true }
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
-          <div className="flex items-center gap-3">
-            <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-amber-500/10", colors.warning.text, radius.button)}>
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className={cn("text-sm font-bold", colors.text.inverse)}>Metals API</h3>
-              <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>Gold (XAU) Prices</p>
-            </div>
-          </div>
-          <div className="space-y-3">
-            <div>
-              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>API Key</label>
-              <input
-                type="password"
-                value={productConfig.apiMetalsKey}
-                onChange={(e) => updateProductConfig({ apiMetalsKey: e.target.value })}
-                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-amber-500")}
-                placeholder="metals-api access key"
-              />
-            </div>
-            <div>
-              <label className={cn("text-[9px] font-black uppercase tracking-wider block mb-1", colors.text.muted)}>Base URL</label>
-              <input
-                type="text"
-                value={productConfig.apiMetalsEndpoint}
-                onChange={(e) => updateProductConfig({ apiMetalsEndpoint: e.target.value })}
-                className={cn("w-full py-2.5 px-3 text-xs font-semibold placeholder-zinc-600 outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, "focus:border-amber-500")}
-                placeholder="https://metals-api.com/api"
-              />
-            </div>
-            <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
-              {testApiButton("metals", async () => {
-                if (!productConfig.apiMetalsKey) return { ok: false, error: "API key kosong" }
-                const url = `${productConfig.apiMetalsEndpoint}/latest?access_key=${productConfig.apiMetalsKey}&base=USD&symbols=XAU`
-                const res = await fetch(url)
-                if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
-                const data = await res.json()
-                if (!data.success) return { ok: false, error: data.error?.message || "API key invalid" }
-                return { ok: true }
-              })}
-            </div>
-          </div>
-        </div>
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <p className={cn("text-[10px] leading-relaxed max-w-2xl", colors.text.muted)}>
+          Setiap slot integrasi bisa diganti provider-nya, jadi Anda bisa pindah dari satu vendor ke vendor lain tanpa mengubah komponen user satu per satu.
+        </p>
+        <button
+          onClick={addCustomIntegration}
+          className={cn("inline-flex items-center gap-2 text-xs px-4 py-2 transition-all", colors.surface.hover, colors.text.primary, "font-extrabold", radius.dialog, shadows.sm)}
+        >
+          <Plus className="w-4 h-4" />
+          Add Provider
+        </button>
       </div>
 
-      <div className={cn("p-4", colors.background.secondary, colors.border.DEFAULT, radius.dialog)}>
-        <p className={cn("text-[10px] leading-relaxed", colors.text.muted)}>
-          <span className={cn("font-bold", colors.warning.text)}>Peringatan:</span> API key akan disimpan di localStorage dan dikirim dari browser.
-          Untuk production, gunakan backend proxy untuk melindungi API key dari eksposur publik.
+      <div className="space-y-4">
+        {form.map((item) => {
+          const testKey = item.id
+          return (
+            <div key={item.id} className={cn("p-5 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-3">
+                    <div className={cn("w-10 h-10 flex items-center justify-center shrink-0", "bg-emerald-500/10", colors.success.text, radius.button)}>
+                      <Activity className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className={cn("text-sm font-bold", colors.text.inverse)}>{item.name || "Unnamed Integration"}</h3>
+                      <p className={cn("text-[9px] uppercase tracking-wider font-bold", colors.text.muted)}>Slot: {item.slot || "custom"}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>
+                    <input
+                      type="checkbox"
+                      checked={item.isActive}
+                      onChange={(e) => updateItem(item.id, { isActive: e.target.checked })}
+                      className="mr-2 align-middle"
+                    />
+                    Active
+                  </label>
+                  <button
+                    onClick={() => removeIntegration(item.id)}
+                    className={cn("inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold", colors.danger.text, "bg-red-500/10", radius.button)}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    Remove
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className={cn("text-[9px] font-black uppercase tracking-wider block", colors.text.muted)}>Slot</label>
+                  <input
+                    type="text"
+                    value={item.slot}
+                    onChange={(e) => updateItem(item.id, { slot: e.target.value })}
+                    className={cn("w-full py-2.5 px-3 text-xs font-semibold outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
+                    placeholder="crypto, stocks, custom_slot"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className={cn("text-[9px] font-black uppercase tracking-wider block", colors.text.muted)}>Provider</label>
+                  <input
+                    type="text"
+                    value={item.provider}
+                    onChange={(e) => updateItem(item.id, { provider: e.target.value })}
+                    className={cn("w-full py-2.5 px-3 text-xs font-semibold outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
+                    placeholder="CoinGecko, AlphaVantage, custom provider"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className={cn("text-[9px] font-black uppercase tracking-wider block", colors.text.muted)}>Display Name</label>
+                  <input
+                    type="text"
+                    value={item.name}
+                    onChange={(e) => updateItem(item.id, { name: e.target.value })}
+                    className={cn("w-full py-2.5 px-3 text-xs font-semibold outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
+                    placeholder="Human readable name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className={cn("text-[9px] font-black uppercase tracking-wider block", colors.text.muted)}>API Key</label>
+                  <input
+                    type="password"
+                    value={item.apiKey}
+                    onChange={(e) => updateItem(item.id, { apiKey: e.target.value })}
+                    className={cn("w-full py-2.5 px-3 text-xs font-semibold outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
+                    placeholder="Paste API key here"
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <label className={cn("text-[9px] font-black uppercase tracking-wider block", colors.text.muted)}>Base URL</label>
+                  <input
+                    type="text"
+                    value={item.endpoint}
+                    onChange={(e) => updateItem(item.id, { endpoint: e.target.value })}
+                    className={cn("w-full py-2.5 px-3 text-xs font-semibold outline-none transition-colors", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
+                    placeholder="https://api.example.com/v1"
+                  />
+                </div>
+              </div>
+
+              <div className={cn("pt-2 border-t", "border-zinc-800/50")}>
+                {testApiButton(testKey, async () => {
+                  if (!item.apiKey) return { ok: false, error: "API key kosong" }
+                  const url = item.endpoint || ""
+                  if (!url) return { ok: false, error: "Endpoint kosong" }
+
+                  if (item.slot === "crypto") {
+                    const testUrl = `${url}/simple/price?ids=bitcoin&vs_currencies=usd${item.provider.toLowerCase().includes("coingecko") ? `&x_cg_pro_api_key=${item.apiKey}` : ""}`
+                    const res = await fetch(testUrl)
+                    if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${res.statusText}` }
+                    return { ok: true }
+                  }
+
+                  if (item.slot === "exchange_rate") {
+                    const testUrl = `${url}/${item.apiKey}/latest/USD`
+                    const res = await fetch(testUrl)
+                    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
+                    return { ok: true }
+                  }
+
+                  if (item.slot === "stocks") {
+                    const testUrl = `${url}/quote?symbol=AAPL&token=${item.apiKey}`
+                    const res = await fetch(testUrl)
+                    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
+                    return { ok: true }
+                  }
+
+                  if (item.slot === "metals") {
+                    const testUrl = `${url}/latest?access_key=${item.apiKey}&base=USD&symbols=XAU`
+                    const res = await fetch(testUrl)
+                    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` }
+                    return { ok: true }
+                  }
+
+                  const res = await fetch(url)
+                  if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${res.statusText}` }
+                  return { ok: true }
+                })}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <p className={cn("text-[10px] leading-relaxed max-w-2xl", colors.text.muted)}>
+          Kamu bisa menambah provider baru, mengganti provider yang sudah ada, atau mematikan slot tertentu tanpa mengubah kode user page.
         </p>
+        <button
+          onClick={saveIntegrations}
+          disabled={isSaving}
+          className={cn("text-xs px-6 py-3 transition-all active:scale-95 disabled:opacity-60", colors.success.bg, colors.success.hover, colors.text.inverse, "font-extrabold", radius.dialog, shadows.md)}
+        >
+          {isSaving ? "Menyimpan..." : "Save API Integrations"}
+        </button>
       </div>
     </div>
   )

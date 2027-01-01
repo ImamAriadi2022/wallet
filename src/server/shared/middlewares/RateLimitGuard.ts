@@ -1,7 +1,7 @@
 import { rateLimitService } from "@/server/shared/lib/RateLimitService";
 
 const RATE_LIMITS: Record<string, { max: number; window: number }> = {
-  LOGIN: { max: 5, window: 900000 },
+  // LOGIN: { max: 5, window: 900000 },
   REGISTER: { max: 3, window: 60000 },
   FORGOT_PASSWORD: { max: 3, window: 60000 },
   AI_EXECUTE: { max: 30, window: 60000 },

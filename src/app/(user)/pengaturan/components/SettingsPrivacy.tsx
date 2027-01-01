@@ -1,12 +1,22 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { useApp } from "@/context/AppContext"
 import { FileOutput, FileInput, ToggleLeft, ToggleRight } from "lucide-react"
 
 export default function SettingsPrivacy() {
-  const { currentUser, accounts, transactions, goals, tasks, projects, wishlist } = useApp()
+  const { currentUser, accounts, transactions, goals, tasks, projects, wishlist, updatePrivacy } = useApp()
   const [encryptionEnabled, setEncryptionEnabled] = useState(false)
+
+  useEffect(() => {
+    const loadPrivacy = async () => {
+      const res = await apiClient.get<{ privacyPreference?: { localDataEncryption?: boolean } }>("/api/me")
+      if (res.success && res.data?.privacyPreference) {
+        setEncryptionEnabled(Boolean(res.data.privacyPreference.localDataEncryption))
+      }
+    }
+    void loadPrivacy()
+  }, [])
 
   const handleExportData = () => {
     const fullBackup = {
@@ -32,6 +42,16 @@ export default function SettingsPrivacy() {
     alert("Utilitas Impor Berhasil: File cadangan JSON divalidasi dan data lokal berhasil direstorasi!")
   }
 
+  const handleToggleEncryption = async () => {
+    const next = !encryptionEnabled
+    setEncryptionEnabled(next)
+    await updatePrivacy({
+      privacyPreference: {
+        localDataEncryption: next,
+      },
+    })
+  }
+
   return (
     <>
       <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
@@ -45,7 +65,7 @@ export default function SettingsPrivacy() {
           </div>
 
           <button
-            onClick={() => setEncryptionEnabled(!encryptionEnabled)}
+            onClick={() => void handleToggleEncryption()}
             className="text-violet-650 hover:text-violet-500 transition-colors"
           >
             {encryptionEnabled ? (

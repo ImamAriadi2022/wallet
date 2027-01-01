@@ -58,6 +58,7 @@ export class TestimonialRepository extends BaseRepository<Testimonial, Prisma.Te
     mapped.displayName = item.user?.name || item.user?.profile?.fullName || 'User';
     mapped.username = item.user?.username || 'user';
     mapped.avatar = item.user?.avatar || item.user?.profile?.avatar || '';
+    mapped.userId = item.user?.username || item.username || item.userId;
     mapped.title = '';
     mapped.content = item.message;
     mapped.category = 'General Experience';
@@ -144,7 +145,7 @@ export class TestimonialRepository extends BaseRepository<Testimonial, Prisma.Te
 
   async findAllPublic() {
     const results = await this.prisma.testimonial.findMany({
-      where: { status: 'APPROVED' },
+      where: { status: { in: ['APPROVED', 'PUBLISHED'] } },
       include: { user: { select: { profile: { select: { fullName: true, avatar: true } }, name: true, username: true } } },
       orderBy: { createdAt: 'desc' },
     });

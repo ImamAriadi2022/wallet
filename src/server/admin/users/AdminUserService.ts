@@ -19,7 +19,28 @@ export class AdminUserService {
     const [data, total] = await Promise.all([
       prisma.user.findMany({
         where,
-        select: { id: true, email: true, username: true, name: true, avatar: true, status: true, createdAt: true, updatedAt: true },
+        select: {
+          id: true,
+          email: true,
+          username: true,
+          name: true,
+          avatar: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          subscription: {
+            select: {
+              status: true,
+              startedAt: true,
+              expiresAt: true,
+              isLifetime: true,
+              plan: { select: { name: true, slug: true } },
+            },
+          },
+          aiQuota: {
+            select: { dailyLimit: true },
+          },
+        },
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: 'desc' },

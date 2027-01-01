@@ -3,7 +3,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
 import {
-  LayoutDashboard, Wrench, Users, Coins, Share2, Settings, Key, Terminal,
+  LayoutDashboard, Users, Coins, Share2, Settings, Key, Terminal,
   MessageSquareText, MessageSquareQuote, TrendingUp, Globe, User, LogOut,
 } from "lucide-react"
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime"
@@ -27,8 +27,13 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
     navRouter.push("/landing")
   }
   return (
-    <aside className={cn("w-full md:w-64 p-6 flex flex-col justify-between shrink-0 border-r", colors.background.sidebar, colors.border.DEFAULT)}>
-      <div className="space-y-8">
+    <aside className={cn(
+      "w-full md:w-64 p-6 flex flex-col justify-between shrink-0 border-r",
+      "md:fixed md:inset-y-0 md:left-0 md:z-40 md:h-screen md:overflow-y-auto md:overscroll-contain",
+      colors.background.sidebar,
+      colors.border.DEFAULT
+    )}>
+      <div className="space-y-8 md:pb-6">
         <div className="flex items-center gap-2.5">
           <div className={cn("w-8.5 h-8.5 flex items-center justify-center overflow-hidden", shadows.lg, radius.xl, colors.background.sidebar)}>
             <Image src="/assets/logonexai.webp" alt="Nexai" width={34} height={34} className="w-full h-full object-cover" />
@@ -43,12 +48,11 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
           <span className={cn("text-[9px] font-black uppercase tracking-wider px-3 mb-2 block", colors.text.secondary)}>Operasional</span>
           {[
             { id: "dashboard", label: "Dashboard Hub", icon: LayoutDashboard },
-            { id: "feature-flags", label: "Feature Flags", icon: Wrench },
             { id: "users", label: "Subscription Directory", icon: Users },
             { id: "monetization", label: "Monetization Center", icon: Coins },
             { id: "moderation", label: "Public Share Moderation", icon: Share2 },
             { id: "product-settings", label: "Product Configuration", icon: Settings },
-            { id: "api-management", label: "API Management", icon: Key },
+            { id: "api-management", label: "API Integration Managements", icon: Key },
             { id: "audit-logs", label: "Admin Audit Logs", icon: Terminal },
           ].map((tab) => {
             const active = currentTab === tab.id

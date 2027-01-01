@@ -277,7 +277,7 @@ export default function TaskShareCard({
           <span className={`font-black text-violet-400 ${isExport ? "text-lg" : "text-[8px]"}`}>@imam_ariadi</span>
         </div>
         <span className={`font-black tracking-widest text-zinc-650 uppercase ${isExport ? "text-lg" : "text-[7px]"}`}>
-          BUILT WITH WALLET AI
+          NEXAI-OS
         </span>
       </div>
     </div>

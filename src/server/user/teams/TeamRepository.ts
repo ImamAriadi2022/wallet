@@ -19,7 +19,12 @@ export class TeamRepository extends BaseRepository<Team, Prisma.TeamUncheckedCre
   async findByOwnerId(ownerId: string) {
     return this.prisma.team.findMany({
       where: { ownerId, isActive: true },
-      include: { members: true },
+      include: {
+        members: { include: { user: { select: { id: true, username: true, name: true, avatar: true } } } },
+        projects: true,
+        tasks: true,
+        files: { include: { user: { select: { id: true, name: true, username: true } } } },
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -27,7 +32,12 @@ export class TeamRepository extends BaseRepository<Team, Prisma.TeamUncheckedCre
   async findByIdWithMembers(id: string) {
     return this.prisma.team.findUnique({
       where: { id },
-      include: { members: { include: { user: { select: { id: true, username: true, name: true, avatar: true } } } } },
+      include: {
+        members: { include: { user: { select: { id: true, username: true, name: true, avatar: true } } } },
+        projects: true,
+        tasks: true,
+        files: { include: { user: { select: { id: true, name: true, username: true } } } },
+      },
     });
   }
 }

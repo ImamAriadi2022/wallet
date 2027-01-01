@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { NotFoundError } from '@/server/shared/errors/AppError';
 
 const ProgressSchema = z.object({
-  amount: z.number().min(0, 'Amount must be non-negative'),
+  amount: z.number(),
 });
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

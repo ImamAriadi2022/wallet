@@ -9,7 +9,7 @@ import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 import AdminHeader from "../../components/AdminHeader"
 
 export default function AdminSystemHealth() {
-  const { productConfig, updateProductConfig } = useApp()
+  const { productConfig, saveProductConfig } = useApp()
 
   return (
     <div className="space-y-6">
@@ -38,7 +38,7 @@ export default function AdminSystemHealth() {
               </div>
 
               <button
-                onClick={() => updateProductConfig({ [item.key]: !productConfig[item.key] })}
+                onClick={() => void saveProductConfig({ [item.key]: !productConfig[item.key] })}
                 className={cn("outline-none font-bold", colors.text.muted, "hover:text-white transition-colors")}
               >
                 {productConfig[item.key] ? (

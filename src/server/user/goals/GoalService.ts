@@ -51,7 +51,7 @@ export class GoalService {
   async updateProgress(id: string, userId: string, amount: number) {
     const existing = await this.repository.findByIdAndUser(id, userId);
     if (!existing) return null;
-    const newValue = Math.min(existing.currentValue + amount, existing.targetValue);
+    const newValue = Math.max(0, Math.min(existing.currentValue + amount, existing.targetValue));
     const result = await this.repository.update(id, { currentValue: newValue });
     if (result && newValue >= existing.targetValue && existing.status !== 'COMPLETED') {
       await this.repository.update(id, { status: 'COMPLETED' });

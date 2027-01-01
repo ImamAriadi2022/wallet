@@ -3,40 +3,45 @@
 import React, { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Bell, Check, Trash2, ListTodo, Target, Users, AlertTriangle, Brain } from "lucide-react"
-
-interface NotificationItem {
-  id: string
-  category: "TASK" | "GOAL" | "TEAM" | "FINANCE" | "AI"
-  title: string
-  description: string
-  time: string
-  unread: boolean
-}
+import { useApp } from "@/context/AppContext"
+import { apiClient } from "@/lib/api-client"
 
 export default function NotificationsView() {
-  const [notifications, setNotifications] = useState<NotificationItem[]>([
-    { id: "1", category: "GOAL", title: "Target Dana Laptop Tercapai 80%", description: "Sedikit lagi! Saldo Dana Laptop saat ini Rp 12.000.000 dari target Rp 15.000.000.", time: "10 menit yang lalu", unread: true },
-    { id: "2", category: "TEAM", title: "Rian Mengunggah Desain Figma Baru", description: "File 'UI_Wireframe_Mockups.fig' berhasil diunggah ke workspace Dev Team.", time: "1 jam yang lalu", unread: true },
-    { id: "3", category: "AI", title: "Rekomendasi Keuangan Baru Tersedia", description: "NEXAI mendeteksi surplus kas Rp 2.500.000. Klik untuk melihat analisis optimalisasi tabungan.", time: "2 jam yang lalu", unread: true },
-    { id: "4", category: "TASK", title: "Tugas Baru Ditugaskan Kepada Anda", description: "Tugas 'Desain landing page ParkFinder' ditambahkan ke backlog proyek Anda.", time: "1 hari yang lalu", unread: false },
-    { id: "5", category: "FINANCE", title: "Tagihan Bulanan Terbayar", description: "Pengeluaran Rp 320.000 untuk 'IndiHome' berhasil didebit dari akun DANA.", time: "2 hari yang lalu", unread: false },
-    { id: "6", category: "GOAL", title: "Goal Baru: Launch ParkFinder v1.0", description: "Goal kategori PROJECT baru berhasil ditambahkan ke rencana karir Anda.", time: "3 hari yang lalu", unread: false },
-  ])
-
+  const { notifications, markAllNotificationsAsRead, toggleNotificationRead, deleteNotification, loadNotifications } = useApp()
   const [activeCategory, setActiveCategory] = useState<"ALL" | "TASK" | "GOAL" | "TEAM" | "FINANCE" | "AI">("ALL")
 
-  const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+  const handleMarkAllRead = async () => {
+    await markAllNotificationsAsRead()
   }
 
-  const handleToggleRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, unread: !n.unread } : n))
-    )
+  const handleToggleRead = async (id: string) => {
+    await toggleNotificationRead(id)
   }
 
-  const handleDeleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id))
+  const handleDeleteNotification = async (id: string) => {
+    await deleteNotification(id)
+  }
+
+  const handleAcceptInvite = async (notifId: string, metadataStr: string) => {
+    try {
+      const meta = JSON.parse(metadataStr)
+      if (!meta.teamId || !meta.role) return
+      
+      const res = await apiClient.post<any>('/api/teams/join', {
+        teamId: meta.teamId,
+        role: meta.role,
+        notificationId: notifId
+      })
+      if (res.success) {
+        alert(res.message || "Berhasil bergabung ke tim!")
+        await loadNotifications()
+        window.location.reload()
+      } else {
+        alert(res.message || "Gagal bergabung ke tim.")
+      }
+    } catch (e) {
+      console.error("Failed to parse metadata or join team:", e)
+    }
   }
 
   const filteredNotifications = notifications.filter(
@@ -157,6 +162,22 @@ export default function NotificationsView() {
                       <p className="text-[11px] text-zinc-550 dark:text-zinc-400 mt-1 font-semibold leading-relaxed">
                         {notif.description}
                       </p>
+                      {notif.category === "TEAM" && notif.metadata && (
+                        <div className="flex gap-2.5 mt-3">
+                          <button
+                            onClick={() => handleAcceptInvite(notif.id, notif.metadata!)}
+                            className="bg-violet-600 hover:bg-violet-750 text-white rounded-xl px-3 py-1.5 text-[10px] font-bold transition-all shadow-sm"
+                          >
+                            Terima
+                          </button>
+                          <button
+                            onClick={() => handleDeleteNotification(notif.id)}
+                            className="bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 text-zinc-700 dark:text-zinc-300 rounded-xl px-3 py-1.5 text-[10px] font-bold transition-all border border-zinc-250 dark:border-zinc-800"
+                          >
+                            Tolak
+                          </button>
+                        </div>
+                      )}
                       <span className="text-[9px] text-zinc-400 mt-1.5 block font-bold">{notif.time}</span>
                     </div>
                   </div>

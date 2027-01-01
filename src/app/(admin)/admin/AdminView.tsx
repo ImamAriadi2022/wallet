@@ -12,7 +12,6 @@ import { typography } from "@/design-system/desktop/admin/theme/typography"
 import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 import AdminSidebar from "./components/AdminSidebar"
 import AdminDashboard from "./dashboard/DashboardView"
-import AdminFeatureFlags from "./feature-flags/FeatureFlagsView"
 import AdminUserDirectory from "./users/UsersView"
 import MonetizationView from "./monetization/MonetizationView"
 import AdminSharedContents from "./moderation/ModerationView"
@@ -40,13 +39,13 @@ export default function AdminView() {
 function AdminPageContent() {
   const { 
     currentUser, adminActivityLogs,
-    adminUsers, moduleFlags, productConfig,
-    setModuleFlag
+    adminUsers, productConfig,
   } = useApp()
 
   const searchParams = useSearchParams()
   const router = useRouter()
-  const currentTab = searchParams.get("tab") || "dashboard"
+  const requestedTab = searchParams.get("tab") || "dashboard"
+  const currentTab = requestedTab === "feature-flags" ? "dashboard" : requestedTab
 
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -101,7 +100,7 @@ function AdminPageContent() {
 
       <AdminSidebar currentTab={currentTab} router={router} />
 
-      <main className="flex-1 p-6 sm:p-8 overflow-y-auto min-h-screen">
+      <main className="flex-1 p-6 sm:p-8 overflow-y-auto scroll-smooth min-h-screen md:min-h-screen md:h-screen md:ml-64 md:overscroll-contain md:[scrollbar-gutter:stable]">
 
         <div className="bg-emerald-950/20 border border-emerald-800/20 rounded-3xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className={cn("w-12 h-12", radius["2xl"], colors.success.bg, colors.success.text, "flex items-center justify-center shrink-0")}>
@@ -142,10 +141,6 @@ function AdminPageContent() {
                 systemLogs={systemLogs}
                 router={router}
               />
-            )}
-
-            {currentTab === "feature-flags" && (
-              <AdminFeatureFlags moduleFlags={moduleFlags} setModuleFlag={setModuleFlag} />
             )}
 
             {currentTab === "users" && (

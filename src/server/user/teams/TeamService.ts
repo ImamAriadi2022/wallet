@@ -21,12 +21,48 @@ export class TeamService {
     this.analytics = new AnalyticsTrackingService();
   }
 
+  private mapTeamToFrontend(team: any) {
+    if (!team) return null;
+    return {
+      id: team.id,
+      name: team.name,
+      description: team.description || '',
+      inviteCode: team.inviteCode,
+      ownerId: team.ownerId,
+      projects: team.projects ? team.projects.map((p: any) => p.id) : [],
+      tasks: team.tasks ? team.tasks.map((t: any) => t.id) : [],
+      members: team.members ? team.members.map((m: any) => {
+        let role: "Owner" | "Admin" | "Member" | "Viewer" = "Member";
+        if (m.role === 'OWNER') role = 'Owner';
+        else if (m.role === 'ADMIN') role = 'Admin';
+        else if (m.role === 'VIEWER') role = 'Viewer';
+
+        return {
+          id: m.id,
+          userId: m.userId,
+          name: m.user?.name || m.user?.username || 'Member',
+          avatar: m.user?.avatar || (m.user?.name || m.user?.username || 'M').slice(0, 1).toUpperCase(),
+          role,
+        };
+      }) : [],
+      files: team.files ? team.files.map((f: any) => ({
+        id: f.id,
+        name: f.name,
+        size: f.size,
+        uploader: f.user?.name || f.user?.username || 'Member',
+        uploaderId: f.userId,
+        date: new Date(f.createdAt).toISOString().split('T')[0],
+      })) : [],
+    };
+  }
+
   async getAll(userId: string) {
     const owned = await this.repository.findByOwnerId(userId);
     const memberships = await this.memberRepo.findByUserId(userId);
     const joined = memberships.filter(m => m.team.isActive).map(m => m.team);
     const seen = new Set<string>();
-    return [...owned, ...joined].filter(t => { if (seen.has(t.id)) return false; seen.add(t.id); return true; });
+    const list = [...owned, ...joined].filter(t => { if (seen.has(t.id)) return false; seen.add(t.id); return true; });
+    return list.map(t => this.mapTeamToFrontend(t));
   }
 
   async getById(id: string, userId: string) {
@@ -34,26 +70,30 @@ export class TeamService {
     if (!team) return null;
     const isMember = team.members.some(m => m.userId === userId) || team.ownerId === userId;
     if (!isMember) throw new AppError(403, 'Access denied');
-    return team;
+    return this.mapTeamToFrontend(team);
   }
 
   async create(userId: string, data: any) {
     await this.featureAccess.enforceTeamLimit(userId);
     const inviteCode = this.repository.generateInviteCode();
-    return prisma.$transaction(async (tx) => {
+    const createdTeam = await prisma.$transaction(async (tx) => {
       const team = await tx.team.create({ data: { ownerId: userId, ...data, inviteCode } });
       await tx.teamMember.create({ data: { teamId: team.id, userId, role: 'OWNER' } });
       await this.auditLog.log({ userId, action: 'TEAM_CREATED', resource: 'Team', resourceId: team.id, metadata: { name: team.name } });
       await this.analytics.trackUserEvent(userId, 'TEAM_CREATED', 'TEAM', { teamId: team.id, name: team.name });
       return team;
     });
+    const fullTeam = await this.repository.findByIdWithMembers(createdTeam.id);
+    return this.mapTeamToFrontend(fullTeam);
   }
 
   async update(id: string, userId: string, data: any) {
     const team = await this.repository.findUnique({ where: { id } });
     if (!team) return null;
     if (team.ownerId !== userId) throw new AppError(403, 'Only owner can update team');
-    return this.repository.update(id, data);
+    await this.repository.update(id, data);
+    const fullTeam = await this.repository.findByIdWithMembers(id);
+    return this.mapTeamToFrontend(fullTeam);
   }
 
   async delete(id: string, userId: string) {

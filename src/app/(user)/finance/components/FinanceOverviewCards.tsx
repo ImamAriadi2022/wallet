@@ -1,22 +1,20 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Wallet, Smartphone, Landmark, BarChart3 } from "lucide-react"
+import { Wallet, Smartphone, Landmark } from "lucide-react"
 import { formatCurrency } from "@/lib/formatter"
 
 interface Props {
   cashFisik: number
   saldoDigital: number
   tabungan: number
-  investasi: number
 }
 
-export default function FinanceOverviewCards({ cashFisik, saldoDigital, tabungan, investasi }: Props) {
+export default function FinanceOverviewCards({ cashFisik, saldoDigital, tabungan }: Props) {
   const cards = [
     { label: "Cash Fisik", value: cashFisik, icon: Wallet, color: "emerald" },
     { label: "Saldo Digital", value: saldoDigital, icon: Smartphone, color: "blue" },
     { label: "Tabungan", value: tabungan, icon: Landmark, color: "orange" },
-    { label: "Investasi", value: investasi, icon: BarChart3, color: "violet" },
   ]
 
   return (

@@ -15,7 +15,14 @@ export const CreateTaskDTOSchema = z.object({
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
   dueDate: DateTransform,
   projectId: z.string().uuid().optional().nullable(),
+  teamId: z.string().optional().nullable(),
+  assigneeId: z.string().optional().nullable(),
   labelIds: z.array(z.string().uuid()).optional(),
+  checklist: z.array(z.object({
+    id: z.string().optional(),
+    title: z.string(),
+    isDone: z.boolean().optional(),
+  })).optional(),
 })
 
 export const UpdateTaskDTOSchema = z.object({
@@ -25,7 +32,14 @@ export const UpdateTaskDTOSchema = z.object({
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
   dueDate: DateTransform,
   projectId: z.string().uuid().optional().nullable(),
+  teamId: z.string().optional().nullable(),
+  assigneeId: z.string().optional().nullable(),
   labelIds: z.array(z.string().uuid()).optional(),
+  checklist: z.array(z.object({
+    id: z.string().optional(),
+    title: z.string(),
+    isDone: z.boolean(),
+  })).optional(),
 })
 
 export type CreateTaskDTO = z.infer<typeof CreateTaskDTOSchema>

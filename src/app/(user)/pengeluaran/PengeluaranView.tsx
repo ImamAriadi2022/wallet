@@ -1,9 +1,10 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useApp } from "@/context/AppContext"
 import { formatCurrency } from "@/lib/formatter"
+import { apiClient } from "@/lib/api-client"
 import {
   TrendingDown,
   Calendar,
@@ -12,30 +13,14 @@ import {
   Filter,
   Wallet,
   Plus,
-  ScanLine,
   X,
-  Upload,
-  Store,
   Tag,
-  DollarSign,
-  CalendarDays,
 } from "lucide-react"
 
-const expenseCategoryList = [
-  { name: 'Makanan', color: '#ef4444' },
-  { name: 'Minuman', color: '#f97316' },
-  { name: 'Transportasi', color: '#3b82f6' },
-  { name: 'Rokok', color: '#6b7280' },
-  { name: 'Belanja', color: '#ec4899' },
-  { name: 'Hiburan', color: '#8b5cf6' },
-  { name: 'Kesehatan', color: '#10b981' },
-  { name: 'Pendidikan', color: '#06b6d4' },
-  { name: 'Rumah Tangga', color: '#14b8a6' },
-  { name: 'Internet & Pulsa', color: '#0ea5e9' },
-  { name: 'Tagihan', color: '#eab308' },
-  { name: 'Traveling', color: '#6366f1' },
-  { name: 'Hadiah', color: '#ec4899' },
-  { name: 'Lainnya', color: '#6b7280' },
+const DEFAULT_COLORS = [
+  '#ef4444', '#f97316', '#3b82f6', '#6b7280', '#ec4899',
+  '#8b5cf6', '#10b981', '#06b6d4', '#14b8a6', '#0ea5e9',
+  '#eab308', '#6366f1', '#ec4899', '#6b7280',
 ]
 
 const generateId = () =>
@@ -78,32 +63,68 @@ const modalContentVariants = {
 
 const PengeluaranView = () => {
   const { accounts, transactions, addTransaction, updateAccountBalance } = useApp()
+  const expenseAccounts = accounts.filter((a) => !a.isArchived && a.type !== 'DIGITAL_SAVINGS')
 
-  console.log('[PENGELUARAN] Page mounted', {
-    accountsCount: accounts?.length,
-    transactionsCount: transactions?.length,
-  })
+  const [categories, setCategories] = useState<{ id: string; name: string; color: string }[]>([])
+  const [loadingCategories, setLoadingCategories] = useState(true)
+  const [showNewCategory, setShowNewCategory] = useState(false)
+  const [newCategoryName, setNewCategoryName] = useState("")
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
-  const [showScanModal, setShowScanModal] = useState(false)
-  const [scanStep, setScanStep] = useState<'upload' | 'preview'>('upload')
 
   const [addForm, setAddForm] = useState({
     title: '',
     amount: '',
-    category: 'Makanan',
+    category: '',
     date: todayStr(),
     accountId: '',
     notes: '',
   })
 
-  const [scanForm, setScanForm] = useState({
-    merchant: 'Indomaret',
-    category: 'Belanja',
-    amount: '25000',
-    date: todayStr(),
-  })
+  const fetchCategories = useCallback(async () => {
+    try {
+      const res = await apiClient.get<{ id: string; name: string; color: string; type: string }[]>('/api/finance/categories?type=EXPENSE')
+      if (res.success && res.data) {
+        setCategories(res.data)
+      }
+    } catch {
+      // silent
+    } finally {
+      setLoadingCategories(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchCategories()
+  }, [fetchCategories])
+
+  useEffect(() => {
+    if (categories.length > 0 && !addForm.category) {
+      setAddForm((f) => ({ ...f, category: categories[0].name }))
+    }
+  }, [categories, addForm.category])
+
+  const handleCreateCategory = async () => {
+    const name = newCategoryName.trim()
+    if (!name) return
+    const color = DEFAULT_COLORS[categories.length % DEFAULT_COLORS.length]
+    try {
+      const res = await apiClient.post<{ id: string; name: string; color: string }>('/api/finance/categories', {
+        name,
+        color,
+        type: 'EXPENSE',
+      })
+      if (res.success && res.data) {
+        setCategories((prev) => [...prev, res.data!])
+        setAddForm((f) => ({ ...f, category: res.data!.name }))
+      }
+    } catch {
+      // silent
+    }
+    setNewCategoryName("")
+    setShowNewCategory(false)
+  }
 
   const currentYear = 2026
   const currentMonth = 6
@@ -132,7 +153,7 @@ const PengeluaranView = () => {
   )
 
   const totalYear = useMemo(() => {
-    const result = expenseTransactions
+    const result = filteredTransactions
       .filter((t) => {
         if (!t || !t.transactionDate) {
           console.log('[PENGELUARAN] Transaction missing date in totalYear', { id: t?.id })
@@ -143,21 +164,21 @@ const PengeluaranView = () => {
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     console.log('[PENGELUARAN] totalYear calculated', { result })
     return result
-  }, [expenseTransactions, currentYear])
+  }, [filteredTransactions, currentYear])
 
   const totalMonth = useMemo(() => {
-    const result = expenseTransactions
+    const result = filteredTransactions
       .filter((t) => {
         if (!t || !t.transactionDate) return false
         return t.transactionDate.startsWith(`${currentYear}-${String(currentMonth).padStart(2, '0')}-`)
       })
       .reduce((sum, t) => sum + (t?.amount || 0), 0)
     return result
-  }, [expenseTransactions, currentYear, currentMonth])
+  }, [filteredTransactions, currentYear, currentMonth])
 
   const monthsWithData = useMemo(() => {
     const months = new Set(
-      expenseTransactions
+      filteredTransactions
         .filter((t) => {
           if (!t || !t.transactionDate) return false
           return t.transactionDate.startsWith(`${currentYear}-`)
@@ -167,7 +188,7 @@ const PengeluaranView = () => {
     const result = months.size || 1
     console.log('[PENGELUARAN] monthsWithData', { result })
     return result
-  }, [expenseTransactions, currentYear])
+  }, [filteredTransactions, currentYear])
 
   const monthlyAvg = useMemo(
     () => totalYear / monthsWithData,
@@ -212,7 +233,7 @@ const PengeluaranView = () => {
     setAddForm({
       title: '',
       amount: '',
-      category: 'Makanan',
+      category: categories[0]?.name || '',
       date: todayStr(),
       accountId: '',
       notes: '',
@@ -220,44 +241,8 @@ const PengeluaranView = () => {
     setShowAddModal(false)
   }
 
-  const handleScanSave = () => {
-    const amount = parseInt(scanForm.amount)
-    if (!amount) return
-
-    const defaultAccount = accounts[0]
-    if (!defaultAccount) return
-
-    const transaction = {
-      id: generateId(),
-      userId: '',
-      accountId: defaultAccount.id,
-      category: scanForm.category,
-      description: scanForm.merchant,
-      amount,
-      type: 'EXPENSE' as const,
-      transactionDate: scanForm.date,
-      notes: null,
-      toAccountId: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }
-
-    addTransaction(transaction)
-    updateAccountBalance(defaultAccount.id, defaultAccount.balance - amount)
-
-    setScanForm({ merchant: 'Indomaret', category: 'Belanja', amount: '25000', date: todayStr() })
-    setScanStep('upload')
-    setShowScanModal(false)
-  }
-
-  const handleOpenScan = () => {
-    setScanStep('upload')
-    setScanForm({ merchant: 'Indomaret', category: 'Belanja', amount: '25000', date: todayStr() })
-    setShowScanModal(true)
-  }
-
   const resetAddForm = () => {
-    setAddForm({ title: '', amount: '', category: 'Makanan', date: todayStr(), accountId: '', notes: '' })
+    setAddForm({ title: '', amount: '', category: categories[0]?.name || '', date: todayStr(), accountId: '', notes: '' })
     setShowAddModal(false)
   }
 
@@ -361,13 +346,7 @@ const PengeluaranView = () => {
           <Plus className="w-4 h-4" />
           Tambah Pengeluaran
         </button>
-        <button
-          onClick={handleOpenScan}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-100 dark:bg-zinc-800/60 hover:bg-zinc-200 dark:hover:bg-zinc-700/60 text-zinc-700 dark:text-zinc-300 text-sm font-bold rounded-xl border border-zinc-200 dark:border-zinc-700/50 transition-all duration-200 active:scale-95"
-        >
-          <ScanLine className="w-4 h-4" />
-          Scan Struk
-        </button>
+
       </motion.div>
 
       {/* ADD EXPENSE MODAL */}
@@ -437,17 +416,51 @@ const PengeluaranView = () => {
 
                 <div>
                   <label className={labelClass}>Kategori</label>
-                  <select
-                    value={addForm.category}
-                    onChange={(e) => setAddForm((f) => ({ ...f, category: e.target.value }))}
-                    className={inputClass}
-                  >
-                    {expenseCategoryList.map((cat) => (
-                      <option key={cat.name} value={cat.name}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex gap-2">
+                    <select
+                      value={addForm.category}
+                      onChange={(e) => setAddForm((f) => ({ ...f, category: e.target.value }))}
+                      className={inputClass}
+                    >
+                      <option value="" disabled>Pilih kategori</option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.name}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setShowNewCategory(true)}
+                      className="shrink-0 w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700/50 text-zinc-500 dark:text-zinc-400 hover:text-violet-600 dark:hover:text-violet-400 flex items-center justify-center transition-colors"
+                      title="Tambah kategori baru"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                  {showNewCategory && (
+                    <div className="flex gap-2 mt-2">
+                      <input
+                        type="text"
+                        value={newCategoryName}
+                        onChange={(e) => setNewCategoryName(e.target.value)}
+                        placeholder="Nama kategori"
+                        className={inputClass}
+                        autoFocus
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') { e.preventDefault(); handleCreateCategory() }
+                          if (e.key === 'Escape') { setShowNewCategory(false); setNewCategoryName("") }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleCreateCategory}
+                        className="shrink-0 px-3 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-500 transition-colors"
+                      >
+                        Simpan
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -472,15 +485,15 @@ const PengeluaranView = () => {
                     <option value="" disabled>
                       Pilih akun...
                     </option>
-                    {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Pengeluaran accounts dropdown', { count: accounts.length }); return null })()}
-                    {accounts.map((acc, idx) => {
-                      if (typeof console !== 'undefined') console.log('[RENDER] AccountOption', { index: idx, id: acc?.id, name: acc?.name, balance: acc?.balance })
-                      return (
-                      <option key={acc?.id || idx} value={acc?.id || ''}>
-                        {acc?.name || '—'} ({formatCurrency(acc?.balance || 0)})
-                      </option>
-                      )
-                    })}
+                     {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Pengeluaran accounts dropdown', { count: expenseAccounts.length }); return null })()}
+                     {expenseAccounts.map((acc, idx) => {
+                       if (typeof console !== 'undefined') console.log('[RENDER] AccountOption', { index: idx, id: acc?.id, name: acc?.name, balance: acc?.balance })
+                       return (
+                       <option key={acc?.id || idx} value={acc?.id || ''}>
+                         {acc?.name || '—'} ({formatCurrency(acc?.balance || 0)})
+                       </option>
+                       )
+                     })}
                   </select>
                 </div>
 
@@ -507,160 +520,47 @@ const PengeluaranView = () => {
         )}
       </AnimatePresence>
 
-      {/* SCAN STRUK MODAL */}
-      <AnimatePresence>
-        {showScanModal && (
-          <motion.div
-            key="scan-modal"
-            variants={modalOverlayVariants}
-            initial="hidden"
-            animate="visible"
-            exit="hidden"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-                  onClick={() => (setShowScanModal(false), setScanStep('upload'))}
-          >
-            <motion.div
-              key="scan-modal-content"
-              variants={modalContentVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="glass-card rounded-2xl p-6 shadow-xl border border-zinc-200/50 dark:border-zinc-800/80 w-full max-w-md"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between mb-5">
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <ScanLine className="w-4 h-4 text-violet-500" />
-                  Scan Struk
-                </h3>
-                <button
-            onClick={() => (setShowScanModal(false), setScanStep('upload'))}
-                  className="w-7 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 flex items-center justify-center transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {scanStep === 'upload' ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col items-center justify-center py-12 px-4"
-                >
-                  <button
-                    onClick={() => setScanStep('preview')}
-                    className="w-full flex flex-col items-center gap-4 p-10 rounded-2xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 hover:border-violet-400 dark:hover:border-violet-500 bg-zinc-50 dark:bg-zinc-900/40 transition-all duration-200 cursor-pointer group"
-                  >
-                    <div className="w-16 h-16 rounded-2xl bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                      <Upload className="w-7 h-7" />
-                    </div>
-                    <div className="text-center">
-                      <p className="text-sm font-bold text-zinc-700 dark:text-zinc-300">
-                        Upload Foto Struk
-                      </p>
-                      <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
-                        Klik untuk upload (simulasi)
-                      </p>
-                    </div>
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
-                >
-                  <div className="flex items-center gap-2 mb-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/50 rounded-xl">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                      OCR Selesai — Silakan periksa hasil scan sebelum menyimpan
-                    </span>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>
-                      <Store className="w-3 h-3 inline mr-1" />
-                      Merchant
-                    </label>
-                    <input
-                      type="text"
-                      value={scanForm.merchant}
-                      onChange={(e) => setScanForm((f) => ({ ...f, merchant: e.target.value }))}
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>
-                      <Tag className="w-3 h-3 inline mr-1" />
-                      Kategori
-                    </label>
-                    <select
-                      value={scanForm.category}
-                      onChange={(e) => setScanForm((f) => ({ ...f, category: e.target.value }))}
-                      className={inputClass}
-                    >
-                      {expenseCategoryList.map((cat) => (
-                        <option key={cat.name} value={cat.name}>
-                          {cat.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>
-                      <DollarSign className="w-3 h-3 inline mr-1" />
-                      Nominal
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-zinc-400 dark:text-zinc-500">
-                        Rp
-                      </span>
-                      <input
-                        type="number"
-                        value={scanForm.amount}
-                        onChange={(e) => setScanForm((f) => ({ ...f, amount: e.target.value }))}
-                        className={`${inputClass} pl-10`}
-                        min="0"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>
-                      <CalendarDays className="w-3 h-3 inline mr-1" />
-                      Tanggal
-                    </label>
-                    <input
-                      type="date"
-                      value={scanForm.date}
-                      onChange={(e) => setScanForm((f) => ({ ...f, date: e.target.value }))}
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <button
-                    onClick={handleScanSave}
-                    className="w-full py-2.5 nx-btn-primary-solid text-white text-sm font-bold rounded-xl transition-all duration-200 active:scale-[0.98]"
-                  >
-                    Simpan
-                  </button>
-                </motion.div>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* CATEGORY FILTER */}
       <motion.div variants={itemVariants}>
-        <div className="flex items-center gap-2 mb-3">
-          <Filter className="w-3.5 h-3.5 text-zinc-400" />
-          <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
-            Filter Kategori
-          </span>
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <Filter className="w-3.5 h-3.5 text-zinc-400" />
+            <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+              Filter Kategori
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowNewCategory(true)}
+            className="text-[10px] font-bold text-violet-600 dark:text-violet-400 hover:text-violet-500 flex items-center gap-1 transition-colors"
+          >
+            <Tag className="w-3 h-3" />
+            Tambah Kategori
+          </button>
         </div>
+        {showNewCategory && (
+          <div className="flex gap-2 mb-3">
+            <input
+              type="text"
+              value={newCategoryName}
+              onChange={(e) => setNewCategoryName(e.target.value)}
+              placeholder="Nama kategori baru"
+              className="w-full bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700/50 rounded-xl px-4 py-2 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); handleCreateCategory() }
+                if (e.key === 'Escape') { setShowNewCategory(false); setNewCategoryName("") }
+              }}
+            />
+            <button
+              type="button"
+              onClick={handleCreateCategory}
+              className="shrink-0 px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold hover:bg-violet-500 transition-colors"
+            >
+              Simpan
+            </button>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setSelectedCategory(null)}
@@ -672,9 +572,9 @@ const PengeluaranView = () => {
           >
             Semua
           </button>
-          {expenseCategoryList.map((cat) => (
+          {categories.map((cat) => (
             <button
-              key={cat.name}
+              key={cat.id}
               onClick={() => setSelectedCategory(cat.name)}
               className={`text-[10px] font-bold px-3 py-1.5 rounded-full border transition-all duration-200 flex items-center gap-1.5 ${
                 selectedCategory === cat.name
@@ -731,7 +631,7 @@ const PengeluaranView = () => {
               {(() => { if (typeof console !== 'undefined') console.log('[RENDER] Pengeluaran transactions', { count: sortedTransactions.length }); return null })()}
               {sortedTransactions.map((t, idx) => {
                 if (typeof console !== 'undefined') console.log('[RENDER] PengeluaranTransaction', { index: idx, id: t?.id, title: t?.description, amount: t?.amount, category: t?.category, date: t?.transactionDate, hasNotes: t?.notes != null })
-                const cat = expenseCategoryList.find((c) => c.name === t?.category)
+                const cat = categories.find((c) => c.name === t?.category)
                 return (
                   <tr
                     key={t.id}

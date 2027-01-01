@@ -9,6 +9,8 @@ interface TasksContextType {
   tasks: Task[]
   projects: Project[]
 
+  refreshTasksAndProjects: () => Promise<void>
+
   addTask: (task: Task) => Promise<void>
   updateTaskStatus: (taskId: string, newStatus: Task["status"]) => Promise<void>
   deleteTask: (taskId: string) => Promise<void>
@@ -29,6 +31,24 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [projects, setProjects] = useState<Project[]>([])
 
+  const refreshTasksAndProjects = useCallback(async () => {
+    try {
+      const [taskRes, projRes] = await Promise.all([
+        apiClient.get<Task[]>('/api/tasks?limit=200'),
+        apiClient.get<Project[]>('/api/projects')
+      ])
+
+      if (taskRes.success && taskRes.data) {
+        setTasks(taskRes.data)
+      }
+      if (projRes.success && projRes.data) {
+        setProjects(projRes.data)
+      }
+    } catch (err) {
+      console.error("Failed to load tasks and projects:", err)
+    }
+  }, [])
+
   useEffect(() => {
     if (!isLoggedIn) {
       setTasks([])
@@ -36,26 +56,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    const loadTasksData = async () => {
-      try {
-        const [taskRes, projRes] = await Promise.all([
-          apiClient.get<Task[]>('/api/tasks?limit=200'),
-          apiClient.get<Project[]>('/api/projects')
-        ])
-
-        if (taskRes.success && taskRes.data) {
-          setTasks(taskRes.data)
-        }
-        if (projRes.success && projRes.data) {
-          setProjects(projRes.data)
-        }
-      } catch (err) {
-        console.error("Failed to load tasks and projects:", err)
-      }
-    }
-
-    loadTasksData()
-  }, [isLoggedIn])
+    refreshTasksAndProjects()
+  }, [isLoggedIn, refreshTasksAndProjects])
 
   const addTask = useCallback(async (task: Task) => {
     const res = await apiClient.post<Task>('/api/tasks', task)
@@ -133,7 +135,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   return (
     <TasksContext.Provider
       value={{
-        tasks, projects,
+        tasks, projects, refreshTasksAndProjects,
         addTask, updateTaskStatus, deleteTask, updateTask, duplicateTask, convertTaskToProject,
         addProject, updateProject, deleteProject, updateProjectProgress,
       }}

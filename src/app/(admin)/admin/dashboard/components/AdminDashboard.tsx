@@ -1,6 +1,9 @@
 "use client"
+import React, { useEffect, useState } from "react"
 import { Users, Coins, Activity } from "lucide-react"
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime"
+import { apiClient } from "@/lib/api-client"
+import { useApp } from "@/context/AppContext"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
 import { radius } from "@/design-system/desktop/admin/theme/radius"
@@ -24,11 +27,101 @@ interface AdminDashboardProps {
   router: AppRouterInstance
 }
 
+type DashboardSnapshot = {
+  totalUsers: number
+  activeUsers: number
+  newUsersToday: number
+  totalTeams: number
+  totalProjects: number
+  totalGoals: number
+  totalTrips: number
+  totalWishlist: number
+  totalFeedback: number
+  totalTestimonials: number
+  totalAiRequests: number
+  totalActiveSubscriptions: number
+  revenueSummary: { totalInvoiced: number }
+  subscriptionSummary?: {
+    totalUsers: number
+    freeUsers: number
+    proUsers: number
+    lifetimeUsers: number
+    activeSubscriptions: number
+    expiredSubscriptions: number
+    upgradeRate: number
+    conversionRate: number
+    subscriptionRetention: number
+    revenue: number
+    mrr: number
+    arr: number
+    totalInvoices: number
+  }
+  systemHealth: { databaseStatus: string }
+}
+
+type SystemHealthSnapshot = {
+  databaseStatus: string
+  totalPlans: number
+  nodeVersion: string
+  environment: string
+  platform: string
+}
+
 export default function AdminDashboard({
   adminUsers, adminActivityLogs, productConfig,
   totalSubscribers, freeUsers, proUsers, lifetimeUsers, enterpriseUsers,
   mrr, arr, systemLogs, router,
 }: AdminDashboardProps) {
+  const { aiAnalytics } = useApp()
+  const [dashboard, setDashboard] = useState<DashboardSnapshot | null>(null)
+  const [systemHealth, setSystemHealth] = useState<SystemHealthSnapshot | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    const loadDashboard = async () => {
+      const res = await apiClient.get<DashboardSnapshot>("/api/admin/dashboard")
+      if (alive && res.success && res.data) {
+        setDashboard(res.data)
+      }
+    }
+
+    void loadDashboard()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    const loadSystemHealth = async () => {
+      const res = await apiClient.get<SystemHealthSnapshot>("/api/admin/system-health")
+      if (alive && res.success && res.data) {
+        setSystemHealth(res.data)
+      }
+    }
+
+    void loadSystemHealth()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const dashboardUsers = dashboard?.totalUsers ?? adminUsers.length
+  const subscriptionSummary = dashboard?.subscriptionSummary
+  const dashboardFreeUsers = subscriptionSummary?.freeUsers ?? freeUsers
+  const dashboardProUsers = subscriptionSummary?.proUsers ?? proUsers
+  const dashboardLifetimeUsers = subscriptionSummary?.lifetimeUsers ?? lifetimeUsers
+  const dashboardEnterpriseUsers = dashboard?.totalActiveSubscriptions ?? enterpriseUsers
+  const dashboardMrr = subscriptionSummary?.mrr ?? mrr
+  const dashboardArr = subscriptionSummary?.arr ?? arr
+  const dashboardTotalSubscribers = dashboard?.totalActiveSubscriptions ?? totalSubscribers
+  const dashboardAiToday = aiAnalytics?.todayRequests ?? aiUsage.used
+  const liveSystemLogs = adminActivityLogs.length > 0
+    ? adminActivityLogs.slice(0, 5).map((log) => `[${log.timestamp}] ${log.action} - ${log.details}`)
+    : [
+        dashboard?.systemHealth.databaseStatus ? `INFO [DB] Database status: ${dashboard.systemHealth.databaseStatus}` : "INFO [DB] Dashboard data loaded",
+      ]
+
   return (
     <div className="space-y-8">
       <AdminHeader
@@ -42,24 +135,24 @@ export default function AdminDashboard({
           badge="Aktif"
           badgeColor={cn(colors.success.text, colors.success.bg)}
           label="Total User Terdaftar"
-          value={`${adminUsers.length} Users`}
-          subtext={`${totalSubscribers} paid subscribers (${Math.round(totalSubscribers / adminUsers.length * 100)}% conversion)`}
+          value={`${dashboardUsers} Users`}
+          subtext={`${dashboardTotalSubscribers} paid subscribers (${dashboardUsers > 0 ? Math.round((dashboardTotalSubscribers / dashboardUsers) * 100) : 0}% conversion)`}
         />
         <AdminStatsCard
           icon={<Coins className={cn("w-5 h-5", colors.warning.text)} />}
           badge="Simulasi"
           badgeColor={cn(colors.warning.text, colors.warning.bg)}
           label="Monthly Recurring Revenue"
-          value={`Rp ${(mrr).toLocaleString("id-ID")}`}
-          subtext={`ARR Projected: Rp ${(arr).toLocaleString("id-ID")}`}
+          value={`Rp ${(dashboardMrr).toLocaleString("id-ID")}`}
+          subtext={`ARR Projected: Rp ${(dashboardArr).toLocaleString("id-ID")}`}
         />
         <AdminStatsCard
           icon={<Activity className="w-5 h-5 text-pink-400" />}
-          badge="99.98%"
+          badge={systemHealth?.databaseStatus === "connected" ? "Live" : "Down"}
           badgeColor="text-pink-400 bg-pink-500/10"
-          label="Latensi API Gateway"
-          value="12 ms"
-          subtext="Gateway respons average"
+          label="Database Health"
+          value={systemHealth?.databaseStatus === "connected" ? "Connected" : "Disconnected"}
+          subtext={systemHealth ? `${systemHealth.totalPlans} plans detected on ${systemHealth.platform}` : "Waiting for live health snapshot"}
         />
       </div>
 
@@ -69,25 +162,25 @@ export default function AdminDashboard({
             <h3 className={cn(typography.body.small, "font-black", colors.text.inverse, "uppercase tracking-wider mb-4")}>Subscription Distribution</h3>
             <div className="space-y-3 font-bold text-xs">
               <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span className={colors.text.muted}>Enterprise Users</span>
-                <span className={cn("font-extrabold", colors.success.text)}>{enterpriseUsers}</span>
+                <span className={colors.text.muted}>Active Subscriptions</span>
+                <span className={cn("font-extrabold", colors.success.text)}>{dashboard?.totalActiveSubscriptions ?? dashboardEnterpriseUsers}</span>
+              </div>
+              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
+                <span className={colors.text.muted}>Free Users</span>
+                <span className={cn("font-extrabold", colors.primary.text)}>{dashboardFreeUsers}</span>
+              </div>
+              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
+                <span className={colors.text.muted}>Pro Users</span>
+                <span className={cn("font-extrabold", colors.info.text)}>{dashboardProUsers}</span>
               </div>
               <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
                 <span className={colors.text.muted}>Lifetime Users</span>
-                <span className={cn("font-extrabold", colors.primary.text)}>{lifetimeUsers}</span>
-              </div>
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span className={colors.text.muted}>Pro Plan Users</span>
-                <span className={cn("font-extrabold", colors.info.text)}>{proUsers}</span>
-              </div>
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span className={colors.text.muted}>Free Tier Users</span>
-                <span className={cn("font-extrabold", colors.text.secondary)}>{freeUsers}</span>
+                <span className={cn("font-extrabold", colors.text.secondary)}>{dashboardLifetimeUsers}</span>
               </div>
             </div>
           </div>
           <div className={cn("mt-4 pt-4 border-t", colors.border.light, "text-center")}>
-            <span className={cn("text-[9px]", colors.text.secondary, "uppercase tracking-wider font-extrabold")}>Data dari database</span>
+            <span className={cn("text-[9px]", colors.text.secondary, "uppercase tracking-wider font-extrabold")}>Live snapshot from database</span>
           </div>
         </div>
 
@@ -129,7 +222,7 @@ export default function AdminDashboard({
           <div>
             <h3 className={cn(typography.body.small, "font-black", colors.text.inverse, "uppercase tracking-wider mb-4")}>Core Infrastructure Logs</h3>
             <div className={cn("bg-zinc-955 p-3", radius["2xl"], "font-mono text-[9px]", colors.text.muted, "space-y-1.5 max-h-40 overflow-y-auto")}>
-              {systemLogs.map((log, idx) => (
+              {liveSystemLogs.map((log, idx) => (
                 <div key={idx} className={cn(log.includes("WARN") ? colors.warning.text : colors.success.text)}>
                   {log}
                 </div>
@@ -145,7 +238,7 @@ export default function AdminDashboard({
       <div className={cn(colors.background.sidebar, "border", colors.border.light, "rounded-3xl p-6", shadows.sm, "space-y-4")}>
         <h3 className={cn(typography.body.small, "font-black", colors.text.inverse, "uppercase tracking-wider")}>Aktivitas Sistem & Admin Terbaru</h3>
         <div className={cn("divide-y", colors.border.light)}>
-          {adminActivityLogs.slice(0, 3).map((log) => (
+          {(adminActivityLogs.length > 0 ? adminActivityLogs.slice(0, 3) : [{ id: "fallback", action: "No Data", details: "Audit log belum tersedia.", timestamp: "-" }]).map((log) => (
             <div key={log.id} className="py-3 flex items-center justify-between text-xs">
               <div className="space-y-0.5">
                 <span className={cn("font-black", colors.text.inverse)}>{log.action}</span>

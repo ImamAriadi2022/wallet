@@ -50,8 +50,7 @@ export default function TopNavbar() {
         return "Workspace / Tugas"
       case "/projects":
         return "Workspace / Proyek"
-      case "/goals":
-        return "Workspace / Goals OS"
+
       case "/wishlist":
         return "Workspace / Wishlist"
       case "/finance":
@@ -77,11 +76,8 @@ export default function TopNavbar() {
       case "/travel":
         return "Workspace / Rencana Travel"
       case "/kondangan":
-        return "Sosial / Amplop Kondangan"
-      case "/kenangan":
-        return "Sosial / Kenangan"
-      case "/harga-pertemanan":
-        return "Sosial / Harga Pertemanan"
+        return "Modul Finansial / Amplop Kondangan"
+
       case "/statistik":
         return "Analisis / Statistik"
       case "/laporan":
@@ -274,10 +270,14 @@ export default function TopNavbar() {
         {/* User profile Initials icon */}
         <button
           onClick={() => router.push("/profile")}
-          className={cn(radius.xl, typography.body.small, shadows.sm, "w-8.5 h-8.5 bg-gradient-to-br from-violet-600 to-indigo-650 text-white font-extrabold flex items-center justify-center border border-white/10 outline-none focus:ring-2 focus:ring-violet-500/40")}
+          className={cn(radius.xl, typography.body.small, shadows.sm, "w-8.5 h-8.5 bg-gradient-to-br from-violet-600 to-indigo-650 text-white font-extrabold flex items-center justify-center border border-white/10 outline-none focus:ring-2 focus:ring-violet-500/40 overflow-hidden")}
           title="Menu Profil Saya"
         >
-          {currentUser.avatar}
+          {currentUser.avatar && (currentUser.avatar.startsWith("/") || currentUser.avatar.startsWith("http")) ? (
+            <img src={currentUser.avatar} alt="Avatar" className="w-full h-full object-cover" />
+          ) : (
+            currentUser.avatar
+          )}
         </button>
 
       </div>

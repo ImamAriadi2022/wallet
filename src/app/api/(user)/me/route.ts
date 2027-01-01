@@ -36,6 +36,37 @@ export async function GET(req: NextRequest) {
       privacyService.getNotificationPreference(authenticatedUser.id),
       privacyService.getPrivacyPreference(authenticatedUser.id),
     ]);
+    const [subscription, aiQuota] = await Promise.all([
+      prisma.subscription.findUnique({
+        where: { userId: authenticatedUser.id },
+        select: {
+          startedAt: true,
+          expiresAt: true,
+          isLifetime: true,
+          status: true,
+          plan: {
+            select: {
+              name: true,
+              slug: true,
+              dailyAIQuota: true,
+              maxTeams: true,
+              maxProjects: true,
+              maxGoals: true,
+              maxTrips: true,
+              maxWishlist: true,
+            },
+          },
+        },
+      }),
+      prisma.aIQuota.findUnique({
+        where: { userId: authenticatedUser.id },
+        select: {
+          dailyLimit: true,
+          usedToday: true,
+          lastResetDate: true,
+        },
+      }),
+    ]);
 
     const { ...safeUser } = user as any;
 
@@ -46,6 +77,8 @@ export async function GET(req: NextRequest) {
         settings,
         notificationPreference,
         privacyPreference,
+        subscription,
+        aiQuota,
       }, 'User core data retrieved successfully')
     );
   } catch (error) {

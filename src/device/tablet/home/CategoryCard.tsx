@@ -41,39 +41,30 @@ export default function TabletCategoryCard({ category, itemCount, badge, onSelec
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, type: "spring", stiffness: 100 }}
-      whileHover={{ scale: 1.03 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
       onClick={onSelect}
       className={cn(
-        "relative text-left p-5 rounded-2xl border overflow-hidden transition-all",
+        "relative flex flex-col items-center justify-center text-center p-5 rounded-2xl border overflow-hidden transition-all",
         "bg-gradient-to-br",
         colorMap[category.color] || colorMap.violet,
         "hover:shadow-lg hover:shadow-violet-500/10"
       )}
     >
-      <div className="flex flex-col gap-3">
-        <div className={cn(
-          "w-12 h-12 rounded-xl flex items-center justify-center",
-          iconBgMap[category.color] || iconBgMap.violet
-        )}>
-          <Icon className="w-6 h-6" />
-        </div>
-
-        <div>
-          <h3 className="text-base font-bold text-white">{category.name}</h3>
-          <p className="text-xs text-zinc-400 mt-0.5">{category.description}</p>
-
-          {itemCount && (
-            <p className="text-[10px] font-semibold text-zinc-500 mt-2">{itemCount}</p>
-          )}
-        </div>
-
-        {badge && (
-          <span className="absolute top-3 right-3 text-[8px] font-bold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400 border border-violet-500/30">
-            {badge}
-          </span>
-        )}
+      <div className={cn(
+        "w-11 h-11 rounded-xl flex items-center justify-center mb-1 shrink-0",
+        iconBgMap[category.color] || iconBgMap.violet
+      )}>
+        <Icon className="w-5.5 h-5.5" />
       </div>
+
+      <h3 className="text-sm font-extrabold text-white truncate w-full mt-2 px-1">
+        {category.name}
+      </h3>
+
+      {badge && (
+        <span className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-violet-400 animate-pulse border border-violet-500/30" />
+      )}
     </motion.button>
   )
 }

@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { motion } from "framer-motion"
+import { apiClient } from "@/lib/api-client"
 import { 
   Plane, MapPin, Calendar, Wallet, CheckSquare, 
   Clock, ArrowLeft, Info, CalendarRange, Sparkles
@@ -64,6 +65,12 @@ function SharePageContent() {
       setTripData(parsed)
       if (parsed.checklist) {
         setLocalChecklist(parsed.checklist)
+      }
+      if (idParam) {
+        void apiClient.post("/api/public-shares/view", {
+          resourceType: "TRIP",
+          resourceId: idParam,
+        })
       }
     } else {
       setError("Data rencana perjalanan tidak ditemukan. Tautan mungkin rusak, sudah kedaluwarsa, atau tidak disimpan di local storage peramban Anda.")

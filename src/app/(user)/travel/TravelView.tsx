@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { useApp } from "@/context/AppContext"
+import { apiClient } from "@/lib/api-client"
 import { formatCurrency } from "@/lib/formatter"
-import { Plane, Plus, Info, Wallet, CalendarRange, CheckSquare, Search, Award, BookOpen } from "lucide-react"
-import { Trip, TravelChecklistItem, TravelResearchItem, TravelReview, TravelKnowledgeItem, TravelAgendaItem } from "@/types"
+import { Plane, Plus, Info, Wallet, CalendarRange, CheckSquare, Search, Award, BookOpen, PiggyBank } from "lucide-react"
+import { Trip, TravelChecklistItem, TravelResearchItem, TravelKnowledgeItem, TravelAgendaItem } from "@/types"
 import TripEmptyState from "./components/TripEmptyState"
 import StatsCards from "./components/StatsCards"
 import TripSidebar from "./components/TripSidebar"
@@ -17,6 +18,7 @@ import TripChecklistTab from "./components/TripChecklistTab"
 import TripResearchTab from "./components/TripResearchTab"
 import TripReviewTab from "./components/TripReviewTab"
 import TripKnowledgeTab from "./components/TripKnowledgeTab"
+import TripSavingTab from "./components/TripSavingTab"
 import AddTripModal from "./components/AddTripModal"
 import AddSavingModal from "./components/AddSavingModal"
 import AddExpenseModal from "./components/AddExpenseModal"
@@ -41,7 +43,7 @@ export default function TravelView() {
   const { 
     trips, addTrip, addTripExpense, addTripSaving, 
     updateTrip, accounts, addActivityLog, addNotification,
-    currentUser
+    currentUser, refreshAccounts
   } = useApp()
 
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null)
@@ -101,7 +103,7 @@ export default function TravelView() {
   const [expenseTitle, setExpenseTitle] = useState("")
 
   const [newChecklistItem, setNewChecklistItem] = useState({
-    title: "", category: "Pakaian" as any, estimatedCost: "", notes: "", referenceLinks: ""
+    title: "", category: "Pakaian" as any, notes: "", referenceLinks: ""
   })
   const [checklistFilter, setChecklistFilter] = useState<string>("All")
 
@@ -136,7 +138,7 @@ export default function TravelView() {
     return (savedAmount / budget) * 100
   }
 
-  const handleAddTrip = () => {
+  const handleAddTrip = async () => {
     if (!newTrip.title || !newTrip.destination || !newTrip.startDate || !newTrip.endDate) {
       alert("Harap isi Nama, Destinasi, Tanggal Mulai dan Selesai!")
       return
@@ -163,13 +165,22 @@ export default function TravelView() {
       status: "PLANNING",
       startDate: newTrip.startDate,
       endDate: newTrip.endDate,
-      budgetBreakdown: { transport, accommodation, food, tourism, shopping, emergencyFund, other },
+      budgetBreakdown: {
+        transport, accommodation, food, tourism, shopping, emergencyFund, other,
+        transportDetails: transport > 0 ? [{ label: "Transportasi", amount: transport }] : [],
+        accommodationDetails: accommodation > 0 ? [{ label: "Akomodasi", amount: accommodation }] : [],
+        foodDetails: food > 0 ? [{ label: "Konsumsi", amount: food }] : [],
+        tourismDetails: tourism > 0 ? [{ label: "Wisata", amount: tourism }] : [],
+        shoppingDetails: shopping > 0 ? [{ label: "Belanja", amount: shopping }] : [],
+        otherDetails: other > 0 ? [{ label: "Lain-lain", amount: other }] : [],
+      },
       checklist: [],
       research: [],
       knowledgeBase: []
     }
 
-    addTrip(tripData)
+    const savedTrip = await addTrip(tripData)
+    await refreshAccounts()
     addActivityLog({
       id: `act-add-trip-${Date.now()}`,
       type: "TRAVEL",
@@ -179,25 +190,30 @@ export default function TravelView() {
     })
     setNewTrip({ title: "", destination: "", startDate: "", endDate: "",
       transport: "0", accommodation: "0", food: "0", tourism: "0", shopping: "0", emergencyFund: "0", other: "0" })
-    setSelectedTripId(tripId)
+    setSelectedTripId(savedTrip.id)
     setShowAddModal(false)
   }
 
-  const handleAddSaving = () => {
+  const handleAddSaving = async () => {
     if (!savingAmount || !savingSourceAccount || !selectedTrip) return
     const amount = Number(savingAmount)
-    addTripSaving(selectedTrip.id, amount, savingSourceAccount)
-    addNotification({
-      id: `notif-save-${Date.now()}`,
-      category: "FINANCE",
-      title: "Tabungan Perjalanan Berhasil",
-      description: `Berhasil menyisihkan ${formatCurrency(amount)} untuk trip '${selectedTrip.title}'.`,
-      time: "Baru saja",
-      unread: true,
-    })
-    setSavingAmount("")
-    setSavingSourceAccount("")
-    setShowSavingModal(false)
+    const success = await addTripSaving(selectedTrip.id, amount, savingSourceAccount)
+    if (success) {
+      await refreshAccounts()
+      addNotification({
+        id: `notif-save-${Date.now()}`,
+        category: "FINANCE",
+        title: "Tabungan Perjalanan Berhasil",
+        description: `Berhasil menyisihkan ${formatCurrency(amount)} untuk trip '${selectedTrip.title}'.`,
+        time: "Baru saja",
+        unread: true,
+      })
+      setSavingAmount("")
+      setSavingSourceAccount("")
+      setShowSavingModal(false)
+    } else {
+      alert("Gagal menyetor tabungan. Mohon periksa saldo dompet Anda.")
+    }
   }
 
   const handleAddExpenseClick = () => {
@@ -255,20 +271,12 @@ export default function TravelView() {
       id: "chk-" + Date.now().toString(36),
       title: newChecklistItem.title,
       category: newChecklistItem.category,
-      estimatedCost: Number(newChecklistItem.estimatedCost) || 0,
       isCompleted: false,
       notes: newChecklistItem.notes || undefined,
       referenceLinks: newChecklistItem.referenceLinks || undefined
     }
-    const updatedBreakdown = { ...(selectedTrip.budgetBreakdown || {
-      transport: 0, accommodation: 0, food: 0, tourism: 0, shopping: 0, emergencyFund: 0, other: 0
-    }) }
-    const key = newChecklistItem.category.toLowerCase()
-    if (newItem.estimatedCost > 0 && (updatedBreakdown as any)[key] !== undefined) {
-      (updatedBreakdown as any)[key] += newItem.estimatedCost
-    }
-    updateTrip(selectedTrip.id, { checklist: [...items, newItem], budgetBreakdown: updatedBreakdown })
-    setNewChecklistItem({ title: "", category: "Pakaian", estimatedCost: "", notes: "", referenceLinks: "" })
+    updateTrip(selectedTrip.id, { checklist: [...items, newItem] })
+    setNewChecklistItem({ title: "", category: "Pakaian", notes: "", referenceLinks: "" })
   }
 
   const toggleChecklist = (itemId: string) => {
@@ -356,7 +364,7 @@ export default function TravelView() {
       budgetBreakdown: selectedTrip.budgetBreakdown,
       username: currentUser.username,
       checklist: selectedTrip.checklist?.map(item => ({
-        title: item.title, category: item.category, estimatedCost: item.estimatedCost,
+        title: item.title, category: item.category,
         isCompleted: item.isCompleted, notes: item.notes
       })),
       agenda: selectedTrip.agenda?.map(item => ({
@@ -369,7 +377,16 @@ export default function TravelView() {
         localStorage.setItem(`shared_trip_${selectedTrip.id}`, JSON.stringify(shareData))
       }
       const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'
-      return `${origin}/travel/share?id=${selectedTrip.id}&by=${currentUser.username}`
+      const shareLink = `${origin}/travel/share?id=${selectedTrip.id}&by=${currentUser.username}`
+      void apiClient.post("/api/public-shares", {
+        resourceType: "TRIP",
+        resourceId: selectedTrip.id,
+        title: selectedTrip.title,
+        owner: currentUser.username || "user_nexai",
+        shareUrl: shareLink,
+        payload: shareData,
+      })
+      return shareLink
     } catch (e) {
       console.error(e)
       return ""
@@ -429,10 +446,6 @@ export default function TravelView() {
 
   const allReviews = trips.filter(t => t.status === "COMPLETED" || (t.knowledgeBase && t.knowledgeBase.length > 0))
 
-  if (!selectedTrip && trips.length === 0) {
-    return <TripEmptyState />
-  }
-
   const handleSelectTrip = (id: string, status: string) => {
     setSelectedTripId(id)
     if (status === "COMPLETED") {
@@ -442,6 +455,8 @@ export default function TravelView() {
     }
   }
 
+  const isEmpty = !selectedTrip && trips.length === 0
+
   return (
     <motion.div
       variants={containerVariants}
@@ -449,6 +464,10 @@ export default function TravelView() {
       animate="show"
       className="space-y-6 max-w-7xl mx-auto pb-10"
     >
+      {isEmpty ? (
+        <TripEmptyState onAddTrip={() => setShowAddModal(true)} />
+      ) : (
+        <>
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white flex items-center gap-2.5">
@@ -497,16 +516,17 @@ export default function TravelView() {
                 />
 
                 <div className="flex border-b border-zinc-200 dark:border-zinc-850 overflow-x-auto gap-2 scrollbar-none">
-                  {[
-                    { id: "overview", label: "Ringkasan & Tabungan", icon: "Info" },
-                    { id: "budget", label: "Budget Breakdown", icon: "Wallet" },
+  {[
+    { id: "overview", label: "Ringkasan", icon: "Info" },
+    { id: "tabungan", label: "Tabungan", icon: "PiggyBank" },
+    { id: "budget", label: "Budget Breakdown", icon: "Wallet" },
                     { id: "agenda", label: "Agenda Perjalanan", icon: "CalendarRange" },
                     { id: "checklist", label: "Checklist Barang", icon: "CheckSquare" },
                     { id: "research", label: "Riset Biaya", icon: "Search" },
                     { id: "review", label: "Trip Review", icon: "Award" },
                     { id: "knowledge", label: "Knowledge Base", icon: "BookOpen" }
                   ].map((tab) => {
-                    const tabIcons: Record<string, React.ElementType> = { Info, Wallet, CalendarRange, CheckSquare, Search, Award, BookOpen }
+                    const tabIcons: Record<string, React.ElementType> = { Info, PiggyBank, Wallet, CalendarRange, CheckSquare, Search, Award, BookOpen }
                     const Icon = tabIcons[tab.icon]
                     const isCompletedTab = tab.id === "review"
                     const isDisabled = isCompletedTab && selectedTrip.status !== "COMPLETED"
@@ -546,10 +566,34 @@ export default function TravelView() {
                     />
                   )}
 
-                  {activeTab === "budget" && (
+  {activeTab === "tabungan" && (
+    <TripSavingTab
+      selectedTrip={selectedTrip}
+      accounts={accounts}
+      onAddSaving={async (id, amount, accountId) => {
+        await addTripSaving(id, amount, accountId)
+        await refreshAccounts()
+        addNotification({
+          id: `notif-save-${Date.now()}`,
+          category: "FINANCE",
+          title: "Tabungan Perjalanan Berhasil",
+          description: `Berhasil menyisihkan ${formatCurrency(amount)} untuk trip '${selectedTrip.title}'.`,
+          time: "Baru saja",
+          unread: true,
+        })
+      }}
+    />
+  )}
+
+  {activeTab === "budget" && (
                     <TripBudgetTab
                       selectedTrip={selectedTrip}
-                      onUpdateBudget={(id, breakdown) => updateTrip(id, { budgetBreakdown: breakdown })}
+                      onUpdateBudget={async (id, breakdown) => {
+                        const total = (breakdown.transport || 0) + (breakdown.accommodation || 0)
+                          + (breakdown.food || 0) + (breakdown.tourism || 0) + (breakdown.shopping || 0)
+                          + (breakdown.emergencyFund || 0) + (breakdown.other || 0)
+                        await updateTrip(id, { budgetBreakdown: breakdown, budget: total })
+                      }}
                     />
                   )}
 
@@ -614,6 +658,7 @@ export default function TravelView() {
           <p className="text-[10px] text-zinc-400 mt-1">Mulai rencanakan perjalanan pertama Anda sekarang.</p>
         </motion.div>
       )}
+      </>)}
 
       <KnowledgeBaseDirectory allReviews={allReviews} />
 

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useRef } from "react"
 
-export type CategoryId = "home" | "finance" | "productivity" | "travel" | "wishlist" | "privacy" | "collaboration" | "agenda"
+export type CategoryId = "home" | "finance" | "productivity" | "travel" | "wishlist" | "collaboration" | "settings"
 
 export interface BottomNavItem {
   id: string
@@ -32,19 +32,18 @@ const CATEGORIES: CategoryConfig[] = [
       { id: "accounts", label: "Accounts", href: "/finance", icon: "Wallet" },
       { id: "transactions", label: "Transactions", href: "/laporan", icon: "ArrowLeftRight" },
       { id: "reports", label: "Reports", href: "/statistik", icon: "BarChart3" },
-      { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
     ],
   },
   {
     id: "productivity",
     name: "Productivity",
-    description: "Task, Notes & Goals",
+    description: "Task, Notes & Wishlist",
     icon: "CheckSquare",
     color: "violet",
     navItems: [
       { id: "home", label: "Home", href: "/workspace", icon: "LayoutDashboard" },
       { id: "tasks", label: "Tasks", href: "/tasks", icon: "ListTodo" },
-      { id: "goals", label: "Goals", href: "/goals", icon: "Target" },
+      { id: "wishlist", label: "Wishlist", href: "/wishlist", icon: "Gift" },
       { id: "notes", label: "Notes", href: "/projects", icon: "FileText" },
       { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
     ],
@@ -60,20 +59,6 @@ const CATEGORIES: CategoryConfig[] = [
       { id: "workspace", label: "Workspace", href: "/teams", icon: "Building2" },
       { id: "members", label: "Members", href: "/teams", icon: "Users" },
       { id: "activity", label: "Activity", href: "/activity", icon: "Activity" },
-      { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
-    ],
-  },
-  {
-    id: "privacy",
-    name: "Privacy",
-    description: "Vault & Passwords",
-    icon: "Shield",
-    color: "rose",
-    navItems: [
-      { id: "home", label: "Home", href: "/workspace", icon: "LayoutDashboard" },
-      { id: "vault", label: "Vault", href: "/pengaturan", icon: "Shield" },
-      { id: "passwords", label: "Passwords", href: "/pengaturan", icon: "Key" },
-      { id: "secure-notes", label: "Secure Notes", href: "/projects", icon: "FileLock" },
       { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
     ],
   },
@@ -106,17 +91,17 @@ const CATEGORIES: CategoryConfig[] = [
     ],
   },
   {
-    id: "agenda",
-    name: "Agenda",
-    description: "Calendar & Reminder",
-    icon: "Calendar",
+    id: "settings",
+    name: "Pengaturan",
+    description: "Konfigurasi & Keamanan",
+    icon: "Settings",
     color: "amber",
     navItems: [
       { id: "home", label: "Home", href: "/workspace", icon: "LayoutDashboard" },
-      { id: "calendar", label: "Calendar", href: "/kalender", icon: "Calendar" },
-      { id: "timeline", label: "Timeline", href: "/activity", icon: "Timeline" },
-      { id: "reminder", label: "Reminder", href: "/notifications", icon: "Bell" },
-      { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
+      { id: "profile", label: "Profile", href: "/pengaturan", icon: "User" },
+      { id: "security", label: "Security", href: "/pengaturan", icon: "Shield" },
+      { id: "theme", label: "Theme", href: "/pengaturan", icon: "Palette" },
+      { id: "feedback", label: "Feedback", href: "/pengaturan", icon: "MessageSquareText" },
     ],
   },
 ]
