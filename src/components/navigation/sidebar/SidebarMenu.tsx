@@ -14,6 +14,7 @@ import React from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/user/theme/colors"
 import { radius } from "@/design-system/desktop/user/theme/radius"
+import { FEATURE_VISIBILITY } from "@/shared/constants/featureVisibility"
 
 interface Props {
   isAdmin: boolean
@@ -101,9 +102,15 @@ export default function SidebarMenu({ isAdmin }: Props) {
 
       <NavLink href="/workspace" icon={LayoutDashboard} label="Command Center"
         active={pathname === "/workspace" || pathname === "/"} />
-      <NavLink href="/tasks" icon={ListTodo} label="Tasks" active={pathname === "/tasks"} />
-      <NavLink href="/projects" icon={FolderKanban} label="Projects" active={pathname === "/projects"} />
-      <NavLink href="/wishlist" icon={Gift} label="Wishlist" active={pathname === "/wishlist"} />
+      {FEATURE_VISIBILITY.tasks && (
+        <NavLink href="/tasks" icon={ListTodo} label="Tasks" active={pathname === "/tasks"} />
+      )}
+      {FEATURE_VISIBILITY.projects && (
+        <NavLink href="/projects" icon={FolderKanban} label="Projects" active={pathname === "/projects"} />
+      )}
+      {FEATURE_VISIBILITY.wishlist && (
+        <NavLink href="/wishlist" icon={Gift} label="Wishlist" active={pathname === "/wishlist"} />
+      )}
 
       <span className="text-[9px] font-black uppercase text-zinc-405 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-4 mb-1 block">Modules</span>
 
@@ -136,7 +143,10 @@ export default function SidebarMenu({ isAdmin }: Props) {
                 { href: "/saldo-digital", label: "Saldo Digital" },
                 { href: "/tabungan", label: "Tabungan" },
                 { href: "/hutang-piutang", label: "Hutang Piutang" },
-                { href: "/kondangan", label: "Amplop Kondangan" },
+                ...(FEATURE_VISIBILITY.kondangan ? [{ href: "/kondangan", label: "Amplop Kondangan" }] : []),
+                ...(FEATURE_VISIBILITY.investasi ? [{ href: "/investasi", label: "Investasi" }] : []),
+                ...(FEATURE_VISIBILITY.laporan ? [{ href: "/laporan", label: "Laporan" }] : []),
+                ...(FEATURE_VISIBILITY.statistik ? [{ href: "/statistik", label: "Statistik" }] : []),
               ].map(item => (
                 <Link key={item.href} href={item.href}
                   className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg,
@@ -150,15 +160,27 @@ export default function SidebarMenu({ isAdmin }: Props) {
         </AnimatePresence>
       </div>
 
-      <NavLink href="/travel" icon={Plane} label="Travel Budget" active={pathname === "/travel"} />
+      {FEATURE_VISIBILITY.travel && (
+        <NavLink href="/travel" icon={Plane} label="Travel Budget" active={pathname === "/travel"} />
+      )}
 
       <span className="text-[9px] font-black uppercase text-zinc-405 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-4 mb-1 block">NEXAI OS Engine</span>
 
-      <NavLink href="/teams" icon={Users} label="Teams Workspace" active={pathname?.startsWith("/teams")} />
-      <NavLink href="/activity" icon={History} label="Activity Feed" active={pathname === "/activity"} />
-      <NavLink href="/campaigns" icon={Sparkles} label="Campaigns" active={pathname === "/campaigns"} />
-      <NavLink href="/testimoni" icon={MessageSquareQuote} label="Testimoni" active={pathname === "/testimoni"} />
-      <NavLink href="/trust" icon={ShieldCheck} label="Trust Center" active={pathname === "/trust"} />
+      {FEATURE_VISIBILITY.teams && (
+        <NavLink href="/teams" icon={Users} label="Teams Workspace" active={pathname?.startsWith("/teams")} />
+      )}
+      {FEATURE_VISIBILITY.activity && (
+        <NavLink href="/activity" icon={History} label="Activity Feed" active={pathname === "/activity"} />
+      )}
+      {FEATURE_VISIBILITY.campaigns && (
+        <NavLink href="/campaigns" icon={Sparkles} label="Campaigns" active={pathname === "/campaigns"} />
+      )}
+      {FEATURE_VISIBILITY.testimonials && (
+        <NavLink href="/testimoni" icon={MessageSquareQuote} label="Testimoni" active={pathname === "/testimoni"} />
+      )}
+      {FEATURE_VISIBILITY.trust && (
+        <NavLink href="/trust" icon={ShieldCheck} label="Trust Center" active={pathname === "/trust"} />
+      )}
       <NavLink href="/pengaturan" icon={Settings} label="Settings" active={pathname === "/pengaturan"} />
     </>
   )

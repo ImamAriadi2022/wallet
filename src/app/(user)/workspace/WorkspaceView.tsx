@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import { FEATURE_VISIBILITY } from '@/shared/constants/featureVisibility'
 
 export default function WorkspaceView() {
   const {
@@ -403,7 +404,8 @@ export default function WorkspaceView() {
             </div>
           </motion.div>
 
-          {/* ACTIVE GOALS */}
+          {/* ACTIVE GOALS / WISHLIST */}
+          {FEATURE_VISIBILITY.wishlist && (
           <motion.div
             variants={itemVariants}
             className="glass-card rounded-2xl p-5 border border-zinc-200/50 dark:border-zinc-800/80 shadow-sm"
@@ -475,8 +477,10 @@ export default function WorkspaceView() {
               </div>
             )}
           </motion.div>
+          )}
 
           {/* UPCOMING TRAVEL */}
+          {FEATURE_VISIBILITY.travel && (
           <motion.div
             variants={itemVariants}
             className="glass-card rounded-2xl p-5 border border-zinc-200/50 dark:border-zinc-800/80 shadow-sm"
@@ -542,6 +546,7 @@ export default function WorkspaceView() {
               </div>
             )}
           </motion.div>
+          )}
         </div>
       </div>
     </motion.div>

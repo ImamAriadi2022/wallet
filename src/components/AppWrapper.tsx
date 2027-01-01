@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
 import BootstrapProvider from "@/components/BootstrapProvider"
@@ -10,6 +10,7 @@ import AuthGate from "@/components/auth/AuthGate"
 import PermissionGate from "@/components/PermissionGate"
 import LockScreen from "@/components/auth/LockScreen"
 import AppShell from "@/layouts/AppShell"
+import { isHiddenRoute } from "@/shared/constants/featureVisibility"
 
 export default function AppWrapper({ children }: { children: React.ReactNode }) {
   const { isAuthReady, isLoggedIn, isUnlocked, hasLocalUnlockSetup, customPin, currentUser, unlockScreen } = useApp()
@@ -22,19 +23,32 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     pathname?.startsWith("/wishlist/share")
 
   const isAuthRoute = pathname === "/login" || pathname === "/register" || pathname === "/forgot-password" || pathname === "/admin/login"
+  const isLandingRoute = pathname === "/landing" || pathname?.startsWith("/landing/")
+
+  const [isPwaStandalone, setIsPwaStandalone] = useState(false)
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const nav = window.navigator as Navigator & { standalone?: boolean }
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true
-      if (isStandalone && pathname?.startsWith("/landing")) {
-        router.replace("/workspace")
-      }
+    if (typeof window === "undefined") return
+    const nav = window.navigator as Navigator & { standalone?: boolean }
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.matchMedia("(display-mode: minimal-ui)").matches ||
+      nav.standalone === true
+    setIsPwaStandalone(isStandalone)
+  }, [])
+
+  // In PWA standalone mode, landing page is inaccessible:
+  // redirect to /workspace if logged in, otherwise directly to /login
+  useEffect(() => {
+    if (!isAuthReady || !isPwaStandalone) return
+    if (isLandingRoute || pathname === "/") {
+      router.replace(isLoggedIn ? "/workspace" : "/login")
     }
-  }, [pathname, router])
+  }, [isAuthReady, isPwaStandalone, isLoggedIn, isLandingRoute, pathname, router])
 
   useEffect(() => {
-    if (!isAuthReady || isLoggedIn || isPublicRoute) return
+    if (!isAuthReady || isLoggedIn || isPublicRoute || isPwaStandalone) return
     if (pathname === "/admin" || pathname === "/admin/") {
       router.replace("/admin/login")
     } else if (pathname === "/workspace" || pathname === "/workspace/") {
@@ -42,18 +56,29 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
     } else if (pathname === "/") {
       router.replace("/landing")
     }
-  }, [isAuthReady, isLoggedIn, pathname, isPublicRoute, router])
+  }, [isAuthReady, isLoggedIn, pathname, isPublicRoute, isPwaStandalone, router])
 
   useEffect(() => {
     if (!isAuthReady || !isLoggedIn || !isAuthRoute) return
     router.replace(pathname === "/admin/login" ? "/admin" : "/workspace")
   }, [isAuthReady, isLoggedIn, isAuthRoute, pathname, router])
 
+  // Auto-redirect hidden non-core routes to /workspace
+  useEffect(() => {
+    if (!isAuthReady || !isLoggedIn || !pathname) return
+    if (isHiddenRoute(pathname)) {
+      router.replace("/workspace")
+    }
+  }, [isAuthReady, isLoggedIn, pathname, router])
+
+  // Prevent landing page flash while redirecting in PWA standalone mode
+  const blockLandingInPwa = isPwaStandalone && (isLandingRoute || pathname === "/")
+
   return (
     <BootstrapProvider>
       <AppInitializer ready={isAuthReady}>
         <WorkspaceRouter>
-          {!isLoggedIn && isPublicRoute ? (
+          {blockLandingInPwa ? null : !isLoggedIn && isPublicRoute ? (
             children
           ) : !isLoggedIn ? (
             <AuthGate />

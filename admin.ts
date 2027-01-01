@@ -1,26 +1,48 @@
+import fs from "fs";
+import path from "path";
 import { PrismaClient } from "@prisma/client";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 import bcrypt from "bcryptjs";
 
-const dbUrl = new URL(process.env.DATABASE_URL || "mysql://nexai:nexai@localhost:3306/nexai");
-const adapter = new PrismaMariaDb({
-  host: dbUrl.hostname,
-  port: parseInt(dbUrl.port || "3306"),
-  user: dbUrl.username,
-  password: decodeURIComponent(dbUrl.password),
-  database: dbUrl.pathname.replace(/^\//, ""),
+// Load .env if DATABASE_URL is not already in process.env
+if (!process.env.DATABASE_URL) {
+  const envPath = path.join(process.cwd(), ".env");
+  if (fs.existsSync(envPath)) {
+    for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?(.*?)"?\s*$/);
+      if (match && !process.env[match[1]]) {
+        process.env[match[1]] = match[2];
+      }
+    }
+  }
+}
+
+const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error("DATABASE_URL or DIRECT_URL is required to run admin seed");
+}
+
+const pool = new Pool({
+  connectionString,
+  ssl: process.env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: false },
+});
+
+const adapter = new PrismaPg(pool, {
+  schema: process.env.DATABASE_SCHEMA || "nexai",
 });
 
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const password = await bcrypt.hash("Admin123!", 12);
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@nexaios.cloud";
+  const adminUsername = process.env.ADMIN_USERNAME || "admin";
+  const adminPassword = process.env.ADMIN_PASSWORD || "Admin123!";
+  const password = await bcrypt.hash(adminPassword, 12);
 
-  // Pastikan role ADMIN ada
+  // Pastikan role ADMIN & USER ada
   const adminRole = await prisma.role.upsert({
-    where: {
-      name: "ADMIN",
-    },
+    where: { name: "ADMIN" },
     update: {},
     create: {
       name: "ADMIN",
@@ -28,19 +50,26 @@ async function main() {
     },
   });
 
+  await prisma.role.upsert({
+    where: { name: "USER" },
+    update: {},
+    create: {
+      name: "USER",
+      description: "Standard User",
+    },
+  });
+
   // Pastikan user admin ada
   const admin = await prisma.user.upsert({
-    where: {
-      email: "admin@nexaios.cloud",
-    },
+    where: { email: adminEmail },
     update: {
       passwordHash: password,
       status: "ACTIVE",
       name: "Administrator",
     },
     create: {
-      email: "admin@nexaios.cloud",
-      username: "admin",
+      email: adminEmail,
+      username: adminUsername,
       passwordHash: password,
       name: "Administrator",
       status: "ACTIVE",
@@ -49,23 +78,17 @@ async function main() {
 
   // Hubungkan user dengan role ADMIN
   await prisma.user.update({
-    where: {
-      id: admin.id,
-    },
+    where: { id: admin.id },
     data: {
       roles: {
-        connect: {
-          id: adminRole.id,
-        },
+        connect: { id: adminRole.id },
       },
     },
   });
 
   // Profile
   await prisma.profile.upsert({
-    where: {
-      userId: admin.id,
-    },
+    where: { userId: admin.id },
     update: {},
     create: {
       userId: admin.id,
@@ -75,71 +98,30 @@ async function main() {
 
   // Settings
   await prisma.userSettings.upsert({
-    where: {
-      userId: admin.id,
-    },
+    where: { userId: admin.id },
     update: {},
-    create: {
-      userId: admin.id,
-    },
-  });
-
-  // AI Consent
-  await prisma.aIConsent.upsert({
-    where: {
-      userId: admin.id,
-    },
-    update: {},
-    create: {
-      userId: admin.id,
-      allowAI: true,
-      allowFinanceAnalysis: true,
-      allowTaskAnalysis: true,
-      allowGoalAnalysis: true,
-      allowTravelAnalysis: true,
-      allowWishlistAnalysis: true,
-    },
+    create: { userId: admin.id },
   });
 
   // Notification
   await prisma.notificationPreference.upsert({
-    where: {
-      userId: admin.id,
-    },
+    where: { userId: admin.id },
     update: {},
-    create: {
-      userId: admin.id,
-    },
+    create: { userId: admin.id },
   });
 
   // Privacy
   await prisma.privacyPreference.upsert({
-    where: {
-      userId: admin.id,
-    },
+    where: { userId: admin.id },
     update: {},
-    create: {
-      userId: admin.id,
-    },
+    create: { userId: admin.id },
   });
 
-  // AI Quota
-  await prisma.aIQuota.upsert({
-    where: {
-      userId: admin.id,
-    },
-    update: {},
-    create: {
-      userId: admin.id,
-      dailyLimit: 999999,
-    },
-  });
-
-  console.log("✅ Admin account seeded successfully.");
+  console.log("✅ Admin account seeded successfully into schema:", process.env.DATABASE_SCHEMA || "nexai");
   console.log("------------------------------------");
-  console.log("Email    : admin@nexaios.cloud");
-  console.log("Username : admin");
-  console.log("Password : Admin123!");
+  console.log("Email    :", adminEmail);
+  console.log("Username :", adminUsername);
+  console.log("Password :", adminPassword === "Admin123!" ? "Admin123! (segera ganti setelah login!)" : "[custom]");
 }
 
 main()
@@ -149,4 +131,5 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
+    await pool.end();
   });

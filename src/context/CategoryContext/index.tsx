@@ -1,6 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useCallback, useRef } from "react"
+import { FEATURE_VISIBILITY } from "@/shared/constants/featureVisibility"
 
 export type CategoryId = "home" | "finance" | "productivity" | "travel" | "wishlist" | "collaboration" | "settings"
 
@@ -36,15 +37,15 @@ const CATEGORIES: CategoryConfig[] = [
   },
   {
     id: "productivity",
-    name: "Productivity",
-    description: "Task, Notes & Wishlist",
+    name: "Aktivitas",
+    description: "Tasks, Projects & Activity",
     icon: "CheckSquare",
     color: "violet",
     navItems: [
       { id: "home", label: "Home", href: "/workspace", icon: "LayoutDashboard" },
       { id: "tasks", label: "Tasks", href: "/tasks", icon: "ListTodo" },
-      { id: "wishlist", label: "Wishlist", href: "/wishlist", icon: "Gift" },
-      { id: "notes", label: "Notes", href: "/projects", icon: "FileText" },
+      { id: "projects", label: "Projects", href: "/projects", icon: "FileText" },
+      { id: "activity", label: "Activity", href: "/activity", icon: "Activity" },
       { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
     ],
   },
@@ -106,8 +107,17 @@ const CATEGORIES: CategoryConfig[] = [
   },
 ]
 
+const VISIBLE_CATEGORIES: CategoryConfig[] = CATEGORIES.filter((cat) => {
+  if (cat.id === "finance") return FEATURE_VISIBILITY.finance
+  if (cat.id === "productivity") return FEATURE_VISIBILITY.tasks || FEATURE_VISIBILITY.projects || FEATURE_VISIBILITY.activity
+  if (cat.id === "collaboration") return FEATURE_VISIBILITY.teams
+  if (cat.id === "travel") return FEATURE_VISIBILITY.travel
+  if (cat.id === "wishlist") return FEATURE_VISIBILITY.wishlist
+  return true
+})
+
 function getCategoryById(id: CategoryId): CategoryConfig | undefined {
-  return CATEGORIES.find((c) => c.id === id)
+  return VISIBLE_CATEGORIES.find((c) => c.id === id)
 }
 
 interface CategoryContextType {
@@ -150,7 +160,7 @@ export function CategoryProvider({ children }: { children: React.ReactNode }) {
         categoryConfig,
         getNavItems,
         isInCategoryWorkspace,
-        categories: CATEGORIES,
+        categories: VISIBLE_CATEGORIES,
       }}
     >
       {children}
