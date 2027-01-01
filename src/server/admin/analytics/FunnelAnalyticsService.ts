@@ -9,7 +9,7 @@ export class FunnelAnalyticsService {
       if (endDate) where.createdAt.lte = endDate;
     }
 
-    const [totalRegistered, totalFirstLogin, totalFeatureUsage, totalAiUsage, totalGoals, totalSubscriptions] = await Promise.all([
+    const [totalRegistered, totalFirstLogin, totalFeatureUsage, totalGoals, totalSubscriptions] = await Promise.all([
       prisma.user.count(where),
       prisma.analyticsEvent.count({ where: { ...where, eventName: 'USER_LOGIN' }, }),
       prisma.analyticsEvent.groupBy({
@@ -17,7 +17,6 @@ export class FunnelAnalyticsService {
         where: { ...where, eventCategory: { not: 'AUTH' }, userId: { not: null } },
         _count: { id: true },
       }),
-      prisma.aIUsage.count(),
       prisma.goal.count(),
       prisma.subscription.count({ where: { status: { not: 'FREE' } } }),
     ]);
@@ -28,7 +27,6 @@ export class FunnelAnalyticsService {
       { name: 'Register', count: totalRegistered, percentage: 100 },
       { name: 'First Login', count: totalFirstLogin, percentage: totalRegistered > 0 ? parseFloat(((totalFirstLogin / totalRegistered) * 100).toFixed(1)) : 0 },
       { name: 'First Feature Usage', count: usersWithFeatureUsage, percentage: totalRegistered > 0 ? parseFloat(((usersWithFeatureUsage / totalRegistered) * 100).toFixed(1)) : 0 },
-      { name: 'First AI Usage', count: totalAiUsage, percentage: totalRegistered > 0 ? parseFloat(((totalAiUsage / totalRegistered) * 100).toFixed(1)) : 0 },
       { name: 'First Goal', count: totalGoals, percentage: totalRegistered > 0 ? parseFloat(((totalGoals / totalRegistered) * 100).toFixed(1)) : 0 },
       { name: 'Subscription', count: totalSubscriptions, percentage: totalRegistered > 0 ? parseFloat(((totalSubscriptions / totalRegistered) * 100).toFixed(1)) : 0 },
     ];

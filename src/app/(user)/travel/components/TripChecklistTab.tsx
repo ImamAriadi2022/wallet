@@ -1,6 +1,6 @@
 "use client"
 
-import { Sparkles, Check, Trash2 } from "lucide-react"
+import { Check, Trash2 } from "lucide-react"
 import { Trip, TravelChecklistItem } from "@/types"
 import { formatCurrency } from "@/lib/formatter"
 
@@ -20,7 +20,6 @@ interface TripChecklistTabProps {
   onToggleChecklist: (id: string) => void
   onDeleteChecklist: (id: string) => void
   filteredChecklist: TravelChecklistItem[]
-  onTriggerAI: () => void
 }
 
 const categories = ["Pakaian", "Dokumen", "Elektronik", "Mandi & Kosmetik", "Obat-obatan", "Perlengkapan", "Lain-lain"]
@@ -29,7 +28,7 @@ export default function TripChecklistTab({
   newChecklistItem, onNewChecklistChange,
   checklistFilter, onFilterChange,
   onAddChecklist, onToggleChecklist, onDeleteChecklist,
-  filteredChecklist, onTriggerAI
+  filteredChecklist
 }: TripChecklistTabProps) {
   return (
     <div className="space-y-6">
@@ -37,15 +36,6 @@ export default function TripChecklistTab({
         <div>
           <h4 className="font-extrabold text-xs text-zinc-900 dark:text-white uppercase tracking-wider">Kebutuhan &amp; Checklist Barang</h4>
           <p className="text-[10px] text-zinc-400 font-semibold mt-0.5">Centang kebutuhan yang selesai dipersiapkan.</p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={onTriggerAI}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-500/10 text-violet-650 hover:bg-violet-500/20 text-xs font-black uppercase tracking-wider cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4 animate-bounce" />
-            ✨ Rekomendasi Checklist AI
-          </button>
         </div>
       </div>
 

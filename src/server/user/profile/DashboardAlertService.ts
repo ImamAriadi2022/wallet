@@ -2,7 +2,7 @@ import prisma from "@/server/shared/database/Prisma";
 
 interface DashboardAlert {
   id: string;
-  type: 'UPCOMING_TRIP' | 'UPCOMING_GOAL' | 'SUBSCRIPTION_WARNING' | 'AI_QUOTA_WARNING' | 'PENDING_REMINDER' | 'UNREAD_NOTIFICATION';
+  type: 'UPCOMING_TRIP' | 'UPCOMING_GOAL' | 'SUBSCRIPTION_WARNING' | 'PENDING_REMINDER' | 'UNREAD_NOTIFICATION';
   title: string;
   message: string;
   priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
@@ -14,7 +14,7 @@ export class DashboardAlertService {
   async getAlerts(userId: string): Promise<DashboardAlert[]> {
     const alerts: DashboardAlert[] = [];
 
-    const [trips, goals, subscription, aiQuota, pendingReminders, unreadCount] = await Promise.all([
+    const [trips, goals, subscription, pendingReminders, unreadCount] = await Promise.all([
       // Upcoming trips (READY status, within 7 days)
       prisma.trip.findMany({
         where: { userId, status: 'READY' },
@@ -30,8 +30,6 @@ export class DashboardAlertService {
         where: { userId },
         include: { plan: { select: { name: true } } },
       }),
-      // AI quota check
-      prisma.aIQuota.findUnique({ where: { userId } }),
       // Pending reminders
       prisma.userReminder.findMany({
         where: { userId, dismissedAt: null, completedAt: null },
@@ -88,21 +86,6 @@ export class DashboardAlertService {
           message: `Your ${subscription.plan.name} plan expires in ${daysUntil} day${daysUntil !== 1 ? 's' : ''}.`,
           priority: daysUntil <= 3 ? 'URGENT' : 'HIGH',
           targetId: subscription.id,
-          actionUrl: '/subscription',
-        });
-      }
-    }
-
-    // AI quota warning
-    if (aiQuota) {
-      const remaining = aiQuota.dailyLimit - aiQuota.usedToday;
-      if (remaining <= Math.ceil(aiQuota.dailyLimit * 0.2)) {
-        alerts.push({
-          id: `ai-quota-${aiQuota.userId}`,
-          type: 'AI_QUOTA_WARNING',
-          title: 'AI Quota Low',
-          message: `You have ${remaining} AI request${remaining !== 1 ? 's' : ''} remaining today.`,
-          priority: remaining === 0 ? 'URGENT' : 'HIGH',
           actionUrl: '/subscription',
         });
       }

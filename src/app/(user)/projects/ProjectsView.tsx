@@ -35,7 +35,6 @@ export default function ProjectsView() {
     updateTaskStatus,
     addActivityLog,
     addTask,
-    logAIFeedback,
   } = useApp()
 
   console.log('[PROJECTS] Page mounted', { projectsCount: projects?.length, tasksCount: tasks?.length })
@@ -50,65 +49,6 @@ export default function ProjectsView() {
   const [newDesc, setNewDesc] = useState('')
   const [newStatus, setNewStatus] = useState<Project['status']>('ACTIVE')
   const [newColor, setNewColor] = useState('#3b82f6')
-
-  // AI Milestones Modal State
-  const [showAIModal, setShowAIModal] = useState<Project | null>(null)
-  const [aiOriginalMilestones, setAiOriginalMilestones] = useState<string[]>([])
-  const [aiMilestone1, setAiMilestone1] = useState('')
-  const [aiMilestone2, setAiMilestone2] = useState('')
-  const [aiMilestone3, setAiMilestone3] = useState('')
-  const [aiRevisionReason, setAiRevisionReason] = useState('')
-
-  // Trigger AI Milestones simulation
-  const handleTriggerAIMilestones = (project: Project) => {
-    const defaultMilestones = [
-      `Tahap 1: Inisiasi Proyek - Analisis kebutuhan, ruang lingkup, dan arsitektur untuk "${project.name}"`,
-      `Tahap 2: Fase Pengembangan - Implementasi fitur-fitur inti, integrasi komponen utama, dan pengujian internal`,
-      `Tahap 3: Review & Peluncuran - Pengujian akhir pengguna, optimasi performa, dan rilis versi publik "${project.name}"`
-    ]
-    setAiOriginalMilestones(defaultMilestones)
-    setAiMilestone1(defaultMilestones[0])
-    setAiMilestone2(defaultMilestones[1])
-    setAiMilestone3(defaultMilestones[2])
-    setAiRevisionReason('')
-    setShowAIModal(project)
-  }
-
-  // Save AI Milestones
-  const handleSaveAIMilestones = () => {
-    if (!showAIModal) return
-
-    const selectedMilestones = [aiMilestone1, aiMilestone2, aiMilestone3].filter(Boolean)
-    
-    selectedMilestones.forEach((m, idx) => {
-      addTask({
-        id: `tsk-ai-ms-${Date.now()}-${idx}`,
-        title: m,
-        description: `Milestone hasil rekomendasi AI untuk proyek '${showAIModal.name}'.`,
-        priority: "MEDIUM",
-        status: "TODO",
-        dueDate: new Date().toISOString().split("T")[0],
-        labels: [{ id: 'milestone', name: 'Milestone', color: '#8b5cf6' }],
-        projectId: showAIModal.id,
-      })
-    })
-
-    logAIFeedback("project_milestones", aiOriginalMilestones, {
-      milestones: selectedMilestones,
-      revisionReason: aiRevisionReason || "Menyelaraskan tahapan proyek strategis"
-    })
-
-    addActivityLog({
-      id: `act-ai-ms-${Date.now()}`,
-      type: "PROJECT",
-      title: "Milestone AI Proyek Dibuat",
-      description: `Menambahkan ${selectedMilestones.length} milestone rekomendasi AI ke proyek '${showAIModal.name}'.`,
-      timestamp: new Date().toISOString()
-    })
-
-    alert(`${selectedMilestones.length} Milestone proyek berhasil dibuat sebagai tugas terhubung!`)
-    setShowAIModal(null)
-  }
 
   const handleAddProject = (e: React.FormEvent) => {
     e.preventDefault()
@@ -328,14 +268,6 @@ export default function ProjectsView() {
                       <ChevronDown className="w-4 h-4 ml-1" />
                     )}
                   </button>
-
-                  <button
-                    onClick={() => handleTriggerAIMilestones(p)}
-                    className="flex items-center gap-1 text-[9px] font-black uppercase text-violet-650 hover:text-violet-500 dark:text-violet-400 dark:hover:text-violet-300 transition-colors py-1 px-2 rounded-lg bg-violet-50 dark:bg-violet-950/20 border border-violet-100/40 dark:border-violet-900/10 cursor-pointer shrink-0"
-                  >
-                    <Sparkles className="w-3 h-3 text-violet-500 animate-pulse" />
-                    <span>✨ Milestones AI</span>
-                  </button>
                 </div>
 
                 <AnimatePresence>
@@ -514,100 +446,6 @@ export default function ProjectsView() {
                   </button>
                 </div>
               </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* AI MILESTONES GENERATOR MODAL */}
-      <AnimatePresence>
-        {showAIModal && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 10 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 10 }}
-              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-lg rounded-3xl p-6 shadow-2xl z-10 space-y-4"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-3">
-                <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-5 h-5 text-violet-500 animate-bounce" />
-                  <h3 className="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-wider">
-                    NEXAI Milestones Proyek
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setShowAIModal(null)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-655 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-4 text-xs font-semibold">
-                <span className="text-[10px] font-black uppercase text-zinc-405 tracking-wider">Milestones AI Proyek (Dapat Diedit):</span>
-                
-                <div className="space-y-3">
-                  <div className="space-y-1">
-                    <label className="text-[9px] uppercase font-bold text-zinc-400">Milestone 1</label>
-                    <input
-                      type="text"
-                      value={aiMilestone1}
-                      onChange={(e) => setAiMilestone1(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-850 text-xs font-bold text-zinc-900 dark:text-white"
-                    />
-                  </div>
-                  
-                  <div className="space-y-1">
-                    <label className="text-[9px] uppercase font-bold text-zinc-400">Milestone 2</label>
-                    <input
-                      type="text"
-                      value={aiMilestone2}
-                      onChange={(e) => setAiMilestone2(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-850 text-xs font-bold text-zinc-900 dark:text-white"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[9px] uppercase font-bold text-zinc-400">Milestone 3</label>
-                    <input
-                      type="text"
-                      value={aiMilestone3}
-                      onChange={(e) => setAiMilestone3(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-850 text-xs font-bold text-zinc-900 dark:text-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 pt-2">
-                  <label className="block text-[10px] uppercase font-black tracking-wider text-zinc-450 dark:text-zinc-500">
-                    Mengapa Anda Merevisi Rencana Milestone Ini? (Untuk AI Learning)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Misal: Saya ingin menyesuaikan cakupan teknis proyek..."
-                    value={aiRevisionReason}
-                    onChange={(e) => setAiRevisionReason(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-205 dark:border-zinc-800 text-xs font-semibold placeholder-zinc-450 focus:outline-none dark:text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-3 text-xs">
-                <button
-                  onClick={() => setShowAIModal(null)}
-                  className="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 dark:text-white rounded-xl font-bold transition-all"
-                >
-                  Batal
-                </button>
-                <button
-                  onClick={handleSaveAIMilestones}
-                  className="flex-1 py-2.5 nx-btn-primary-solid text-white rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  Simpan Milestones &amp; Umpan Balik AI
-                </button>
-              </div>
             </motion.div>
           </div>
         )}

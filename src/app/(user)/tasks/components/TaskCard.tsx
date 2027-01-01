@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  Calendar, MoreVertical, Edit2, Copy, Sparkles,
+  Calendar, MoreVertical, Edit2, Copy,
   FolderKanban, Trash2
 } from "lucide-react"
 import { Task } from "@/types"
@@ -13,7 +13,6 @@ interface TaskCardProps {
   onToggleMenu: (id: string | null) => void
   onOpenEdit: (task: Task) => void
   onDuplicate: (id: string) => void
-  onAIBreakdown: (task: Task) => void
   onConvertToProject: (task: Task) => void
   onDelete: (task: Task) => void
   getProjectName: (projId?: string) => string
@@ -26,7 +25,6 @@ export default function TaskCard({
   onToggleMenu,
   onOpenEdit,
   onDuplicate,
-  onAIBreakdown,
   onConvertToProject,
   onDelete,
   getProjectName,
@@ -124,15 +122,6 @@ export default function TaskCard({
                 >
                   <Copy className="w-3.5 h-3.5 text-amber-500" />
                   <span>Duplikasi</span>
-                </button>
-                <button
-                  onClick={() => {
-                    onAIBreakdown(task)
-                  }}
-                  className="w-full flex items-center gap-2 px-3 py-1.5 text-[10px] font-bold text-zinc-650 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-left"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-violet-500" />
-                  <span>✨ Uraikan dengan AI</span>
                 </button>
                 <button
                   onClick={() => {

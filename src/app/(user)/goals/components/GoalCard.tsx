@@ -35,7 +35,6 @@ interface GoalCardProps {
   onToggleMilestone: (goalId: string, milestoneId: string) => void
   onAddMilestone: (goalId: string) => void
   onDeleteMilestone: (goalId: string, milestoneId: string) => void
-  onTriggerAIRoadmap: (goalId: string) => void
   onShareGoal: (goal: Goal) => void
   onUpdateGoal: (id: string, updates: Partial<Goal>) => void
   onCompressAndSetImage: (file: File, callback: (base64: string) => void) => void
@@ -63,7 +62,6 @@ export default function GoalCard({
   onToggleMilestone,
   onAddMilestone,
   onDeleteMilestone,
-  onTriggerAIRoadmap,
   onShareGoal,
   onUpdateGoal,
   onCompressAndSetImage,
@@ -180,7 +178,6 @@ export default function GoalCard({
                 onToggleMilestone={onToggleMilestone}
                 onDeleteMilestone={onDeleteMilestone}
                 onAddMilestone={onAddMilestone}
-                onTriggerAIRoadmap={onTriggerAIRoadmap}
                 newMilestoneTitle={newMilestoneTitle}
                 setNewMilestoneTitle={setNewMilestoneTitle}
               />

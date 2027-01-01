@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckSquare, X, Sparkles } from "lucide-react"
+import { CheckSquare, X } from "lucide-react"
 import { GoalMilestone as GoalMilestoneType } from "@/types"
 
 interface GoalMilestonesProps {
@@ -9,7 +9,6 @@ interface GoalMilestonesProps {
   onToggleMilestone: (goalId: string, milestoneId: string) => void
   onDeleteMilestone: (goalId: string, milestoneId: string) => void
   onAddMilestone: (goalId: string) => void
-  onTriggerAIRoadmap: (goalId: string) => void
   newMilestoneTitle: string
   setNewMilestoneTitle: (v: string) => void
 }
@@ -20,7 +19,6 @@ export default function GoalMilestones({
   onToggleMilestone,
   onDeleteMilestone,
   onAddMilestone,
-  onTriggerAIRoadmap,
   newMilestoneTitle,
   setNewMilestoneTitle,
 }: GoalMilestonesProps) {
@@ -30,14 +28,6 @@ export default function GoalMilestones({
         <span className="text-[8px] font-black uppercase text-zinc-400 tracking-wider flex items-center gap-1">
           <CheckSquare className="w-3 h-3 text-violet-500" /> Milestones Checklist
         </span>
-        <button
-          type="button"
-          onClick={() => onTriggerAIRoadmap(goalId)}
-          className="text-[9px] font-black text-violet-600 dark:text-violet-400 hover:text-violet-500 flex items-center gap-0.5"
-        >
-          <Sparkles className="w-2.5 h-2.5 text-violet-500" />
-          <span>✨ Buat Roadmap AI</span>
-        </button>
       </div>
 
       <div className="space-y-1.5">
@@ -46,11 +36,11 @@ export default function GoalMilestones({
             <label className="flex items-center gap-2 text-[10px] font-semibold text-zinc-650 dark:text-zinc-350 cursor-pointer flex-1">
               <input
                 type="checkbox"
-checked={m.isCompleted}
-                 onChange={() => onToggleMilestone(goalId, m.id)}
-                 className="rounded text-violet-600 focus:ring-violet-500 w-3.5 h-3.5 border-zinc-300 dark:border-zinc-800"
-               />
-               <span className={m.isCompleted ? "line-through text-zinc-450" : ""}>{m.title}</span>
+                checked={m.isCompleted}
+                onChange={() => onToggleMilestone(goalId, m.id)}
+                className="rounded text-violet-600 focus:ring-violet-500 w-3.5 h-3.5 border-zinc-300 dark:border-zinc-800"
+              />
+              <span className={m.isCompleted ? "line-through text-zinc-450" : ""}>{m.title}</span>
             </label>
             <button
               onClick={() => onDeleteMilestone(goalId, m.id)}

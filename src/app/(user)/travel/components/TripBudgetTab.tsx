@@ -1,16 +1,14 @@
 "use client"
 
-import { Sparkles } from "lucide-react"
 import { Trip } from "@/types"
 import { formatCurrency } from "@/lib/formatter"
 
 interface TripBudgetTabProps {
   selectedTrip: Trip
   onUpdateBudget: (id: string, breakdown: any) => void
-  onTriggerAI: () => void
 }
 
-export default function TripBudgetTab({ selectedTrip, onUpdateBudget, onTriggerAI }: TripBudgetTabProps) {
+export default function TripBudgetTab({ selectedTrip, onUpdateBudget }: TripBudgetTabProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -18,13 +16,6 @@ export default function TripBudgetTab({ selectedTrip, onUpdateBudget, onTriggerA
           <h4 className="font-extrabold text-xs text-zinc-900 dark:text-white uppercase tracking-wider">Alokasi Anggaran Kategori</h4>
           <p className="text-[10px] text-zinc-400 font-semibold mt-0.5">Edit alokasi anggaran detail. Total budget akan otomatis menyesuaikan.</p>
         </div>
-        <button
-          onClick={onTriggerAI}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-violet-500/10 text-violet-650 hover:bg-violet-500/20 text-xs font-black uppercase tracking-wider cursor-pointer"
-        >
-          <Sparkles className="w-4 h-4 animate-bounce" />
-          ✨ Alokasi AI
-        </button>
       </div>
 
       <div className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-850 p-6 rounded-2xl space-y-4">

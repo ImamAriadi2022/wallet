@@ -6,7 +6,6 @@ import { apiClient } from "@/lib/api-client"
 import type {
   UserProfile,
   FeatureFlags,
-  AIConsents,
   TrustedDevice,
   LoginHistoryEntry,
   ActiveSession,
@@ -22,7 +21,6 @@ interface AuthContextType {
   customPin: string
   currentUser: UserProfile
   featureFlags: FeatureFlags
-  aiConsents: AIConsents
   trustedDevices: TrustedDevice[]
   loginHistory: LoginHistoryEntry[]
   activeSessions: ActiveSession[]
@@ -41,7 +39,6 @@ interface AuthContextType {
   updateSettings: (data: any) => Promise<{ success: boolean; error?: string; data?: any }>
   updatePrivacy: (data: any) => Promise<{ success: boolean; error?: string; data?: any }>
   setFeatureFlag: (flag: keyof FeatureFlags, val: boolean) => void
-  setAIConsent: (consent: keyof AIConsents, val: boolean) => void
   addActivityLog: (log: ActivityLog) => void
   activities: ActivityLog[]
 }
@@ -68,13 +65,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ENABLE_PREMIUM_FEATURES: true,
     ENABLE_TEAMS: true,
     ENABLE_AI_PREMIUM: true,
-  })
-  const [aiConsents, setAiConsents] = useState<AIConsents>({
-    analyzeData: true,
-    analyzeFinance: true,
-    analyzeGoals: true,
-    analyzeTasks: true,
-    analyzeWishlist: true,
   })
   const [trustedDevices] = useState<TrustedDevice[]>([
     { id: "dev-1", deviceName: "Windows Desktop (Chrome)", location: "Bandar Lampung, Indonesia", lastActive: "Aktif Sekarang", isCurrent: true },
@@ -230,10 +220,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setFeatureFlags((prev) => ({ ...prev, [flag]: val }))
   }, [])
 
-  const setAIConsent = useCallback((consent: keyof AIConsents, val: boolean) => {
-    setAiConsents((prev) => ({ ...prev, [consent]: val }))
-  }, [])
-
   useEffect(() => {
     const initAuth = async () => {
       try {
@@ -294,13 +280,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         isAuthReady, isLoggedIn, isUnlocked, hasLocalUnlockSetup, customPin, setCustomPin,
-        currentUser, featureFlags, aiConsents,
+        currentUser, featureFlags,
         trustedDevices, loginHistory, activeSessions, aiAccessHistory,
         activities, addActivityLog,
         login, loginUser, registerUser, logout,
         lockScreen, unlockScreen,
         updateProfile, updateUser, changePassword, updateSettings, updatePrivacy,
-        setFeatureFlag, setAIConsent,
+        setFeatureFlag,
       }}
     >
       {children}

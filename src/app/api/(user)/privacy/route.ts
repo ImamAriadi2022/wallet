@@ -15,10 +15,6 @@ export async function PUT(req: NextRequest) {
     const privacyService = new PrivacyService();
     const results: Record<string, any> = {};
 
-    if (validatedData.aiConsent) {
-      results.aiConsent = await privacyService.updateAIConsent(authenticatedUser.id, validatedData.aiConsent);
-    }
-
     if (validatedData.notificationPreference) {
       results.notificationPreference = await privacyService.updateNotificationPreference(authenticatedUser.id, validatedData.notificationPreference);
     }

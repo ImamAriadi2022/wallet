@@ -8,7 +8,6 @@ export const PreferenceSchema = z.object({
   enableGoals: z.boolean().optional(),
   enableProjects: z.boolean().optional(),
   enableTasks: z.boolean().optional(),
-  enableAI: z.boolean().optional(),
   enableSubscription: z.boolean().optional(),
   enableAnnouncements: z.boolean().optional(),
   taskReminder: z.boolean().optional(),

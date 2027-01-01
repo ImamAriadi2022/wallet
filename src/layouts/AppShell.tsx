@@ -1,10 +1,9 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { useApp } from "@/context/AppContext"
 import { motion, AnimatePresence } from "framer-motion"
-import { ShieldAlert, Sparkles } from "lucide-react"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/user/theme/colors"
 import { radius } from "@/design-system/desktop/user/theme/radius"
@@ -21,9 +20,8 @@ import RootDeviceLayout from "@/device/RootDeviceLayout"
 import { useResponsive } from "@/design-system/mobile/hooks/useResponsive"
 
 export default React.memo(function AppShell({ children }: { children: React.ReactNode }) {
-  const { aiQuotaModal, setAIQuotaModal, getNextCampaignForUser, logCampaignView, logReminderAction } = useApp()
+  const { getNextCampaignForUser, logCampaignView, logReminderAction } = useApp()
   const pathname = usePathname()
-  const router = useRouter()
   const { isMobileOrTablet } = useResponsive()
   const currentUser = useApp().currentUser
   const currentUsername = currentUser?.username || ""
@@ -111,72 +109,6 @@ export default React.memo(function AppShell({ children }: { children: React.Reac
       <AnimatePresence>
         {showCampaignPopup && (
           <EngagementPopup onClose={() => setShowCampaignPopup(false)} />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {aiQuotaModal && aiQuotaModal.show && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className={cn("w-full max-w-md border p-6 space-y-6", radius["3xl"], shadows["2xl"], colors.background.card, colors.border.DEFAULT)}
-            >
-              <div className="flex items-center gap-3">
-                <div className={cn("w-12 h-12 bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0", radius["2xl"])}>
-                  <ShieldAlert className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className={cn("text-sm font-black", colors.text.primary)}>
-                    ⚠ Kuota AI Hari Ini Habis
-                  </h3>
-                  <p className={cn("text-[10px] font-bold uppercase tracking-wider mt-0.5", colors.text.secondary)}>
-                    Paket Anda: {aiQuotaModal.plan}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <p className={cn("text-xs leading-relaxed font-semibold", colors.text.secondary)}>
-                  Anda telah menggunakan seluruh kuota AI hari ini. Kuota akan diperbarui otomatis besok.
-                </p>
-
-                <div className={cn("border p-4 space-y-2", radius["2xl"], colors.background.sidebar, colors.border.light)}>
-                  <div className={cn("flex justify-between items-center text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>
-                    <span>Penggunaan Hari Ini</span>
-                    <span className={cn(colors.text.primary)}>
-                      {aiQuotaModal.used} / {aiQuotaModal.limit} Requests
-                    </span>
-                  </div>
-                  <div className={cn("w-full h-2.5 overflow-hidden", radius.full, colors.background.sidebar)}>
-                    <div className={cn("bg-gradient-to-r from-amber-500 to-orange-500 h-full", radius.full)} style={{ width: `${Math.min(100, (aiQuotaModal.used / aiQuotaModal.limit) * 100)}%` }} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-2">
-                {aiQuotaModal.plan === "FREE" && (
-                  <button
-                    onClick={() => {
-                      setAIQuotaModal(null)
-                      router.push("/billing")
-                    }}
-                    className={cn("flex-1 nx-btn-primary nx-btn-primary-glow py-3 text-xs font-bold transition-all flex items-center justify-center gap-1.5", radius.xl, colors.text.inverse)}
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    Upgrade ke Pro
-                  </button>
-                )}
-                <button
-                  onClick={() => setAIQuotaModal(null)}
-                  className={cn("flex-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 py-3 text-xs font-bold transition-all", radius.xl, colors.text.secondary)}
-                >
-                  Tutup
-                </button>
-              </div>
-            </motion.div>
-          </div>
         )}
       </AnimatePresence>
     </div>

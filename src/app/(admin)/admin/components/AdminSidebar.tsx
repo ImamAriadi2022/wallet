@@ -3,7 +3,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useApp } from "@/context/AppContext"
 import {
-  LayoutDashboard, Wrench, Users, Cpu, Coins, Share2, Settings, Key, Terminal,
+  LayoutDashboard, Wrench, Users, Coins, Share2, Settings, Key, Terminal,
   MessageSquareText, MessageSquareQuote, TrendingUp, Globe, User, LogOut,
 } from "lucide-react"
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime"
@@ -45,7 +45,6 @@ export default function AdminSidebar({ currentTab, router }: AdminSidebarProps) 
             { id: "dashboard", label: "Dashboard Hub", icon: LayoutDashboard },
             { id: "feature-flags", label: "Feature Flags", icon: Wrench },
             { id: "users", label: "Subscription Directory", icon: Users },
-            { id: "ai-cost-registry", label: "AI Cost & Registry", icon: Cpu },
             { id: "monetization", label: "Monetization Center", icon: Coins },
             { id: "moderation", label: "Public Share Moderation", icon: Share2 },
             { id: "product-settings", label: "Product Configuration", icon: Settings },

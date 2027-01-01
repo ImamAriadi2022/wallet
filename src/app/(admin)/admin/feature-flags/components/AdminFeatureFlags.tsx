@@ -25,9 +25,8 @@ export default function AdminFeatureFlags({ moduleFlags, setModuleFlag }: AdminF
           {[
             { key: "goals" as const, name: "Goals OS Module", desc: "Modul pengaturan target finansial, roadmap, dan capaian hidup." },
             { key: "travel" as const, name: "Travel Planning Module", desc: "Modul menabung travel saving, checklist barang, dan agenda harian." },
-            { key: "wishlist" as const, name: "Wishlist OS Module", desc: "Modul tabungan impian dengan AI weekly saving calculator." },
+            { key: "wishlist" as const, name: "Wishlist OS Module", desc: "Modul tabungan impian dengan weekly saving calculator." },
             { key: "teams" as const, name: "Teams Workspace Module", desc: "Modul kolaborasi multi-user, pembagian tugas proyek tim." },
-            { key: "aiFeatures" as const, name: "AI Core Engines Integration", desc: "Modul pemicu asisten kecerdasan NEXAI." },
             { key: "billing" as const, name: "Billing Systems Module", desc: "Portal pemilihan paket billing, invoice, dan coupon code." },
             { key: "notifications" as const, name: "Global Notification Systems", desc: "Layanan penyalur notifikasi tugas dan target real-time." },
             { key: "publicSharing" as const, name: "Public URL Sharing Gate", desc: "Fasilitas share link publik untuk goals/trips." },

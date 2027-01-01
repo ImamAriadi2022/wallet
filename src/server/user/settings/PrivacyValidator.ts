@@ -1,14 +1,5 @@
 import { z } from 'zod';
 
-const AIConsentSchema = z.object({
-  allowAI: z.boolean().optional(),
-  allowFinanceAnalysis: z.boolean().optional(),
-  allowTaskAnalysis: z.boolean().optional(),
-  allowGoalAnalysis: z.boolean().optional(),
-  allowTravelAnalysis: z.boolean().optional(),
-  allowWishlistAnalysis: z.boolean().optional(),
-});
-
 const NotificationPreferenceSchema = z.object({
   emailNotification: z.boolean().optional(),
   pushNotification: z.boolean().optional(),
@@ -28,7 +19,6 @@ const PrivacyPreferenceSchema = z.object({
 });
 
 export const PrivacyUpdateSchema = z.object({
-  aiConsent: AIConsentSchema.optional(),
   notificationPreference: NotificationPreferenceSchema.optional(),
   privacyPreference: PrivacyPreferenceSchema.optional(),
 });

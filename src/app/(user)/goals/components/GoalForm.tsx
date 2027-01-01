@@ -31,7 +31,6 @@ interface GoalFormProps {
   newQuote: string
   setNewQuote: (v: string) => void
   onAddGoal: () => void
-  onGenerateAIMilestones: () => void
   onAddFormMilestone: () => void
   onCompressAndSetImage: (file: File, callback: (base64: string) => void) => void
   accounts: any[]
@@ -66,7 +65,6 @@ export default function GoalForm({
   newQuote,
   setNewQuote,
   onAddGoal,
-  onGenerateAIMilestones,
   onAddFormMilestone,
   onCompressAndSetImage,
   accounts,
@@ -273,14 +271,6 @@ export default function GoalForm({
               <div className="p-3 bg-zinc-50 dark:bg-zinc-955 border border-zinc-200 dark:border-zinc-800 rounded-2xl space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-[10px] font-black uppercase tracking-wider text-zinc-450">Detail Sasaran (Milestones)</label>
-                  <button
-                    type="button"
-                    onClick={onGenerateAIMilestones}
-                    className="text-[9px] font-black text-violet-650 dark:text-violet-400 hover:text-violet-500 flex items-center gap-0.5 transition-colors cursor-pointer"
-                  >
-                    <Sparkles className="w-2.5 h-2.5" />
-                    <span>Rekomendasi AI</span>
-                  </button>
                 </div>
 
                 <div className="flex gap-2">

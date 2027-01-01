@@ -21,7 +21,6 @@ import AddTripModal from "./components/AddTripModal"
 import AddSavingModal from "./components/AddSavingModal"
 import AddExpenseModal from "./components/AddExpenseModal"
 import ExpenseWarningModal from "./components/ExpenseWarningModal"
-import AITransparencyModal from "./components/AITransparencyModal"
 import ShareModal from "./components/ShareModal"
 import KnowledgeBaseDirectory from "./components/KnowledgeBaseDirectory"
 
@@ -41,8 +40,8 @@ const itemVariants = {
 export default function TravelView() {
   const { 
     trips, addTrip, addTripExpense, addTripSaving, 
-    updateTrip, accounts, logAIFeedback, addActivityLog, addNotification,
-    currentUser, verifyAIQuota, incrementAIUsage
+    updateTrip, accounts, addActivityLog, addNotification,
+    currentUser
   } = useApp()
 
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null)
@@ -90,16 +89,6 @@ export default function TravelView() {
   
   const [showExpenseWarning, setShowExpenseWarning] = useState(false)
   const [pendingExpense, setPendingExpense] = useState<{ amount: number, category: string, title: string } | null>(null)
-
-  const [showAIRequestModal, setShowAIRequestModal] = useState<{
-    type: "checklist" | "budget" | "itinerary" | "recommendation" | "evaluation";
-    purpose: string;
-    accessedData: string[];
-    provider: string;
-  } | null>(null)
-  const [aiOutput, setAiOutput] = useState<any>(null)
-  const [aiOutputEdited, setAiOutputEdited] = useState<any>(null)
-  const [aiRevisionReason, setAiRevisionReason] = useState("")
 
   const [newTrip, setNewTrip] = useState({ 
     title: "", destination: "", startDate: "", endDate: "",
@@ -433,131 +422,6 @@ export default function TravelView() {
 
   const emergencyStats = getEmergencyStats()
 
-  const triggerAIChecklist = () => {
-    if (!selectedTrip) return
-    if (!verifyAIQuota("travel_checklist")) return
-    incrementAIUsage("travel_checklist")
-    setShowAIRequestModal({
-      type: "checklist",
-      purpose: "Rekomendasi kebutuhan perjalanan (checklist) berdasarkan destinasi.",
-      accessedData: ["Destination", "Duration"],
-      provider: "Gemini 1.5 Flash (Bawaan NEXAI)"
-    })
-    const items = [
-      { title: "Sunscreen & Kacamata Hitam", category: "Lain-lain", estimatedCost: 80000, notes: "Perlindungan cuaca pantai/terik" },
-      { title: "Pakaian Renang & Kaos Adem", category: "Pakaian", estimatedCost: 0, notes: "Untuk aktivitas air" },
-      { title: "KTP & E-Ticket", category: "Dokumen", estimatedCost: 0, notes: "Verifikasi bandara/stasiun" },
-      { title: "Charger Smartphone & Powerbank", category: "Elektronik", estimatedCost: 0, notes: "Pastikan baterai penuh saat jalan-jalan" },
-      { title: "Sikat Gigi & Sabun Mandi Cair", category: "Mandi & Kosmetik", estimatedCost: 0, notes: "Perlengkapan higienis travel-size" },
-      { title: "Obat Maag & Tolak Angin", category: "Obat-obatan", estimatedCost: 20000, notes: "Antisipasi sakit di jalan" }
-    ]
-    setAiOutput(items)
-    try {
-      setAiOutputEdited(JSON.parse(JSON.stringify(items)))
-    } catch (e) {
-      console.error('[JSON_PARSE] Failed to deep clone AI checklist output', { error: e })
-      setAiOutputEdited(items)
-    }
-    setAiRevisionReason("")
-  }
-
-  const triggerAIBudgetBreakdown = () => {
-    if (!selectedTrip) return
-    if (!verifyAIQuota("travel_budget")) return
-    incrementAIUsage("travel_budget")
-    setShowAIRequestModal({
-      type: "budget",
-      purpose: "Rencana simulasi & alokasi optimal anggaran perjalanan.",
-      accessedData: ["Total Budget", "Destination"],
-      provider: "Gemini 1.5 Pro (NEXAI Premium)"
-    })
-    const allocation = {
-      transport: Math.round(selectedTrip.budget * 0.35),
-      accommodation: Math.round(selectedTrip.budget * 0.30),
-      food: Math.round(selectedTrip.budget * 0.15),
-      tourism: Math.round(selectedTrip.budget * 0.08),
-      shopping: Math.round(selectedTrip.budget * 0.05),
-      emergencyFund: Math.round(selectedTrip.budget * 0.05),
-      other: Math.round(selectedTrip.budget * 0.02)
-    }
-    setAiOutput(allocation)
-    try {
-      setAiOutputEdited(JSON.parse(JSON.stringify(allocation)))
-    } catch (e) {
-      console.error('[JSON_PARSE] Failed to deep clone AI budget breakdown', { error: e })
-      setAiOutputEdited(allocation)
-    }
-    setAiRevisionReason("")
-  }
-
-  const triggerAIItinerary = () => {
-    if (!selectedTrip) return
-    if (!verifyAIQuota("travel_itinerary")) return
-    incrementAIUsage("travel_itinerary")
-    setShowAIRequestModal({
-      type: "itinerary",
-      purpose: "Rencana perjalanan (itinerary) hari demi hari.",
-      accessedData: ["Destination", "StartDate", "EndDate"],
-      provider: "Claude 3.5 Sonnet (NEXAI Pro)"
-    })
-    const itinerary = `Rencana Perjalanan 3 Hari di ${selectedTrip.destination}:
-Hari 1:
-- Pagi: Kedatangan, Check-in Hotel.
-- Siang: Kuliner lokal terdekat.
-- Sore: Mengunjungi landmark ikonik kota.
-- Malam: Makan malam santai di food court populer.
-
-Hari 2:
-- Pagi: Perjalanan ke tempat wisata alam utama.
-- Siang: Wisata kuliner tradisional & foto-foto.
-- Sore: Belanja cinderamata lokal khas daerah.
-- Malam: Istirahat di penginapan.
-
-Hari 3:
-- Pagi: Jalan-jalan pagi dan berburu sarapan khas.
-- Siang: Packing, Check-out.
-- Sore: Perjalanan pulang kembali ke kota asal.`
-    setAiOutput(itinerary)
-    setAiOutputEdited(itinerary)
-    setAiRevisionReason("")
-  }
-
-  const handleSaveAIResult = () => {
-    if (!selectedTrip) return
-    logAIFeedback(`travel_${showAIRequestModal?.type}`, aiOutput, {
-      edited: aiOutputEdited,
-      reason: aiRevisionReason || "Penyelarasan manual preferensi pengguna"
-    })
-    if (showAIRequestModal?.type === "checklist") {
-      const items = selectedTrip.checklist || []
-      const       formatted: TravelChecklistItem[] = aiOutputEdited.map((item: any) => ({
-        id: "chk-ai-" + Math.random().toString(36).substring(2, 9),
-        title: item.title,
-        category: item.category,
-        estimatedCost: item.estimatedCost,
-        isCompleted: false,
-        notes: item.notes
-      }))
-      updateTrip(selectedTrip.id, { checklist: [...items, ...formatted] })
-      alert("Checklist AI berhasil disimpan ke rencana perjalanan Anda!")
-    } else if (showAIRequestModal?.type === "budget") {
-      updateTrip(selectedTrip.id, { budgetBreakdown: aiOutputEdited })
-      alert("Alokasi Anggaran AI berhasil diterapkan ke rencana perjalanan Anda!")
-    } else if (showAIRequestModal?.type === "itinerary") {
-      const currentNotes = selectedTrip.review?.notes || ""
-      const newReview: TravelReview = {
-        summary: selectedTrip.review?.summary || "",
-        costEfficiency: selectedTrip.review?.costEfficiency || 0,
-        biggestCategory: selectedTrip.review?.biggestCategory || "",
-        notes: currentNotes ? `${currentNotes}\n\n[Rencana AI Itinerary]:\n${aiOutputEdited}` : `[Rencana AI Itinerary]:\n${aiOutputEdited}`,
-        lessonsLearned: selectedTrip.review?.lessonsLearned || ""
-      }
-      updateTrip(selectedTrip.id, { review: newReview })
-      alert("Rencana Perjalanan (Itinerary) AI berhasil disimpan ke Catatan Rencana!")
-    }
-    setShowAIRequestModal(null)
-  }
-
   const filteredChecklist = selectedTrip?.checklist?.filter(item => {
     if (checklistFilter === "All") return true
     return item.category === checklistFilter
@@ -679,7 +543,6 @@ Hari 3:
                         setExpenseTitle("")
                         setShowExpenseModal(true)
                       }}
-                      onTriggerItinerary={triggerAIItinerary}
                     />
                   )}
 
@@ -687,7 +550,6 @@ Hari 3:
                     <TripBudgetTab
                       selectedTrip={selectedTrip}
                       onUpdateBudget={(id, breakdown) => updateTrip(id, { budgetBreakdown: breakdown })}
-                      onTriggerAI={triggerAIBudgetBreakdown}
                     />
                   )}
 
@@ -712,7 +574,6 @@ Hari 3:
                       onToggleChecklist={toggleChecklist}
                       onDeleteChecklist={deleteChecklist}
                       filteredChecklist={filteredChecklist}
-                      onTriggerAI={triggerAIChecklist}
                     />
                   )}
 
@@ -798,16 +659,6 @@ Hari 3:
         onConfirm={() => {
           if (pendingExpense) processAddExpense(pendingExpense.amount, pendingExpense.category, pendingExpense.title)
         }}
-      />
-
-      <AITransparencyModal
-        showAIRequestModal={showAIRequestModal}
-        aiOutputEdited={aiOutputEdited}
-        aiRevisionReason={aiRevisionReason}
-        onClose={() => setShowAIRequestModal(null)}
-        onAiOutputEditedChange={setAiOutputEdited}
-        onRevisionReasonChange={setAiRevisionReason}
-        onSave={handleSaveAIResult}
       />
 
       <ShareModal

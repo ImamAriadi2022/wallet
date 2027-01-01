@@ -1,6 +1,6 @@
 "use client"
 
-import { Sparkles, Edit2, Copy, Trash2 } from "lucide-react"
+import { Edit2, Copy, Trash2 } from "lucide-react"
 import { Task } from "@/types"
 import TaskEmptyState from "./TaskEmptyState"
 
@@ -11,7 +11,6 @@ interface TaskListProps {
   onStatusChange: (id: string, status: Task["status"], title: string) => void
   onOpenEdit: (task: Task) => void
   onDuplicate: (id: string) => void
-  onAIBreakdown: (task: Task) => void
   onDelete: (task: Task) => void
   getProjectName: (projId?: string) => string
   getProjectColor: (projId?: string) => string
@@ -24,7 +23,6 @@ export default function TaskList({
   onStatusChange,
   onOpenEdit,
   onDuplicate,
-  onAIBreakdown,
   onDelete,
   getProjectName,
   getProjectColor,
@@ -107,13 +105,6 @@ export default function TaskList({
                 </td>
                 <td className="px-5 py-4 text-right">
                   <div className="flex justify-end gap-1.5">
-                    <button
-                      onClick={() => onAIBreakdown(t)}
-                      className="p-1.5 hover:text-violet-500 rounded text-zinc-450 dark:text-zinc-400 transition-colors"
-                      title="✨ Uraikan dengan AI"
-                    >
-                      <Sparkles className="w-4 h-4 text-violet-500" />
-                    </button>
                     <button
                       onClick={() => onOpenEdit(t)}
                       className="p-1.5 hover:text-blue-500 rounded text-zinc-450 dark:text-zinc-400 transition-colors"

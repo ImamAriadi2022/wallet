@@ -14,7 +14,6 @@ import AdminSidebar from "./components/AdminSidebar"
 import AdminDashboard from "./dashboard/DashboardView"
 import AdminFeatureFlags from "./feature-flags/FeatureFlagsView"
 import AdminUserDirectory from "./users/UsersView"
-import AICostRegistryView from "./ai-cost-registry/AICostRegistryView"
 import MonetizationView from "./monetization/MonetizationView"
 import AdminSharedContents from "./moderation/ModerationView"
 import AdminSystemHealth from "./product-settings/ProductSettingsView"
@@ -40,7 +39,7 @@ export default function AdminView() {
 
 function AdminPageContent() {
   const { 
-    currentUser, aiUsage, adminActivityLogs,
+    currentUser, adminActivityLogs,
     adminUsers, moduleFlags, productConfig,
     setModuleFlag
   } = useApp()
@@ -113,7 +112,7 @@ function AdminPageContent() {
               Privacy-First Database Protocol Active
             </h4>
             <p className={cn("text-[11px]", colors.text.muted, "mt-1 leading-relaxed font-semibold")}>
-              Kunci enkripsi end-to-end lokal melindungi data pribadi pengguna (tugas, catatan transaksi, budget travel). Konsol administrator hanya memfasilitasi rollout fitur global, manajemen quota AI, audit metadata akses, moderasi share, dan record simulasi subscription.
+              Kunci enkripsi end-to-end lokal melindungi data pribadi pengguna (tugas, catatan transaksi, budget travel). Konsol administrator hanya memfasilitasi rollout fitur global, audit metadata akses, moderasi share, dan record simulasi subscription.
             </p>
           </div>
         </div>
@@ -132,7 +131,6 @@ function AdminPageContent() {
               <AdminDashboard
                 adminUsers={adminUsers}
                 adminActivityLogs={adminActivityLogs}
-                aiUsage={aiUsage}
                 productConfig={productConfig}
                 totalSubscribers={totalSubscribers}
                 freeUsers={freeUsers}
@@ -156,10 +154,6 @@ function AdminPageContent() {
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
               />
-            )}
-
-            {currentTab === "ai-cost-registry" && (
-              <AICostRegistryView />
             )}
 
             {currentTab === "monetization" && (

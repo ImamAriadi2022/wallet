@@ -1,5 +1,5 @@
 "use client"
-import { Users, Cpu, Coins, Activity } from "lucide-react"
+import { Users, Coins, Activity } from "lucide-react"
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/admin/theme/colors"
@@ -12,8 +12,7 @@ import AdminHeader from "../../components/AdminHeader"
 interface AdminDashboardProps {
   adminUsers: { length: number; filter: (fn: (u: { plan: string }) => boolean) => any[] }
   adminActivityLogs: { id: string; action: string; details: string; timestamp: string }[]
-  aiUsage: { used: number }
-  productConfig: { maintenanceMode: boolean; billingEnabled: boolean; aiEnabled: boolean; registrationEnabled: boolean }
+  productConfig: { maintenanceMode: boolean; billingEnabled: boolean; registrationEnabled: boolean }
   totalSubscribers: number
   freeUsers: number
   proUsers: number
@@ -26,7 +25,7 @@ interface AdminDashboardProps {
 }
 
 export default function AdminDashboard({
-  adminUsers, adminActivityLogs, aiUsage, productConfig,
+  adminUsers, adminActivityLogs, productConfig,
   totalSubscribers, freeUsers, proUsers, lifetimeUsers, enterpriseUsers,
   mrr, arr, systemLogs, router,
 }: AdminDashboardProps) {
@@ -37,7 +36,7 @@ export default function AdminDashboard({
         description="Metrik performa operasional, billing, dan rollout fitur platform NEXAI OS."
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <AdminStatsCard
           icon={<Users className={cn("w-5 h-5", colors.success.text)} />}
           badge="Aktif"
@@ -45,14 +44,6 @@ export default function AdminDashboard({
           label="Total User Terdaftar"
           value={`${adminUsers.length} Users`}
           subtext={`${totalSubscribers} paid subscribers (${Math.round(totalSubscribers / adminUsers.length * 100)}% conversion)`}
-        />
-        <AdminStatsCard
-          icon={<Cpu className={cn("w-5 h-5", colors.primary.text)} />}
-          badge="Hari Ini"
-          badgeColor={cn(colors.primary.text, colors.primary.bg)}
-          label="Permintaan AI Hari Ini"
-          value={`${aiUsage.used} Requests`}
-          subtext="Model: Gemini 1.5 & Claude 3.5 nodes"
         />
         <AdminStatsCard
           icon={<Coins className={cn("w-5 h-5", colors.warning.text)} />}
@@ -68,7 +59,7 @@ export default function AdminDashboard({
           badgeColor="text-pink-400 bg-pink-500/10"
           label="Latensi API Gateway"
           value="12 ms"
-          subtext="Inference Engine respons average"
+          subtext="Gateway respons average"
         />
       </div>
 
@@ -114,12 +105,6 @@ export default function AdminDashboard({
                 <span>Billing System</span>
                 <span className={cn(productConfig.billingEnabled ? colors.success.text : colors.danger.text)}>
                   {productConfig.billingEnabled ? "ENABLED" : "DISABLED"}
-                </span>
-              </div>
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span>AI Engine Core</span>
-                <span className={cn(productConfig.aiEnabled ? colors.success.text : colors.danger.text)}>
-                  {productConfig.aiEnabled ? "ACTIVE" : "SHUTDOWN"}
                 </span>
               </div>
               <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>

@@ -37,7 +37,6 @@ export class AdminUserService {
         id: true, email: true, username: true, name: true, avatar: true, status: true, createdAt: true, updatedAt: true,
         profile: { select: { fullName: true, bio: true, phone: true, country: true, dateOfBirth: true } },
         subscription: { select: { id: true, status: true, planId: true, plan: { select: { name: true, slug: true } }, expiresAt: true, isLifetime: true } },
-        aiQuota: { select: { dailyLimit: true, usedToday: true, lastResetDate: true } },
       },
     });
     if (!user) throw new NotFoundError('User not found');
@@ -60,12 +59,6 @@ export class AdminUserService {
     const user = await prisma.user.findUnique({ where: { id } });
     if (!user) throw new NotFoundError('User not found');
     return prisma.user.update({ where: { id }, data: { status: 'ACTIVE' }, select: { id: true, email: true, username: true, status: true } });
-  }
-
-  async resetAiQuota(id: string) {
-    const quota = await prisma.aIQuota.findUnique({ where: { userId: id } });
-    if (!quota) throw new NotFoundError('AI quota not found for this user');
-    return prisma.aIQuota.update({ where: { userId: id }, data: { usedToday: 0, lastResetDate: new Date() } });
   }
 
   async resetSubscription(id: string) {

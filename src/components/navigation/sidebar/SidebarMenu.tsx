@@ -74,7 +74,6 @@ export default function SidebarMenu({ isAdmin }: Props) {
           { id: "billing", label: "Billing Logs", icon: CreditCard },
           { id: "payment-gateway", label: "Payment Gateway", icon: Wallet },
           { id: "feature-flags", label: "Feature Flags", icon: Settings },
-          { id: "ai-usage", label: "AI Usage Metrics", icon: Cpu },
           { id: "system-health", label: "System Health", icon: Server },
           { id: "analytics", label: "System Analytics", icon: Activity },
         ].map(tab => (

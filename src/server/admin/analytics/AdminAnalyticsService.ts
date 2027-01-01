@@ -40,12 +40,7 @@ export class AdminAnalyticsService {
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    const [totalRequests, todayRequests, quotaAgg, usageAgg, topUsersRaw, planDist] = await Promise.all([
-      prisma.aIUsage.count(),
-      prisma.aIUsage.count({ where: { createdAt: { gte: todayStart } } }),
-      prisma.aIQuota.aggregate({ _sum: { usedToday: true } }),
-      prisma.aIUsage.groupBy({ by: ['feature'], _count: { id: true }, orderBy: { _count: { id: 'desc' } }, take: 1 }),
-      prisma.aIUsage.groupBy({ by: ['userId'], _count: { id: true }, _sum: { tokens: true }, orderBy: { _count: { id: 'desc' } }, take: 10 }),
+    const [planDist] = await Promise.all([
       prisma.subscription.groupBy({ by: ['planId'], _count: { id: true }, orderBy: { _count: { id: 'desc' } } }),
     ]);
 
@@ -57,17 +52,7 @@ export class AdminAnalyticsService {
       planDistribution[planNameMap.get(entry.planId) || entry.planId] = entry._count.id;
     }
 
-    const topUserIds = topUsersRaw.map(u => u.userId);
-    const users = await prisma.user.findMany({ where: { id: { in: topUserIds } }, select: { id: true, username: true, name: true, avatar: true } });
-    const userMap = new Map(users.map(u => [u.id, u]));
-    const topUsers = topUsersRaw.map(u => ({ user: userMap.get(u.userId) || { id: u.userId }, requests: u._count.id, totalTokens: u._sum.tokens || 0 }));
-
     return {
-      totalRequests,
-      todayRequests,
-      quotaConsumption: quotaAgg._sum.usedToday || 0,
-      mostUsedFeature: usageAgg.length > 0 ? usageAgg[0].feature : null,
-      topUsers,
       planDistribution,
     };
   }

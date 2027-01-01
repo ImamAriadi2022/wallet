@@ -14,7 +14,6 @@ import GoalForm from "./components/GoalForm"
 import GoalFilters from "./components/GoalFilters"
 import GoalStats from "./components/GoalStats"
 import GoalEmptyState from "./components/GoalEmptyState"
-import GoalAIPanel from "./components/GoalAIPanel"
 import GoalCelebration from "./components/GoalCelebration"
 import GoalShareDialog from "./components/GoalShareDialog"
 
@@ -67,22 +66,13 @@ export default function GoalsView() {
   const { 
     goals, addGoal, addGoalProgress, addGoalMilestone, toggleGoalMilestone,
     updateGoal, trips, wishlist, accounts,
-    tasks, projects, addActivityLog, logAIFeedback, currentUser,
-    verifyAIQuota, incrementAIUsage
+    tasks, projects, addActivityLog, currentUser
   } = useApp()
 
   const [showAddModal, setShowAddModal] = useState(false)
   const [showProgressModal, setShowProgressModal] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<string>("ALL")
   const [expandedGoalId, setExpandedGoalId] = useState<string | null>(null)
-
-  // AI Roadmap Modal States
-  const [showAIModal, setShowAIModal] = useState<Goal | null>(null)
-  const [aiMilestone1, setAiMilestone1] = useState("")
-  const [aiMilestone2, setAiMilestone2] = useState("")
-  const [aiMilestone3, setAiMilestone3] = useState("")
-  const [aiRevisionReason, setAiRevisionReason] = useState("")
-  const [aiOriginalMilestones, setAiOriginalMilestones] = useState<string[]>([])
 
   // Form States
   const [newName, setNewName] = useState("")
@@ -190,49 +180,6 @@ export default function GoalsView() {
     const { progress } = getProgressDetails(g)
     return progress >= 100
   }).length
-
-  const handleGenerateAIMilestones = () => {
-    if (!verifyAIQuota("goal_roadmap")) return
-
-    incrementAIUsage("goal_roadmap")
-
-    const name = newName.trim() || "Goal Baru"
-    let recommended: string[] = []
-
-    if (newCategory === "FINANCE") {
-      recommended = [
-        `Riset estimasi biaya total untuk "${name}"`,
-        `Alokasikan tabungan mingguan & kurangi pengeluaran sekunder`,
-        `Singkronisasi kas & capai target dana terkumpul 100%`
-      ]
-    } else if (newCategory === "CAREER") {
-      recommended = [
-        `Identifikasi keahlian utama & sertifikasi yang dibutuhkan untuk "${name}"`,
-        `Perbarui CV, portofolio online, & profil LinkedIn`,
-        `Bangun networking & lamar posisi / diskusikan promosi dengan atasan`
-      ]
-    } else if (newCategory === "EDUCATION") {
-      recommended = [
-        `Beli materi belajar & buat jadwal review harian untuk "${name}"`,
-        `Latihan simulasi ujian / kerjakan tugas latihan berkala`,
-        `Lulus ujian akhir / selesaikan target sertifikat kelulusan`
-      ]
-    } else if (newCategory === "PROJECT") {
-      recommended = [
-        `Rancang wireframe, spesifikasi fitur, & arsitektur "${name}"`,
-        `Selesaikan coding fitur inti (MVP) & testing internal`,
-        `Rilis versi v1.0 ke production & kumpulkan feedback pengguna`
-      ]
-    } else {
-      recommended = [
-        `Riset & buat rencana langkah konkret pertama untuk "${name}"`,
-        `Evaluasi progres mingguan secara disiplin`,
-        `Selesaikan seluruh rangkaian detail kegiatan target`
-      ]
-    }
-
-    setNewMilestones(recommended)
-  }
 
   const handleAddFormMilestone = () => {
     if (!newFormMilestone.trim()) return
@@ -450,46 +397,6 @@ export default function GoalsView() {
     setNewMilestoneTitle("")
   }
 
-  // Trigger AI Roadmap Generator simulation
-  const handleTriggerAIRoadmap = (goalId: string) => {
-    const goal = goals.find(g => g.id === goalId)
-    if (!goal) return
-    if (!verifyAIQuota("goal_roadmap")) return
-
-    incrementAIUsage("goal_roadmap")
-
-    const defaultMilestones = [
-      `Tahap 1: Analisis kebutuhan & riset dasar untuk pencapaian target "${goal.title}"`,
-      `Tahap 2: Sisihkan alokasi mingguan konstan & kurangi pengeluaran konsumtif non-esensial`,
-      `Tahap 3: Evaluasi berkala & pastikan review performa target tercapai tepat deadline`
-    ]
-    setAiOriginalMilestones(defaultMilestones)
-    setAiMilestone1(defaultMilestones[0])
-    setAiMilestone2(defaultMilestones[1])
-    setAiMilestone3(defaultMilestones[2])
-    setAiRevisionReason("")
-    setShowAIModal(goal)
-  }
-
-  // Save AI Roadmap
-  const handleSaveAIRoadmap = () => {
-    if (!showAIModal) return
-
-    const selectedMilestones = [aiMilestone1, aiMilestone2, aiMilestone3].filter(Boolean)
-    
-    selectedMilestones.forEach(m => {
-      addGoalMilestone(showAIModal.id, m)
-    })
-
-    logAIFeedback("goal_roadmap", aiOriginalMilestones, {
-      milestones: selectedMilestones,
-      revisionReason: aiRevisionReason || "Penyelarasan strategi roadmap personal pengguna"
-    })
-
-    alert("3 Milestone roadmap strategis berhasil disisipkan ke target Anda dan log feedback AI tersimpan!")
-    setShowAIModal(null)
-  }
-
   const handleDeleteMilestone = (goalId: string, milestoneId: string) => {
     const targetGoal = resolvedGoals.find(g => g.id === goalId)
     if (!targetGoal) return
@@ -592,7 +499,6 @@ export default function GoalsView() {
               onToggleMilestone={handleToggleMilestone}
               onAddMilestone={handleAddMilestone}
               onDeleteMilestone={handleDeleteMilestone}
-              onTriggerAIRoadmap={handleTriggerAIRoadmap}
               onShareGoal={handleShareGoal}
               onUpdateGoal={updateGoal}
               onCompressAndSetImage={compressAndSetImage}
@@ -638,7 +544,6 @@ export default function GoalsView() {
         newQuote={newQuote}
         setNewQuote={setNewQuote}
         onAddGoal={handleAddGoal}
-        onGenerateAIMilestones={handleGenerateAIMilestones}
         onAddFormMilestone={handleAddFormMilestone}
         onCompressAndSetImage={compressAndSetImage}
         accounts={accounts}
@@ -703,21 +608,6 @@ export default function GoalsView() {
           </div>
         )}
       </AnimatePresence>
-
-      {/* AI ROADMAP GENERATOR MODAL */}
-      <GoalAIPanel
-        goal={showAIModal}
-        onClose={() => setShowAIModal(null)}
-        onSave={handleSaveAIRoadmap}
-        aiMilestone1={aiMilestone1}
-        aiMilestone2={aiMilestone2}
-        aiMilestone3={aiMilestone3}
-        setAiMilestone1={setAiMilestone1}
-        setAiMilestone2={setAiMilestone2}
-        setAiMilestone3={setAiMilestone3}
-        aiRevisionReason={aiRevisionReason}
-        setAiRevisionReason={setAiRevisionReason}
-      />
 
       {/* CELEBRATION MODAL */}
       <GoalCelebration

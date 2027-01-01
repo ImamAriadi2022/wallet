@@ -26,13 +26,11 @@ export default function AdminUserDirectory({ filteredUsers, searchQuery, setSear
   const handleSaveUserEdit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingUser) return
-    const dailyQuota = editPlan === "FREE" ? 3 : editPlan === "PRO" ? 50 : editPlan === "LIFETIME" ? 100 : 999999
     const storageLimit = editPlan === "FREE" ? "50 MB" : editPlan === "PRO" ? "2 GB" : editPlan === "LIFETIME" ? "20 GB" : "100 GB"
     updateAdminUser(editingUser.id, {
       plan: editPlan,
       status: editStatus,
       expiredAt: editExpiredAt,
-      dailyAiQuota: dailyQuota,
       storageLimit: storageLimit,
     })
     setEditingUser(null)
@@ -65,7 +63,6 @@ export default function AdminUserDirectory({ filteredUsers, searchQuery, setSear
               <tr className={cn("border-b pb-3 text-[9px] font-black uppercase tracking-wider", colors.border.DEFAULT, colors.text.muted)}>
                 <th className="pb-3">User</th>
                 <th className="pb-3">Subscription</th>
-                <th className="pb-3">AI Quota</th>
                 <th className="pb-3">Penyimpanan</th>
                 <th className="pb-3">Mulai / Berakhir</th>
                 <th className="pb-3">Status</th>
@@ -85,9 +82,6 @@ export default function AdminUserDirectory({ filteredUsers, searchQuery, setSear
                       <span className={cn("text-[10px] font-black uppercase tracking-wider", planColor)}>
                         {u.plan}
                       </span>
-                    </td>
-                    <td className="py-3.5">
-                      <span className={cn("font-bold", colors.text.inverse)}>{u.dailyAiQuota === 9999 ? "Unlimited" : `${u.dailyAiQuota} req/day`}</span>
                     </td>
                     <td className={cn("py-3.5", colors.text.secondary)}>{u.storageLimit}</td>
                     <td className={cn("py-3.5 text-[10px]", colors.text.secondary)}>
@@ -157,10 +151,10 @@ export default function AdminUserDirectory({ filteredUsers, searchQuery, setSear
                     onChange={(e) => setEditPlan(e.target.value as AdminUser["plan"])}
                     className={cn("w-full px-3 py-2.5 font-bold outline-none", colors.background.secondary, colors.border.DEFAULT, radius.input, colors.text.inverse, colors.border.focus)}
                   >
-                    <option value="FREE">FREE tier (3 requests/day, 50MB storage)</option>
-                    <option value="PRO">PRO plan (50 requests/day, 2GB storage)</option>
-                    <option value="LIFETIME">LIFETIME plan (100 requests/day, 20GB storage)</option>
-                    <option value="ENTERPRISE">ENTERPRISE plan (Unlimited, 100GB storage)</option>
+                    <option value="FREE">FREE tier (50MB storage)</option>
+                    <option value="PRO">PRO plan (2GB storage)</option>
+                    <option value="LIFETIME">LIFETIME plan (20GB storage)</option>
+                    <option value="ENTERPRISE">ENTERPRISE plan (100GB storage)</option>
                   </select>
                 </div>
 

@@ -12,7 +12,6 @@ interface TaskBoardProps {
   onToggleMenu: (id: string | null) => void
   onOpenEdit: (task: Task) => void
   onDuplicate: (id: string) => void
-  onAIBreakdown: (task: Task) => void
   onConvertToProject: (task: Task) => void
   onDelete: (task: Task) => void
   getProjectName: (projId?: string) => string
@@ -27,7 +26,6 @@ export default function TaskBoard({
   onToggleMenu,
   onOpenEdit,
   onDuplicate,
-  onAIBreakdown,
   onConvertToProject,
   onDelete,
   getProjectName,
@@ -67,7 +65,6 @@ export default function TaskBoard({
                   onToggleMenu={onToggleMenu}
                   onOpenEdit={onOpenEdit}
                   onDuplicate={onDuplicate}
-                  onAIBreakdown={onAIBreakdown}
                   onConvertToProject={onConvertToProject}
                   onDelete={onDelete}
                   getProjectName={getProjectName}

@@ -70,9 +70,6 @@ export class AuthService {
         settings: {
           create: {},
         },
-        aiConsent: {
-          create: {},
-        },
         notificationPreference: {
           create: {},
         },

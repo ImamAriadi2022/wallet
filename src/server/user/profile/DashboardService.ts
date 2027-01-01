@@ -5,7 +5,7 @@ export class DashboardService {
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    const [totalUsers, activeUsers, newUsersToday, totalTeams, totalProjects, totalGoals, totalTrips, totalWishlist, totalFeedback, totalTestimonials, totalAiRequests, activeSubscriptions, invoices] = await Promise.all([
+    const [totalUsers, activeUsers, newUsersToday, totalTeams, totalProjects, totalGoals, totalTrips, totalWishlist, totalFeedback, totalTestimonials, activeSubscriptions, invoices] = await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { status: 'ACTIVE' } }),
       prisma.user.count({ where: { createdAt: { gte: todayStart } } }),
@@ -16,7 +16,6 @@ export class DashboardService {
       prisma.wishlist.count(),
       prisma.feedback.count(),
       prisma.testimonial.count(),
-      prisma.aIUsage.count(),
       prisma.subscription.count({ where: { status: 'ACTIVE' } }),
       prisma.invoice.aggregate({ _sum: { amount: true } }),
     ]);
@@ -32,7 +31,6 @@ export class DashboardService {
       totalWishlist,
       totalFeedback,
       totalTestimonials,
-      totalAiRequests,
       totalActiveSubscriptions: activeSubscriptions,
       revenueSummary: { totalInvoiced: invoices._sum.amount || 0 },
       systemHealth: { databaseStatus: 'connected' },

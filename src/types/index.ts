@@ -311,17 +311,9 @@ export interface FeatureFlags {
   ENABLE_AI_PREMIUM: boolean;
 }
 
-export interface AIConsents {
-  analyzeData: boolean;
-  analyzeFinance: boolean;
-  analyzeGoals: boolean;
-  analyzeTasks: boolean;
-  analyzeWishlist: boolean;
-}
-
 export interface NotificationItem {
   id: string;
-  category: "TASK" | "GOAL" | "TEAM" | "FINANCE" | "AI" | "TRAVEL";
+  category: "TASK" | "GOAL" | "TEAM" | "FINANCE" | "TRAVEL";
   title: string;
   description: string;
   time: string;
@@ -335,7 +327,6 @@ export interface ModuleFlags {
   travel: FeatureStatus;
   wishlist: FeatureStatus;
   teams: FeatureStatus;
-  aiFeatures: FeatureStatus;
   billing: FeatureStatus;
   notifications: FeatureStatus;
   publicSharing: FeatureStatus;
@@ -396,7 +387,6 @@ export interface SubscriptionPlan {
   id: "FREE" | "PRO" | "LIFETIME" | "ENTERPRISE";
   name: string;
   description: string;
-  dailyAiQuota: number;
   storageLimit: string;
   teamLimit: number;
   shareLimit: number;
@@ -416,16 +406,7 @@ export interface AdminUser {
   status: "ACTIVE" | "EXPIRED" | "TRIAL" | "LIFETIME" | "SUSPENDED";
   startedAt: string;
   expiredAt: string;
-  dailyAiQuota: number;
   storageLimit: string;
-}
-
-export interface PromptRegistry {
-  goalRoadmap: string;
-  taskBreakdown: string;
-  travelPlanner: string;
-  wishlistPlanner: string;
-  projectMilestone: string;
 }
 
 export interface PaymentGatewayConfig {
@@ -448,17 +429,10 @@ export interface ProductConfig {
   maintenanceMode: boolean;
   registrationEnabled: boolean;
   billingEnabled: boolean;
-  aiEnabled: boolean;
   publicSharingEnabled: boolean;
   teamsEnabled: boolean;
   travelEnabled: boolean;
   goalsEnabled: boolean;
-  aiGeminiEndpoint: string;
-  aiGeminiKey: string;
-  aiDeepseekEndpoint: string;
-  aiDeepseekKey: string;
-  aiGrokEndpoint: string;
-  aiGrokKey: string;
   apiCoinGeckoKey: string;
   apiCoinGeckoEndpoint: string;
   apiExchangeRateKey: string;
@@ -721,14 +695,6 @@ export type LandingTestimonialHighlight = {
   role: string
   avatar: string
   rating: number
-}
-
-export interface AIFeedbackLog {
-  id: string;
-  timestamp: string;
-  promptType: string;
-  originalOutput: unknown;
-  revisedOutput: unknown;
 }
 
 export interface LandingContent {

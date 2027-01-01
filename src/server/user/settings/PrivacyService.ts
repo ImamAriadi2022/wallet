@@ -1,19 +1,11 @@
 import { PrivacyRepository } from "@/server/user/settings/PrivacyRepository";
-import { AIConsent, NotificationPreference, PrivacyPreference } from '@prisma/client';
+import { NotificationPreference, PrivacyPreference } from '@prisma/client';
 
 export class PrivacyService {
   private repository: PrivacyRepository;
 
   constructor() {
     this.repository = new PrivacyRepository();
-  }
-
-  async getAIConsent(userId: string): Promise<AIConsent | null> {
-    return this.repository.findAIConsentByUserId(userId);
-  }
-
-  async updateAIConsent(userId: string, data: any): Promise<AIConsent> {
-    return this.repository.upsertAIConsent(userId, data);
   }
 
   async getNotificationPreference(userId: string): Promise<NotificationPreference | null> {

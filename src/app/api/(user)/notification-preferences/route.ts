@@ -6,7 +6,7 @@ import { handleError } from '@/server/shared/utils/ErrorHandler';
 
 const ALLOWED_FIELDS = [
   'enableSystem', 'enableFinance', 'enableGoals', 'enableProjects',
-  'enableTasks', 'enableTravel', 'enableWishlist', 'enableAI',
+  'enableTasks', 'enableTravel', 'enableWishlist',
   'enableSubscription', 'enableAnnouncements',
   'taskReminder', 'goalReminder', 'travelReminder', 'wishlistReminder',
 ] as const;

@@ -30,7 +30,7 @@ export class KPIService {
     const p = periods[period];
     const endDate = now;
 
-    const [currentUsers, prevUsers, currentRevenue, prevRevenue, currentEvents, prevEvents, currentSubs, prevSubs, currentAI, prevAI] = await Promise.all([
+    const [currentUsers, prevUsers, currentRevenue, prevRevenue, currentEvents, prevEvents, currentSubs, prevSubs] = await Promise.all([
       prisma.user.count({ where: { createdAt: { gte: p.currentStart, lte: endDate } } }),
       prisma.user.count({ where: { createdAt: { gte: p.prevStart, lte: p.currentStart } } }),
       prisma.invoice.aggregate({ where: { createdAt: { gte: p.currentStart, lte: endDate }, status: 'PAID' }, _sum: { amount: true } }),
@@ -39,8 +39,6 @@ export class KPIService {
       prisma.analyticsEvent.count({ where: { createdAt: { gte: p.prevStart, lte: p.currentStart } } }),
       prisma.subscription.count({ where: { createdAt: { gte: p.currentStart, lte: endDate }, status: 'ACTIVE' } }),
       prisma.subscription.count({ where: { createdAt: { gte: p.prevStart, lte: p.currentStart }, status: 'ACTIVE' } }),
-      prisma.aIUsage.count({ where: { createdAt: { gte: p.currentStart, lte: endDate } } }),
-      prisma.aIUsage.count({ where: { createdAt: { gte: p.prevStart, lte: p.currentStart } } }),
     ]);
 
     const calcGrowth = (current: number, prev: number) => prev > 0 ? parseFloat((((current - prev) / prev) * 100).toFixed(1)) : current > 0 ? 100 : 0;
@@ -51,14 +49,12 @@ export class KPIService {
       revenueGrowth: calcGrowth(currentRevenue._sum.amount || 0, prevRevenue._sum.amount || 0),
       engagementGrowth: calcGrowth(currentEvents, prevEvents),
       subscriptionGrowth: calcGrowth(currentSubs, prevSubs),
-      aiGrowth: calcGrowth(currentAI, prevAI),
       details: {
         currentUsers, prevUsers,
         currentRevenue: currentRevenue._sum.amount || 0,
         prevRevenue: prevRevenue._sum.amount || 0,
         currentEvents, prevEvents,
         currentSubs, prevSubs,
-        currentAI, prevAI,
       },
     };
   }

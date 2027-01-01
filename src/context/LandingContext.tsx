@@ -21,18 +21,13 @@ const defaultLandingContent: LandingContent = {
     { id: "f7", category: "Collaboration", title: "Teams", description: "Bekerja sama dengan tim dalam proyek bersama.", imageUrl: "/screenshots/teams.png", benefits: ["Role-based access", "Project kolaboratif", "Task assignment"] },
     { id: "f8", category: "Collaboration", title: "Public Sharing", description: "Bagikan goals dan perjalanan Anda ke publik.", imageUrl: "/screenshots/sharing.png", benefits: ["Share goal & trip", "Tracking views", "Kontrol visibilitas"] },
     { id: "f9", category: "Privacy", title: "Local First", description: "Semua data disimpan di perangkat Anda.", imageUrl: "/screenshots/privacy.png", benefits: ["100% offline mode", "Data di perangkat Anda", "Tidak ada server pihak ketiga"] },
-    { id: "f10", category: "Privacy", title: "Trust Center", description: "Transparansi penuh: privasi adalah hak Anda.", imageUrl: "/screenshots/trust.png", benefits: ["End-to-end encryption", "AI consent control", "Full data transparency"] },
-    { id: "f11", category: "AI Assistance", title: "AI Task Breakdown", description: "AI membantu memecah tugas kompleks.", imageUrl: "/screenshots/ai-tasks.png", benefits: ["Breakdown otomatis", "Prioritas tugas", "Estimasi waktu"] },
-    { id: "f12", category: "AI Assistance", title: "AI Goal Roadmap", description: "Dapatkan roadmap langkah demi langkah.", imageUrl: "/screenshots/ai-goals.png", benefits: ["Roadmap personal", "Analisis finansial", "Penjadwalan otomatis"] },
-    { id: "f13", category: "AI Assistance", title: "AI Travel Planner", description: "Rencanakan perjalanan dengan bantuan AI.", imageUrl: "/screenshots/ai-travel.png", benefits: ["Rekomendasi personal", "Optimasi anggaran", "Itinerary otomatis"] },
-    { id: "f14", category: "AI Assistance", title: "Financial Insights", description: "AI menganalisis pola pengeluaran Anda.", imageUrl: "/screenshots/ai-finance.png", benefits: ["Analisis pengeluaran", "Deteksi anomali", "Rekomendasi penghematan"] },
+    { id: "f10", category: "Privacy", title: "Trust Center", description: "Transparansi penuh: privasi adalah hak Anda.", imageUrl: "/screenshots/trust.png", benefits: ["End-to-end encryption", "Full data transparency"] },
   ],
   philosophies: [
     { id: "p1", title: "Personal Operating System", description: "NEXAI menyatukan seluruh aspek hidup Anda dalam satu ekosistem.", icon: "Cpu", order: 1 },
     { id: "p2", title: "Data Ownership", description: "Data Anda adalah milik Anda, bukan milik kami.", icon: "Shield", order: 2 },
     { id: "p3", title: "Privacy First", description: "Privasi bukan fitur tambahan — ini adalah fondasi.", icon: "Lock", order: 3 },
-    { id: "p4", title: "AI Consent", description: "AI hanya bekerja jika Anda mengizinkannya.", icon: "Brain", order: 4 },
-    { id: "p5", title: "Local First", description: "NEXAI dirancang untuk bekerja tanpa internet.", icon: "Wifi", order: 5 },
+    { id: "p4", title: "Local First", description: "NEXAI dirancang untuk bekerja tanpa internet.", icon: "Wifi", order: 4 },
   ],
   developer: {
     name: "Imam Ariadi",
@@ -62,7 +57,7 @@ const defaultLandingContent: LandingContent = {
   faqs: [
     { id: "q1", question: "Apa itu NEXAI?", answer: "NEXAI adalah Personal Operating System all-in-one.", order: 1 },
     { id: "q2", question: "Apakah data saya aman?", answer: "Ya. Semua data disimpan di perangkat Anda.", order: 2 },
-    { id: "q3", question: "Apakah NEXAI gratis?", answer: "NEXAI memiliki tingkatan Free, Pro, dan AI Premium.", order: 3 },
+    { id: "q3", question: "Apakah NEXAI gratis?", answer: "NEXAI memiliki tingkatan Free dan Pro.", order: 3 },
     { id: "q4", question: "Apakah saya perlu koneksi internet?", answer: "Tidak. NEXAI bekerja secara offline.", order: 4 },
     { id: "q5", question: "Bagaimana cara menginstal NEXAI?", answer: "Cukup buka website di browser dan ikuti panduan instalasi.", order: 5 },
     { id: "q6", question: "Apakah NEXAI memiliki aplikasi mobile?", answer: "Saat ini NEXAI berjalan sebagai PWA.", order: 6 },
@@ -70,7 +65,7 @@ const defaultLandingContent: LandingContent = {
   seo: { title: "NEXAI — Personal Operating System", description: "NEXAI menyatukan keuangan, tugas, proyek, tujuan, dan perjalanan.", keywords: ["NEXAI", "personal operating system", "manajemen keuangan", "productivity app"] },
   testimonialHighlights: [
     { id: "th1", quote: "NEXAI mengubah cara saya mengelola keuangan.", name: "Ahmad Rizki", role: "Freelance Developer", avatar: "", rating: 5 },
-    { id: "th2", quote: "Goals tracker + AI roadmap membantu saya mencapai target.", name: "Siti Nurhaliza", role: "Mahasiswa", avatar: "", rating: 5 },
+    { id: "th2", quote: "Goals tracker membantu saya mencapai target lebih terstruktur.", name: "Siti Nurhaliza", role: "Mahasiswa", avatar: "", rating: 5 },
     { id: "th3", quote: "Travel planner NEXAI luar biasa.", name: "Budi Santoso", role: "Travel Enthusiast", avatar: "", rating: 5 },
   ],
 }

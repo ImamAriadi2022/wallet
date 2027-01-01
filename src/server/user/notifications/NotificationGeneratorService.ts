@@ -19,7 +19,6 @@ export class NotificationGeneratorService {
       WISHLIST: 'enableWishlist',
       PROJECTS: 'enableProjects',
       SUBSCRIPTION: 'enableSubscription',
-      AI: 'enableAI',
       SYSTEM: 'enableSystem',
       ANNOUNCEMENTS: 'enableAnnouncements',
     };
@@ -196,36 +195,6 @@ export class NotificationGeneratorService {
       title: 'Subscription Upgraded',
       message: `You've been upgraded to ${planName}. Enjoy your new features!`,
       metadata: JSON.stringify({ subscriptionId, planName }),
-    });
-  }
-
-  async aiQuotaLow(userId: string, remaining: number, total: number): Promise<void> {
-    if (!(await this.shouldNotify(userId, 'AI'))) return;
-    await this.notificationService.create({
-      userId, type: 'AI', category: 'AI', priority: 'HIGH',
-      title: 'AI Quota Running Low',
-      message: `You have ${remaining} out of ${total} AI requests remaining.`,
-      metadata: JSON.stringify({ remaining, total }),
-    });
-  }
-
-  async aiQuotaReset(userId: string, newLimit: number): Promise<void> {
-    if (!(await this.shouldNotify(userId, 'AI'))) return;
-    await this.notificationService.create({
-      userId, type: 'AI', category: 'AI', priority: 'LOW',
-      title: 'AI Quota Reset',
-      message: `Your AI quota has been reset. You have ${newLimit} requests available today.`,
-      metadata: JSON.stringify({ newLimit }),
-    });
-  }
-
-  async aiQuotaExhausted(userId: string): Promise<void> {
-    if (!(await this.shouldNotify(userId, 'AI'))) return;
-    await this.notificationService.create({
-      userId, type: 'AI', category: 'AI', priority: 'URGENT',
-      title: 'AI Quota Exhausted',
-      message: 'You have used all your AI requests. Upgrade your plan to continue using AI features.',
-      metadata: JSON.stringify({ exhausted: true }),
     });
   }
 

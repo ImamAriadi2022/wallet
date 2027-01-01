@@ -26,7 +26,6 @@ model User {
   trustedDevices       TrustedDevice[]
   profile              Profile?
   settings             UserSettings?
-  aiConsent            AIConsent?
   notificationPreference NotificationPreference?
   privacyPreference    PrivacyPreference?
   accounts             Account[]
@@ -45,9 +44,6 @@ model User {
   surveyResponses      SurveyResponse[]
   testimonials         Testimonial[]
   subscription        Subscription?
-  aiQuota             AIQuota?
-  aiUsages            AIUsage[]
-  aiFeedbacks         AIFeedback[]
   invoices            Invoice[]
   auditLogs           AuditLog[]
   notifications       Notification[]
@@ -156,20 +152,6 @@ model UserSettings {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model AIConsent {
-  id                   String   @id @default(uuid())
-  userId               String   @unique
-  allowAI              Boolean  @default(false)
-  allowFinanceAnalysis Boolean  @default(false)
-  allowTaskAnalysis    Boolean  @default(false)
-  allowGoalAnalysis    Boolean  @default(false)
-  allowTravelAnalysis  Boolean  @default(false)
-  allowWishlistAnalysis Boolean @default(false)
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
 model NotificationPreference {
   id                    String   @id @default(uuid())
   userId                String   @unique
@@ -187,7 +169,6 @@ model NotificationPreference {
   enableTasks           Boolean  @default(true)
   enableTravel          Boolean  @default(true)
   enableWishlist        Boolean  @default(true)
-  enableAI              Boolean  @default(true)
   enableSubscription    Boolean  @default(true)
   enableAnnouncements   Boolean  @default(true)
   createdAt             DateTime @default(now())
@@ -613,7 +594,6 @@ model Plan {
   description   String?
   price         Float    @default(0)
   durationDays  Int      @default(0)
-  dailyAIQuota  Int      @default(3)
   maxTeams      Int      @default(2)
   maxProjects   Int      @default(5)
   maxGoals      Int      @default(10)
@@ -674,63 +654,6 @@ model Invoice {
 
   @@index([userId])
   @@index([status])
-}
-
-model AIQuota {
-  id            String   @id @default(uuid())
-  userId        String   @unique
-  dailyLimit    Int      @default(3)
-  usedToday     Int      @default(0)
-  lastResetDate DateTime @default(now())
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
-model AIUsage {
-  id           String   @id @default(uuid())
-  userId       String
-  feature      String   @default("OTHER")
-  promptType   String?
-  inputLength  Int      @default(0)
-  outputLength Int      @default(0)
-  tokens       Int      @default(0)
-  createdAt    DateTime @default(now())
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([feature])
-  @@index([createdAt])
-}
-
-model AIFeedback {
-  id               String   @id @default(uuid())
-  userId           String
-  feature          String   @default("OTHER")
-  originalPrompt   String?
-  originalResponse String?
-  editedResponse   String?
-  feedback         String?
-  rating           Int      @default(5)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([feature])
-}
-
-model PromptRegistry {
-  id              String   @id @default(uuid())
-  name            String   @unique
-  feature         String   @default("OTHER")
-  promptTemplate  String
-  version         Int      @default(1)
-  isActive        Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
 }
 
 model FeatureFlag {

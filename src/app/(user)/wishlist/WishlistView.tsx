@@ -18,8 +18,7 @@ const backdrop = {
 export default function WishlistView() {
   const { 
     wishlist, addWishlist, toggleWishlistPurchased, deleteWishlist, 
-    addActivityLog, logAIFeedback,
-    verifyAIQuota, incrementAIUsage
+    addActivityLog
   } = useApp()
 
   console.log('[WISHLIST] Page mounted', { wishlistCount: wishlist?.length })
@@ -27,19 +26,6 @@ export default function WishlistView() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [filterCategory, setFilterCategory] = useState("Semua")
   const [filterPurchased, setFilterPurchased] = useState<"ALL" | "PENDING" | "PURCHASED">("ALL")
-
-  // AI Saving Plan Modal States
-  const [showAIModal, setShowAIModal] = useState<WishlistItem | null>(null)
-  const [aiWeeklySaving, setAiWeeklySaving] = useState("")
-  const [aiDurationWeeks, setAiDurationWeeks] = useState("")
-  const [aiNotes, setAiNotes] = useState("")
-  const [aiRevisionReason, setAiRevisionReason] = useState("")
-  interface WishlistAIPlan {
-    weeklySaving: string;
-    durationWeeks: string;
-    notes: string;
-  }
-  const [aiOriginalPlan, setAiOriginalPlan] = useState<WishlistAIPlan | null>(null)
 
   // Form State
   const [newTitle, setNewTitle] = useState("")
@@ -157,57 +143,6 @@ export default function WishlistView() {
       description: `Menghapus item '${title}' dari wishlist.`,
       timestamp: new Date().toISOString().replace("T", " ").slice(0, 16),
     })
-  }
-
-  // Trigger AI Saving Plan simulation
-  const handleTriggerAISavingPlan = (item: WishlistItem) => {
-    if (!verifyAIQuota("wishlist_saving_plan")) return
-
-    incrementAIUsage("wishlist_saving_plan")
-
-    // Basic calculation: save target within 10 weeks
-    const price = item.currentPrice || item.targetPrice
-    const weeklyTarget = Math.round(price / 10)
-    
-    const defaultPlan = {
-      itemId: item.id,
-      itemName: item.title,
-      weeklySaving: weeklyTarget.toString(),
-      durationWeeks: "10",
-      notes: `Rekomendasi Tabungan Cerdas: Sisihkan Rp ${weeklyTarget.toLocaleString("id-ID")} setiap minggu selama 10 minggu untuk membeli "${item.title}" tanpa mengganggu dana darurat bulanan Anda.`
-    }
-    
-    setAiOriginalPlan(defaultPlan)
-    setAiWeeklySaving(defaultPlan.weeklySaving)
-    setAiDurationWeeks(defaultPlan.durationWeeks)
-    setAiNotes(defaultPlan.notes)
-    setAiRevisionReason("")
-    setShowAIModal(item)
-  }
-
-  // Save AI Saving Plan
-  const handleSaveAISavingPlan = () => {
-    if (!showAIModal) return
-
-    const compiledText = `\n\n=== AI RENCANA MENABUNG ===\n- Setoran: Rp ${Number(aiWeeklySaving).toLocaleString("id-ID")}/minggu\n- Durasi: ${aiDurationWeeks} minggu\n- Detail: ${aiNotes}`
-    
-    // Add saving plan text to item notes
-    const updatedNotes = showAIModal.notes 
-      ? `${showAIModal.notes}${compiledText}`
-      : compiledText.trim()
-
-    // Mock direct update via list (since state changes updates views)
-    showAIModal.notes = updatedNotes
-
-    logAIFeedback("wishlist_saving_plan", aiOriginalPlan, {
-      weeklySaving: aiWeeklySaving,
-      durationWeeks: aiDurationWeeks,
-      notes: aiNotes,
-      revisionReason: aiRevisionReason || "Menyesuaikan kemampuan menabung bulanan user"
-    })
-
-    alert("Rencana menabung AI berhasil disimpan ke catatan impian dan umpan balik dataset terkirim!")
-    setShowAIModal(null)
   }
 
   const containerVariants = {
@@ -431,17 +366,6 @@ export default function WishlistView() {
                   </button>
 
                   <div className="flex gap-1.5 w-full justify-end">
-                    {w.status !== 'PURCHASED' && (
-                      <button
-                        onClick={() => handleTriggerAISavingPlan(w)}
-                        className="flex items-center gap-1 text-[10px] font-bold px-3 py-1.5 rounded-xl border bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800"
-                        title="✨ Rencana Menabung AI"
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-violet-500 animate-pulse" />
-                        <span>AI Plan</span>
-                      </button>
-                    )}
-
                     <button
                       onClick={() => handleTogglePurchased(w.id, w.title, w.status === 'PURCHASED')}
                       className={`text-[10px] font-black px-3 py-1.5 rounded-xl border active:scale-95 transition-all shadow-sm ${
@@ -664,95 +588,6 @@ export default function WishlistView() {
                   </button>
                 </div>
               </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* AI SAVING PLAN MODAL */}
-      <AnimatePresence>
-        {showAIModal && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
-              variants={backdrop}
-              initial="hidden"
-              animate="visible"
-              exit="hidden"
-              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-lg rounded-3xl p-6 shadow-2xl z-10 space-y-4"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-3">
-                <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-5 h-5 text-violet-500 animate-bounce" />
-                  <h3 className="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-wider">
-                    NEXAI Rencana Menabung Impian
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setShowAIModal(null)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-405 hover:text-zinc-650 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="bg-pink-500/10 border border-pink-500/20 p-4 rounded-2xl text-[10px] text-zinc-650 dark:text-zinc-300 font-semibold leading-relaxed">
-                {aiNotes}
-              </div>
-
-              <div className="space-y-4 text-xs font-semibold">
-                <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Sesuaikan Alokasi Tabungan (Edit):</span>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[9px] uppercase font-bold text-zinc-400">Setoran Tabungan Mingguan (Rp)</label>
-                    <input
-                      type="number"
-                      value={aiWeeklySaving}
-                      onChange={(e) => setAiWeeklySaving(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 text-xs font-bold text-zinc-900 dark:text-white"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-[9px] uppercase font-bold text-zinc-400">Proyeksi Durasi (Minggu)</label>
-                    <input
-                      type="number"
-                      value={aiDurationWeeks}
-                      onChange={(e) => setAiDurationWeeks(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 text-xs font-bold text-zinc-900 dark:text-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 pt-2">
-                  <label className="block text-[10px] uppercase font-black tracking-wider text-zinc-400 dark:text-zinc-550">
-                    Mengapa Anda Merevisi Rencana Menabung Ini? (Untuk AI Learning)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Misal: Saya ingin menabung lebih cepat dengan menyisihkan Rp 1jt/minggu..."
-                    value={aiRevisionReason}
-                    onChange={(e) => setAiRevisionReason(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-205 dark:border-zinc-800 text-xs font-semibold placeholder-zinc-450 focus:outline-none dark:text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-3 text-xs">
-                <button
-                  onClick={() => setShowAIModal(null)}
-                  className="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 dark:text-white rounded-xl font-bold transition-all"
-                >
-                  Batal
-                </button>
-                <button
-                  onClick={handleSaveAISavingPlan}
-                  className="flex-1 py-2.5 bg-pink-650 hover:bg-pink-600 text-white rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  Simpan Rencana &amp; Umpan Balik AI
-                </button>
-              </div>
             </motion.div>
           </div>
         )}

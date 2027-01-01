@@ -85,8 +85,7 @@ interface TaskShareItem {
 export default function TasksView() {
   const { 
     tasks, projects, addTask, updateTask, updateTaskStatus, 
-    deleteTask, duplicateTask, convertTaskToProject, logAIFeedback, addActivityLog,
-    verifyAIQuota, incrementAIUsage
+    deleteTask, duplicateTask, convertTaskToProject, addActivityLog,
   } = useApp()
 
   console.log('[TASKS] Page mounted', { tasksCount: tasks?.length, projectsCount: projects?.length })
@@ -325,11 +324,7 @@ export default function TasksView() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<Task | null>(null)
   const [showConvertConfirm, setShowConvertConfirm] = useState<Task | null>(null)
   
-  // AI Breakdown states
-  const [showAIModal, setShowAIModal] = useState<Task | null>(null)
-  const [aiOriginalOutput, setAiOriginalOutput] = useState<string>("")
-  const [aiUserRevision, setAiUserRevision] = useState<string>("")
-  const [aiFeedbackReason, setAiFeedbackReason] = useState<string>("")
+  // Trigger AI Breakdown Simulation
 
   const [activeTaskMenu, setActiveTaskMenu] = useState<string | null>(null)
 
@@ -425,44 +420,6 @@ export default function TasksView() {
       convertTaskToProject(showConvertConfirm.id)
       setShowConvertConfirm(null)
     }
-  }
-
-  // Trigger AI Breakdown Simulation
-  const triggerAIBreakdown = (task: Task) => {
-    if (!verifyAIQuota("task_breakdown")) return
-
-    incrementAIUsage("task_breakdown")
-
-    const rawBreakdown = 
-`=== RENCANA AKSI SUB-TUGAS (AI) ===
-- Uraian 1: Identifikasi requirement inti dan batasan spesifikasi teknis dari tugas "${task.title}".
-- Uraian 2: Implementasi mock UI statis dengan validasi contrast WCAG AA.
-- Uraian 3: Lakukan uji verifikasi menyeluruh untuk memastikan konsistensi alur data.`
-
-    setAiOriginalOutput(rawBreakdown)
-    setAiUserRevision(rawBreakdown)
-    setAiFeedbackReason("")
-    setShowAIModal(task)
-    setActiveTaskMenu(null)
-  }
-
-  // Save AI Breakdown feedback dataset
-  const saveAIBreakdownFeedback = () => {
-    if (!showAIModal) return
-    // Save to task description
-    const updatedDesc = showAIModal.description 
-      ? `${showAIModal.description}\n\n${aiUserRevision}`
-      : aiUserRevision
-    
-    updateTask(showAIModal.id, { description: updatedDesc })
-
-    logAIFeedback("task_breakdown", aiOriginalOutput, {
-      revision: aiUserRevision,
-      reason: aiFeedbackReason || "Penyelarasan bahasa & urutan tugas developer lokal"
-    })
-
-    alert("Sub-tugas berhasil disisipkan ke deskripsi tugas dan feedback dataset AI telah disimpan!")
-    setShowAIModal(null)
   }
 
   const getProjectName = (projId?: string) => {
@@ -636,7 +593,6 @@ export default function TasksView() {
           onToggleMenu={setActiveTaskMenu}
           onOpenEdit={openEditModal}
           onDuplicate={duplicateTask}
-          onAIBreakdown={triggerAIBreakdown}
           onConvertToProject={setShowConvertConfirm}
           onDelete={setShowDeleteConfirm}
           getProjectName={getProjectName}
@@ -650,7 +606,6 @@ export default function TasksView() {
           onStatusChange={handleStatusChange}
           onOpenEdit={openEditModal}
           onDuplicate={duplicateTask}
-          onAIBreakdown={triggerAIBreakdown}
           onDelete={setShowDeleteConfirm}
           getProjectName={getProjectName}
           getProjectColor={getProjectColor}
@@ -769,83 +724,6 @@ export default function TasksView() {
                   className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-extrabold transition-all shadow-md"
                 >
                   Ya, Konversi
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* AI TASK BREAKDOWN EDITABLE DIALOG */}
-      <AnimatePresence>
-        {showAIModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowAIModal(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 15 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 15 }}
-              className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-lg p-6 shadow-2xl z-10 space-y-4"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-850 pb-3">
-                <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-5 h-5 text-violet-500 animate-bounce" />
-                  <h3 className="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-wider">
-                    NEXAI Uraikan Sub-Tugas Cerdas
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setShowAIModal(null)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-3 text-xs">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">Hasil Analisis Sub-tugas AI (Dapat Diedit):</label>
-                  <textarea
-                    value={aiUserRevision}
-                    onChange={(e) => setAiUserRevision(e.target.value)}
-                    rows={6}
-                    className="w-full p-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-850 rounded-xl font-mono text-[10px] leading-relaxed text-zinc-800 dark:text-zinc-300 focus:outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">
-                    Mengapa Anda Mengoreksi Sub-tugas Ini? (Untuk AI Learning)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Misal: Saya ingin menambahkan sub-tugas uji API gateway..."
-                    value={aiFeedbackReason}
-                    onChange={(e) => setAiFeedbackReason(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-955 border border-zinc-205 dark:border-zinc-800 text-[11px] font-semibold text-zinc-900 dark:text-white placeholder-zinc-450 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 text-xs pt-2">
-                <button
-                  onClick={() => setShowAIModal(null)}
-                  className="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-750 dark:text-white rounded-xl font-bold transition-all"
-                >
-                  Batal
-                </button>
-                <button
-                  onClick={saveAIBreakdownFeedback}
-                  className="flex-1 py-2.5 nx-btn-primary-solid text-primary-foreground rounded-xl font-extrabold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  Sisipkan &amp; Simpan Umpan Balik AI
                 </button>
               </div>
             </motion.div>
