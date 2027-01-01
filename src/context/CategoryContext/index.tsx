@@ -45,7 +45,6 @@ const CATEGORIES: CategoryConfig[] = [
       { id: "home", label: "Home", href: "/workspace", icon: "LayoutDashboard" },
       { id: "tasks", label: "Tasks", href: "/tasks", icon: "ListTodo" },
       { id: "projects", label: "Projects", href: "/projects", icon: "FileText" },
-      { id: "activity", label: "Activity", href: "/activity", icon: "Activity" },
       { id: "settings", label: "Settings", href: "/pengaturan", icon: "Settings" },
     ],
   },

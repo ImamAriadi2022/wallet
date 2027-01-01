@@ -11,7 +11,7 @@ export const FEATURE_VISIBILITY = {
   settings: true,
   profile: true,
   notifications: true,
-  trust: true,
+  trust: false,
 
   // Manajemen Keuangan
   finance: true,
@@ -24,7 +24,7 @@ export const FEATURE_VISIBILITY = {
   tasks: true,
   projects: true,
   kalender: true,
-  activity: true,
+  activity: false,
 
   // Disembunyikan sementara (hidden + auto-redirect ke /workspace)
   travel: false,
@@ -55,6 +55,8 @@ export const HIDDEN_ROUTE_PREFIXES: string[] = [
   !FEATURE_VISIBILITY.socialLegacy && "/harga-pertemanan",
   !FEATURE_VISIBILITY.socialLegacy && "/kenangan",
   !FEATURE_VISIBILITY.dev && "/dev",
+  !FEATURE_VISIBILITY.activity && "/activity",
+  !FEATURE_VISIBILITY.trust && "/trust",
 ].filter((route): route is string => Boolean(route));
 
 export function isHiddenRoute(pathname: string | null | undefined): boolean {
