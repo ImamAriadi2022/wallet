@@ -1,11 +1,13 @@
 import { z } from 'zod'
 
 const DateTransform = z.string().optional().nullable().transform(val => {
-  if (!val) return val;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-    return `${val}T00:00:00.000Z`;
+  if (!val) return null;
+  const trimmed = val.trim();
+  if (!trimmed) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return `${trimmed}T00:00:00.000Z`;
   }
-  return val;
+  return trimmed;
 });
 
 export const CreateTaskDTOSchema = z.object({
@@ -37,8 +39,8 @@ export const UpdateTaskDTOSchema = z.object({
   labelIds: z.array(z.string().uuid()).optional(),
   checklist: z.array(z.object({
     id: z.string().optional(),
-    title: z.string(),
-    isDone: z.boolean(),
+    title: z.string().min(1),
+    isDone: z.boolean().optional().default(false),
   })).optional(),
 })
 

@@ -132,18 +132,20 @@ export class TaskService {
       if (!project) throw new AppError(404, 'Project not found');
     }
 
-    const resolvedIds = await this.resolveLabels(userId, labels, labelIds);
+    const hasLabelChanges = labelIds !== undefined || labels !== undefined;
+    const resolvedIds = hasLabelChanges ? await this.resolveLabels(userId, labels, labelIds) : undefined;
 
-    if (checklist) {
+    if (checklist !== undefined) {
       await prisma.taskChecklistItem.deleteMany({
         where: { taskId: id }
       });
-      if (checklist.length > 0) {
+      const validItems = checklist.filter((item: any) => item?.title && String(item.title).trim().length > 0);
+      if (validItems.length > 0) {
         await prisma.taskChecklistItem.createMany({
-          data: checklist.map((item: any) => ({
+          data: validItems.map((item: any) => ({
             taskId: id,
-            title: item.title,
-            isDone: item.isDone,
+            title: String(item.title).trim(),
+            isDone: Boolean(item.isDone),
           }))
         });
       }

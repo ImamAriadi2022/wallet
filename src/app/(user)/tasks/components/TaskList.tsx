@@ -1,6 +1,6 @@
 "use client"
 
-import { Edit2, Copy, Trash2 } from "lucide-react"
+import { Edit2, Copy, Trash2, ListChecks } from "lucide-react"
 import { Task } from "@/types"
 
 interface TaskListProps {
@@ -8,6 +8,7 @@ interface TaskListProps {
   statuses: readonly string[]
   statusColors: Record<string, string>
   onStatusChange: (id: string, status: Task["status"], title: string) => void
+  onOpenDetail?: (task: Task) => void
   onOpenEdit: (task: Task) => void
   onDuplicate: (id: string) => void
   onDelete: (task: Task) => void
@@ -20,6 +21,7 @@ export default function TaskList({
   statuses,
   statusColors,
   onStatusChange,
+  onOpenDetail,
   onOpenEdit,
   onDuplicate,
   onDelete,
@@ -52,8 +54,15 @@ export default function TaskList({
         <>
           {/* Mobile Card List */}
           <div className="md:hidden divide-y divide-[var(--border)]">
-            {tasks.map((t) => (
-              <div key={t.id} className="p-4 space-y-3">
+            {tasks.map((t) => {
+              const checklist = t.checklist ?? []
+              const doneItems = checklist.filter((c) => c.isDone).length
+              return (
+              <div
+                key={t.id}
+                onClick={() => onOpenDetail?.(t)}
+                className="p-4 space-y-3 cursor-pointer hover:bg-[var(--surface-secondary)]/40 transition-colors"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[14px] font-medium text-[var(--text-primary)]">{t.title}</p>
@@ -72,7 +81,7 @@ export default function TaskList({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-tertiary)]">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-tertiary)]" onClick={(e) => e.stopPropagation()}>
                   <select
                     value={t.status}
                     onChange={(e) => onStatusChange(t.id, e.target.value as Task["status"], t.title)}
@@ -84,6 +93,12 @@ export default function TaskList({
                       </option>
                     ))}
                   </select>
+                  {checklist.length > 0 && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-secondary)] tabular-nums">
+                      <ListChecks className="w-3 h-3" strokeWidth={1.75} />
+                      {doneItems}/{checklist.length}
+                    </span>
+                  )}
                   <span className="tabular-nums">{formatDeadline(t.dueDate)}</span>
                   {t.projectId && (
                     <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
@@ -96,7 +111,7 @@ export default function TaskList({
                   )}
                 </div>
 
-                <div className="flex items-center justify-end gap-1 pt-1 border-t border-[var(--border)]">
+                <div className="flex items-center justify-end gap-1 pt-1 border-t border-[var(--border)]" onClick={(e) => e.stopPropagation()}>
                   <button onClick={() => onOpenEdit(t)} className="p-2 text-[var(--info)] hover:bg-[var(--surface-secondary)] rounded-[8px]" title="Edit">
                     <Edit2 className="w-4 h-4" strokeWidth={1.75} />
                   </button>
@@ -108,7 +123,8 @@ export default function TaskList({
                   </button>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
 
           {/* Desktop Table */}
@@ -125,30 +141,40 @@ export default function TaskList({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)] text-[13px]">
-                {tasks.map((t) => (
+                {tasks.map((t) => {
+                  const checklist = t.checklist ?? []
+                  const doneItems = checklist.filter((c) => c.isDone).length
+                  return (
                   <tr
                     key={t.id}
-                    className="hover:bg-[var(--surface-secondary)]/50 text-[var(--text-primary)] transition-colors"
+                    onClick={() => onOpenDetail?.(t)}
+                    className="hover:bg-[var(--surface-secondary)]/50 text-[var(--text-primary)] transition-colors cursor-pointer"
                   >
                     <td className="px-5 py-4">
                       <div>
                         <p className="font-medium text-[var(--text-primary)]">{t.title}</p>
-                        <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">{t.description}</p>
-                        {t.labels.length > 0 && (
-                          <div className="flex items-center gap-1 mt-1.5">
-                            {t.labels.map((l) => (
-                              <span
-                                key={l.id}
-                                className="text-[10px] font-medium text-[var(--text-secondary)] bg-[var(--surface-secondary)] px-1.5 py-0.5 rounded border border-[var(--border)]"
-                              >
-                                {l.name}
-                              </span>
-                            ))}
-                          </div>
+                        {t.description && (
+                          <p className="text-[12px] text-[var(--text-secondary)] mt-0.5 line-clamp-1">{t.description}</p>
                         )}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          {checklist.length > 0 && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--text-secondary)] bg-[var(--surface-secondary)] px-1.5 py-0.5 rounded border border-[var(--border)] tabular-nums">
+                              <ListChecks className="w-3 h-3 text-[var(--accent)]" strokeWidth={1.75} />
+                              {doneItems}/{checklist.length}
+                            </span>
+                          )}
+                          {t.labels.map((l) => (
+                            <span
+                              key={l.id}
+                              className="text-[10px] font-medium text-[var(--text-secondary)] bg-[var(--surface-secondary)] px-1.5 py-0.5 rounded border border-[var(--border)]"
+                            >
+                              {l.name}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
                       <select
                         value={t.status}
                         onChange={(e) => onStatusChange(t.id, e.target.value as Task["status"], t.title)}
@@ -186,7 +212,7 @@ export default function TaskList({
                         <span className="text-[var(--text-tertiary)]">&mdash;</span>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
                         <button
                           onClick={() => onOpenEdit(t)}
@@ -212,7 +238,8 @@ export default function TaskList({
                       </div>
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>

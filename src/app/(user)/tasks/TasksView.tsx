@@ -18,16 +18,17 @@ import TaskFilters from "./components/TaskFilters"
 import TaskBoard from "./components/TaskBoard"
 import TaskList from "./components/TaskList"
 import TaskForm from "./components/TaskForm"
+import TaskDetailModal from "./components/TaskDetailModal"
 
 const priorities = ["HIGH", "MEDIUM", "LOW"] as const
-const statuses = ["TODO", "IN_PROGRESS", "REVIEW", "DONE", "CANCELLED"] as const
+const statuses = ["TODO", "IN_PROGRESS", "REVIEW", "DONE"] as const
 
 const statusColors: Record<Task["status"], string> = {
-  TODO: "bg-blue-600 text-white border-blue-700",
-  IN_PROGRESS: "bg-amber-500 text-white border-amber-600",
-  REVIEW: "bg-purple-600 text-white border-purple-700",
-  DONE: "bg-emerald-600 text-white border-emerald-700",
-  CANCELLED: "bg-red-600 text-white border-red-700",
+  TODO: "bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25",
+  IN_PROGRESS: "bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/25",
+  REVIEW: "bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25",
+  DONE: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+  CANCELLED: "bg-[var(--surface-secondary)] text-[var(--text-tertiary)] border-[var(--border)]",
 }
 
 const compressAndSetImage = (file: File, callback: (base64: string) => void) => {
@@ -88,7 +89,7 @@ export default function TasksView() {
 
   console.log('[TASKS] Page mounted', { tasksCount: tasks?.length, projectsCount: projects?.length })
 
-  const [viewMode, setViewMode] = useState<"stats" | "list">("stats")
+  const [viewMode, setViewMode] = useState<"board" | "list" | "stats">("board")
   const [focusTarget, setFocusTarget] = useState<number>(240)
   const [focusResetTime, setFocusResetTime] = useState<string | null>(null)
 
@@ -340,6 +341,8 @@ export default function TasksView() {
     setTimerSeconds(0)
   };
   const [showAddModal, setShowAddModal] = useState(false)
+  const [quickAddStatus, setQuickAddStatus] = useState<Task["status"]>("TODO")
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [showEditModal, setShowEditModal] = useState<Task | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<Task | null>(null)
   const [showConvertConfirm, setShowConvertConfirm] = useState<Task | null>(null)
@@ -351,10 +354,16 @@ export default function TasksView() {
   const [filterPriority, setFilterPriority] = useState<string>("ALL")
   const [filterProject, setFilterProject] = useState<string>("ALL")
 
+  const selectedTask = selectedTaskId ? tasks.find((t) => t.id === selectedTaskId) || null : null
 
+  // Board progress calculations (active 4-column board)
+  const boardTasks = tasks.filter((t) => t.status !== "CANCELLED")
+  const boardDoneCount = boardTasks.filter((t) => t.status === "DONE").length
+  const boardInProgressCount = boardTasks.filter((t) => t.status === "IN_PROGRESS").length
+  const boardProgressPct = boardTasks.length > 0 ? Math.round((boardDoneCount / boardTasks.length) * 100) : 0
 
   // Filters logic
-  const filteredTasks = tasks.filter((t) => {
+  const filteredTasks = boardTasks.filter((t) => {
     const matchesSearch =
       t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       t.description.toLowerCase().includes(searchQuery.toLowerCase())
@@ -366,13 +375,28 @@ export default function TasksView() {
     return matchesSearch && matchesPriority && matchesProject
   })
 
+  // Open Quick Add in a specific column
+  const openQuickAdd = (status: Task["status"]) => {
+    setQuickAddStatus(status)
+    setShowAddModal(true)
+  }
+
   // Open Edit Form
   const openEditModal = (task: Task) => {
     setShowEditModal(task)
     setActiveTaskMenu(null)
   }
 
-  const handleAddFormSubmit = (values: { title: string; description: string; priority: Task["priority"]; status: Task["status"]; dueDate: string; labels: string; projectId: string }) => {
+  const handleAddFormSubmit = (values: {
+    title: string
+    description: string
+    priority: Task["priority"]
+    status: Task["status"]
+    dueDate: string
+    labels: string
+    projectId: string
+    checklist: { id: string; title: string; isDone: boolean }[]
+  }) => {
     const labelArray = values.labels
       .split(",")
       .map((l) => l.trim())
@@ -387,12 +411,22 @@ export default function TasksView() {
       dueDate: values.dueDate || new Date().toISOString().split("T")[0],
       labels: labelArray.map(l => ({ id: l, name: l, color: '#8b5cf6' })),
       projectId: values.projectId || undefined,
+      checklist: values.checklist,
     })
 
     setShowAddModal(false)
   }
 
-  const handleEditFormSubmit = (values: { title: string; description: string; priority: Task["priority"]; status: Task["status"]; dueDate: string; labels: string; projectId: string }) => {
+  const handleEditFormSubmit = (values: {
+    title: string
+    description: string
+    priority: Task["priority"]
+    status: Task["status"]
+    dueDate: string
+    labels: string
+    projectId: string
+    checklist: { id: string; title: string; isDone: boolean }[]
+  }) => {
     if (!showEditModal) return
 
     const labelArray = values.labels
@@ -408,9 +442,21 @@ export default function TasksView() {
       dueDate: values.dueDate,
       labels: labelArray.map(l => ({ id: l, name: l, color: '#8b5cf6' })),
       projectId: values.projectId || undefined,
+      checklist: values.checklist,
     })
 
     setShowEditModal(null)
+  }
+
+  const handleChecklistChange = (
+    taskId: string,
+    nextChecklist: { id: string; title: string; isDone: boolean }[]
+  ) => {
+    updateTask(taskId, { checklist: nextChecklist })
+  }
+
+  const handlePriorityChange = (taskId: string, priority: Task["priority"]) => {
+    updateTask(taskId, { priority })
   }
 
   // Handle Status Change
@@ -513,19 +559,56 @@ export default function TasksView() {
       <div className="px-4 lg:px-0 space-y-6">
         {/* DESKTOP HEADER */}
         <div className="hidden lg:flex flex-row items-center justify-between gap-4">
-          <div>
-            <h2 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
-              <ListTodo className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
-              Tasks Board &amp; List
-            </h2>
-            <p className="text-[var(--text-secondary)] mt-1 text-[13px] leading-relaxed">
-              Kelola tugas harian Anda, pantau prioritas, duplikasi tugas, atau konversi tugas menjadi proyek.
-            </p>
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-[12px] bg-[var(--accent-subtle)] border border-[var(--border)] flex items-center justify-center shrink-0">
+              <ListTodo className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />
+            </div>
+            <div>
+              <h2 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+                Tasks Board
+              </h2>
+              <p className="text-[var(--text-secondary)] text-[13px] mt-0.5">
+                Kelola tugas harian, checklist detail, dan progres dalam tampilan Kanban atau List.
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            {/* Board Progress Ring (Camel Kanban reference) */}
+            <div className="flex items-center gap-3.5 bg-[var(--surface)] border border-[var(--border)] rounded-full pl-2 pr-4 py-1.5 shadow-[var(--shadow-card)]">
+              <div className="relative w-10 h-10 shrink-0">
+                <svg className="w-10 h-10 -rotate-90" viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="16" fill="none" stroke="var(--border)" strokeWidth="3.5" />
+                  <circle
+                    cx="20"
+                    cy="20"
+                    r="16"
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 16}
+                    strokeDashoffset={2 * Math.PI * 16 * (1 - boardProgressPct / 100)}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-[var(--text-primary)] tabular-nums">
+                  {boardProgressPct}%
+                </span>
+              </div>
+              <div className="leading-tight">
+                <p className="text-[11px] text-[var(--text-tertiary)]">Progres Board</p>
+                <p className="text-[13px] font-semibold text-[var(--text-primary)] tabular-nums">
+                  {boardDoneCount} / {boardTasks.length} tugas
+                </p>
+              </div>
+              <div className="h-6 w-px bg-[var(--border)]" />
+              <span className="text-[12px] font-medium text-[var(--text-secondary)] whitespace-nowrap tabular-nums">
+                {boardInProgressCount} dikerjakan
+              </span>
+            </div>
+
             <button
-              onClick={() => setShowAddModal(true)}
+              onClick={() => openQuickAdd("TODO")}
               className="nx-button-primary min-h-[40px] px-4 text-[13px] whitespace-nowrap"
             >
               <Plus className="w-4 h-4" strokeWidth={1.75} />
@@ -534,30 +617,71 @@ export default function TasksView() {
           </div>
         </div>
 
-      <div className="flex border-b border-zinc-200 dark:border-zinc-800/80">
+      <div className="flex items-center gap-1 border-b border-[var(--border)] overflow-x-auto no-scrollbar">
         <button
-          onClick={() => setViewMode("stats")}
-          className={`flex items-center gap-2 px-6 py-3 border-b-2 text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-            viewMode === "stats"
-              ? "border-violet-500 text-violet-605 dark:text-violet-405 font-extrabold"
-              : "border-transparent text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300"
+          onClick={() => setViewMode("board")}
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+            viewMode === "board"
+              ? "border-[var(--accent)] text-[var(--accent)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
-          <TrendingUp className="w-4 h-4" />
-          <span>Statistik &amp; Timer</span>
+          <KanbanSquare className="w-4 h-4" strokeWidth={1.75} />
+          <span>Board</span>
         </button>
         <button
           onClick={() => setViewMode("list")}
-          className={`flex items-center gap-2 px-6 py-3 border-b-2 text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
             viewMode === "list"
-              ? "border-violet-500 text-violet-605 dark:text-violet-405 font-extrabold"
-              : "border-transparent text-zinc-450 hover:text-zinc-700 dark:hover:text-zinc-300"
+              ? "border-[var(--accent)] text-[var(--accent)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
-          <ListTodo className="w-4 h-4" />
-          <span>Task List</span>
+          <ListTodo className="w-4 h-4" strokeWidth={1.75} />
+          <span>List</span>
+        </button>
+        <button
+          onClick={() => setViewMode("stats")}
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+            viewMode === "stats"
+              ? "border-[var(--accent)] text-[var(--accent)]"
+              : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          }`}
+        >
+          <TrendingUp className="w-4 h-4" strokeWidth={1.75} />
+          <span>Statistik &amp; Timer</span>
         </button>
       </div>
+
+      {viewMode === "board" && (
+        <div className="space-y-4">
+          <TaskFilters
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            filterPriority={filterPriority}
+            onPriorityChange={setFilterPriority}
+            filterProject={filterProject}
+            onProjectChange={setFilterProject}
+            projects={projects}
+          />
+
+          <TaskBoard
+            filteredTasks={filteredTasks}
+            statuses={statuses}
+            activeMenuId={activeTaskMenu}
+            onToggleMenu={setActiveTaskMenu}
+            onOpenDetail={(task) => setSelectedTaskId(task.id)}
+            onOpenEdit={openEditModal}
+            onQuickAdd={openQuickAdd}
+            onMoveTask={handleStatusChange}
+            onDuplicate={duplicateTask}
+            onConvertToProject={setShowConvertConfirm}
+            onDelete={setShowDeleteConfirm}
+            getProjectName={getProjectName}
+            getProjectColor={getProjectColor}
+          />
+        </div>
+      )}
 
       {viewMode === "stats" && (
         <div className="space-y-6">
@@ -650,6 +774,7 @@ export default function TasksView() {
             statuses={statuses}
             statusColors={statusColors}
             onStatusChange={handleStatusChange}
+            onOpenDetail={(task) => setSelectedTaskId(task.id)}
             onOpenEdit={openEditModal}
             onDuplicate={duplicateTask}
             onDelete={setShowDeleteConfirm}
@@ -659,11 +784,26 @@ export default function TasksView() {
         </>
       )}
 
+      <TaskDetailModal
+        task={selectedTask}
+        onClose={() => setSelectedTaskId(null)}
+        statuses={statuses}
+        priorities={priorities}
+        onStatusChange={handleStatusChange}
+        onPriorityChange={handlePriorityChange}
+        onChecklistChange={handleChecklistChange}
+        onOpenEdit={openEditModal}
+        onDelete={setShowDeleteConfirm}
+        getProjectName={getProjectName}
+        getProjectColor={getProjectColor}
+      />
+
       <TaskForm
         isOpen={showAddModal}
         mode="add"
         onClose={() => setShowAddModal(false)}
         onSubmit={handleAddFormSubmit}
+        initialValues={{ status: quickAddStatus }}
         projects={projects}
         priorities={priorities}
         statuses={statuses}
@@ -680,8 +820,9 @@ export default function TasksView() {
           priority: showEditModal.priority,
           status: showEditModal.status,
           dueDate: showEditModal.dueDate,
-          labels: showEditModal.labels.join(", "),
+          labels: showEditModal.labels.map((l) => l.name).join(", "),
           projectId: showEditModal.projectId || "",
+          checklist: showEditModal.checklist || [],
         } : undefined}
         projects={projects}
         priorities={priorities}

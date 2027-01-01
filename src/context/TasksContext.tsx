@@ -67,9 +67,22 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const updateTaskStatus = useCallback(async (taskId: string, newStatus: Task["status"]) => {
+    let previousStatus: Task["status"] | undefined
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          previousStatus = t.status
+          return { ...t, status: newStatus }
+        }
+        return t
+      })
+    )
     const res = await apiClient.put<Task>(`/api/tasks/${taskId}/status`, { status: newStatus })
     if (res.success && res.data != null) {
-      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data as Task : t)))
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? (res.data as Task) : t)))
+    } else if (previousStatus !== undefined) {
+      const rollback = previousStatus
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: rollback } : t)))
     }
   }, [])
 
@@ -81,9 +94,13 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const updateTask = useCallback(async (taskId: string, updatedTask: Partial<Task>) => {
+    // Optimistically reflect checklist changes immediately
+    if (updatedTask.checklist !== undefined) {
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...updatedTask } : t)))
+    }
     const res = await apiClient.put<Task>(`/api/tasks/${taskId}`, updatedTask)
     if (res.success && res.data != null) {
-      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data as Task : t)))
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? (res.data as Task) : t)))
     }
   }, [])
 
