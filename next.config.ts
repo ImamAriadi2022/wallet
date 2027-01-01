@@ -17,7 +17,14 @@ const withPWA = withPWAInit({
 const nextConfig: NextConfig = {
   /* config options here */
   reactStrictMode: true,
-  output: "standalone",
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '**.supabase.co',
+      },
+    ],
+  },
   async rewrites() {
     return [
       // Finance domain path aliases (frontend calls /api/accounts → /api/finance/accounts)

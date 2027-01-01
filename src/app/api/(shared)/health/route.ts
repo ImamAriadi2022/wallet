@@ -26,7 +26,7 @@ export async function GET() {
     database: {
       status: dbStatus,
       error: dbError,
-      provider: 'mysql',
+      provider: 'postgresql',
     },
     memory: {
       heapUsed: Math.round(memory.heapUsed / 1024 / 1024),

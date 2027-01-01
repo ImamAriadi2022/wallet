@@ -1,29 +1,40 @@
 import { PrismaClient } from '@prisma/client';
-import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
 import { validateEnv } from "@/server/shared/lib/Env";
 
-const globalForPrisma = global as unknown as { prisma: PrismaClient };
+const globalForPrisma = globalThis as unknown as {
+  prisma?: PrismaClient;
+  pgPool?: Pool;
+};
 
 const getPrismaInstance = () => {
   validateEnv();
-  const dbUrl = new URL(process.env.DATABASE_URL || 'mysql://nexai:nexai@localhost:3306/nexai');
-  const adapter = new PrismaMariaDb({
-    host: dbUrl.hostname,
-    port: parseInt(dbUrl.port || '3306'),
-    user: dbUrl.username,
-    password: decodeURIComponent(dbUrl.password),
-    database: dbUrl.pathname.replace(/^\//, ''),
-    allowPublicKeyRetrieval: true,
-  });
+
+  const pool =
+    globalForPrisma.pgPool ??
+    new Pool({
+      connectionString: process.env.DATABASE_URL,
+      max: process.env.NODE_ENV === 'production' ? 5 : 10,
+      ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
+    });
+
+  if (!globalForPrisma.pgPool) {
+    globalForPrisma.pgPool = pool;
+  }
+
+  const adapter = new PrismaPg(pool);
 
   return new PrismaClient({
-    log: ['query', 'info', 'warn', 'error'],
+    log: process.env.NODE_ENV === 'production' ? ['warn', 'error'] : ['query', 'info', 'warn', 'error'],
     adapter,
   });
 };
 
-export const prisma =
-  globalForPrisma.prisma || getPrismaInstance();
+export const prisma = globalForPrisma.prisma ?? getPrismaInstance();
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
+}
+
 export default prisma;
