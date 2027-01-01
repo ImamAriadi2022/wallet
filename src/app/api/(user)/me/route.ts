@@ -5,6 +5,7 @@ import { UserRepository } from '@/server/shared/auth/UserRepository';
 import { ProfileService } from '@/server/user/profile/ProfileService';
 import { SettingsService } from '@/server/user/settings/SettingsService';
 import { PrivacyService } from '@/server/user/settings/PrivacyService';
+import { StorageService } from '@/server/shared/lib/StorageService';
 import { successResponse } from '@/server/shared/utils/Response';
 import { handleError } from '@/server/shared/utils/ErrorHandler';
 import { NotFoundError, ConflictError } from '@/server/shared/errors/AppError';
@@ -36,49 +37,43 @@ export async function GET(req: NextRequest) {
       privacyService.getNotificationPreference(authenticatedUser.id),
       privacyService.getPrivacyPreference(authenticatedUser.id),
     ]);
-    const [subscription, aiQuota] = await Promise.all([
-      prisma.subscription.findUnique({
-        where: { userId: authenticatedUser.id },
-        select: {
-          startedAt: true,
-          expiresAt: true,
-          isLifetime: true,
-          status: true,
-          plan: {
-            select: {
-              name: true,
-              slug: true,
-              dailyAIQuota: true,
-              maxTeams: true,
-              maxProjects: true,
-              maxGoals: true,
-              maxTrips: true,
-              maxWishlist: true,
-            },
+    const subscription = await prisma.subscription.findUnique({
+      where: { userId: authenticatedUser.id },
+      select: {
+        startedAt: true,
+        expiresAt: true,
+        isLifetime: true,
+        status: true,
+        plan: {
+          select: {
+            name: true,
+            slug: true,
+            maxTeams: true,
+            maxProjects: true,
+            maxGoals: true,
+            maxTrips: true,
+            maxWishlist: true,
           },
         },
-      }),
-      prisma.aIQuota.findUnique({
-        where: { userId: authenticatedUser.id },
-        select: {
-          dailyLimit: true,
-          usedToday: true,
-          lastResetDate: true,
-        },
-      }),
+      },
+    });
+
+    const [userAvatarUrl, profileAvatarUrl] = await Promise.all([
+      StorageService.resolveAvatarUrl((user as any).avatar),
+      StorageService.resolveAvatarUrl(profile?.avatar),
     ]);
 
-    const { ...safeUser } = user as any;
+    const safeUser = { ...(user as any), avatar: userAvatarUrl };
+    const safeProfile = profile ? { ...profile, avatar: profileAvatarUrl } : profile;
 
     return NextResponse.json(
       successResponse({
         user: safeUser,
-        profile,
+        profile: safeProfile,
         settings,
         notificationPreference,
         privacyPreference,
         subscription,
-        aiQuota,
       }, 'User core data retrieved successfully')
     );
   } catch (error) {

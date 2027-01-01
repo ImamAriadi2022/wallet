@@ -22,4 +22,4 @@ export function getSupabaseAdmin(): SupabaseClient {
   return supabaseAdminClient;
 }
 
-export const AVATAR_BUCKET = process.env.SUPABASE_AVATAR_BUCKET || 'avatars';
+export const STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'nexai';

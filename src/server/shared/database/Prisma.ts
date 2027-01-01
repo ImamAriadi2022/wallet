@@ -23,7 +23,9 @@ const getPrismaInstance = () => {
     globalForPrisma.pgPool = pool;
   }
 
-  const adapter = new PrismaPg(pool);
+  const adapter = new PrismaPg(pool, {
+    schema: process.env.DATABASE_SCHEMA || 'nexai',
+  });
 
   return new PrismaClient({
     log: process.env.NODE_ENV === 'production' ? ['warn', 'error'] : ['query', 'info', 'warn', 'error'],

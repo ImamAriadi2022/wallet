@@ -8,7 +8,7 @@ const envSchema = z.object({
   SUPABASE_URL: z.string().url().optional(),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
-  SUPABASE_AVATAR_BUCKET: z.string().default('avatars'),
+  SUPABASE_STORAGE_BUCKET: z.string().default('nexai'),
   APP_ENV: z.enum(['local', 'development', 'staging', 'production']).default('local'),
   APP_NAME: z.string().default('NEXAI OS'),
   APP_VERSION: z.string().default('1.0.0'),
