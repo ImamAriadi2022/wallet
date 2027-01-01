@@ -3,7 +3,7 @@
 import React from "react"
 import { motion } from "framer-motion"
 import { Plus } from "lucide-react"
-import { formatCurrency } from "@/lib/formatter"
+import { formatCurrency, formatDate } from "@/lib/formatter"
 import { cn } from "@/design-system/shared/utilities/cn"
 import type { Debt } from "@/types"
 
@@ -65,7 +65,7 @@ export default function DebtsTab({
                   <h4 className="text-xs font-bold text-[var(--text-primary)]">{debt.name}</h4>
                 </div>
                 {debt.dueDate && (
-                  <p className="text-[9px] text-[var(--text-tertiary)] mt-1">Jatuh Tempo: {debt.dueDate}</p>
+                  <p className="text-[11px] text-[var(--text-tertiary)] mt-1 tabular-nums">Jatuh Tempo: {formatDate(debt.dueDate)}</p>
                 )}
               </div>
 

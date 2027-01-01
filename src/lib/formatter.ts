@@ -12,7 +12,8 @@ export const formatCurrency = (value: number): string => {
  */
 export const formatDate = (dateStr: string): string => {
   if (!dateStr) return "";
-  const parts = dateStr.split("-");
+  const cleanDate = dateStr.split("T")[0];
+  const parts = cleanDate.split("-");
   if (parts.length !== 3) return dateStr;
   
   const year = parts[0];
@@ -24,7 +25,7 @@ export const formatDate = (dateStr: string): string => {
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
   ];
   
-  if (monthIdx < 0 || monthIdx > 11) return dateStr;
+  if (monthIdx < 0 || monthIdx > 11 || isNaN(parseInt(parts[2], 10))) return dateStr;
   
   return `${day} ${indonesianMonths[monthIdx]} ${year}`;
 };
@@ -34,7 +35,8 @@ export const formatDate = (dateStr: string): string => {
  */
 export const formatShortDate = (dateStr: string): string => {
   if (!dateStr) return "";
-  const parts = dateStr.split("-");
+  const cleanDate = dateStr.split("T")[0];
+  const parts = cleanDate.split("-");
   if (parts.length !== 3) return dateStr;
   
   const year = parts[0];
@@ -46,7 +48,7 @@ export const formatShortDate = (dateStr: string): string => {
     "Jul", "Agt", "Sep", "Okt", "Nov", "Des"
   ];
   
-  if (monthIdx < 0 || monthIdx > 11) return dateStr;
+  if (monthIdx < 0 || monthIdx > 11 || isNaN(parseInt(parts[2], 10))) return dateStr;
   
   return `${day} ${indonesianMonthsShort[monthIdx]} ${year}`;
 };

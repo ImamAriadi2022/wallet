@@ -19,8 +19,27 @@ export class DebtService {
     return this.repository.findByIdAndUser(id, userId);
   }
 
+  private normalizeDueDate(value: unknown): Date | null | undefined {
+    if (value === undefined) return undefined;
+    if (value === null) return null;
+    if (value instanceof Date) return isNaN(value.getTime()) ? null : value;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) return null;
+      const parsed = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+        ? new Date(`${trimmed}T00:00:00.000Z`)
+        : new Date(trimmed);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+    return null;
+  }
+
   async create(userId: string, data: any): Promise<Debt> {
-    const debt = await this.repository.create({ userId, ...data });
+    const payload = {
+      ...data,
+      dueDate: this.normalizeDueDate(data.dueDate),
+    };
+    const debt = await this.repository.create({ userId, ...payload });
     await this.analytics.trackUserEvent(userId, 'DEBT_CREATED', 'FINANCE', { debtId: debt.id, name: debt.name, amount: debt.amount });
     return debt;
   }
@@ -28,7 +47,11 @@ export class DebtService {
   async update(id: string, userId: string, data: any): Promise<Debt | null> {
     const existing = await this.repository.findByIdAndUser(id, userId);
     if (!existing) return null;
-    const result = await this.repository.update(id, data);
+    const payload = {
+      ...data,
+      ...(data.dueDate !== undefined ? { dueDate: this.normalizeDueDate(data.dueDate) } : {}),
+    };
+    const result = await this.repository.update(id, payload);
     if (result && data.status === 'PAID' && existing.status !== 'PAID') {
       await this.analytics.trackUserEvent(userId, 'DEBT_PAID', 'FINANCE', { debtId: result.id, name: result.name, amount: result.amount });
     }

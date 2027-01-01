@@ -1,13 +1,21 @@
 import { z } from 'zod'
 import { DebtType, DebtStatus } from '@/shared/enums'
 
-const DateTransform = z.string().optional().nullable().transform(val => {
-  if (!val) return val
-  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-    return `${val}T00:00:00.000Z`
-  }
-  return val
-})
+const DateTransform = z
+  .union([z.string(), z.date()])
+  .optional()
+  .nullable()
+  .transform((val) => {
+    if (val === undefined) return undefined
+    if (val === null) return null
+    if (val instanceof Date) return isNaN(val.getTime()) ? null : val
+    const trimmed = val.trim()
+    if (!trimmed) return null
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+      ? new Date(`${trimmed}T00:00:00.000Z`)
+      : new Date(trimmed)
+    return isNaN(parsed.getTime()) ? null : parsed
+  })
 
 const debtTypeValues = Object.values(DebtType) as [string, ...string[]]
 const debtStatusValues = Object.values(DebtStatus) as [string, ...string[]]

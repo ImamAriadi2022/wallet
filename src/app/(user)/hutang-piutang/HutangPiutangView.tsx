@@ -12,7 +12,10 @@ const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount)
 
 const formatDate = (dateStr: string) => {
-  const d = new Date(dateStr + "T00:00:00")
+  if (!dateStr) return ""
+  const clean = dateStr.split("T")[0]
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(clean) ? `${clean}T00:00:00` : dateStr)
+  if (isNaN(d.getTime())) return dateStr
   return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
 }
 
@@ -82,7 +85,7 @@ export default function HutangPiutangView() {
       type: debt.type as DebtType,
       name: debt.name,
       amount: debt.amount.toString(),
-      dueDate: debt.dueDate || "",
+      dueDate: debt.dueDate ? debt.dueDate.split("T")[0] : "",
       notes: debt.notes || "",
     })
     setShowAddModal(true)
@@ -131,7 +134,7 @@ export default function HutangPiutangView() {
   }
 
   const overdueDebts = useMemo(
-    () => debts.filter((d) => d.status === "ACTIVE" && d.dueDate && d.dueDate < todayISO()).length,
+    () => debts.filter((d) => d.status === "ACTIVE" && d.dueDate && d.dueDate.split("T")[0] < todayISO()).length,
     [debts]
   )
 
@@ -235,7 +238,7 @@ export default function HutangPiutangView() {
       ) : (
         <div className="space-y-2.5">
           {filteredDebts.map((debt) => {
-            const isOverdue = debt.status === "ACTIVE" && debt.dueDate && debt.dueDate < todayISO()
+            const isOverdue = debt.status === "ACTIVE" && debt.dueDate && debt.dueDate.split("T")[0] < todayISO()
             const isPartial = debt.status === "ACTIVE" && debt.remainingAmount < debt.amount
             return (
               <motion.div

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useApp } from '@/context/AppContext'
 import {
@@ -11,6 +12,7 @@ import {
   Circle,
   ChevronDown,
   ChevronUp,
+  ArrowLeft,
 } from 'lucide-react'
 import { Project } from '@/types'
 
@@ -129,31 +131,56 @@ export default function ProjectsView() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-6 max-w-7xl mx-auto"
+      className="min-h-screen lg:min-h-0 bg-[var(--background)] pb-28 lg:pb-10 max-w-7xl mx-auto"
     >
-      {/* HEADER */}
-      <motion.div
-        variants={itemVariants}
-        className="flex flex-col md:flex-row md:items-center justify-between gap-4"
-      >
-        <div>
-          <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
-            <FolderKanban className="w-8 h-8 text-violet-500" />
-            Projects
-          </h2>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1 text-sm">
-            Pantau kemajuan proyek, visualisasikan tugas-tugas terkait, dan atur produktivitas Anda.
-          </p>
+      {/* Mobile / Tablet Sticky Header */}
+      <div className="lg:hidden sticky top-0 z-20 px-4 py-3.5 bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--border)] flex items-center justify-between gap-3 mb-5">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/workspace"
+            className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] hover:bg-[var(--border)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors shrink-0"
+            aria-label="Kembali ke Beranda"
+          >
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="text-[16px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">Projects</h1>
+            <p className="text-[12px] text-[var(--text-secondary)] leading-tight mt-0.5 truncate">Progres &amp; tugas terkait</p>
+          </div>
         </div>
-
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-4 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition-all w-fit"
+          className="nx-button-primary min-h-[36px] px-3 text-[12px] whitespace-nowrap shrink-0"
         >
-          <Plus className="w-4 h-4" />
-          <span>Buat Proyek</span>
+          <Plus className="w-4 h-4" strokeWidth={1.75} />
+          <span>Baru</span>
         </button>
-      </motion.div>
+      </div>
+
+      <div className="px-4 lg:px-0 space-y-6">
+        {/* DESKTOP HEADER */}
+        <motion.div
+          variants={itemVariants}
+          className="hidden lg:flex flex-row items-center justify-between gap-4"
+        >
+          <div>
+            <h2 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
+              <FolderKanban className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
+              Projects
+            </h2>
+            <p className="text-[var(--text-secondary)] mt-1 text-[13px]">
+              Pantau kemajuan proyek, visualisasikan tugas-tugas terkait, dan atur produktivitas Anda.
+            </p>
+          </div>
+
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="nx-button-primary min-h-[40px] px-4 text-[13px] whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4" strokeWidth={1.75} />
+            <span>Buat Proyek</span>
+          </button>
+        </motion.div>
 
       {/* PROJECTS LIST GRID */}
       <motion.div
@@ -448,6 +475,7 @@ export default function ProjectsView() {
           </div>
         )}
       </AnimatePresence>
+      </div>
     </motion.div>
   )
 }

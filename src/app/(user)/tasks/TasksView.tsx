@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { useApp } from "@/context/AppContext"
 import { toPng } from "html-to-image"
@@ -9,7 +10,7 @@ import {
   ListTodo, KanbanSquare, Plus, X,
   CheckCircle2, FolderKanban,
   Sparkles, AlertTriangle, Send,
-  Clock, TrendingUp
+  Clock, TrendingUp, ArrowLeft
 } from "lucide-react"
 import { Task } from "@/types"
 import TaskStats from "./components/TaskStats"
@@ -484,29 +485,54 @@ export default function TasksView() {
   }
 
   return (
-    <div className="space-y-6 pb-28 lg:pb-10 pt-2 lg:pt-0">
-      {/* HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-[22px] sm:text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
-            <ListTodo className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
-            Tasks Board &amp; List
-          </h2>
-          <p className="text-[var(--text-secondary)] mt-1 text-[13px] leading-relaxed">
-            Kelola tugas harian Anda, pantau prioritas, duplikasi tugas, atau konversi tugas menjadi proyek.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="nx-button-primary min-h-[40px] px-4 text-[13px] whitespace-nowrap"
+    <div className="min-h-screen lg:min-h-0 bg-[var(--background)] pb-28 lg:pb-10">
+      {/* Mobile / Tablet Sticky Header */}
+      <div className="lg:hidden sticky top-0 z-20 px-4 py-3.5 bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--border)] flex items-center justify-between gap-3 mb-5">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/workspace"
+            className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] hover:bg-[var(--border)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors shrink-0"
+            aria-label="Kembali ke Beranda"
           >
-            <Plus className="w-4 h-4" strokeWidth={1.75} />
-            <span>Tambah Task</span>
-          </button>
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="text-[16px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">Tasks</h1>
+            <p className="text-[12px] text-[var(--text-secondary)] leading-tight mt-0.5 truncate">Tugas harian &amp; timer fokus</p>
+          </div>
         </div>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="nx-button-primary min-h-[36px] px-3 text-[12px] whitespace-nowrap shrink-0"
+        >
+          <Plus className="w-4 h-4" strokeWidth={1.75} />
+          <span>Task</span>
+        </button>
       </div>
+
+      <div className="px-4 lg:px-0 space-y-6">
+        {/* DESKTOP HEADER */}
+        <div className="hidden lg:flex flex-row items-center justify-between gap-4">
+          <div>
+            <h2 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
+              <ListTodo className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
+              Tasks Board &amp; List
+            </h2>
+            <p className="text-[var(--text-secondary)] mt-1 text-[13px] leading-relaxed">
+              Kelola tugas harian Anda, pantau prioritas, duplikasi tugas, atau konversi tugas menjadi proyek.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="nx-button-primary min-h-[40px] px-4 text-[13px] whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" strokeWidth={1.75} />
+              <span>Tambah Task</span>
+            </button>
+          </div>
+        </div>
 
       <div className="flex border-b border-zinc-200 dark:border-zinc-800/80">
         <button
@@ -953,6 +979,7 @@ export default function TasksView() {
             isExport={true}
           />
         </div>
+      </div>
       </div>
     </div>
   )
