@@ -484,25 +484,25 @@ export default function TasksView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-28 lg:pb-10 pt-2 lg:pt-0">
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
-            <ListTodo className="w-8 h-8 text-violet-500" />
+          <h2 className="text-[22px] sm:text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
+            <ListTodo className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
             Tasks Board &amp; List
           </h2>
-          <p className="text-zinc-550 dark:text-zinc-400 mt-1 text-xs font-semibold leading-relaxed">
-            Kelola tugas harian Anda, kelola alur kerja Kanban, duplikasi tugas, konversi tugas ke proyek, atau gunakan AI untuk memecah sub-tugas.
+          <p className="text-[var(--text-secondary)] mt-1 text-[13px] leading-relaxed">
+            Kelola tugas harian Anda, pantau prioritas, duplikasi tugas, atau konversi tugas menjadi proyek.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 nx-btn-primary-solid text-primary-foreground px-4 py-2.5 rounded-xl text-xs font-black active:scale-95 transition-all cursor-pointer"
+            className="nx-button-primary min-h-[40px] px-4 text-[13px] whitespace-nowrap"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" strokeWidth={1.75} />
             <span>Tambah Task</span>
           </button>
         </div>

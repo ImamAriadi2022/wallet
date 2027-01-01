@@ -16,7 +16,7 @@ export default function MobileBottomNavigation() {
   const pathname = usePathname()
   const { isInCategoryWorkspace, getNavItems, setActiveCategory, activeCategory } = useCategory()
 
-  if (!isInCategoryWorkspace || activeCategory === "finance" || activeCategory === "settings") return null
+  if (!isInCategoryWorkspace || activeCategory === "finance" || activeCategory === "settings" || pathname === "/pengaturan") return null
 
   const items = getNavItems()
 

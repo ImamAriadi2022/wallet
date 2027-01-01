@@ -2,7 +2,6 @@
 
 import { Edit2, Copy, Trash2 } from "lucide-react"
 import { Task } from "@/types"
-import TaskEmptyState from "./TaskEmptyState"
 
 interface TaskListProps {
   tasks: Task[]
@@ -43,48 +42,41 @@ export default function TaskList({
     }
   }
   return (
-    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-sm overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-zinc-200 dark:border-zinc-850 bg-zinc-50/50 dark:bg-zinc-950/20 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-              <th className="px-5 py-4 w-1/3">Tugas</th>
-              <th className="px-5 py-4">Status</th>
-              <th className="px-5 py-4">Prioritas</th>
-              <th className="px-5 py-4">Deadline</th>
-              <th className="px-5 py-4">Proyek</th>
-              <th className="px-5 py-4 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-150 dark:divide-zinc-850 text-xs">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] shadow-[var(--shadow-card)] overflow-hidden">
+      {tasks.length === 0 ? (
+        <div className="py-12 px-6 text-center">
+          <p className="text-[13px] font-medium text-[var(--text-secondary)]">Tidak ada tugas yang sesuai.</p>
+          <p className="text-[12px] text-[var(--text-tertiary)] mt-1">Ubah filter atau tambah tugas baru untuk memulai.</p>
+        </div>
+      ) : (
+        <>
+          {/* Mobile Card List */}
+          <div className="md:hidden divide-y divide-[var(--border)]">
             {tasks.map((t) => (
-              <tr
-                key={t.id}
-                className="hover:bg-zinc-50/50 dark:hover:bg-zinc-950/40 text-zinc-700 dark:text-zinc-350 transition-colors"
-              >
-                <td className="px-5 py-4">
-                  <div>
-                    <p className="font-bold text-zinc-900 dark:text-white">{t.title}</p>
-                    <p className="text-[10px] text-zinc-450 mt-0.5 font-semibold">{t.description}</p>
-                    {t.labels.length > 0 && (
-                      <div className="flex items-center gap-1 mt-1.5">
-                        {t.labels.map((l) => (
-                          <span
-                            key={l.id}
-                            className="text-[8px] font-black text-zinc-550 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-200/10"
-                          >
-                            {l.name}
-                          </span>
-                        ))}
-                      </div>
+              <div key={t.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-medium text-[var(--text-primary)]">{t.title}</p>
+                    {t.description && (
+                      <p className="text-[12px] text-[var(--text-secondary)] mt-0.5 line-clamp-2">{t.description}</p>
                     )}
                   </div>
-                </td>
-                <td className="px-5 py-4">
+                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full uppercase shrink-0 ${
+                    t.priority === "HIGH"
+                      ? "bg-[var(--danger)]/10 text-[var(--danger)]"
+                      : t.priority === "MEDIUM"
+                        ? "bg-[var(--warning)]/12 text-[var(--warning)]"
+                        : "bg-[var(--surface-secondary)] text-[var(--text-secondary)]"
+                  }`}>
+                    {t.priority}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-tertiary)]">
                   <select
                     value={t.status}
                     onChange={(e) => onStatusChange(t.id, e.target.value as Task["status"], t.title)}
-                    className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border focus:outline-none ${statusColors[t.status]}`}
+                    className={`text-[10px] font-semibold uppercase px-2 py-1 rounded-[6px] border focus:outline-none ${statusColors[t.status]}`}
                   >
                     {statuses.map((st) => (
                       <option key={st} value={st}>
@@ -92,65 +84,140 @@ export default function TaskList({
                       </option>
                     ))}
                   </select>
-                </td>
-                <td className="px-5 py-4">
-                  <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase ${
-                    t.priority === "HIGH"
-                      ? "bg-red-500/10 border border-red-500/20 text-red-500"
-                      : t.priority === "MEDIUM"
-                      ? "bg-amber-500/10 border border-amber-500/20 text-amber-500"
-                      : "bg-zinc-500/10 border border-zinc-500/20 text-zinc-550 dark:text-zinc-400"
-                  }`}>
-                    {t.priority}
-                  </span>
-                </td>
-                <td className="px-5 py-4 text-zinc-550 dark:text-zinc-450 font-semibold whitespace-nowrap">{formatDeadline(t.dueDate)}</td>
-                <td className="px-5 py-4 font-semibold">
-                  {t.projectId ? (
-                    <div className="flex items-center gap-1.5">
+                  <span className="tabular-nums">{formatDeadline(t.dueDate)}</span>
+                  {t.projectId && (
+                    <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                       <span
                         className="w-1.5 h-1.5 rounded-full"
                         style={{ backgroundColor: getProjectColor(t.projectId) }}
                       />
-                      <span>{getProjectName(t.projectId)}</span>
-                    </div>
-                  ) : (
-                    <span className="text-zinc-400 font-bold">&mdash;</span>
+                      {getProjectName(t.projectId)}
+                    </span>
                   )}
-                </td>
-                <td className="px-5 py-4 text-right">
-                  <div className="flex justify-end gap-1.5">
-                    <button
-                      onClick={() => onOpenEdit(t)}
-                      className="p-1.5 hover:text-blue-500 rounded text-zinc-450 dark:text-zinc-400 transition-colors"
-                      title="Edit"
-                    >
-                      <Edit2 className="w-4 h-4 text-blue-500" />
-                    </button>
-                    <button
-                      onClick={() => onDuplicate(t.id)}
-                      className="p-1.5 hover:text-amber-500 rounded text-zinc-450 dark:text-zinc-400 transition-colors"
-                      title="Duplikasi"
-                    >
-                      <Copy className="w-4 h-4 text-amber-500" />
-                    </button>
-                    <button
-                      onClick={() => onDelete(t)}
-                      className="p-1.5 hover:text-red-500 rounded text-zinc-450 dark:text-zinc-400 transition-colors"
-                      title="Hapus"
-                    >
-                      <Trash2 className="w-4 h-4 text-red-500" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
+                </div>
+
+                <div className="flex items-center justify-end gap-1 pt-1 border-t border-[var(--border)]">
+                  <button onClick={() => onOpenEdit(t)} className="p-2 text-[var(--info)] hover:bg-[var(--surface-secondary)] rounded-[8px]" title="Edit">
+                    <Edit2 className="w-4 h-4" strokeWidth={1.75} />
+                  </button>
+                  <button onClick={() => onDuplicate(t.id)} className="p-2 text-[var(--warning)] hover:bg-[var(--surface-secondary)] rounded-[8px]" title="Duplikasi">
+                    <Copy className="w-4 h-4" strokeWidth={1.75} />
+                  </button>
+                  <button onClick={() => onDelete(t)} className="p-2 text-[var(--danger)] hover:bg-[var(--surface-secondary)] rounded-[8px]" title="Hapus">
+                    <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                  </button>
+                </div>
+              </div>
             ))}
-            {tasks.length === 0 && (
-              <TaskEmptyState type="list" />
-            )}
-          </tbody>
-        </table>
-      </div>
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--border)] bg-[var(--surface-secondary)]/60 text-[11px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                  <th className="px-5 py-3.5 w-1/3">Tugas</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Prioritas</th>
+                  <th className="px-5 py-3.5">Deadline</th>
+                  <th className="px-5 py-3.5">Proyek</th>
+                  <th className="px-5 py-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)] text-[13px]">
+                {tasks.map((t) => (
+                  <tr
+                    key={t.id}
+                    className="hover:bg-[var(--surface-secondary)]/50 text-[var(--text-primary)] transition-colors"
+                  >
+                    <td className="px-5 py-4">
+                      <div>
+                        <p className="font-medium text-[var(--text-primary)]">{t.title}</p>
+                        <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">{t.description}</p>
+                        {t.labels.length > 0 && (
+                          <div className="flex items-center gap-1 mt-1.5">
+                            {t.labels.map((l) => (
+                              <span
+                                key={l.id}
+                                className="text-[10px] font-medium text-[var(--text-secondary)] bg-[var(--surface-secondary)] px-1.5 py-0.5 rounded border border-[var(--border)]"
+                              >
+                                {l.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <select
+                        value={t.status}
+                        onChange={(e) => onStatusChange(t.id, e.target.value as Task["status"], t.title)}
+                        className={`text-[10px] font-semibold uppercase px-2 py-1 rounded-[6px] border focus:outline-none ${statusColors[t.status]}`}
+                      >
+                        {statuses.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full uppercase ${
+                        t.priority === "HIGH"
+                          ? "bg-[var(--danger)]/10 text-[var(--danger)]"
+                          : t.priority === "MEDIUM"
+                            ? "bg-[var(--warning)]/12 text-[var(--warning)]"
+                            : "bg-[var(--surface-secondary)] text-[var(--text-secondary)]"
+                      }`}>
+                        {t.priority}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-[var(--text-secondary)] whitespace-nowrap tabular-nums">{formatDeadline(t.dueDate)}</td>
+                    <td className="px-5 py-4 font-medium">
+                      {t.projectId ? (
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="w-1.5 h-1.5 rounded-full"
+                            style={{ backgroundColor: getProjectColor(t.projectId) }}
+                          />
+                          <span>{getProjectName(t.projectId)}</span>
+                        </div>
+                      ) : (
+                        <span className="text-[var(--text-tertiary)]">&mdash;</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      <div className="flex justify-end gap-1">
+                        <button
+                          onClick={() => onOpenEdit(t)}
+                          className="p-1.5 hover:bg-[var(--surface-secondary)] rounded-[8px] text-[var(--info)] transition-colors cursor-pointer"
+                          title="Edit"
+                        >
+                          <Edit2 className="w-4 h-4" strokeWidth={1.75} />
+                        </button>
+                        <button
+                          onClick={() => onDuplicate(t.id)}
+                          className="p-1.5 hover:bg-[var(--surface-secondary)] rounded-[8px] text-[var(--warning)] transition-colors cursor-pointer"
+                          title="Duplikasi"
+                        >
+                          <Copy className="w-4 h-4" strokeWidth={1.75} />
+                        </button>
+                        <button
+                          onClick={() => onDelete(t)}
+                          className="p-1.5 hover:bg-[var(--surface-secondary)] rounded-[8px] text-[var(--danger)] transition-colors cursor-pointer"
+                          title="Hapus"
+                        >
+                          <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   )
 }

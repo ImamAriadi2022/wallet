@@ -26,7 +26,7 @@ const dateFormats = [
 
 
 export default function SettingsProfile() {
-  const { currentUser, userSettings, updateProfile, updateUser, updateSettings } = useApp()
+  const { currentUser, userSettings, updateProfile, setAvatarPreview, updateUser, updateSettings } = useApp()
   const [name, setName] = useState(currentUser.name)
   const [username, setUsername] = useState(currentUser.username)
   const [bio, setBio] = useState(currentUser.bio)
@@ -39,23 +39,28 @@ export default function SettingsProfile() {
   const [isSaving, setIsSaving] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [uploadError, setUploadError] = useState("")
+  const [uploadSuccess, setUploadSuccess] = useState(false)
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+    const input = e.target
+    const file = input.files?.[0]
     if (!file) return
 
     if (file.size > 5 * 1024 * 1024) {
       setUploadError("Ukuran file maksimal 5MB")
+      input.value = ""
       return
     }
 
     setIsUploading(true)
     setUploadError("")
+    setUploadSuccess(false)
 
+    const objectUrl = URL.createObjectURL(file)
     try {
       const webpBlob = await new Promise<Blob>((resolve, reject) => {
         const img = new Image()
-        img.src = URL.createObjectURL(file)
+        img.src = objectUrl
         img.onload = () => {
           const canvas = document.createElement("canvas")
           const maxDim = 512
@@ -95,7 +100,7 @@ export default function SettingsProfile() {
           )
         }
         img.onerror = () => {
-          reject(new Error("Gagal membaca file gambar"))
+          reject(new Error("Gagal membaca file gambar. Pastikan file tersimpan secara lokal di perangkat."))
         }
       })
 
@@ -105,19 +110,30 @@ export default function SettingsProfile() {
       const token = typeof window !== "undefined" ? localStorage.getItem("nexai_access_token") : ""
       const response = await fetch("/api/profile/avatar", {
         method: "POST",
+        credentials: "include",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: formData,
       })
 
       const resData = await response.json()
-      if (resData.success && resData.data?.avatar) {
-        await updateProfile({ avatar: resData.data.avatar })
+      if (response.ok && resData.success && resData.data?.avatar) {
+        // Backend already saved canonical private storage path to DB.
+        // Update client preview directly so PUT /api/me does NOT overwrite the DB path with a temporary signed URL.
+        setAvatarPreview(resData.data.avatar)
+        setUploadSuccess(true)
+        setTimeout(() => setUploadSuccess(false), 3000)
       } else {
-        setUploadError(resData.error || "Gagal mengunggah foto profil")
+        const errMsg =
+          typeof resData.error === "string"
+            ? resData.error
+            : resData.error?.message || resData.message || "Gagal mengunggah foto profil"
+        setUploadError(errMsg)
       }
     } catch (err: any) {
-      setUploadError(err.message || "Gagal memproses foto profil")
+      setUploadError(err?.message || "Gagal memproses foto profil")
     } finally {
+      URL.revokeObjectURL(objectUrl)
+      input.value = ""
       setIsUploading(false)
     }
   }
@@ -174,7 +190,7 @@ export default function SettingsProfile() {
         {/* Avatar Upload Section */}
         <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[12px]">
           <div className="w-16 h-16 rounded-full bg-[var(--accent)] flex items-center justify-center font-semibold text-lg text-[var(--primary-foreground)] border border-[var(--border)] overflow-hidden shrink-0 relative group">
-            {currentUser.avatar && currentUser.avatar.startsWith("/") ? (
+            {currentUser.avatar && (currentUser.avatar.startsWith("/") || currentUser.avatar.startsWith("http")) ? (
               <img
                 src={currentUser.avatar}
                 alt="Avatar"
@@ -214,6 +230,11 @@ export default function SettingsProfile() {
               </label>
               {uploadError && (
                 <span className="text-[12px] font-medium text-[var(--danger)]">{uploadError}</span>
+              )}
+              {uploadSuccess && (
+                <span className="text-[12px] font-medium text-[var(--success)] flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" strokeWidth={1.75} /> Foto profil diperbarui
+                </span>
               )}
             </div>
           </div>

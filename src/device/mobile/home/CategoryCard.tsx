@@ -34,26 +34,28 @@ export default function CategoryCard({ category, badge, onSelect, index }: Categ
       whileTap={{ scale: 0.97 }}
       onClick={onSelect}
       className={cn(
-        "relative flex flex-col items-center justify-center text-center p-3 rounded-[14px] border overflow-hidden transition-colors aspect-square w-full min-h-[88px] cursor-pointer",
+        "relative flex flex-col items-center justify-center text-center py-4 px-2.5 rounded-[14px] border transition-colors w-full min-h-[104px] cursor-pointer",
         "bg-[var(--surface)] border-[var(--border)] hover:bg-[var(--surface-secondary)] shadow-[var(--shadow-card)]"
       )}
     >
+      {badge && (
+        <span
+          className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[var(--accent)]"
+          title={badge}
+          aria-label={badge}
+        />
+      )}
+
       <div className={cn(
-        "w-10 h-10 rounded-[10px] flex items-center justify-center mb-2 shrink-0",
+        "w-10 h-10 rounded-[10px] flex items-center justify-center mb-2.5 shrink-0",
         iconBgMap[category.color] || iconBgMap.violet
       )}>
         <Icon className="w-5 h-5" strokeWidth={1.75} />
       </div>
 
-      <span className="text-[12px] font-medium text-[var(--text-primary)] leading-tight line-clamp-1">
+      <span className="text-[12.5px] font-medium text-[var(--text-primary)] leading-snug text-center break-words">
         {category.name}
       </span>
-
-      {badge && (
-        <span className="mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)]">
-          {badge}
-        </span>
-      )}
     </motion.button>
   )
 }

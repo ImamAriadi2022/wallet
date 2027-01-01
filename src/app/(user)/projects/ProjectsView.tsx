@@ -296,8 +296,8 @@ export default function ProjectsView() {
                               <p
                                 className={`font-semibold ${
                                   t.status === 'DONE'
-                                    ? 'line-through text-zinc-400 dark:text-zinc-500'
-                                    : 'text-zinc-850 dark:text-zinc-250'
+                                    ? 'line-through text-[var(--text-tertiary)]'
+                                    : 'text-[var(--text-primary)]'
                                 }`}
                               >
                                 {t.title}

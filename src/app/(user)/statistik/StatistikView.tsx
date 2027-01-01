@@ -120,9 +120,9 @@ export default function StatistikView() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
         {/* BAR CHART: PENGELUARAN TAHUNAN */}
-        <motion.div variants={itemVariants} className="glass-card rounded-3xl p-6 shadow-md space-y-4">
-          <h3 className="text-lg font-bold text-zinc-800 dark:text-zinc-150 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-violet-500" />
+        <motion.div variants={itemVariants} className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 sm:p-6 shadow-[var(--shadow-card)] space-y-4">
+          <h3 className="text-[16px] font-semibold text-[var(--text-primary)] flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />
             Grafik Tahunan (Bar)
           </h3>
           
@@ -161,9 +161,9 @@ export default function StatistikView() {
         </motion.div>
 
         {/* PIE CHART: PENGELUARAN KATEGORI */}
-        <motion.div variants={itemVariants} className="glass-card rounded-3xl p-6 shadow-md space-y-4">
-          <h3 className="text-lg font-bold text-zinc-800 dark:text-zinc-150 flex items-center gap-2">
-            <PieIcon className="w-5 h-5 text-violet-500" />
+        <motion.div variants={itemVariants} className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 sm:p-6 shadow-[var(--shadow-card)] space-y-4">
+          <h3 className="text-[16px] font-semibold text-[var(--text-primary)] flex items-center gap-2">
+            <PieIcon className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />
             Grafik per Kategori (Pie)
           </h3>
           
@@ -218,24 +218,24 @@ export default function StatistikView() {
       </div>
 
       {/* CHART ROW 2: MONTHLY TREND (LINE) WITH YEAR PICKER */}
-      <motion.div variants={itemVariants} className="glass-card rounded-3xl p-6 shadow-md space-y-4">
+      <motion.div variants={itemVariants} className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 sm:p-6 shadow-[var(--shadow-card)] space-y-4">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-          <h3 className="text-lg font-bold text-zinc-800 dark:text-zinc-150 flex items-center gap-2">
-            <LineIcon className="w-5 h-5 text-violet-500" />
+          <h3 className="text-[16px] font-semibold text-[var(--text-primary)] flex items-center gap-2">
+            <LineIcon className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />
             Grafik Bulanan ({selectedYear})
           </h3>
           
           {/* Year selector dropdown */}
           <div className="flex items-center gap-2">
-            <label htmlFor="year-select" className="text-xs font-bold text-zinc-400 dark:text-zinc-500 flex items-center gap-1">
-              <CalendarDays className="w-3.5 h-3.5" />
+            <label htmlFor="year-select" className="text-[12px] font-medium text-[var(--text-secondary)] flex items-center gap-1.5 whitespace-nowrap">
+              <CalendarDays className="w-3.5 h-3.5" strokeWidth={1.75} />
               Pilih Tahun:
             </label>
             <select
               id="year-select"
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-violet-500 shadow-sm cursor-pointer"
+              className="nx-select w-auto min-w-[92px] py-1.5 px-3 text-[13px] font-medium tabular-nums cursor-pointer"
             >
               {years.map(y => (
                 <option key={y} value={y}>{y}</option>

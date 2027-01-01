@@ -88,6 +88,7 @@ interface AuthContextType {
   lockScreen: () => void
   unlockScreen: () => void
   updateProfile: (data: Partial<UserProfile>) => Promise<{ success: boolean; error?: string; data?: any }>
+  setAvatarPreview: (avatarUrl: string) => void
   updateUser: (data: { username?: string; email?: string }) => Promise<{ success: boolean; error?: string; data?: any }>
   changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string; data?: any }>
   updateSettings: (data: any) => Promise<{ success: boolean; error?: string; data?: any }>
@@ -349,6 +350,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const lockScreen = useCallback(() => setIsUnlocked(false), [])
   const unlockScreen = useCallback(() => setIsUnlocked(true), [])
 
+  const setAvatarPreview = useCallback((avatarUrl: string) => {
+    setCurrentUser((prev) => ({ ...prev, avatar: avatarUrl }))
+  }, [])
+
   const updateProfile = useCallback(async (data: Partial<UserProfile>) => {
     const { name, bio, avatar } = data
     const profilePayload: Record<string, unknown> = {}
@@ -489,7 +494,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         activities, addActivityLog,
         login, loginUser, registerUser, logout,
         lockScreen, unlockScreen,
-        updateProfile, updateUser, changePassword, updateSettings, updatePrivacy,
+        updateProfile, setAvatarPreview, updateUser, changePassword, updateSettings, updatePrivacy,
         setFeatureFlag,
       }}
     >

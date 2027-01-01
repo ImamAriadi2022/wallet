@@ -25,7 +25,7 @@ function NavLink({ href, icon: Icon, label, active }: {
     <Link
       href={href}
       className={cn(
-        "group relative flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-[8px] transition-colors min-h-[36px]",
+        "group relative flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-[8px] transition-colors min-h-[36px] focus-visible:outline-offset-[-1px]",
         active
           ? "text-[var(--accent)] bg-[var(--accent-subtle)]"
           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
@@ -150,7 +150,7 @@ export default function SidebarMenu({ isAdmin }: Props) {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="overflow-hidden pl-4 flex flex-col gap-0.5 border-l border-[var(--border)] ml-[21px] mt-1"
+              className="overflow-hidden pl-3 pr-1 py-0.5 flex flex-col gap-0.5 border-l border-[var(--border)] ml-[21px] mt-1"
             >
               {[
                 { href: "/finance", label: "Ringkasan" },
@@ -171,7 +171,7 @@ export default function SidebarMenu({ isAdmin }: Props) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "px-2.5 py-1.5 text-[13px] rounded-[7px] transition-colors",
+                      "px-2.5 py-1.5 text-[13px] rounded-[7px] transition-colors focus-visible:outline-offset-[-1px]",
                       subActive
                         ? "font-medium text-[var(--accent)] bg-[var(--accent-subtle)]"
                         : "font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
