@@ -12,9 +12,9 @@ export default function FeatureCategorySection({ category, features }: Props) {
   if (features.length === 0) return null
 
   return (
-    <div className="mb-20">
-      <h2 className="text-2xl font-black mb-8 text-zinc-300">{category}</h2>
-      <div className="grid md:grid-cols-2 gap-6">
+    <div className="mb-16">
+      <h2 className="text-xl font-semibold tracking-tight mb-6 text-[var(--text-primary)]">{category}</h2>
+      <div className="grid md:grid-cols-2 gap-5">
         {features.map((f, i) => (
           <FeatureCard key={f.id} feature={f} index={i} />
         ))}

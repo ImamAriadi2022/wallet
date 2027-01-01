@@ -5,11 +5,6 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { useApp } from "@/context/AppContext"
 import { Mail, Key, User, UserCheck, Eye, EyeOff } from "lucide-react"
-import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/desktop/user/theme/colors"
-import { radius } from "@/design-system/desktop/user/theme/radius"
-import { shadows } from "@/design-system/desktop/user/theme/shadows"
-
 
 interface Props {
   redirectTo: string
@@ -95,69 +90,67 @@ export default function AuthForm({ redirectTo, logo, logoAlt, title, subtitle }:
   }
 
   return (
-    <div className={cn("min-h-screen flex items-center justify-center p-4 font-sans relative overflow-hidden", colors.background.DEFAULT, colors.text.inverse)}>
-      <div className={cn("absolute top-[-20%] left-[-20%] w-[60%] h-[60%] blur-[130px] pointer-events-none", radius.full, colors.primary.bg + "/10")} />
-      <div className={cn("absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] blur-[130px] pointer-events-none", radius.full, "bg-indigo-600/10")} />
-
-      <div className={cn("w-full max-w-md backdrop-blur-2xl p-8 relative z-10", colors.background.card + "/5", "dark:bg-zinc-900/40 border border-white/10 dark:border-zinc-800/80", radius["3xl"], shadows.modal)}>
-        <div className="flex flex-col items-center mb-6">
-          <div className={cn("w-10 h-10 flex items-center justify-center mb-2 overflow-hidden", colors.surface.DEFAULT, radius.card, shadows.md)}>
-            <Image src={logo} alt={logoAlt} width={40} height={40} className="w-full h-full object-cover" />
+    <div className="min-h-screen flex items-center justify-center p-4 font-sans bg-[var(--background)] text-[var(--text-primary)]">
+      <div className="w-full max-w-[400px] bg-[var(--surface)] border border-[var(--border)] rounded-[20px] p-8 shadow-[var(--shadow-elevated)]">
+        <div className="flex flex-col items-center mb-7">
+          <div className="w-12 h-12 flex items-center justify-center mb-3 overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)]">
+            <Image src={logo} alt={logoAlt} width={48} height={48} className="w-full h-full object-cover" />
           </div>
-          <h2 className={cn("text-lg font-black tracking-tight", colors.text.inverse)}>{title}</h2>
-          <p className={cn("text-[10px] mt-0.5", colors.text.secondary)}>{subtitle}</p>
+          <h2 className="text-[20px] font-semibold tracking-tight text-[var(--text-primary)]">{title}</h2>
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1 text-center">{subtitle}</p>
         </div>
 
         {authView === "login" && (
           <form onSubmit={handleLogin} className="space-y-4">
-            <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Masuk ke Sistem</h3>
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Masuk ke Akun</h3>
 
             {authError && (
-              <div className={cn("text-xs p-3 font-semibold", colors.danger.bg + "/10", "border", colors.danger.border + "/20", colors.danger.text, radius.xl)}>
+              <div className="text-[13px] p-3 font-medium bg-[var(--danger)]/10 border border-[var(--danger)]/25 text-[var(--danger)] rounded-[10px]">
                 {authError}
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Alamat Email</label>
+              <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Alamat Email</label>
               <div className="relative">
-                <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
                 <input
                   type="email"
                   placeholder="nama@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={cn("w-full py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none transition-colors", "bg-zinc-950/40", "border border-zinc-800", colors.border.focus, "focus:ring-1", colors.primary.ring, radius.xl, colors.text.inverse)}
+                  className="nx-input pl-10 min-h-[44px]"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Password</label>
+                <label className="text-[12px] font-medium text-[var(--text-secondary)]">Password</label>
                 <button
                   type="button"
                   onClick={() => setAuthView("forgot")}
-                  className={cn("text-[10px] font-black", colors.text.link)}
+                  className="text-[12px] font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] rounded-[6px] cursor-pointer"
                 >
-                  Lupa?
+                  Lupa password?
                 </button>
               </div>
               <div className="relative">
-                <Key className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+                <Key className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className={cn("w-full py-3 pl-11 pr-11 text-xs font-semibold placeholder-zinc-650 outline-none transition-colors", "bg-zinc-950/40", "border border-zinc-800", colors.border.focus, "focus:ring-1", colors.primary.ring, radius.xl, colors.text.inverse)}
+                  className="nx-input pl-10 pr-11 min-h-[44px]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className={cn("absolute right-3.5 top-3.5 hover:text-zinc-400", "text-zinc-550")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-[7px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer z-10 focus-visible:outline-offset-0"
+                  aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.75} /> : <Eye className="w-4 h-4" strokeWidth={1.75} />}
                 </button>
               </div>
             </div>
@@ -165,18 +158,18 @@ export default function AuthForm({ redirectTo, logo, logoAlt, title, subtitle }:
             <button
               type="submit"
               disabled={loading}
-              className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all duration-200 disabled:opacity-50", colors.text.inverse, radius.xl)}
+              className="w-full nx-button-primary min-h-[44px] font-medium mt-2"
             >
-              {loading ? "Memverifikasi..." : "Verifikasi Akun"}
+              {loading ? "Memverifikasi..." : "Masuk"}
             </button>
 
-            <div className="text-center mt-5">
-              <p className={cn("text-xs font-semibold", "text-zinc-405")}>
+            <div className="text-center pt-3">
+              <p className="text-[13px] text-[var(--text-secondary)]">
                 Belum punya akun?{" "}
                 <button
                   type="button"
                   onClick={() => setAuthView("register")}
-                  className={cn("font-black transition-colors", colors.text.link)}
+                  className="font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] cursor-pointer"
                 >
                   Daftar Baru
                 </button>
@@ -187,66 +180,66 @@ export default function AuthForm({ redirectTo, logo, logoAlt, title, subtitle }:
 
         {authView === "register" && (
           <form onSubmit={handleRegister} className="space-y-4">
-            <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Buat Akun Baru</h3>
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Buat Akun Baru</h3>
 
             {authError && (
-              <div className={cn("text-xs p-3 font-semibold", colors.danger.bg + "/10", "border", colors.danger.border + "/20", colors.danger.text, radius.xl)}>
+              <div className="text-[13px] p-3 font-medium bg-[var(--danger)]/10 border border-[var(--danger)]/25 text-[var(--danger)] rounded-[10px]">
                 {authError}
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Nama Lengkap</label>
+              <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Nama Lengkap</label>
               <div className="relative">
-                <User className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
                 <input
                   type="text"
                   placeholder="Nama Lengkap"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className={cn("w-full py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", "bg-zinc-950/40 border border-zinc-800", colors.border.focus, radius.xl, colors.text.inverse)}
+                  className="nx-input pl-10 min-h-[44px]"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Email</label>
+              <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Email</label>
               <div className="relative">
-                <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
                 <input
                   type="email"
                   placeholder="nama@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className={cn("w-full py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", "bg-zinc-950/40 border border-zinc-800", colors.border.focus, radius.xl, colors.text.inverse)}
+                  className="nx-input pl-10 min-h-[44px]"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Username</label>
+              <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Username</label>
               <div className="relative">
-                <UserCheck className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+                <UserCheck className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
                 <input
                   type="text"
                   placeholder="username_kamu"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className={cn("w-full py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", "bg-zinc-950/40 border border-zinc-800", colors.border.focus, radius.xl, colors.text.inverse)}
+                  className="nx-input pl-10 min-h-[44px]"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Password</label>
+              <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Password</label>
               <div className="relative">
-                <Key className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+                <Key className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
                 <input
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className={cn("w-full py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", "bg-zinc-950/40 border border-zinc-800", colors.border.focus, radius.xl, colors.text.inverse)}
+                  className="nx-input pl-10 min-h-[44px]"
                 />
               </div>
             </div>
@@ -254,18 +247,18 @@ export default function AuthForm({ redirectTo, logo, logoAlt, title, subtitle }:
             <button
               type="submit"
               disabled={loading}
-              className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all disabled:opacity-50", colors.text.inverse, radius.xl)}
+              className="w-full nx-button-primary min-h-[44px] font-medium mt-2"
             >
               {loading ? "Mendaftarkan..." : "Daftar Akun Baru"}
             </button>
 
-            <div className="text-center mt-5">
-              <p className={cn("text-xs font-semibold", "text-zinc-405")}>
+            <div className="text-center pt-3">
+              <p className="text-[13px] text-[var(--text-secondary)]">
                 Sudah punya akun?{" "}
                 <button
                   type="button"
                   onClick={() => setAuthView("login")}
-                  className={cn("font-black transition-colors", colors.text.link)}
+                  className="font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] cursor-pointer"
                 >
                   Masuk
                 </button>
@@ -276,54 +269,54 @@ export default function AuthForm({ redirectTo, logo, logoAlt, title, subtitle }:
 
         {authView === "forgot" && (
           <form onSubmit={handleForgot} className="space-y-4">
-            <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Lupa Password</h3>
-            <p className={cn("text-xs font-semibold leading-relaxed", colors.text.muted)}>
-              Masukkan email terdaftar. Kami akan mengirimkan mock link pemulihan akun Anda.
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Lupa Password</h3>
+            <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+              Masukkan email terdaftar. Kami akan mengirimkan link pemulihan akun Anda.
             </p>
 
             {!forgotSent ? (
               <>
                 <div className="space-y-1.5">
-                  <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Email Address</label>
+                  <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Email Address</label>
                   <div className="relative">
-                    <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
                     <input
                       type="email"
                       placeholder="nama@email.com"
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
-                      className={cn("w-full py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", "bg-zinc-950/40 border border-zinc-800", colors.border.focus, radius.xl, colors.text.inverse)}
+                      className="nx-input pl-10 min-h-[44px]"
                     />
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all", colors.text.inverse, radius.xl)}
+                  className="w-full nx-button-primary min-h-[44px] font-medium"
                 >
                   Kirim Kode Reset
                 </button>
               </>
             ) : (
-              <div className="text-center space-y-4 py-2">
-                <div className={cn("w-12 h-12 flex items-center justify-center mx-auto", colors.primary.bg + "/10", "border", colors.primary.border + "/20", colors.primary.text, radius.full)}>
-                  <Mail className="w-6 h-6" />
+              <div className="text-center space-y-3 py-2">
+                <div className="w-11 h-11 flex items-center justify-center mx-auto bg-[var(--accent-subtle)] text-[var(--accent)] rounded-full">
+                  <Mail className="w-5 h-5" strokeWidth={1.75} />
                 </div>
-                <h4 className={cn("text-xs font-bold", colors.text.inverse)}>Email Terkirim</h4>
-                <p className={cn("text-[11px] font-semibold max-w-xs mx-auto", colors.text.muted)}>
-                  Mock link instruksi pemulihan telah dikirim ke{" "}
-                  <span className={cn("font-bold", colors.text.inverse)}>{forgotEmail}</span>.
+                <h4 className="text-[14px] font-semibold text-[var(--text-primary)]">Email Terkirim</h4>
+                <p className="text-[13px] text-[var(--text-secondary)] max-w-xs mx-auto">
+                  Link instruksi pemulihan telah dikirim ke{" "}
+                  <span className="font-medium text-[var(--text-primary)]">{forgotEmail}</span>.
                 </p>
               </div>
             )}
 
-            <div className="text-center mt-6">
+            <div className="text-center pt-3">
               <button
                 type="button"
                 onClick={handleBackToLogin}
-                className={cn("text-xs font-black hover:text-zinc-200", colors.text.muted)}
+                className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
               >
-                Batal & Kembali ke Login
+                Kembali ke Login
               </button>
             </div>
           </form>

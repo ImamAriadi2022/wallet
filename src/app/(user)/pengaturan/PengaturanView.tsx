@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { Settings, User, Shield, Database, Sparkles, MessageSquareText } from "lucide-react"
+import { Settings, User, Shield, Database, Palette, MessageSquareText } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import SettingsProfile from "./components/SettingsProfile"
 import SettingsSecurity from "./components/SettingsSecurity"
@@ -10,10 +10,10 @@ import SettingsFeedback from "./components/SettingsFeedback"
 import SettingsTheme from "./components/SettingsTheme"
 
 const tabs = [
-  { id: "umum", label: "Umum & Tampilan", icon: User },
-  { id: "security", label: "Security Center", icon: Shield },
-  { id: "privacy", label: "Privacy & Trust", icon: Database },
-  { id: "flags", label: "Feature Flags", icon: Sparkles },
+  { id: "umum", label: "Umum & Profil", icon: User },
+  { id: "flags", label: "Tampilan & Tema", icon: Palette },
+  { id: "security", label: "Keamanan", icon: Shield },
+  { id: "privacy", label: "Privasi & Data", icon: Database },
   { id: "feedback", label: "Feedback & Saran", icon: MessageSquareText },
 ] as const
 
@@ -31,19 +31,19 @@ export default function PengaturanView() {
   }
 
   return (
-    <div className="space-y-8 pb-10">
-      <div className="space-y-2">
-        <h2 className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
-          <Settings className="w-7 h-7 text-violet-500" />
-          Pengaturan Sistem
+    <div className="space-y-6 pb-10 max-w-5xl mx-auto">
+      <div className="space-y-1">
+        <h2 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
+          <Settings className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
+          Pengaturan
         </h2>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Ubah konfigurasi akun, enkripsi database lokal, setujui audit AI, dan kelola Feature Flags.
+        <p className="text-[13px] text-[var(--text-secondary)]">
+          Kelola akun, tampilan Light/Dark/System, keamanan, dan privasi data Anda.
         </p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
-        <div className="lg:w-60 flex flex-row lg:flex-col gap-1.5 overflow-x-auto no-scrollbar border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-zinc-800 pb-3 lg:pb-0 lg:pr-6 shrink-0">
+        <div className="lg:w-56 flex flex-row lg:flex-col gap-1 overflow-x-auto no-scrollbar border-b lg:border-b-0 lg:border-r border-[var(--border)] pb-3 lg:pb-0 lg:pr-5 shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon
             const active = activeTab === tab.id
@@ -51,13 +51,13 @@ export default function PengaturanView() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[13px] font-medium transition-colors whitespace-nowrap min-h-[38px] cursor-pointer ${
                   active
-                    ? "bg-violet-600 text-white shadow-sm shadow-violet-600/10"
-                    : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
+                    ? "bg-[var(--accent-subtle)] text-[var(--accent)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
                 <span>{tab.label}</span>
               </button>
             )
@@ -68,10 +68,11 @@ export default function PengaturanView() {
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              className="space-y-6"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16 }}
+              className="space-y-4"
             >
               {tabPanels[activeTab]}
             </motion.div>

@@ -28,24 +28,24 @@ export default function ContactInfo({ email, github, linkedin, instagram, whatsa
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {contacts.map((c, i) => (
         <motion.a
           key={c.label}
           href={c.href}
           target="_blank"
           rel="noopener noreferrer"
-          initial={{ opacity: 0, x: -20 }}
+          initial={{ opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: i * 0.1 }}
-          className="flex items-center gap-4 bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-5 hover:border-violet-500/30 transition-all group"
+          transition={{ delay: i * 0.06 }}
+          className="flex items-center gap-4 bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 hover:bg-[var(--surface-secondary)] hover:border-[var(--separator)] transition-colors shadow-[var(--shadow-card)] group"
         >
-          <div className="w-10 h-10 rounded-xl bg-violet-600/10 border border-violet-500/20 flex items-center justify-center shrink-0 group-hover:bg-violet-600/20 transition-colors">
-            <div className="text-violet-400">{c.icon}</div>
+          <div className="w-10 h-10 rounded-[10px] bg-[var(--accent-subtle)] border border-[var(--border)] flex items-center justify-center shrink-0">
+            <div className="text-[var(--accent)]">{c.icon}</div>
           </div>
           <div>
-            <p className="text-xs text-zinc-500 font-medium">{c.label}</p>
-            <p className="text-sm font-bold text-zinc-300 group-hover:text-white transition-colors">{c.value}</p>
+            <p className="text-xs text-[var(--text-tertiary)] font-medium">{c.label}</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">{c.value}</p>
           </div>
         </motion.a>
       ))}

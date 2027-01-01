@@ -1,8 +1,6 @@
 "use client"
 import type { ReactNode } from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/desktop/admin/theme/colors"
-import { shadows } from "@/design-system/desktop/admin/theme/shadows"
 
 interface AdminStatsCardProps {
   icon: ReactNode
@@ -15,15 +13,19 @@ interface AdminStatsCardProps {
 
 export default function AdminStatsCard({ icon, badge, badgeColor, label, value, subtext }: AdminStatsCardProps) {
   return (
-    <div className={cn(colors.background.sidebar, "border", colors.border.light, "rounded-3xl p-5", shadows.sm, "space-y-4")}>
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 shadow-[var(--shadow-card)] space-y-3">
       <div className="flex items-center justify-between">
-        {icon}
-        <span className={cn("text-[8px] font-black uppercase", badgeColor, "px-1.5 py-0.5 rounded")}>{badge}</span>
+        <div className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] flex items-center justify-center">
+          {icon}
+        </div>
+        <span className={cn("text-[11px] font-medium px-2 py-0.5 rounded-full", badgeColor)}>{badge}</span>
       </div>
       <div>
-        <span className={cn("text-[9px] uppercase font-black", colors.text.secondary, "tracking-wider")}>{label}</span>
-        <h3 className={cn("text-xl font-black", colors.text.inverse, "mt-1")}>{value}</h3>
-        <p className={cn("text-[9px]", colors.text.secondary, "mt-1")}>{subtext}</p>
+        <span className="text-[12px] font-medium text-[var(--text-secondary)]">{label}</span>
+        <h3 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] mt-1 tabular-nums leading-tight">
+          {value}
+        </h3>
+        <p className="text-[12px] text-[var(--text-tertiary)] mt-1">{subtext}</p>
       </div>
     </div>
   )

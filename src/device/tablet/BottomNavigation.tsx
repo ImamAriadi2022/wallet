@@ -16,8 +16,8 @@ export default function TabletBottomNavigation() {
   const items = getNavItems()
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50">
-      <div className="mx-6 mb-4 backdrop-blur-xl bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800/80 rounded-2xl shadow-2xl">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-6 mb-4 backdrop-blur-md bg-[var(--surface)]/95 border border-[var(--border)] rounded-[18px] shadow-[var(--shadow-elevated)]">
         <div className="flex items-center justify-around px-2 py-1.5">
           <AnimatePresence mode="popLayout">
             {items.map((item: BottomNavItem, idx: number) => {
@@ -31,10 +31,10 @@ export default function TabletBottomNavigation() {
                 <motion.div
                   key={item.id}
                   layout
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ delay: idx * 0.03, type: "spring", stiffness: 200 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ delay: idx * 0.02, duration: 0.16 }}
                 >
                   <Link
                     href={item.href}
@@ -42,14 +42,14 @@ export default function TabletBottomNavigation() {
                       if (item.id === "home") setActiveCategory("home")
                     }}
                     className={cn(
-                      "flex flex-col items-center justify-center gap-1 min-w-[72px] py-2 px-3 rounded-xl transition-all",
+                      "flex flex-col items-center justify-center gap-1 min-w-[72px] min-h-[44px] py-2 px-3 rounded-[12px] transition-colors",
                       isActive
-                        ? "text-violet-400 bg-violet-500/10"
-                        : "text-zinc-500 hover:text-zinc-300"
+                        ? "text-[var(--accent)] bg-[var(--accent-subtle)]"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     )}
                   >
-                    <Icon className="w-5 h-5" />
-                    <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">
+                    <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                    <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">
                       {item.label}
                     </span>
                   </Link>

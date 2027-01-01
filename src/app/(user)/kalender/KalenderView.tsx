@@ -230,34 +230,32 @@ export default function KalenderView() {
                     {selectedDateEvents.map((e) => (
                       <div 
                         key={e.id}
-                        className="bg-zinc-950 border border-zinc-800 rounded-3xl p-6 text-white space-y-4 shadow-xl relative overflow-hidden"
+                        className="bg-[var(--surface)] border border-[var(--border)] rounded-[18px] p-6 text-[var(--text-primary)] space-y-4 shadow-[var(--shadow-card)] relative overflow-hidden"
                       >
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-violet-600/10 rounded-full blur-2xl"></div>
-                        
                         <div className="space-y-1 z-10 relative">
-                          <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                          <span className="text-[10px] font-medium uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border)]">
                             {e.category}
                           </span>
-                          <h4 className="text-lg font-black tracking-tight pt-1.5">{e.person}</h4>
+                          <h4 className="text-lg font-semibold tracking-tight pt-1.5">{e.person}</h4>
                         </div>
 
-                        <div className="space-y-3 pt-2 text-xs text-zinc-300 z-10 relative border-t border-zinc-800/80">
+                        <div className="space-y-3 pt-3 text-xs text-[var(--text-secondary)] z-10 relative border-t border-[var(--border)]">
                           <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4 text-zinc-500" />
-                            <span>Lokasi: <b>{e.location}</b></span>
+                            <MapPin className="w-4 h-4 text-[var(--text-tertiary)]" strokeWidth={1.75} />
+                            <span>Lokasi: <b className="text-[var(--text-primary)]">{e.location}</b></span>
                           </div>
 
-                          <div className="flex items-center gap-2 text-violet-400">
-                            <DollarSign className="w-4 h-4 text-violet-500" />
-                            <span className="font-extrabold text-sm">
+                          <div className="flex items-center gap-2 text-[var(--accent)]">
+                            <DollarSign className="w-4 h-4" strokeWidth={1.75} />
+                            <span className="font-semibold text-sm tabular-nums">
                               {formatCurrency(e.amount)}
                             </span>
                           </div>
 
                           {e.note && (
-                            <div className="bg-zinc-900/80 border border-zinc-850 p-3 rounded-2xl mt-1">
-                              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Catatan cerita</p>
-                              <p className="italic text-zinc-400 leading-relaxed">&ldquo;{e.note}&rdquo;</p>
+                            <div className="bg-[var(--surface-secondary)] border border-[var(--border)] p-3 rounded-[12px] mt-1">
+                              <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-tertiary)] mb-1">Catatan cerita</p>
+                              <p className="italic text-[var(--text-secondary)] leading-relaxed">&ldquo;{e.note}&rdquo;</p>
                             </div>
                           )}
                         </div>

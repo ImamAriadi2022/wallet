@@ -69,7 +69,7 @@ export default function DownloadView() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <LandingNavbar />
       <InstallModal
         open={modalOpen}
@@ -84,39 +84,39 @@ export default function DownloadView() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl"
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-[var(--surface-elevated)] border border-[var(--border)] rounded-[18px] max-w-md w-full p-6 shadow-[var(--shadow-modal)]"
             >
               <button
                 onClick={() => setShowBrowserPrompt(false)}
-                className="float-right text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="float-right text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 aria-label="Tutup"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" strokeWidth={1.75} />
               </button>
 
-              <div className="w-14 h-14 rounded-xl bg-violet-600/20 flex items-center justify-center mb-4">
-                <Globe className="w-7 h-7 text-violet-400" />
+              <div className="w-12 h-12 rounded-[12px] bg-[var(--accent-subtle)] flex items-center justify-center mb-4">
+                <Globe className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
               </div>
 
-              <h3 className="text-lg font-bold mb-2 text-white">
+              <h3 className="text-base font-semibold mb-2 text-[var(--text-primary)]">
                 Gunakan Google Chrome
               </h3>
-              <p className="text-zinc-400 text-sm leading-relaxed mb-6">
+              <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-6">
                 Untuk pengalaman instalasi dan performa terbaik, kami merekomendasikan
-                menggunakan browser <span className="text-white font-medium">Google Chrome</span>{" "}
+                menggunakan browser <span className="text-[var(--text-primary)] font-medium">Google Chrome</span>{" "}
                 versi terbaru. Chrome mendukung penuh fitur PWA (Progressive Web App)
                 sehingga proses instalasi dapat berjalan optimal.
               </p>
 
               <button
                 onClick={handleBrowserPromptContinue}
-                className="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-sm transition-colors"
+                className="w-full py-2.5 rounded-[10px] nx-button-primary"
               >
                 Lanjutkan
               </button>
@@ -126,40 +126,36 @@ export default function DownloadView() {
       </AnimatePresence>
 
       <main className="pt-16">
-        <section className="relative overflow-hidden px-4 py-20 sm:py-28">
-          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-violet-600/10 blur-[150px] pointer-events-none" />
-          <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[150px] pointer-events-none" />
-
-          <div className="max-w-3xl mx-auto text-center relative z-10">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-violet-600/25">
-                <Download className="w-8 h-8 text-white" />
+        <section className="px-4 sm:px-6 py-20 sm:py-28">
+          <div className="max-w-3xl mx-auto text-center">
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="w-14 h-14 rounded-[14px] bg-[var(--accent-subtle)] border border-[var(--border)] flex items-center justify-center mx-auto mb-6">
+                <Download className="w-7 h-7 text-[var(--accent)]" strokeWidth={1.75} />
               </div>
-              <h1 className="text-4xl sm:text-5xl font-black mb-4 bg-gradient-to-r from-white via-violet-200 to-indigo-200 bg-clip-text text-transparent">
+              <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight mb-4 text-[var(--text-primary)]">
                 {download.headline || "Install NEXAI di Perangkat Anda"}
               </h1>
-              <p className="text-zinc-400 text-lg max-w-2xl mx-auto mb-8">
+              <p className="text-[var(--text-secondary)] text-base sm:text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
                 {download.subheadline || "NEXAI adalah PWA — tidak perlu App Store atau Play Store."}
               </p>
 
               <motion.button
                 onClick={handleCtaClick}
-                whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
-                className={`inline-flex items-center gap-2 px-8 py-4 rounded-2xl text-sm font-bold shadow-lg transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-7 py-3 rounded-[10px] text-sm font-medium transition-colors cursor-pointer ${
                   isSupported
-                    ? "nx-btn-primary nx-btn-primary-glow text-white"
-                    : "bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white"
+                    ? "nx-button-primary"
+                    : "nx-button-secondary"
                 }`}
               >
                 {isSupported ? (
                   <>
-                    <Download className="w-5 h-5" />
+                    <Download className="w-4 h-4" strokeWidth={1.75} />
                     {download.ctaText || "Install NEXAI"}
                   </>
                 ) : (
                   <>
-                    <Smartphone className="w-5 h-5" />
+                    <Smartphone className="w-4 h-4" strokeWidth={1.75} />
                     Panduan Instalasi
                   </>
                 )}
@@ -174,23 +170,23 @@ export default function DownloadView() {
 
         {download.faqs && download.faqs.length > 0 && <DownloadFAQ faqs={download.faqs} />}
 
-        <section className="px-4 max-w-3xl mx-auto mb-20">
+        <section className="px-4 sm:px-6 max-w-3xl mx-auto mb-20">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="bg-zinc-900/30 border border-zinc-800/30 rounded-3xl p-8 text-center"
+            className="bg-[var(--surface)] border border-[var(--border)] rounded-[18px] p-8 text-center shadow-[var(--shadow-card)]"
           >
-            <h3 className="font-bold text-lg mb-2">Akses Langsung</h3>
-            <p className="text-zinc-400 text-sm mb-4">
+            <h3 className="font-semibold text-base mb-2 text-[var(--text-primary)]">Akses Langsung</h3>
+            <p className="text-[var(--text-secondary)] text-sm mb-4">
               NEXAI juga bisa diakses langsung melalui browser tanpa instalasi.
             </p>
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 text-violet-400 hover:text-violet-300 font-medium text-sm"
+              className="inline-flex items-center gap-2 text-[var(--accent)] hover:text-[var(--accent-hover)] font-medium text-sm transition-colors"
             >
               Buka NEXAI di Browser
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </Link>
           </motion.div>
         </section>

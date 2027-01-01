@@ -1,79 +1,99 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
-/* Centralized Design System Imports */
+/* Centralized Design System Imports (Light + Dark) */
 @import "../styles/tokens.css";
+@import "../styles/theme-light.css";
 @import "../styles/theme-dark.css";
 @import "../styles/components.css";
 @import "../styles/utilities.css";
 @import "../styles/accessibility.css";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--foreground);
+  --color-foreground: var(--text-primary);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text-primary);
   --color-border: var(--border);
+  --color-separator: var(--separator);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-info: var(--info);
 
-  /* Central brand overrides for all violet Tailwind utilities */
-  --color-violet-500: var(--primary);
-  --color-violet-605: var(--primary-hover);
-  --color-violet-650: var(--primary-hover);
-  --color-violet-600: var(--primary-hover);
-  --color-violet-700: var(--primary-hover);
+  /* Brand overrides so existing violet utilities map cleanly to design.md accent */
+  --color-violet-50: var(--accent-subtle);
+  --color-violet-100: var(--accent-subtle);
+  --color-violet-400: var(--accent);
+  --color-violet-405: var(--accent);
+  --color-violet-500: var(--accent);
+  --color-violet-600: var(--accent);
+  --color-violet-605: var(--accent-hover);
+  --color-violet-650: var(--accent-hover);
+  --color-violet-700: var(--accent-hover);
   --color-violet-850: var(--surface-elevated);
-  --color-violet-405: var(--primary);
+  --color-indigo-605: var(--accent-hover);
+  --color-indigo-650: var(--accent-hover);
 
-  /* Custom color overrides to resolve component class discrepancies */
+  /* Neutral custom-shade aliases (do NOT override standard zinc-100/zinc-300 text shades) */
   --color-zinc-150: var(--border);
   --color-zinc-155: var(--border);
   --color-zinc-205: var(--border);
   --color-zinc-250: var(--border);
-  --color-zinc-305: var(--foreground-muted);
-  --color-zinc-355: var(--foreground-muted);
-  --color-zinc-405: var(--foreground-muted);
-  --color-zinc-455: var(--foreground-muted);
-  --color-zinc-555: var(--foreground-muted);
-  --color-zinc-650: var(--foreground-muted);
-  
-  --color-zinc-550: var(--foreground-muted);
-  --color-zinc-450: var(--foreground-muted);
-  --color-zinc-350: var(--foreground-muted);
-  --color-zinc-300: var(--foreground-muted);
-  
-  --color-zinc-850: var(--surface-elevated);
-  --color-zinc-955: var(--input-background);
-
-  --color-indigo-605: var(--primary-hover);
-  --color-indigo-650: var(--primary-hover);
+  --color-zinc-305: var(--text-secondary);
+  --color-zinc-350: var(--text-secondary);
+  --color-zinc-355: var(--text-secondary);
+  --color-zinc-405: var(--text-secondary);
+  --color-zinc-450: var(--text-secondary);
+  --color-zinc-455: var(--text-secondary);
+  --color-zinc-550: var(--text-secondary);
+  --color-zinc-555: var(--text-secondary);
+  --color-zinc-650: var(--text-secondary);
+  --color-zinc-655: var(--text-secondary);
+  --color-zinc-750: var(--separator);
+  --color-zinc-755: var(--separator);
+  --color-zinc-850: var(--border);
+  --color-zinc-855: var(--border);
+  --color-zinc-955: var(--surface-secondary);
 
   --color-emerald-955: var(--success);
 }
 
+html,
 body {
   background-color: var(--background);
-  color: var(--foreground);
+  color: var(--text-primary);
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
 }
 
-/* Glassmorphism card utility */
-.glass-card {
-  background: rgba(15, 15, 18, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+/* Crisp tabular numerals for financial figures & statistics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Custom transitions */
+/* Refined neutral card (replaces old heavy glassmorphism while preserving class name) */
+.glass-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+/* Subtle theme transition */
 .transition-theme {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
+  transition-property: color, background-color, border-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition-duration: 160ms;
 }

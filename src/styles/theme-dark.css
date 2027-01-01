@@ -1,29 +1,45 @@
-.dark, [data-theme="dark"] {
-  --background: #060812;
-  --surface: #0b0f1e;
-  --surface-elevated: #131a2e;
-  --card: #0b0f1e;
-  --card-hover: #151d34;
-  --foreground: #e2e6f0;
-  --foreground-muted: #7e89a3;
-  --border: #141c30;
-  
-  --input-background: #0b0f1e;
-  --input-border: #1a2340;
-  --input-foreground: #e2e6f0;
-  
-  --primary: #818cf8;
-  --primary-hover: #a5b4fc;
-  --primary-foreground: #060812;
-  
-  --success: #22c55e;
-  --success-foreground: #ffffff;
-  
-  --warning: #f59e0b;
-  --warning-foreground: #ffffff;
-  
-  --danger: #ef4444;
-  --danger-foreground: #ffffff;
-  
-  --focus-ring: #818cf8;
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Official design.md Dark Mode Palette */
+  --background: #000000;
+  --surface: #1C1C1E;
+  --surface-secondary: #2C2C2E;
+  --surface-elevated: #3A3A3C;
+
+  --text-primary: #F5F5F7;
+  --text-secondary: #AEAEB2;
+  --text-tertiary: #8E8E93;
+
+  --border: #38383A;
+  --separator: #48484A;
+
+  --accent: #A49BFF;
+  --accent-hover: #B9B2FF;
+  --accent-subtle: #292541;
+
+  --success: #30D158;
+  --warning: #FFD60A;
+  --danger: #FF453A;
+  --info: #64A8FF;
+
+  /* Backwards-compatible aliases used across existing components */
+  --card: var(--surface);
+  --card-hover: var(--surface-secondary);
+  --foreground: var(--text-primary);
+  --foreground-muted: var(--text-secondary);
+  --input-background: var(--surface-secondary);
+  --input-border: var(--border);
+  --input-foreground: var(--text-primary);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-foreground: #000000;
+  --success-foreground: #000000;
+  --warning-foreground: #000000;
+  --danger-foreground: #FFFFFF;
+  --focus-ring: var(--accent);
+  --shadow-card: none;
+  --shadow-elevated: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.6);
 }

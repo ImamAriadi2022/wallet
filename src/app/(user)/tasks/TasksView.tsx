@@ -900,7 +900,7 @@ export default function TasksView() {
 
               {/* Right Column: Live Card Preview */}
               <div className="w-full md:w-[320px] shrink-0 bg-zinc-955 rounded-2xl p-4 flex flex-col items-center justify-center border border-zinc-800 relative">
-                <span className="absolute top-2 left-2 text-[8px] font-black uppercase tracking-widest text-zinc-550 bg-zinc-900 border border-zinc-850 px-2 py-0.5 rounded-full">
+                <span className="absolute top-2 left-2 text-[8px] font-bold uppercase tracking-widest text-[var(--text-secondary)] bg-[var(--surface)] border border-[var(--border)] px-2 py-0.5 rounded-full">
                   Pratinjau Kartu
                 </span>
                 <div className={`w-full max-w-[280px] ${shareFormat === 'story' ? 'aspect-[9/16]' : 'aspect-[4/5]'} overflow-hidden rounded-xl border border-zinc-850 shadow-inner flex flex-col justify-between`}>

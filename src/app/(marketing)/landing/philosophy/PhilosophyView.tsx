@@ -10,24 +10,25 @@ export default function PhilosophyView() {
   const { philosophies } = landingContent
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] transition-colors duration-150">
       <LandingNavbar />
       <main className="pt-16">
-        <section className="px-4 py-20 max-w-4xl mx-auto">
+        <section className="px-4 py-20 max-w-3xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-16"
+            transition={{ duration: 0.2 }}
+            className="text-center mb-14"
           >
-            <h1 className="text-4xl sm:text-5xl font-black mb-4 bg-gradient-to-r from-white via-violet-200 to-indigo-200 bg-clip-text text-transparent">
-              Filosofi NEXAI
+            <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-[var(--text-primary)] mb-3">
+              Filosofi NexAI
             </h1>
-            <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-              Prinsip-prinsip yang menjadi fondasi setiap baris kode
+            <p className="text-[16px] text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+              Prinsip-prinsip yang menjadi fondasi setiap baris kode.
             </p>
           </motion.div>
 
-          <div className="space-y-12">
+          <div className="space-y-4">
             {philosophies.map((p, i) => (
               <PhilosophyCard key={p.id} philosophy={p} index={i} />
             ))}

@@ -155,95 +155,95 @@ export default function AdminDashboard({
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className={cn(colors.background.sidebar, "border", colors.border.light, "rounded-3xl p-6", shadows.sm, "flex flex-col justify-between")}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 shadow-[var(--shadow-card)] flex flex-col justify-between">
           <div>
-            <h3 className={cn(typography.body.small, "font-black", colors.text.inverse, "uppercase tracking-wider mb-4")}>Subscription Distribution</h3>
-            <div className="space-y-3 font-bold text-xs">
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span className={colors.text.muted}>Active Subscriptions</span>
-                <span className={cn("font-extrabold", colors.success.text)}>{dashboard?.totalActiveSubscriptions ?? dashboardEnterpriseUsers}</span>
+            <h3 className="text-[14px] font-semibold text-[var(--text-primary)] mb-4">Subscription Distribution</h3>
+            <div className="space-y-2 text-[13px]">
+              <div className="flex justify-between items-center p-2.5 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[10px]">
+                <span className="text-[var(--text-secondary)]">Active Subscriptions</span>
+                <span className="font-semibold text-[var(--success)] tabular-nums">{dashboard?.totalActiveSubscriptions ?? dashboardEnterpriseUsers}</span>
               </div>
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span className={colors.text.muted}>Free Users</span>
-                <span className={cn("font-extrabold", colors.primary.text)}>{dashboardFreeUsers}</span>
+              <div className="flex justify-between items-center p-2.5 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[10px]">
+                <span className="text-[var(--text-secondary)]">Free Users</span>
+                <span className="font-semibold text-[var(--accent)] tabular-nums">{dashboardFreeUsers}</span>
               </div>
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span className={colors.text.muted}>Pro Users</span>
-                <span className={cn("font-extrabold", colors.info.text)}>{dashboardProUsers}</span>
+              <div className="flex justify-between items-center p-2.5 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[10px]">
+                <span className="text-[var(--text-secondary)]">Pro Users</span>
+                <span className="font-semibold text-[var(--info)] tabular-nums">{dashboardProUsers}</span>
               </div>
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span className={colors.text.muted}>Lifetime Users</span>
-                <span className={cn("font-extrabold", colors.text.secondary)}>{dashboardLifetimeUsers}</span>
+              <div className="flex justify-between items-center p-2.5 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[10px]">
+                <span className="text-[var(--text-secondary)]">Lifetime Users</span>
+                <span className="font-semibold text-[var(--text-primary)] tabular-nums">{dashboardLifetimeUsers}</span>
               </div>
             </div>
           </div>
-          <div className={cn("mt-4 pt-4 border-t", colors.border.light, "text-center")}>
-            <span className={cn("text-[9px]", colors.text.secondary, "uppercase tracking-wider font-extrabold")}>Live snapshot from database</span>
+          <div className="mt-4 pt-3 border-t border-[var(--border)] text-center">
+            <span className="text-[11px] text-[var(--text-tertiary)] font-medium">Live snapshot from database</span>
           </div>
         </div>
 
-        <div className={cn(colors.background.sidebar, "border", colors.border.light, "rounded-3xl p-6", shadows.sm, "flex flex-col justify-between")}>
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 shadow-[var(--shadow-card)] flex flex-col justify-between">
           <div>
-            <h3 className={cn(typography.body.small, "font-black", colors.text.inverse, "uppercase tracking-wider mb-4")}>System Core Status</h3>
-            <div className="space-y-3 text-xs font-bold">
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span>Maintenance Mode</span>
-                <span className={cn(productConfig.maintenanceMode ? colors.warning.text : colors.success.text)}>
-                  {productConfig.maintenanceMode ? "ACTIVE (RESTRICTED)" : "OFF (OPERATIONAL)"}
+            <h3 className="text-[14px] font-semibold text-[var(--text-primary)] mb-4">System Core Status</h3>
+            <div className="space-y-2 text-[13px]">
+              <div className="flex justify-between items-center p-2.5 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[10px]">
+                <span className="text-[var(--text-secondary)]">Maintenance Mode</span>
+                <span className={cn("font-medium", productConfig.maintenanceMode ? "text-[var(--warning)]" : "text-[var(--success)]")}>
+                  {productConfig.maintenanceMode ? "Restricted" : "Operational"}
                 </span>
               </div>
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span>Billing System</span>
-                <span className={cn(productConfig.billingEnabled ? colors.success.text : colors.danger.text)}>
-                  {productConfig.billingEnabled ? "ENABLED" : "DISABLED"}
+              <div className="flex justify-between items-center p-2.5 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[10px]">
+                <span className="text-[var(--text-secondary)]">Billing System</span>
+                <span className={cn("font-medium", productConfig.billingEnabled ? "text-[var(--success)]" : "text-[var(--danger)]")}>
+                  {productConfig.billingEnabled ? "Enabled" : "Disabled"}
                 </span>
               </div>
-              <div className={cn("flex justify-between items-center p-2.5 bg-zinc-955 border", colors.border.light, radius.xl)}>
-                <span>Registration Gate</span>
-                <span className={cn(productConfig.registrationEnabled ? colors.success.text : colors.danger.text)}>
-                  {productConfig.registrationEnabled ? "OPEN" : "CLOSED"}
+              <div className="flex justify-between items-center p-2.5 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[10px]">
+                <span className="text-[var(--text-secondary)]">Registration Gate</span>
+                <span className={cn("font-medium", productConfig.registrationEnabled ? "text-[var(--success)]" : "text-[var(--danger)]")}>
+                  {productConfig.registrationEnabled ? "Open" : "Closed"}
                 </span>
               </div>
             </div>
           </div>
-          <div className={cn("mt-4 pt-4 border-t", colors.border.light, "text-center")}>
+          <div className="mt-4 pt-3 border-t border-[var(--border)] text-center">
             <button
               onClick={() => router.push("/admin?tab=product-settings")}
-              className={cn("text-[9px]", colors.success.text, "hover:text-emerald-300 uppercase tracking-wider font-extrabold outline-none")}
+              className="text-[12px] text-[var(--accent)] hover:text-[var(--accent-hover)] font-medium cursor-pointer"
             >
               Ubah Konfigurasi &rarr;
             </button>
           </div>
         </div>
 
-        <div className={cn(colors.background.sidebar, "border", colors.border.light, "rounded-3xl p-6", shadows.sm, "flex flex-col justify-between")}>
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 shadow-[var(--shadow-card)] flex flex-col justify-between">
           <div>
-            <h3 className={cn(typography.body.small, "font-black", colors.text.inverse, "uppercase tracking-wider mb-4")}>Core Infrastructure Logs</h3>
-            <div className={cn("bg-zinc-955 p-3", radius["2xl"], "font-mono text-[9px]", colors.text.muted, "space-y-1.5 max-h-40 overflow-y-auto")}>
+            <h3 className="text-[14px] font-semibold text-[var(--text-primary)] mb-4">Core Infrastructure Logs</h3>
+            <div className="bg-[var(--surface-secondary)] border border-[var(--border)] p-3 rounded-[10px] font-mono text-[11px] text-[var(--text-secondary)] space-y-1.5 max-h-40 overflow-y-auto">
               {liveSystemLogs.map((log, idx) => (
-                <div key={idx} className={cn(log.includes("WARN") ? colors.warning.text : colors.success.text)}>
+                <div key={idx} className={cn(log.includes("WARN") ? "text-[var(--warning)]" : "text-[var(--success)]")}>
                   {log}
                 </div>
               ))}
             </div>
           </div>
-          <div className={cn("mt-4 pt-4 border-t", colors.border.light, "text-center")}>
-            <span className={cn("text-[9px]", colors.text.secondary, "uppercase tracking-wider font-extrabold animate-pulse")}>Node latency: Stable</span>
+          <div className="mt-4 pt-3 border-t border-[var(--border)] text-center">
+            <span className="text-[11px] text-[var(--text-tertiary)] font-medium">Node latency: Stable</span>
           </div>
         </div>
       </div>
 
-      <div className={cn(colors.background.sidebar, "border", colors.border.light, "rounded-3xl p-6", shadows.sm, "space-y-4")}>
-        <h3 className={cn(typography.body.small, "font-black", colors.text.inverse, "uppercase tracking-wider")}>Aktivitas Sistem & Admin Terbaru</h3>
-        <div className={cn("divide-y", colors.border.light)}>
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 shadow-[var(--shadow-card)] space-y-3">
+        <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Aktivitas Sistem &amp; Admin Terbaru</h3>
+        <div className="divide-y divide-[var(--border)]">
           {(adminActivityLogs.length > 0 ? adminActivityLogs.slice(0, 3) : [{ id: "fallback", action: "No Data", details: "Audit log belum tersedia.", timestamp: "-" }]).map((log) => (
-            <div key={log.id} className="py-3 flex items-center justify-between text-xs">
-              <div className="space-y-0.5">
-                <span className={cn("font-black", colors.text.inverse)}>{log.action}</span>
-                <p className={cn(colors.text.secondary, "font-semibold")}>{log.details}</p>
+            <div key={log.id} className="py-3 flex items-center justify-between gap-4 text-[13px]">
+              <div className="space-y-0.5 min-w-0">
+                <span className="font-medium text-[var(--text-primary)] block truncate">{log.action}</span>
+                <p className="text-[12px] text-[var(--text-secondary)] truncate">{log.details}</p>
               </div>
-              <span className="text-[10px] text-zinc-650 font-bold">{log.timestamp}</span>
+              <span className="text-[11px] text-[var(--text-tertiary)] tabular-nums shrink-0">{log.timestamp}</span>
             </div>
           ))}
         </div>

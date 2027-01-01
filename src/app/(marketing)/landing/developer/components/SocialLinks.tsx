@@ -36,12 +36,12 @@ function SocialIcon({ platform }: { platform: keyof DeveloperSocialLinks }) {
 }
 
 const socialMeta: { key: keyof DeveloperSocialLinks; label: string; color: string }[] = [
-  { key: "github", label: "GitHub", color: "hover:text-white hover:bg-zinc-700" },
-  { key: "linkedin", label: "LinkedIn", color: "hover:text-blue-400 hover:bg-blue-500/10" },
-  { key: "instagram", label: "Instagram", color: "hover:text-pink-400 hover:bg-pink-500/10" },
-  { key: "twitter", label: "Twitter / X", color: "hover:text-white hover:bg-zinc-700" },
-  { key: "website", label: "Website", color: "hover:text-violet-400 hover:bg-violet-500/10" },
-  { key: "youtube", label: "YouTube", color: "hover:text-red-400 hover:bg-red-500/10" },
+  { key: "github", label: "GitHub", color: "hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]" },
+  { key: "linkedin", label: "LinkedIn", color: "hover:text-[var(--info)] hover:bg-[var(--surface-elevated)]" },
+  { key: "instagram", label: "Instagram", color: "hover:text-[var(--accent)] hover:bg-[var(--accent-subtle)]" },
+  { key: "twitter", label: "Twitter / X", color: "hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]" },
+  { key: "website", label: "Website", color: "hover:text-[var(--accent)] hover:bg-[var(--accent-subtle)]" },
+  { key: "youtube", label: "YouTube", color: "hover:text-[var(--danger)] hover:bg-[var(--surface-elevated)]" },
 ]
 
 interface Props {
@@ -60,7 +60,7 @@ export default function SocialLinks({ links }: Props) {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex items-center gap-2 text-sm text-zinc-400 bg-zinc-800/50 border border-zinc-800 px-4 py-2.5 rounded-xl transition-all ${color} border-transparent hover:border-current`}
+            className={`inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] bg-[var(--surface-secondary)] border border-[var(--border)] px-3.5 py-2 rounded-[10px] transition-colors hover:border-[var(--separator)] ${color}`}
           >
             <SocialIcon platform={key} />
             {label}

@@ -11,21 +11,21 @@ const trustItems = [
 
 export default function TrustMessage() {
   return (
-    <section className="px-4 max-w-4xl mx-auto mb-20">
+    <section className="px-4 sm:px-6 max-w-4xl mx-auto mb-16">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="bg-zinc-900/30 border border-zinc-800/30 rounded-3xl p-6 sm:p-8"
+        className="bg-[var(--surface)] border border-[var(--border)] rounded-[18px] p-6 sm:p-8 shadow-[var(--shadow-card)]"
       >
         <div className="flex flex-col sm:flex-row items-start gap-6">
-          <div className="w-12 h-12 rounded-xl bg-violet-600/10 border border-violet-500/20 flex items-center justify-center shrink-0">
-            <Shield className="w-6 h-6 text-violet-400" />
+          <div className="w-11 h-11 rounded-[10px] bg-[var(--accent-subtle)] border border-[var(--border)] flex items-center justify-center shrink-0">
+            <Shield className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />
           </div>
           <div className="space-y-3">
             {trustItems.map((item, i) => (
-              <div key={i} className="flex items-center gap-3 text-sm text-zinc-400">
-                <div className="text-violet-400">{item.icon}</div>
+              <div key={i} className="flex items-center gap-3 text-sm text-[var(--text-secondary)]">
+                <div className="text-[var(--accent)]">{item.icon}</div>
                 <span>{item.text}</span>
               </div>
             ))}

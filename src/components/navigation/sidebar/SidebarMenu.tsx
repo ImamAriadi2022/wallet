@@ -5,46 +5,43 @@ import { usePathname, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  LayoutDashboard, ListTodo, FolderKanban, Target, Gift, Wallet,
+  LayoutDashboard, ListTodo, FolderKanban, Gift, Wallet,
   Plane, Settings, ChevronDown, ChevronRight, Users,
-  History, CreditCard, ShieldCheck, Server, Cpu, Activity,
+  History, CreditCard, ShieldCheck, Server, Activity,
   MessageSquareText, MessageSquareQuote, Sparkles, User
 } from "lucide-react"
 import React from "react"
 import { cn } from "@/design-system/shared/utilities/cn"
-import { colors } from "@/design-system/desktop/user/theme/colors"
-import { radius } from "@/design-system/desktop/user/theme/radius"
 import { FEATURE_VISIBILITY } from "@/shared/constants/featureVisibility"
 
 interface Props {
   isAdmin: boolean
 }
 
-function NavLink({ href, icon: Icon, label, active, activeColor = "violet" }: {
+function NavLink({ href, icon: Icon, label, active }: {
   href: string; icon: any; label: string; active: boolean; activeColor?: string
 }) {
-  const colorMap: Record<string, string> = {
-    violet: "text-violet-600 dark:text-violet-400 bg-violet-50/50 dark:bg-violet-950/20",
-    emerald: "text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20",
-    amber: "text-amber-600 dark:text-amber-400 bg-amber-50/50 dark:bg-amber-950/20",
-  }
   return (
-    <Link href={href}
+    <Link
+      href={href}
       className={cn(
-        "group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all", radius.xl,
-        active ? colorMap[activeColor] || colorMap.violet
-          : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
+        "group relative flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-[8px] transition-colors min-h-[36px]",
+        active
+          ? "text-[var(--accent)] bg-[var(--accent-subtle)]"
+          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
       )}
     >
-      {active && (
-        <motion.div layoutId="active-indicator"
-          className={cn("absolute left-0 w-1 h-6 rounded-r", activeColor === "emerald" ? "bg-emerald-600 dark:bg-emerald-500" : activeColor === "amber" ? "bg-amber-600 dark:bg-amber-500" : "bg-violet-600 dark:bg-violet-500")}
-          transition={{ type: "spring", stiffness: 380, damping: 30 }}
-        />
-      )}
-      <Icon className="w-4 h-4 text-current" />
-      <span>{label}</span>
+      <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
+      <span className="truncate">{label}</span>
     </Link>
+  )
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="text-[11px] font-medium text-[var(--text-tertiary)] px-3 pt-4 pb-1.5 block">
+      {children}
+    </span>
   )
 }
 
@@ -53,17 +50,18 @@ export default function SidebarMenu({ isAdmin }: Props) {
   const searchParams = useSearchParams()
   const activeAdminTab = searchParams ? (searchParams.get("tab") || "dashboard") : "dashboard"
 
-  const [expandedFinance, setExpandedFinance] = useState(false)
+  const [expandedFinance, setExpandedFinance] = useState(true)
 
   const isFinanceActive =
     pathname === "/finance" || pathname === "/pemasukan" || pathname === "/pengeluaran" ||
     pathname === "/cash-fisik" || pathname === "/saldo-digital" || pathname === "/tabungan" ||
-    pathname === "/hutang-piutang" || pathname === "/kondangan"
+    pathname === "/hutang-piutang" || pathname === "/kondangan" ||
+    pathname?.startsWith("/investasi") || pathname === "/laporan" || pathname === "/statistik"
 
   if (isAdmin) {
     return (
       <>
-        <span className="text-[9px] font-black uppercase text-zinc-450 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-2 mb-1 block">System Control</span>
+        <SectionLabel>System Control</SectionLabel>
         {[
           { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
           { id: "users", label: "Users Directory", icon: Users },
@@ -74,23 +72,38 @@ export default function SidebarMenu({ isAdmin }: Props) {
           { id: "system-health", label: "System Health", icon: Server },
           { id: "analytics", label: "System Analytics", icon: Activity },
         ].map(tab => (
-          <NavLink key={tab.id} href={`/admin?tab=${tab.id}`} icon={tab.icon} label={tab.label}
-            active={pathname === "/admin" && activeAdminTab === tab.id} activeColor="emerald" />
+          <NavLink
+            key={tab.id}
+            href={`/admin?tab=${tab.id}`}
+            icon={tab.icon}
+            label={tab.label}
+            active={pathname === "/admin" && activeAdminTab === tab.id}
+          />
         ))}
 
-        <span className="text-[9px] font-black uppercase text-zinc-450 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-4 mb-1 block">Feedback Center</span>
+        <SectionLabel>Feedback Center</SectionLabel>
         {[
           { id: "feedback-center", label: "Feedback Overview", icon: MessageSquareText },
           { id: "testimonial-center", label: "Testimonial Center", icon: MessageSquareQuote },
         ].map(tab => (
-          <NavLink key={tab.id} href={`/admin?tab=${tab.id}`} icon={tab.icon} label={tab.label}
-            active={pathname === "/admin" && activeAdminTab === tab.id} activeColor="amber" />
+          <NavLink
+            key={tab.id}
+            href={`/admin?tab=${tab.id}`}
+            icon={tab.icon}
+            label={tab.label}
+            active={pathname === "/admin" && activeAdminTab === tab.id}
+          />
         ))}
 
-        <span className="text-[9px] font-black uppercase text-zinc-450 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-4 mb-1 block">Profile & Security</span>
+        <SectionLabel>Profile &amp; Security</SectionLabel>
         {[{ id: "profile", label: "Admin Profile", icon: User }].map(tab => (
-          <NavLink key={tab.id} href={`/admin?tab=${tab.id}`} icon={tab.icon} label={tab.label}
-            active={pathname === "/admin" && activeAdminTab === tab.id} activeColor="violet" />
+          <NavLink
+            key={tab.id}
+            href={`/admin?tab=${tab.id}`}
+            icon={tab.icon}
+            label={tab.label}
+            active={pathname === "/admin" && activeAdminTab === tab.id}
+          />
         ))}
       </>
     )
@@ -98,7 +111,7 @@ export default function SidebarMenu({ isAdmin }: Props) {
 
   return (
     <>
-      <span className="text-[9px] font-black uppercase text-zinc-405 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-2 mb-1 block">Workspace</span>
+      <SectionLabel>Workspace</SectionLabel>
 
       <NavLink href="/workspace" icon={LayoutDashboard} label="Command Center"
         active={pathname === "/workspace" || pathname === "/"} />
@@ -112,31 +125,35 @@ export default function SidebarMenu({ isAdmin }: Props) {
         <NavLink href="/wishlist" icon={Gift} label="Wishlist" active={pathname === "/wishlist"} />
       )}
 
-      <span className="text-[9px] font-black uppercase text-zinc-405 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-4 mb-1 block">Modules</span>
+      <SectionLabel>Keuangan</SectionLabel>
 
-      {/* Finance */}
       <div className="flex flex-col">
-        <button onClick={() => setExpandedFinance(!expandedFinance)}
-          className={cn("group relative flex items-center gap-3 px-4 py-2.5 text-xs font-bold transition-all w-full", radius.xl,
-            isFinanceActive ? "text-violet-600 dark:text-violet-400 bg-violet-50/55 dark:bg-violet-950/10"
-              : "text-zinc-650 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/50"
-          )}>
-          {isFinanceActive && (
-            <motion.div layoutId="active-indicator"
-              className="absolute left-0 w-1 h-6 rounded-r bg-violet-600 dark:bg-violet-500"
-              transition={{ type: "spring", stiffness: 380, damping: 30 }} />
+        <button
+          onClick={() => setExpandedFinance(!expandedFinance)}
+          className={cn(
+            "group relative flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium rounded-[8px] transition-colors w-full min-h-[36px] cursor-pointer",
+            isFinanceActive
+              ? "text-[var(--accent)] bg-[var(--accent-subtle)]"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
           )}
-          <Wallet className="w-4 h-4 text-current" />
-          <span className="flex-1 text-left">Finance</span>
-          {expandedFinance ? <ChevronDown className={cn("w-3 h-3", colors.text.muted)} /> : <ChevronRight className={cn("w-3 h-3", colors.text.muted)} />}
+        >
+          <Wallet className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
+          <span className="flex-1 text-left truncate">Finance</span>
+          {expandedFinance
+            ? <ChevronDown className="w-3.5 h-3.5 text-[var(--text-tertiary)]" strokeWidth={1.75} />
+            : <ChevronRight className="w-3.5 h-3.5 text-[var(--text-tertiary)]" strokeWidth={1.75} />}
         </button>
-        <AnimatePresence>
+        <AnimatePresence initial={false}>
           {expandedFinance && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              className={cn("overflow-hidden pl-7 flex flex-col gap-0.5 border-l ml-6 mt-1", "border-zinc-100 dark:border-zinc-850")}>
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="overflow-hidden pl-4 flex flex-col gap-0.5 border-l border-[var(--border)] ml-[21px] mt-1"
+            >
               {[
-                { href: "/finance", label: "Dashboard Keuangan" },
+                { href: "/finance", label: "Ringkasan" },
                 { href: "/pemasukan", label: "Pemasukan" },
                 { href: "/pengeluaran", label: "Pengeluaran" },
                 { href: "/cash-fisik", label: "Cash Fisik" },
@@ -147,14 +164,23 @@ export default function SidebarMenu({ isAdmin }: Props) {
                 ...(FEATURE_VISIBILITY.investasi ? [{ href: "/investasi", label: "Investasi" }] : []),
                 ...(FEATURE_VISIBILITY.laporan ? [{ href: "/laporan", label: "Laporan" }] : []),
                 ...(FEATURE_VISIBILITY.statistik ? [{ href: "/statistik", label: "Statistik" }] : []),
-              ].map(item => (
-                <Link key={item.href} href={item.href}
-                  className={cn("px-3 py-1.5 text-[11px] font-semibold transition-all", radius.lg,
-                    pathname === item.href || pathname?.startsWith(item.href + "/")
-                      ? "text-violet-600 dark:text-violet-400 bg-zinc-50 dark:bg-zinc-900"
-                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-405"
-                  )}>{item.label}</Link>
-              ))}
+              ].map(item => {
+                const subActive = pathname === item.href || pathname?.startsWith(item.href + "/")
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "px-2.5 py-1.5 text-[13px] rounded-[7px] transition-colors",
+                      subActive
+                        ? "font-medium text-[var(--accent)] bg-[var(--accent-subtle)]"
+                        : "font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
             </motion.div>
           )}
         </AnimatePresence>
@@ -164,7 +190,7 @@ export default function SidebarMenu({ isAdmin }: Props) {
         <NavLink href="/travel" icon={Plane} label="Travel Budget" active={pathname === "/travel"} />
       )}
 
-      <span className="text-[9px] font-black uppercase text-zinc-405 dark:text-zinc-550 px-4 py-1.5 tracking-wider mt-4 mb-1 block">NEXAI OS Engine</span>
+      <SectionLabel>Sistem</SectionLabel>
 
       {FEATURE_VISIBILITY.teams && (
         <NavLink href="/teams" icon={Users} label="Teams Workspace" active={pathname?.startsWith("/teams")} />

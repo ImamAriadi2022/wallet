@@ -23,7 +23,7 @@ export default function AdminActivityLogs() {
         </div>
 
         {adminActivityLogs.length === 0 ? (
-          <div className={cn("rounded-2xl border border-dashed p-6 text-sm text-center", colors.border.DEFAULT, colors.text.secondary, "bg-zinc-950/30")}>
+          <div className={cn("rounded-[14px] border border-dashed p-6 text-sm text-center bg-[var(--surface-secondary)]", colors.border.DEFAULT, colors.text.secondary)}>
             Belum ada riwayat audit admin yang tersimpan di database.
           </div>
         ) : (
@@ -33,10 +33,10 @@ export default function AdminActivityLogs() {
                 <div className={cn("absolute -left-9.5 top-0.5 w-3 h-3 ring-4 transition-all group-hover:scale-110", radius.full, colors.background.secondary, "border border-emerald-500", "ring-emerald-500/10")} />
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className={cn("font-extrabold", colors.text.inverse)}>{log.action}</span>
-                    <span className={cn("text-[10px] font-bold", "text-zinc-550")}>{log.timestamp}</span>
+                    <span className={cn("font-semibold", colors.text.inverse)}>{log.action}</span>
+                    <span className={cn("text-[10px] font-medium", colors.text.muted)}>{log.timestamp}</span>
                   </div>
-                  <p className={cn("font-semibold leading-relaxed max-w-2xl p-3.5 mt-1.5 font-mono text-[10px]", colors.text.secondary, "bg-zinc-950/40", colors.border.DEFAULT, radius.dialog)}>
+                  <p className={cn("font-medium leading-relaxed max-w-2xl p-3.5 mt-1.5 font-mono text-[10px] bg-[var(--surface-secondary)]", colors.text.secondary, colors.border.DEFAULT, radius.dialog)}>
                     {log.details}
                   </p>
                 </div>

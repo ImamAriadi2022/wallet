@@ -7,11 +7,11 @@ import LandingNavbar from "./components/LandingNavbar"
 import { ArrowRight, Download, CheckCircle2, Star, Shield, Brain, Wifi, Lock, ChevronRight } from "lucide-react"
 
 const iconMap: Record<string, React.ReactNode> = {
-  Cpu: <Shield className="w-6 h-6" />,
-  Shield: <Shield className="w-6 h-6" />,
-  Lock: <Lock className="w-6 h-6" />,
-  Brain: <Brain className="w-6 h-6" />,
-  Wifi: <Wifi className="w-6 h-6" />,
+  Cpu: <Shield className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />,
+  Shield: <Shield className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />,
+  Lock: <Lock className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />,
+  Brain: <Brain className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />,
+  Wifi: <Wifi className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />,
 }
 
 export default function LandingHome() {
@@ -19,37 +19,34 @@ export default function LandingHome() {
   const { hero, features, philosophies, testimonialHighlights } = landingContent
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] transition-colors duration-150">
       <LandingNavbar />
 
       <main className="pt-16">
         {/* Hero */}
-        <section className="relative overflow-hidden px-4 py-24 sm:py-32">
-          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-violet-600/10 blur-[150px] pointer-events-none" />
-          <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[150px] pointer-events-none" />
-
-          <div className="max-w-4xl mx-auto text-center relative z-10">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6 bg-gradient-to-r from-white via-violet-200 to-indigo-200 bg-clip-text text-transparent">
+        <section className="px-4 py-24 sm:py-32">
+          <div className="max-w-3xl mx-auto text-center">
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+              <h1 className="text-[36px] sm:text-[48px] lg:text-[56px] font-bold tracking-tight leading-[1.1] text-[var(--text-primary)] mb-5">
                 {hero.headline}
               </h1>
-              <p className="text-lg sm:text-xl text-zinc-400 font-medium max-w-3xl mx-auto mb-10 leading-relaxed">
+              <p className="text-[16px] sm:text-[18px] text-[var(--text-secondary)] max-w-2xl mx-auto mb-9 leading-relaxed">
                 {hero.subheadline}
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   href="/landing/download"
-                  className="flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-8 py-4 rounded-2xl text-sm font-bold transition-all hover:scale-105"
+                  className="nx-button-primary px-6 py-3 min-h-[44px] text-[14px] w-full sm:w-auto"
                 >
-                  <Download className="w-5 h-5" />
+                  <Download className="w-4 h-4" strokeWidth={1.75} />
                   {hero.ctaPrimary}
                 </Link>
                 <Link
                   href="/landing/features"
-                  className="flex items-center gap-2 text-zinc-300 hover:text-white px-8 py-4 rounded-2xl text-sm font-bold border border-zinc-800 hover:border-zinc-700 transition-all"
+                  className="nx-button-secondary px-6 py-3 min-h-[44px] text-[14px] w-full sm:w-auto"
                 >
                   {hero.ctaSecondary}
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
                 </Link>
               </div>
             </motion.div>
@@ -57,74 +54,62 @@ export default function LandingHome() {
         </section>
 
         {/* Core Benefits */}
-        <section className="px-4 py-20 max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl sm:text-4xl font-black mb-4">Mengapa NEXAI?</h2>
-            <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-              Platform all-in-one yang menghormati privasi Anda
+        <section className="px-4 py-20 max-w-6xl mx-auto border-t border-[var(--border)]">
+          <div className="text-center mb-12">
+            <h2 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-[var(--text-primary)] mb-3">
+              Mengapa NexAI?
+            </h2>
+            <p className="text-[15px] text-[var(--text-secondary)] max-w-xl mx-auto">
+              Satu workspace tenang untuk keuangan dan aktivitas harian Anda.
             </p>
-          </motion.div>
+          </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.slice(0, 6).map((f, i) => (
-              <motion.div
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {features.slice(0, 6).map((f) => (
+              <div
                 key={f.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6 hover:border-violet-500/30 transition-all group"
+                className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 shadow-[var(--shadow-card)] transition-colors hover:bg-[var(--surface-secondary)]"
               >
-                <div className="w-10 h-10 rounded-xl bg-violet-600/10 border border-violet-500/20 flex items-center justify-center mb-4 group-hover:bg-violet-600/20 transition-colors">
-                  <CheckCircle2 className="w-5 h-5 text-violet-400" />
+                <div className="w-9 h-9 rounded-[10px] bg-[var(--accent-subtle)] flex items-center justify-center mb-4">
+                  <CheckCircle2 className="w-[18px] h-[18px] text-[var(--accent)]" strokeWidth={1.75} />
                 </div>
-                <h3 className="font-bold text-lg mb-2">{f.title}</h3>
-                <p className="text-zinc-400 text-sm leading-relaxed">{f.description}</p>
-              </motion.div>
+                <h3 className="font-semibold text-[16px] text-[var(--text-primary)] mb-1.5">{f.title}</h3>
+                <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">{f.description}</p>
+              </div>
             ))}
           </div>
         </section>
 
         {/* Testimonial Highlight */}
         {testimonialHighlights.length > 0 && (
-          <section className="px-4 py-20 bg-zinc-900/30">
-            <div className="max-w-7xl mx-auto">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="text-center mb-16"
-              >
-                <h2 className="text-3xl sm:text-4xl font-black mb-4">Kata Pengguna</h2>
-                <p className="text-zinc-400 text-lg">Apa kata mereka tentang NEXAI</p>
-              </motion.div>
+          <section className="px-4 py-20 bg-[var(--surface-secondary)]/60 border-t border-[var(--border)]">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-12">
+                <h2 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-[var(--text-primary)] mb-3">
+                  Kata Pengguna
+                </h2>
+                <p className="text-[15px] text-[var(--text-secondary)]">Apa kata mereka tentang NexAI</p>
+              </div>
 
-              <div className="grid md:grid-cols-3 gap-6">
-                {testimonialHighlights.map((t, i) => (
-                  <motion.div
+              <div className="grid md:grid-cols-3 gap-4">
+                {testimonialHighlights.map((t) => (
+                  <div
                     key={t.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.1 }}
-                    className="bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6"
+                    className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 shadow-[var(--shadow-card)]"
                   >
-                    <div className="flex gap-1 mb-4">
+                    <div className="flex gap-1 mb-3">
                       {Array.from({ length: t.rating }).map((_, j) => (
-                        <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                        <Star key={j} className="w-3.5 h-3.5 fill-[var(--warning)] text-[var(--warning)]" />
                       ))}
                     </div>
-                    <p className="text-zinc-300 text-sm leading-relaxed mb-4 italic">&ldquo;{t.quote}&rdquo;</p>
+                    <p className="text-[14px] text-[var(--text-primary)] leading-relaxed mb-4">
+                      &ldquo;{t.quote}&rdquo;
+                    </p>
                     <div>
-                      <p className="font-bold text-sm">{t.name}</p>
-                      <p className="text-zinc-500 text-xs">{t.role}</p>
+                      <p className="font-medium text-[13px] text-[var(--text-primary)]">{t.name}</p>
+                      <p className="text-[12px] text-[var(--text-tertiary)]">{t.role}</p>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -132,68 +117,57 @@ export default function LandingHome() {
         )}
 
         {/* Trust Section */}
-        <section className="px-4 py-20 max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl sm:text-4xl font-black mb-4">Privasi & Kepercayaan</h2>
-            <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-              Filosofi yang menjadikan NEXAI berbeda
+        <section className="px-4 py-20 max-w-6xl mx-auto border-t border-[var(--border)]">
+          <div className="text-center mb-12">
+            <h2 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-[var(--text-primary)] mb-3">
+              Privasi &amp; Kepercayaan
+            </h2>
+            <p className="text-[15px] text-[var(--text-secondary)] max-w-xl mx-auto">
+              Filosofi yang menjadikan NexAI berbeda
             </p>
-          </motion.div>
+          </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {philosophies.map((p, i) => (
-              <motion.div
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {philosophies.map((p) => (
+              <div
                 key={p.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6 text-center hover:border-violet-500/30 transition-all"
+                className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 text-center shadow-[var(--shadow-card)]"
               >
-                <div className="w-12 h-12 rounded-xl bg-violet-600/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-4">
-                  {iconMap[p.icon] || <Shield className="w-6 h-6 text-violet-400" />}
+                <div className="w-10 h-10 rounded-[10px] bg-[var(--accent-subtle)] flex items-center justify-center mx-auto mb-3.5">
+                  {iconMap[p.icon] || <Shield className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />}
                 </div>
-                <h3 className="font-bold mb-2">{p.title}</h3>
-                <p className="text-zinc-400 text-xs leading-relaxed">{p.description}</p>
-              </motion.div>
+                <h3 className="font-semibold text-[15px] text-[var(--text-primary)] mb-1.5">{p.title}</h3>
+                <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">{p.description}</p>
+              </div>
             ))}
           </div>
 
-          <div className="mt-12 text-center">
+          <div className="mt-10 text-center">
             <Link
               href="/landing/philosophy"
-              className="inline-flex items-center gap-2 text-violet-400 hover:text-violet-300 font-medium text-sm"
+              className="inline-flex items-center gap-1 text-[var(--accent)] hover:text-[var(--accent-hover)] font-medium text-[14px]"
             >
-              Pelajari filosofi lengkap NEXAI
-              <ChevronRight className="w-4 h-4" />
+              Pelajari filosofi lengkap NexAI
+              <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
             </Link>
           </div>
         </section>
 
         {/* Final CTA */}
-        <section className="px-4 py-24 max-w-3xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+        <section className="px-4 py-24 max-w-2xl mx-auto text-center border-t border-[var(--border)]">
+          <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[var(--text-primary)] mb-3">
+            Mulai Perjalanan Anda
+          </h2>
+          <p className="text-[15px] text-[var(--text-secondary)] mb-8 leading-relaxed">
+            Kelola hidup, keuangan, dan aktivitas harian dengan NexAI. Ringkas, aman, dan private.
+          </p>
+          <Link
+            href="/landing/download"
+            className="nx-button-primary px-7 py-3 min-h-[44px] text-[14px]"
           >
-            <h2 className="text-3xl sm:text-4xl font-black mb-4">Mulai Perjalanan Anda</h2>
-            <p className="text-zinc-400 text-lg mb-8">
-              Kelola hidup, keuangan, dan produktivitas dengan NEXAI. Gratis, aman, dan private.
-            </p>
-            <Link
-              href="/landing/download"
-              className="inline-flex items-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-8 py-4 rounded-2xl text-sm font-bold transition-all hover:scale-105"
-            >
-              <Download className="w-5 h-5" />
-              Install NEXAI Sekarang
-            </Link>
-          </motion.div>
+            <Download className="w-4 h-4" strokeWidth={1.75} />
+            Install NexAI Sekarang
+          </Link>
         </section>
       </main>
     </div>

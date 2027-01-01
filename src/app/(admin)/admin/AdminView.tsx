@@ -96,21 +96,21 @@ function AdminPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-955 text-zinc-100 flex flex-col md:flex-row font-sans selection:bg-violet-500/30 select-none">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] flex flex-col md:flex-row font-sans selection:bg-[var(--accent-subtle)] selection:text-[var(--accent)]">
 
       <AdminSidebar currentTab={currentTab} router={router} />
 
       <main className="flex-1 p-6 sm:p-8 overflow-y-auto scroll-smooth min-h-screen md:min-h-screen md:h-screen md:ml-64 md:overscroll-contain md:[scrollbar-gutter:stable]">
 
-        <div className="bg-emerald-950/20 border border-emerald-800/20 rounded-3xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className={cn("w-12 h-12", radius["2xl"], colors.success.bg, colors.success.text, "flex items-center justify-center shrink-0")}>
-            <ShieldAlert className="w-6 h-6 animate-pulse" />
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-4 mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="w-10 h-10 rounded-[10px] bg-[var(--success)]/12 text-[var(--success)] flex items-center justify-center shrink-0">
+            <ShieldAlert className="w-5 h-5" strokeWidth={1.75} />
           </div>
           <div>
-            <h4 className={cn(typography.body.small, "font-black", colors.success.text, "flex items-center gap-1.5 uppercase tracking-wide")}>
+            <h4 className="text-[13px] font-semibold text-[var(--text-primary)]">
               Privacy-First Database Protocol Active
             </h4>
-            <p className={cn("text-[11px]", colors.text.muted, "mt-1 leading-relaxed font-semibold")}>
+            <p className="text-[12px] text-[var(--text-secondary)] mt-0.5 leading-relaxed">
               Kunci enkripsi end-to-end lokal melindungi data pribadi pengguna (tugas, catatan transaksi, budget travel). Konsol administrator hanya memfasilitasi rollout fitur global, audit metadata akses, moderasi share, dan record simulasi subscription.
             </p>
           </div>

@@ -5,11 +5,11 @@ import { CheckCircle2 } from "lucide-react"
 import type { LandingFeature } from "@/types"
 
 const categoryIcons: Record<string, string> = {
-  Productivity: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
-  Finance: "bg-blue-500/10 border-blue-500/20 text-blue-400",
-  Collaboration: "bg-amber-500/10 border-amber-500/20 text-amber-400",
-  Privacy: "bg-violet-500/10 border-violet-500/20 text-violet-400",
-  "AI Assistance": "bg-rose-500/10 border-rose-500/20 text-rose-400",
+  Productivity: "bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--success)]",
+  Finance: "bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--info)]",
+  Collaboration: "bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--warning)]",
+  Privacy: "bg-[var(--accent-subtle)] border-[var(--border)] text-[var(--accent)]",
+  "AI Assistance": "bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--danger)]",
 }
 
 interface Props {
@@ -20,23 +20,23 @@ interface Props {
 export default function FeatureCard({ feature, index }: Props) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ delay: index * 0.05 }}
-      className="bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6 hover:border-violet-500/30 transition-all group"
+      transition={{ delay: index * 0.04 }}
+      className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-6 shadow-[var(--shadow-card)] hover:border-[var(--separator)] transition-colors"
     >
       <div
-        className={`w-10 h-10 rounded-xl border flex items-center justify-center mb-4 ${categoryIcons[feature.category] || "bg-violet-600/10 border-violet-500/20 text-violet-400"}`}
+        className={`w-10 h-10 rounded-[10px] border flex items-center justify-center mb-4 ${categoryIcons[feature.category] || "bg-[var(--accent-subtle)] border-[var(--border)] text-[var(--accent)]"}`}
       >
-        <CheckCircle2 className="w-5 h-5" />
+        <CheckCircle2 className="w-5 h-5" strokeWidth={1.75} />
       </div>
-      <h3 className="font-bold text-lg mb-2">{feature.title}</h3>
-      <p className="text-zinc-400 text-sm leading-relaxed mb-4">{feature.description}</p>
+      <h3 className="font-semibold text-base mb-2 text-[var(--text-primary)]">{feature.title}</h3>
+      <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-4">{feature.description}</p>
       <ul className="space-y-1.5">
         {feature.benefits.map((b, j) => (
-          <li key={j} className="flex items-start gap-2 text-xs text-zinc-500">
-            <CheckCircle2 className="w-3.5 h-3.5 text-violet-500 mt-0.5 shrink-0" />
+          <li key={j} className="flex items-start gap-2 text-xs text-[var(--text-secondary)]">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent)] mt-0.5 shrink-0" strokeWidth={1.75} />
             {b}
           </li>
         ))}

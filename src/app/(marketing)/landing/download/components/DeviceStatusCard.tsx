@@ -10,37 +10,37 @@ interface Props {
 
 export default function DeviceStatusCard({ deviceInfo }: Props) {
   const icon = deviceInfo.deviceType === "mobile" || deviceInfo.deviceType === "tablet"
-    ? <Smartphone className="w-6 h-6 text-violet-400" />
-    : <Monitor className="w-6 h-6 text-violet-400" />
+    ? <Smartphone className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />
+    : <Monitor className="w-5 h-5 text-[var(--accent)]" strokeWidth={1.75} />
 
   return (
-    <section className="px-4 max-w-4xl mx-auto -mt-8 mb-20">
+    <section className="px-4 sm:px-6 max-w-4xl mx-auto -mt-6 mb-16">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6 backdrop-blur-sm"
+        transition={{ delay: 0.12 }}
+        className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 shadow-[var(--shadow-card)]"
       >
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-violet-600/10 border border-violet-500/20 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-[10px] bg-[var(--accent-subtle)] border border-[var(--border)] flex items-center justify-center">
               {icon}
             </div>
             <div>
-              <p className="text-xs text-zinc-500 font-medium">Perangkat Anda</p>
-              <p className="font-bold text-white">{deviceInfo.osVersion || "Perangkat"}</p>
-              <p className="text-xs text-zinc-500">{deviceInfo.browser}</p>
+              <p className="text-xs text-[var(--text-tertiary)] font-medium">Perangkat Anda</p>
+              <p className="font-semibold text-[var(--text-primary)]">{deviceInfo.osVersion || "Perangkat"}</p>
+              <p className="text-xs text-[var(--text-secondary)]">{deviceInfo.browser}</p>
             </div>
           </div>
           {deviceInfo.isInstallSupported ? (
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-bold text-emerald-400">Instalasi Langsung Didukung</span>
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <CheckCircle2 className="w-4 h-4 text-[var(--success)]" strokeWidth={1.75} />
+              <span className="text-xs font-medium text-[var(--success)]">Instalasi Langsung Didukung</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-              <AlertCircle className="w-4 h-4 text-amber-400" />
-              <span className="text-xs font-bold text-amber-400">Membutuhkan Instalasi Manual</span>
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <AlertCircle className="w-4 h-4 text-[var(--warning)]" strokeWidth={1.75} />
+              <span className="text-xs font-medium text-[var(--warning)]">Membutuhkan Instalasi Manual</span>
             </div>
           )}
         </div>

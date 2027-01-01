@@ -12,20 +12,20 @@ export default function FeaturesView() {
   const { features } = landingContent
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       <LandingNavbar />
       <main className="pt-16">
-        <section className="px-4 py-20 max-w-7xl mx-auto">
+        <section className="px-4 sm:px-6 py-20 max-w-6xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-16"
           >
-            <h1 className="text-4xl sm:text-5xl font-black mb-4 bg-gradient-to-r from-white via-violet-200 to-indigo-200 bg-clip-text text-transparent">
+            <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight mb-4 text-[var(--text-primary)]">
               Semua Fitur NEXAI
             </h1>
-            <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-              Dari produktivitas hingga kecerdasan buatan, semua dalam satu platform
+            <p className="text-[var(--text-secondary)] text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+              Dari produktivitas hingga pengelolaan keuangan, semua dalam satu platform
             </p>
           </motion.div>
 

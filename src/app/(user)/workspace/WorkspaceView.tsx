@@ -165,40 +165,35 @@ export default function WorkspaceView() {
       animate="show"
       className="space-y-6 max-w-7xl mx-auto"
     >
-      {/* COMMAND HERO BANNER */}
+      {/* COMMAND HERO HEADER (Apple-like Minimalism) */}
       <motion.div
         variants={itemVariants}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-950 text-white p-6 md:p-8 border border-zinc-800/80 shadow-2xl"
+        className="rounded-[14px] bg-[var(--surface)] border border-[var(--border)] p-6 shadow-[var(--shadow-card)]"
       >
-        <div className="absolute top-0 right-0 w-80 h-80 bg-violet-600/10 rounded-full blur-3xl -mr-20 -mt-20" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -ml-20 -mb-20" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-violet-400 font-bold text-xs uppercase tracking-widest bg-violet-950/40 border border-violet-800/30 px-3 py-1 rounded-full w-fit">
-              <Brain className="w-3.5 h-3.5" />
-              <span>NEXAI Personal OS v1.3</span>
-            </div>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight mt-2">
-              {getGreeting()},{' '}
-              <span className="text-violet-400">{currentUser?.name || 'Pengguna'}</span>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-medium text-[var(--accent)] tracking-wide">
+              NexAI OS
+            </span>
+            <h1 className="text-[28px] md:text-[32px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+              {getGreeting()}, {currentUser?.name || 'Pengguna'}
             </h1>
-            <p className="text-zinc-400 text-sm max-w-xl">
-              Hari ini adalah hari yang produktif. Anda memiliki{' '}
-              <span className="text-violet-400 font-bold">
+            <p className="text-[14px] text-[var(--text-secondary)] max-w-xl leading-relaxed">
+              Anda memiliki{' '}
+              <span className="text-[var(--text-primary)] font-medium tabular-nums">
                 {activeTasks.length} tugas aktif
               </span>{' '}
               dan{' '}
-              <span className="text-emerald-400 font-bold">
-                {highPriorityTasks.length} tugas prioritas tinggi
-              </span>
-              .
+              <span className="text-[var(--text-primary)] font-medium tabular-nums">
+                {highPriorityTasks.length} prioritas tinggi
+              </span>{' '}
+              hari ini.
             </p>
           </div>
 
-          <div className="flex flex-row md:flex-col items-end gap-2 md:text-right bg-zinc-900/60 backdrop-blur-md p-4 rounded-2xl border border-zinc-800/60 w-fit self-start md:self-center">
-            <span className="text-2xl font-black text-white tracking-widest tabular-nums">
-              {currentTime || '11:12:00'}
+          <div className="flex items-center px-4 py-2.5 rounded-[10px] bg-[var(--surface-secondary)] border border-[var(--border)] w-fit self-start md:self-center">
+            <span className="text-[20px] font-semibold text-[var(--text-primary)] tracking-tight tabular-nums">
+              {currentTime || '00:00:00'}
             </span>
           </div>
         </div>
@@ -211,7 +206,7 @@ export default function WorkspaceView() {
           {/* TODAY'S TASKS */}
           <motion.div
             variants={itemVariants}
-            className="glass-card rounded-2xl p-5 border border-zinc-200/50 dark:border-zinc-800/80 shadow-sm"
+            className="bg-[var(--surface)] rounded-[14px] p-5 border border-[var(--border)] shadow-[var(--shadow-card)]"
           >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
@@ -362,42 +357,44 @@ export default function WorkspaceView() {
             </h3>
 
             {/* Total Net Worth */}
-            <div className="bg-gradient-to-br from-violet-600 to-indigo-700 p-4 rounded-xl text-white shadow-sm">
-              <p className="text-[10px] uppercase font-bold tracking-wider text-violet-200">
+            <div className="bg-[var(--surface-secondary)] border border-[var(--border)] p-4 rounded-[12px]">
+              <p className="text-[11px] font-medium text-[var(--text-secondary)]">
                 Total Net Worth
               </p>
-              <h4 className="text-xl font-black mt-1">{formatCurrency(netWorth)}</h4>
-              <div className="flex justify-between items-center text-[9px] text-violet-200 mt-3 pt-3 border-t border-white/10">
+              <h4 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums mt-1">
+                {formatCurrency(netWorth)}
+              </h4>
+              <div className="flex justify-between items-center text-[11px] text-[var(--text-secondary)] tabular-nums mt-3 pt-3 border-t border-[var(--border)]">
                 <span>Income: {formatCurrency(monthlyIncome)}</span>
                 <span>Expense: {formatCurrency(monthlyExpense)}</span>
               </div>
             </div>
 
             {/* Social Amplop Spent */}
-            <div className="bg-zinc-50 dark:bg-zinc-900/40 p-4 rounded-xl border border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between">
+            <div className="bg-[var(--surface-secondary)] p-4 rounded-[12px] border border-[var(--border)] flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                <p className="text-[11px] font-medium text-[var(--text-secondary)]">
                   Total Amplop Sosial
                 </p>
-                <h4 className="text-base font-extrabold text-zinc-800 dark:text-zinc-200 mt-1">
+                <h4 className="text-base font-semibold text-[var(--text-primary)] tabular-nums mt-1">
                   {formatCurrency(totalKondanganSpent)}
                 </h4>
               </div>
-              <div className="w-8 h-8 rounded-xl bg-pink-100 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400 flex items-center justify-center shadow-inner">
-                <HeartHandshake className="w-4 h-4" />
+              <div className="w-9 h-9 rounded-[10px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">
+                <HeartHandshake className="w-4 h-4" strokeWidth={1.75} />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-2">
+            <div className="grid grid-cols-2 gap-2 pt-1">
               <Link
                 href="/finance"
-                className="flex items-center justify-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/30 p-2.5 rounded-xl hover:bg-violet-600 hover:text-white dark:hover:bg-violet-500 transition-all text-center"
+                className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--accent)] bg-[var(--accent-subtle)] border border-[var(--border)] p-2.5 rounded-[10px] hover:bg-[var(--accent)] hover:text-[var(--primary-foreground)] transition-colors text-center"
               >
                 Finance Dashboard
               </Link>
               <Link
                 href="/kondangan"
-                className="flex items-center justify-center gap-1.5 text-xs font-bold text-pink-600 dark:text-pink-400 bg-pink-50 dark:bg-pink-950/20 border border-pink-100 dark:border-pink-900/30 p-2.5 rounded-xl hover:bg-pink-600 hover:text-white dark:hover:bg-pink-500 transition-all text-center"
+                className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--surface-secondary)] border border-[var(--border)] p-2.5 rounded-[10px] hover:bg-[var(--surface-elevated)] hover:border-[var(--separator)] transition-colors text-center"
               >
                 Kondangan Log
               </Link>

@@ -170,28 +170,26 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
           onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden"
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            className="w-full max-w-md bg-[var(--surface-elevated)] border border-[var(--border)] rounded-[18px] p-8 shadow-[var(--shadow-modal)] relative overflow-hidden"
           >
-            <div className="absolute top-[-30%] left-[-30%] w-[80%] h-[80%] rounded-full bg-violet-600/5 blur-[100px] pointer-events-none" />
-
             {/* Close button — hidden during success countdown */}
             {phase !== "success" && (
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 z-20 p-2 rounded-xl bg-zinc-800/50 hover:bg-zinc-800 text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="absolute top-4 right-4 z-20 p-2 rounded-[10px] bg-[var(--surface-secondary)] hover:bg-[var(--border)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.75} />
               </button>
             )}
 
             {/* iOS Wizard Mode */}
             {mode === "ios-wizard" && (
-              <div className="relative z-10 text-center space-y-8">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto shadow-lg shadow-violet-600/25">
-                  <Smartphone className="w-8 h-8 text-white" />
+              <div className="relative z-10 text-center space-y-6">
+                <div className="w-14 h-14 rounded-[14px] bg-[var(--accent-subtle)] border border-[var(--border)] flex items-center justify-center mx-auto">
+                  <Smartphone className="w-7 h-7 text-[var(--accent)]" strokeWidth={1.75} />
                 </div>
 
                 {/* Step indicators */}
@@ -199,12 +197,12 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                   {[0, 1, 2].map((i) => (
                     <div
                       key={i}
-                      className={`w-2.5 h-2.5 rounded-full transition-all ${
+                      className={`h-2 rounded-full transition-all ${
                         i === iosStep
-                          ? "bg-violet-500 w-6"
+                          ? "bg-[var(--accent)] w-6"
                           : i < iosStep
-                          ? "bg-emerald-500"
-                          : "bg-zinc-700"
+                          ? "bg-[var(--success)] w-2"
+                          : "bg-[var(--separator)] w-2"
                       }`}
                     />
                   ))}
@@ -213,45 +211,45 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={iosStep}
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 16 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
+                    exit={{ opacity: 0, x: -16 }}
                     className="space-y-6"
                   >
                     {/* Phone mockup with illustration */}
-                    <div className="mx-auto w-48 h-80 rounded-[2.5rem] border-4 border-zinc-800 bg-zinc-900 relative overflow-hidden shadow-xl">
+                    <div className="mx-auto w-48 h-80 rounded-[2.25rem] border-4 border-[var(--separator)] bg-[var(--surface-secondary)] relative overflow-hidden shadow-[var(--shadow-elevated)]">
                       {/* Notch */}
-                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 bg-zinc-950 rounded-b-xl z-10" />
+                      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 bg-[var(--border)] rounded-b-xl z-10" />
                       {/* Screen content */}
                       <div className="absolute inset-0 pt-6 flex flex-col items-center justify-center">
-                        <div className="w-16 h-16 rounded-2xl bg-violet-600/20 border border-violet-500/20 flex items-center justify-center mb-4">
+                        <div className="w-14 h-14 rounded-[14px] bg-[var(--accent-subtle)] border border-[var(--border)] text-[var(--accent)] flex items-center justify-center mb-4">
                           {iosSteps[iosStep].icon}
                         </div>
-                        <p className="text-white font-bold text-sm px-4">{iosSteps[iosStep].title}</p>
-                        <p className="text-zinc-500 text-xs mt-2 px-6 text-center leading-relaxed">
+                        <p className="text-[var(--text-primary)] font-semibold text-sm px-4">{iosSteps[iosStep].title}</p>
+                        <p className="text-[var(--text-secondary)] text-xs mt-2 px-6 text-center leading-relaxed">
                           {iosSteps[iosStep].desc}
                         </p>
 
                         {/* Visual cues */}
                         {iosStep === 0 && (
-                          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-zinc-800 rounded-xl px-4 py-2">
-                            <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center">
-                              <Share2 className="w-4 h-4 text-white" />
+                          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-[var(--surface)] border border-[var(--border)] rounded-[10px] px-3.5 py-2">
+                            <div className="w-7 h-7 rounded-[8px] bg-[var(--info)] flex items-center justify-center">
+                              <Share2 className="w-3.5 h-3.5 text-white" strokeWidth={1.75} />
                             </div>
-                            <span className="text-xs text-zinc-400">Share</span>
+                            <span className="text-xs text-[var(--text-secondary)]">Share</span>
                           </div>
                         )}
                         {iosStep === 1 && (
-                          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 bg-zinc-800 rounded-xl px-4 py-2">
-                            <p className="text-xs text-zinc-300 flex items-center gap-2">
-                              <Plus className="w-3.5 h-3.5 text-violet-400" />
+                          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--border)] rounded-[10px] px-3.5 py-2">
+                            <p className="text-xs text-[var(--text-primary)] flex items-center gap-1.5 whitespace-nowrap">
+                              <Plus className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={1.75} />
                               Add to Home Screen
                             </p>
                           </div>
                         )}
                         {iosStep === 2 && (
-                          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 bg-zinc-800 rounded-xl px-6 py-2">
-                            <p className="text-xs text-blue-400 font-bold">Add</p>
+                          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-[var(--surface)] border border-[var(--border)] rounded-[10px] px-5 py-2">
+                            <p className="text-xs text-[var(--info)] font-semibold">Add</p>
                           </div>
                         )}
                       </div>
@@ -261,10 +259,10 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
 
                 <button
                   onClick={handleIosNext}
-                  className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
+                  className="w-full nx-button-primary py-3"
                 >
                   {iosStep < 2 ? "Lanjut" : "Selesai"}
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
             )}
@@ -274,29 +272,25 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
               <div className="relative z-10">
                 {/* Preparing Phase — Progress + Checklist */}
                 {phase === "preparing" && (
-                  <div className="text-center space-y-8">
-                    <motion.div
-                      animate={{ rotate: [0, 5, -5, 0] }}
-                      transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                      className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto shadow-lg shadow-violet-600/25"
-                    >
-                      <Download className="w-8 h-8 text-white" />
-                    </motion.div>
-
-                    <div>
-                      <h2 className="text-xl font-black text-white mb-2">Menyiapkan Instalasi NEXAI</h2>
-                      <p className="text-sm text-zinc-500">Mohon tunggu, sedang menyiapkan perangkat Anda...</p>
+                  <div className="text-center space-y-6">
+                    <div className="w-14 h-14 rounded-[14px] bg-[var(--accent-subtle)] border border-[var(--border)] flex items-center justify-center mx-auto">
+                      <Download className="w-7 h-7 text-[var(--accent)]" strokeWidth={1.75} />
                     </div>
 
-                    <div className="space-y-3">
-                      <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                    <div>
+                      <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5">Menyiapkan Instalasi NEXAI</h2>
+                      <p className="text-sm text-[var(--text-secondary)]">Mohon tunggu, sedang menyiapkan perangkat Anda...</p>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div className="w-full h-1.5 bg-[var(--surface-secondary)] rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full bg-gradient-to-r from-violet-600 to-indigo-500 rounded-full"
+                          className="h-full bg-[var(--accent)] rounded-full"
                           style={{ width: `${progress}%` }}
                           layout
                         />
                       </div>
-                      <div className="flex justify-between text-xs text-zinc-500 font-mono">
+                      <div className="flex justify-between text-xs text-[var(--text-tertiary)] tabular-nums">
                         <span>0%</span>
                         <span>25%</span>
                         <span>50%</span>
@@ -309,18 +303,18 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                       {checklistItems.map((item, i) => (
                         <motion.div
                           key={i}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: i <= currentStep ? 1 : 0.3, x: 0 }}
+                          initial={{ opacity: 0, x: -8 }}
+                          animate={{ opacity: i <= currentStep ? 1 : 0.4, x: 0 }}
                           className="flex items-center gap-3 text-sm"
                         >
                           {i < currentStep ? (
-                            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" strokeWidth={1.75} />
                           ) : i === currentStep ? (
-                            <Loader2 className="w-5 h-5 text-violet-400 animate-spin shrink-0" />
+                            <Loader2 className="w-4 h-4 text-[var(--accent)] animate-spin shrink-0" strokeWidth={1.75} />
                           ) : (
-                            <div className="w-5 h-5 rounded-full border-2 border-zinc-700 shrink-0" />
+                            <div className="w-4 h-4 rounded-full border-2 border-[var(--separator)] shrink-0" />
                           )}
-                          <span className={i <= currentStep ? "text-zinc-300" : "text-zinc-600"}>
+                          <span className={i <= currentStep ? "text-[var(--text-primary)]" : "text-[var(--text-tertiary)]"}>
                             {item}
                           </span>
                         </motion.div>
@@ -331,23 +325,18 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
 
                 {/* Installing Phase — Waiting for user to confirm native prompt */}
                 {phase === "installing" && (
-                  <div className="text-center space-y-8">
+                  <div className="text-center space-y-6">
                     <motion.div
-                      animate={{ scale: [1, 1.1, 1] }}
+                      animate={{ scale: [1, 1.04, 1] }}
                       transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                      className="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center mx-auto shadow-lg shadow-violet-600/25"
+                      className="w-16 h-16 rounded-[16px] bg-[var(--accent-subtle)] border border-[var(--border)] flex items-center justify-center mx-auto"
                     >
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-                      >
-                        <Download className="w-10 h-10 text-white" />
-                      </motion.div>
+                      <Loader2 className="w-8 h-8 text-[var(--accent)] animate-spin" strokeWidth={1.75} />
                     </motion.div>
 
                     <div>
-                      <h2 className="text-xl font-black text-white mb-2">Menginstal NEXAI...</h2>
-                      <p className="text-sm text-zinc-400">
+                      <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5">Menginstal NEXAI...</h2>
+                      <p className="text-sm text-[var(--text-secondary)]">
                         Konfirmasi pemasangan di dialog yang muncul dari browser Anda.
                       </p>
                     </div>
@@ -357,14 +346,14 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                       {[0, 1, 2].map((i) => (
                         <motion.div
                           key={i}
-                          animate={{ y: [0, -8, 0] }}
-                          transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.15 }}
-                          className="w-3 h-3 rounded-full bg-violet-500"
+                          animate={{ opacity: [0.3, 1, 0.3] }}
+                          transition={{ repeat: Infinity, duration: 1, delay: i * 0.2 }}
+                          className="w-2 h-2 rounded-full bg-[var(--accent)]"
                         />
                       ))}
                     </div>
 
-                    <p className="text-xs text-zinc-600">
+                    <p className="text-xs text-[var(--text-tertiary)]">
                       Dialog install akan muncul dari browser...
                     </p>
                   </div>
@@ -372,24 +361,19 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
 
                 {/* Success Phase — Auto close tab */}
                 {phase === "success" && (
-                  <div className="text-center space-y-8">
+                  <div className="text-center space-y-6">
                     <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                      className="w-24 h-24 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto"
+                      initial={{ scale: 0.85, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.2 }}
+                      className="w-20 h-20 rounded-[20px] bg-[var(--surface-secondary)] border border-[var(--border)] flex items-center justify-center mx-auto"
                     >
-                      <motion.div
-                        animate={{ rotate: [0, 10, -10, 0] }}
-                        transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                      >
-                        <CheckCircle2 className="w-12 h-12 text-emerald-400" />
-                      </motion.div>
+                      <CheckCircle2 className="w-10 h-10 text-[var(--success)]" strokeWidth={1.75} />
                     </motion.div>
 
                     <div>
-                      <h2 className="text-xl font-black text-white mb-2">NEXAI Berhasil Dipasang!</h2>
-                      <p className="text-sm text-zinc-400">
+                      <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5">NEXAI Berhasil Dipasang!</h2>
+                      <p className="text-sm text-[var(--text-secondary)]">
                         {!closeFallback
                           ? `Menutup tab secara otomatis dalam ${countdown} detik...`
                           : "Silakan tutup tab ini dan buka NEXAI dari layar beranda."}
@@ -401,10 +385,10 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                         {/* Countdown ring */}
                         <div className="relative w-20 h-20 mx-auto">
                           <svg className="w-20 h-20 -rotate-90" viewBox="0 0 72 72">
-                            <circle cx="36" cy="36" r="30" fill="none" stroke="rgb(39 39 42)" strokeWidth="4" />
+                            <circle cx="36" cy="36" r="30" fill="none" stroke="var(--border)" strokeWidth="4" />
                             <motion.circle
                               cx="36" cy="36" r="30" fill="none"
-                              stroke="rgb(139 92 246)" strokeWidth="4"
+                              stroke="var(--accent)" strokeWidth="4"
                               strokeLinecap="round"
                               strokeDasharray={2 * Math.PI * 30}
                               initial={false}
@@ -415,34 +399,34 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                           <div className="absolute inset-0 flex items-center justify-center">
                             <motion.span
                               key={countdown}
-                              initial={{ scale: 1.3, opacity: 0 }}
+                              initial={{ scale: 1.15, opacity: 0 }}
                               animate={{ scale: 1, opacity: 1 }}
-                              className="text-2xl font-black text-white"
+                              className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums"
                             >
                               {countdown}
                             </motion.span>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-center gap-2 text-sm text-zinc-500">
-                          <Monitor className="w-4 h-4" />
+                        <div className="flex items-center justify-center gap-2 text-sm text-[var(--text-tertiary)]">
+                          <Monitor className="w-4 h-4" strokeWidth={1.75} />
                           <span>Mengalihkan ke NEXAI...</span>
                         </div>
                       </>
                     ) : (
                       <motion.div
-                        initial={{ opacity: 0, y: 10 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="space-y-3"
                       >
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-[var(--text-tertiary)]">
                           Browser tidak dapat menutup tab secara otomatis.
                         </p>
                         <button
                           onClick={() => window.close()}
-                          className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 rounded-xl text-sm font-bold transition-all"
+                          className="w-full nx-button-secondary py-2.5"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="w-4 h-4" strokeWidth={1.75} />
                           Tutup Tab Ini
                         </button>
                       </motion.div>
@@ -453,18 +437,18 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
                 {/* Cancelled Phase */}
                 {phase === "cancelled" && (
                   <div className="text-center space-y-6">
-                    <div className="w-16 h-16 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 flex items-center justify-center mx-auto">
-                      <Download className="w-8 h-8 text-zinc-400" />
+                    <div className="w-14 h-14 rounded-[14px] bg-[var(--surface-secondary)] border border-[var(--border)] flex items-center justify-center mx-auto">
+                      <Download className="w-7 h-7 text-[var(--text-secondary)]" strokeWidth={1.75} />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black text-white mb-2">Instalasi Dibatalkan</h2>
-                      <p className="text-sm text-zinc-400">
+                      <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5">Instalasi Dibatalkan</h2>
+                      <p className="text-sm text-[var(--text-secondary)]">
                         Anda dapat menginstal NEXAI kapan saja melalui tombol Install.
                       </p>
                     </div>
                     <button
                       onClick={onClose}
-                      className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
+                      className="w-full nx-button-secondary py-3"
                     >
                       Tutup
                     </button>
@@ -475,43 +459,43 @@ export default function InstallModal({ open, onClose, mode, deferredPrompt }: In
 
             {/* Generic Guide Mode */}
             {mode === "guide" && (
-              <div className="relative z-10 text-center space-y-8">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mx-auto shadow-lg shadow-amber-600/25">
-                  <Download className="w-8 h-8 text-white" />
+              <div className="relative z-10 text-center space-y-6">
+                <div className="w-14 h-14 rounded-[14px] bg-[var(--surface-secondary)] border border-[var(--border)] flex items-center justify-center mx-auto">
+                  <Download className="w-7 h-7 text-[var(--warning)]" strokeWidth={1.75} />
                 </div>
 
                 <div>
-                  <h2 className="text-xl font-black text-white mb-2">Panduan Instalasi</h2>
-                  <p className="text-sm text-zinc-400">
+                  <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5">Panduan Instalasi</h2>
+                  <p className="text-sm text-[var(--text-secondary)]">
                     Browser Anda tidak mendukung instalasi langsung. Ikuti langkah-langkah berikut:
                   </p>
                 </div>
 
-                <div className="bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-5 text-left space-y-4">
+                <div className="bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[14px] p-5 text-left space-y-3.5">
                   <div className="flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-full bg-violet-600/10 border border-violet-500/20 flex items-center justify-center text-xs font-bold text-violet-400 shrink-0">1</div>
-                    <span className="text-sm text-zinc-300">Buka menu browser (⋮ atau ☰)</span>
+                    <div className="w-6 h-6 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center text-xs font-semibold text-[var(--accent)] shrink-0">1</div>
+                    <span className="text-sm text-[var(--text-primary)]">Buka menu browser (⋮ atau ☰)</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-full bg-violet-600/10 border border-violet-500/20 flex items-center justify-center text-xs font-bold text-violet-400 shrink-0">2</div>
-                    <span className="text-sm text-zinc-300">Pilih &ldquo;Install App&rdquo; atau &ldquo;Install&rdquo;</span>
+                    <div className="w-6 h-6 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center text-xs font-semibold text-[var(--accent)] shrink-0">2</div>
+                    <span className="text-sm text-[var(--text-primary)]">Pilih &ldquo;Install App&rdquo; atau &ldquo;Install&rdquo;</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-full bg-violet-600/10 border border-violet-500/20 flex items-center justify-center text-xs font-bold text-violet-400 shrink-0">3</div>
-                    <span className="text-sm text-zinc-300">Konfirmasi instalasi</span>
+                    <div className="w-6 h-6 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center text-xs font-semibold text-[var(--accent)] shrink-0">3</div>
+                    <span className="text-sm text-[var(--text-primary)]">Konfirmasi instalasi</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-full bg-violet-600/10 border border-violet-500/20 flex items-center justify-center text-xs font-bold text-violet-400 shrink-0">4</div>
-                    <span className="text-sm text-zinc-300">NEXAI siap digunakan</span>
+                    <div className="w-6 h-6 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center text-xs font-semibold text-[var(--accent)] shrink-0">4</div>
+                    <span className="text-sm text-[var(--text-primary)]">NEXAI siap digunakan</span>
                   </div>
                 </div>
 
                 <button
                   onClick={() => { onClose() }}
-                  className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3.5 rounded-xl text-sm font-bold transition-all"
+                  className="w-full nx-button-primary py-3"
                 >
                   Mengerti
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
             )}

@@ -8,7 +8,7 @@ import { getIcon } from "@/device/icons"
 import { cn } from "@/design-system/shared/utilities/cn"
 
 const itemVariants = {
-  hidden: { y: 20, opacity: 0 },
+  hidden: { y: 12, opacity: 0 },
   visible: { y: 0, opacity: 1 },
 }
 
@@ -21,9 +21,9 @@ export default function MobileBottomNavigation() {
   const items = getNavItems()
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50">
-      <div className="mx-4 mb-3 backdrop-blur-xl bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800/80 rounded-2xl shadow-2xl">
-        <div className="flex items-center justify-around px-1 py-1">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-3 mb-2.5 backdrop-blur-md bg-[var(--surface)]/95 border border-[var(--border)] rounded-[18px] shadow-[var(--shadow-elevated)]">
+        <div className="flex items-center justify-around px-1.5 py-1.5">
           <AnimatePresence mode="popLayout">
             {items.map((item: BottomNavItem, idx: number) => {
               const Icon = getIcon(item.icon)
@@ -40,7 +40,7 @@ export default function MobileBottomNavigation() {
                   animate="visible"
                   exit="hidden"
                   variants={itemVariants}
-                  transition={{ delay: idx * 0.03, type: "spring", stiffness: 200 }}
+                  transition={{ delay: idx * 0.02, duration: 0.16 }}
                 >
                   <Link
                     href={item.href}
@@ -48,14 +48,14 @@ export default function MobileBottomNavigation() {
                       if (item.id === "home") setActiveCategory("home")
                     }}
                     className={cn(
-                      "flex flex-col items-center justify-center gap-0.5 min-w-[56px] py-1.5 px-2 rounded-xl transition-all",
+                      "flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] py-1.5 px-2.5 rounded-[12px] transition-colors",
                       isActive
-                        ? "text-violet-400 bg-violet-500/10"
-                        : "text-zinc-500 hover:text-zinc-300"
+                        ? "text-[var(--accent)] bg-[var(--accent-subtle)]"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     )}
                   >
-                    <Icon className="w-5 h-5" />
-                    <span className="text-[9px] font-bold tracking-tight whitespace-nowrap">
+                    <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                    <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">
                       {item.label}
                     </span>
                   </Link>

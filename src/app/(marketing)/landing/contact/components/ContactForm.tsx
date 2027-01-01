@@ -15,48 +15,48 @@ export default function ContactForm() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
+      initial={{ opacity: 0, x: 12 }}
       animate={{ opacity: 1, x: 0 }}
-      className="bg-zinc-900/50 border border-zinc-800/50 rounded-3xl p-8"
+      className="bg-[var(--surface)] border border-[var(--border)] rounded-[18px] p-8 shadow-[var(--shadow-card)]"
     >
-      <h3 className="font-bold text-lg mb-6">Kirim Pesan</h3>
+      <h3 className="font-semibold text-base mb-6 text-[var(--text-primary)]">Kirim Pesan</h3>
       {sent ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <CheckCircle2 className="w-12 h-12 text-emerald-400 mb-4" />
-          <p className="font-bold text-lg">Pesan Terkirim!</p>
-          <p className="text-zinc-400 text-sm">Kami akan membalas segera.</p>
+          <CheckCircle2 className="w-11 h-11 text-[var(--success)] mb-4" strokeWidth={1.75} />
+          <p className="font-semibold text-base text-[var(--text-primary)]">Pesan Terkirim!</p>
+          <p className="text-[var(--text-secondary)] text-sm mt-1">Kami akan membalas segera.</p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-zinc-500 mb-1.5 block">Nama</label>
+            <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Nama</label>
             <input
               type="text"
               placeholder="Nama Anda"
-              className="w-full bg-zinc-800/50 border border-zinc-700/50 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-violet-500/50 transition-colors"
+              className="nx-input"
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-zinc-500 mb-1.5 block">Email</label>
+            <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Email</label>
             <input
               type="email"
               placeholder="email@anda.com"
-              className="w-full bg-zinc-800/50 border border-zinc-700/50 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-violet-500/50 transition-colors"
+              className="nx-input"
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-zinc-500 mb-1.5 block">Pesan</label>
+            <label className="text-xs font-medium text-[var(--text-secondary)] mb-1.5 block">Pesan</label>
             <textarea
               rows={4}
               placeholder="Tulis pesan Anda..."
-              className="w-full bg-zinc-800/50 border border-zinc-700/50 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-violet-500/50 transition-colors resize-none"
+              className="nx-textarea resize-none"
             />
           </div>
           <button
             type="submit"
-            className="w-full flex items-center justify-center gap-2 nx-btn-primary nx-btn-primary-glow text-white px-6 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer"
+            className="w-full nx-button-primary py-2.5"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-4 h-4" strokeWidth={1.75} />
             Kirim Pesan
           </button>
         </form>

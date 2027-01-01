@@ -1,11 +1,13 @@
 /* Focus States */
-*:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
+@layer base {
+  *:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 
-*:focus:not(:focus-visible) {
-  outline: none;
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
 }
 
 /* Reduced Motion preferences support */

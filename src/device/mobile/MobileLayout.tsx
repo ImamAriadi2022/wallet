@@ -7,7 +7,7 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
   useCategory()
 
   return (
-    <div className="block lg:hidden min-h-screen bg-zinc-950">
+    <div className="block lg:hidden min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
       {children}
       <MobileBottomNavigation />
     </div>

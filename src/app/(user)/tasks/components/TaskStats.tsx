@@ -137,16 +137,14 @@ export default function TaskStats(props: TaskStatsProps) {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
       {/* 1. LIVE FOCUS TIMER */}
-      <div className="bg-gradient-to-br from-zinc-900 to-zinc-950 border border-zinc-800 text-white rounded-3xl p-5 relative overflow-hidden shadow-xl flex flex-col justify-between">
-        <div className="absolute inset-0 bg-radial-gradient(circle at 80% 20%, #7c3aed15, transparent 60%) pointer-events-none" />
-
+      <div className="bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] rounded-[18px] p-5 relative overflow-hidden shadow-[var(--shadow-card)] flex flex-col justify-between">
         <div className="relative z-10 flex items-center justify-between">
-          <span className="text-[10px] font-black tracking-widest uppercase bg-violet-500/10 text-violet-400 border border-violet-550/20 px-2.5 py-1 rounded-full flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
+          <span className="text-[11px] font-medium bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border)] px-2.5 py-1 rounded-full flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5" strokeWidth={1.75} />
             Sesi Fokus Aktif
           </span>
 
-          <div className="flex bg-zinc-800/80 rounded-lg p-0.5 text-[9px] font-bold">
+          <div className="flex bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[8px] p-0.5 text-[11px] font-medium">
             <button
               type="button"
               onClick={() => {
@@ -154,10 +152,10 @@ export default function TaskStats(props: TaskStatsProps) {
                 setTimerMode("pomodoro")
                 setTimerSeconds(focusDuration * 60)
               }}
-              className={`px-2 py-0.5 rounded cursor-pointer transition-all ${
+              className={`px-2 py-0.5 rounded-[6px] cursor-pointer transition-colors ${
                 timerMode === "pomodoro"
-                  ? "bg-violet-500 text-primary-foreground shadow"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[var(--accent)] text-[var(--primary-foreground)]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               Pomodoro
@@ -169,10 +167,10 @@ export default function TaskStats(props: TaskStatsProps) {
                 setTimerMode("stopwatch")
                 setTimerSeconds(0)
               }}
-              className={`px-2 py-0.5 rounded cursor-pointer transition-all ${
+              className={`px-2 py-0.5 rounded-[6px] cursor-pointer transition-colors ${
                 timerMode === "stopwatch"
-                  ? "bg-violet-500 text-primary-foreground shadow"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[var(--accent)] text-[var(--primary-foreground)]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               Stopwatch
@@ -183,10 +181,10 @@ export default function TaskStats(props: TaskStatsProps) {
         <div className="relative z-10 flex flex-col items-center justify-center py-4">
           <div className="relative w-36 h-36 flex items-center justify-center">
             <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="45" stroke="#1c1c1f" strokeWidth="6" fill="transparent" />
+              <circle cx="50" cy="50" r="45" stroke="var(--border)" strokeWidth="6" fill="transparent" />
               <circle
                 cx="50" cy="50" r="45"
-                stroke={pomodoroCycleMode === "break" && timerMode === "pomodoro" ? "#10b981" : "#a78bfa"}
+                stroke={pomodoroCycleMode === "break" && timerMode === "pomodoro" ? "var(--success)" : "var(--accent)"}
                 strokeWidth="6" fill="transparent"
                 strokeDasharray={2 * Math.PI * 45}
                 strokeDashoffset={
@@ -196,17 +194,16 @@ export default function TaskStats(props: TaskStatsProps) {
                 }
                 strokeLinecap="round"
                 style={{
-                  filter: pomodoroCycleMode === "break" && timerMode === "pomodoro" ? "drop-shadow(0 0 6px #10b98130)" : "drop-shadow(0 0 6px #a78bfa30)",
                   transition: "stroke-dashoffset 1s linear"
                 }}
               />
             </svg>
 
             <div className="absolute flex flex-col items-center justify-center text-center">
-              <span className="font-mono text-3xl font-black tracking-tight text-white">
+              <span className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
                 {formatTime(timerSeconds)}
               </span>
-              <span className="text-[7px] font-black uppercase tracking-widest text-zinc-500 mt-0.5">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-tertiary)] mt-0.5">
                 {timerActive
                   ? (timerPaused ? "DIJEDA" : (pomodoroCycleMode === "break" ? "ISTIRAHAT" : "FOKUS..."))
                   : "STANDBY"}
@@ -215,9 +212,9 @@ export default function TaskStats(props: TaskStatsProps) {
           </div>
 
           {timerMode === "pomodoro" && !timerActive && (
-            <div className="flex items-center gap-3 mt-3 bg-zinc-900/50 p-2.5 rounded-2xl border border-zinc-800/80 text-[10px] text-zinc-450 w-full relative z-20">
+            <div className="flex items-center gap-3 mt-3 bg-[var(--surface-secondary)] p-2.5 rounded-[12px] border border-[var(--border)] text-[10px] text-[var(--text-secondary)] w-full relative z-20">
               <div className="flex-1 flex flex-col gap-1.5">
-                <span className="font-black text-[8px] uppercase tracking-wider text-zinc-500 text-left">Fokus (Min)</span>
+                <span className="font-medium text-[10px] uppercase tracking-wider text-[var(--text-tertiary)] text-left">Fokus (Min)</span>
                 <input
                   type="number" min="1" max="180"
                   value={focusDuration}
@@ -229,11 +226,11 @@ export default function TaskStats(props: TaskStatsProps) {
                       localStorage.setItem("pomodoro_focus_duration", val.toString())
                     }
                   }}
-                  className="bg-zinc-955 border border-zinc-800 rounded-xl px-2 py-1.5 text-white font-mono text-center focus:outline-none focus:border-violet-500 w-full font-bold"
+                  className="bg-[var(--input-background)] border border-[var(--border)] rounded-[8px] px-2 py-1.5 text-[var(--text-primary)] tabular-nums text-center focus:outline-none focus:border-[var(--accent)] w-full font-medium"
                 />
               </div>
               <div className="flex-1 flex flex-col gap-1.5">
-                <span className="font-black text-[8px] uppercase tracking-wider text-zinc-500 text-left">Break (Min)</span>
+                <span className="font-medium text-[10px] uppercase tracking-wider text-[var(--text-tertiary)] text-left">Break (Min)</span>
                 <input
                   type="number" min="1" max="60"
                   value={breakDuration}
@@ -244,7 +241,7 @@ export default function TaskStats(props: TaskStatsProps) {
                       localStorage.setItem("pomodoro_break_duration", val.toString())
                     }
                   }}
-                  className="bg-zinc-955 border border-zinc-800 rounded-xl px-2 py-1.5 text-white font-mono text-center focus:outline-none focus:border-violet-500 w-full font-bold"
+                  className="bg-[var(--input-background)] border border-[var(--border)] rounded-[8px] px-2 py-1.5 text-[var(--text-primary)] tabular-nums text-center focus:outline-none focus:border-[var(--accent)] w-full font-medium"
                 />
               </div>
             </div>
@@ -255,7 +252,7 @@ export default function TaskStats(props: TaskStatsProps) {
               <button
                 type="button"
                 onClick={() => { setTimerActive(true); setTimerPaused(false) }}
-                className="nx-btn-primary-solid text-primary-foreground rounded-xl px-4 py-2 text-xs font-black transition-all flex items-center gap-1 cursor-pointer"
+                className="nx-button-primary px-4 py-2 text-xs"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 Mulai Sesi
@@ -265,7 +262,7 @@ export default function TaskStats(props: TaskStatsProps) {
                 <button
                   type="button"
                   onClick={() => setTimerPaused(!timerPaused)}
-                  className="bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl px-3 py-2 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                  className="nx-button-secondary px-3 py-2 text-xs"
                 >
                   {timerPaused ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5 fill-current" />}
                   <span>{timerPaused ? "Lanjutkan" : "Jeda"}</span>
@@ -282,7 +279,7 @@ export default function TaskStats(props: TaskStatsProps) {
                       setTimerSeconds(focusDuration * 60)
                     }
                   }}
-                  className="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-xl px-3 py-2 text-xs font-black transition-all flex items-center gap-1 cursor-pointer"
+                  className="bg-[var(--surface-secondary)] hover:opacity-90 text-[var(--danger)] border border-[var(--border)] rounded-[8px] px-3 py-2 text-xs font-medium transition-opacity flex items-center gap-1 cursor-pointer"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
                   <span>{timerMode === "stopwatch" ? "Selesai" : "Batal"}</span>
@@ -292,14 +289,14 @@ export default function TaskStats(props: TaskStatsProps) {
           </div>
         </div>
 
-        <div className="relative z-10 border-t border-zinc-800/60 pt-3 mt-1 flex flex-col gap-1.5">
-          <span className="text-[8px] font-black text-zinc-500 uppercase tracking-widest block text-center">Log Waktu Produktif Manual</span>
-          <div className="grid grid-cols-3 gap-1">
+        <div className="relative z-10 border-t border-[var(--border)] pt-3 mt-1 flex flex-col gap-1.5">
+          <span className="text-[10px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider block text-center">Log Waktu Produktif Manual</span>
+          <div className="grid grid-cols-3 gap-1.5">
             {[15, 30, 60].map((m) => (
               <button
                 key={m} type="button"
                 onClick={() => handleQuickLogFocus(m)}
-                className="bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-lg py-1 text-[9px] font-extrabold border border-zinc-805 cursor-pointer transition-colors"
+                className="bg-[var(--surface-secondary)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-[8px] py-1.5 text-[11px] font-medium border border-[var(--border)] cursor-pointer transition-colors tabular-nums"
               >
                 +{m}m
               </button>

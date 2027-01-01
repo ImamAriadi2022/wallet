@@ -6,9 +6,10 @@ import { usePathname, useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { 
   Bell, Lock, Check, Trash2, 
-  ListTodo, Target, Users, AlertTriangle, Brain, 
-  LogOut
+  ListTodo, Target, Users, AlertTriangle,
+  LogOut, Sun, Moon, Monitor
 } from "lucide-react"
+import { useTheme } from "@/context/ThemeContext"
 import { cn } from "@/design-system/shared/utilities/cn"
 import { colors } from "@/design-system/desktop/user/theme/colors"
 import { radius } from "@/design-system/desktop/user/theme/radius"
@@ -22,6 +23,12 @@ export default function TopNavbar() {
   } = useApp()
   const pathname = usePathname()
   const router = useRouter()
+  const { theme, resolvedTheme, setTheme } = useTheme()
+
+  const cycleTheme = () => {
+    const next = theme === "system" ? "light" : theme === "light" ? "dark" : "system"
+    setTheme(next)
+  }
 
   const [showNotifMenu, setShowNotifMenu] = useState(false)
   const [showLogoutModal, setShowLogoutModal] = useState(false)
@@ -117,38 +124,52 @@ export default function TopNavbar() {
       case "TEAM":
         return <Users className="w-3.5 h-3.5 text-blue-500" />
       case "FINANCE":
-        return <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-      case "AI":
-        return <Brain className="w-3.5 h-3.5 text-pink-500" />
+        return <AlertTriangle className="w-3.5 h-3.5 text-[var(--warning)]" strokeWidth={1.75} />
       default:
-        return <Bell className={cn("w-3.5 h-3.5", colors.text.secondary)} />
+        return <Bell className={cn("w-3.5 h-3.5", colors.text.secondary)} strokeWidth={1.75} />
     }
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/70 dark:bg-zinc-950/70 backdrop-blur-xl border-b border-zinc-200/50 dark:border-zinc-800/80 px-6 py-4 flex items-center justify-between transition-colors duration-300">
+    <header className="sticky top-0 z-40 w-full bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--border)] px-6 py-3 flex items-center justify-between transition-colors duration-150">
       
       {/* Route Title Breadcrumbs */}
-      <div>
-        <span className="text-[10px] font-black uppercase text-zinc-405 dark:text-zinc-550 tracking-wider">NEXAI OS</span>
-        <h2 className={cn(typography.body.medium, colors.text.primary, "font-black leading-tight mt-0.5")}>
+      <div className="min-w-0">
+        <span className="text-[11px] font-medium text-[var(--text-tertiary)] tracking-wide block leading-none">NexAI OS</span>
+        <h2 className="text-[15px] font-semibold text-[var(--text-primary)] leading-tight mt-0.5 truncate">
           {getRouteTitle()}
         </h2>
       </div>
 
       {/* Right side system utility actions */}
-      <div className="flex items-center gap-3">
-        
+      <div className="flex items-center gap-2">
+        {/* Theme Switcher (Light / Dark / System) */}
+        <button
+          type="button"
+          onClick={cycleTheme}
+          className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] hover:bg-[var(--surface-elevated)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors border border-[var(--border)] cursor-pointer"
+          title={`Tema: ${theme === "system" ? `System (${resolvedTheme})` : theme} — klik untuk ganti`}
+          aria-label="Ganti Tema"
+        >
+          {theme === "system" ? (
+            <Monitor className="w-4 h-4" strokeWidth={1.75} />
+          ) : resolvedTheme === "dark" ? (
+            <Moon className="w-4 h-4" strokeWidth={1.75} />
+          ) : (
+            <Sun className="w-4 h-4" strokeWidth={1.75} />
+          )}
+        </button>
+
         {/* BELL NOTIFICATION CENTER DROPDOWN */}
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setShowNotifMenu(!showNotifMenu)}
-            className={cn(radius.xl, "w-8.5 h-8.5 bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-850 flex items-center justify-center text-zinc-600 dark:text-zinc-350 transition-all border border-zinc-200/20 relative outline-none focus:ring-2 focus:ring-violet-500/40")}
+            className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] hover:bg-[var(--surface-elevated)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors border border-[var(--border)] relative cursor-pointer"
             aria-label="Notification Center"
           >
-            <Bell className="w-4.5 h-4.5" />
+            <Bell className="w-4 h-4" strokeWidth={1.75} />
             {unreadCount > 0 && (
-              <span className={cn(colors.danger.bg, radius.full, shadows.md, "absolute top-[-2px] right-[-2px] text-white text-[8px] font-black px-1.5 py-0.2 min-w-[14px] text-center border-2 border-white dark:border-zinc-950")}>
+              <span className="absolute -top-1 -right-1 bg-[var(--danger)] text-white text-[10px] font-semibold px-1.5 min-w-[16px] h-4 flex items-center justify-center rounded-full border-2 border-[var(--surface)] tabular-nums">
                 {unreadCount}
               </span>
             )}
@@ -250,10 +271,11 @@ export default function TopNavbar() {
         {/* Lock Screen */}
         <button
           onClick={lockScreen}
-          className={cn(radius.xl, "w-8.5 h-8.5 bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-850 flex items-center justify-center text-zinc-650 dark:text-zinc-350 border border-zinc-200/20 outline-none focus:ring-2 focus:ring-violet-500/40")}
+          className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] hover:bg-[var(--surface-elevated)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] transition-colors cursor-pointer"
           title="Kunci Layar OS"
+          aria-label="Kunci Layar"
         >
-          <Lock className="w-4.5 h-4.5" />
+          <Lock className="w-4 h-4" strokeWidth={1.75} />
         </button>
 
         {/* Admin Logout */}
