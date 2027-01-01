@@ -26,7 +26,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     name: "Nexai",
     short_name: "Nexai",
     description: "Personal assistant",
-    start_url: "/workspace",
+    start_url: "/workspace?source=pwa",
     display: "standalone",
     background_color: "#09090b",
     theme_color: "#7c3aed",

@@ -30,7 +30,9 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (typeof window === "undefined") return
     const nav = window.navigator as Navigator & { standalone?: boolean }
+    const params = new URLSearchParams(window.location.search)
     const isStandalone =
+      params.get("source") === "pwa" ||
       window.matchMedia("(display-mode: standalone)").matches ||
       window.matchMedia("(display-mode: fullscreen)").matches ||
       window.matchMedia("(display-mode: minimal-ui)").matches ||
@@ -39,13 +41,13 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
   }, [])
 
   // In PWA standalone mode, landing page is inaccessible:
-  // redirect to /workspace if logged in, otherwise directly to /login
+  // use hard replace to avoid stale Workbox/Next.js frontend nav cache
   useEffect(() => {
     if (!isAuthReady || !isPwaStandalone) return
     if (isLandingRoute || pathname === "/") {
-      router.replace(isLoggedIn ? "/workspace" : "/login")
+      window.location.replace(isLoggedIn ? "/workspace" : "/login")
     }
-  }, [isAuthReady, isPwaStandalone, isLoggedIn, isLandingRoute, pathname, router])
+  }, [isAuthReady, isPwaStandalone, isLoggedIn, isLandingRoute, pathname])
 
   useEffect(() => {
     if (!isAuthReady || isLoggedIn || isPublicRoute || isPwaStandalone) return
