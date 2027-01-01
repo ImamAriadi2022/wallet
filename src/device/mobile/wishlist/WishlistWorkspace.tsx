@@ -18,15 +18,15 @@ export default function MobileWishlistWorkspace() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen bg-zinc-950 pb-24"
+      className="flex flex-col min-h-screen bg-[var(--background)] pb-24"
     >
       <div className="px-4 pt-6 pb-4 flex items-center gap-3">
         <button onClick={() => setActiveCategory("home")}>
-          <ArrowLeft className="w-5 h-5 text-zinc-400" />
+          <ArrowLeft className="w-5 h-5 text-[var(--text-secondary)]" />
         </button>
         <div>
-          <h1 className="text-lg font-black text-white">Wishlist</h1>
-          <p className="text-[10px] text-zinc-500">Impian & Favorit</p>
+          <h1 className="text-lg font-black text-[var(--text-primary)]">Wishlist</h1>
+          <p className="text-[10px] text-[var(--text-tertiary)]">Impian & Favorit</p>
         </div>
       </div>
 
@@ -42,7 +42,7 @@ export default function MobileWishlistWorkspace() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={cn("flex flex-col items-center gap-2 rounded-xl p-3 border border-zinc-800", item.color)}
+                className={cn("flex flex-col items-center gap-2 rounded-xl p-3 border border-[var(--border)]", item.color)}
               >
                 <Icon className="w-5 h-5" />
                 <span className="text-[9px] font-bold">{item.label}</span>
@@ -53,18 +53,18 @@ export default function MobileWishlistWorkspace() {
       </div>
 
       <div className="px-4">
-        <h3 className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 mb-2">
+        <h3 className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-2">
           Saved Items ({items.length})
         </h3>
         <div className="space-y-2">
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3"
+              className="flex items-center justify-between bg-[var(--surface)] border border-[var(--border)] rounded-xl px-4 py-3"
             >
               <div>
-                <p className="text-xs font-semibold text-zinc-300">{item.title}</p>
-                <p className="text-[9px] text-zinc-600">{item.storeType}</p>
+                <p className="text-xs font-semibold text-[var(--text-primary)]">{item.title}</p>
+                <p className="text-[9px] text-[var(--text-tertiary)]">{item.storeType}</p>
               </div>
               <span className="text-xs font-extrabold text-pink-400">
                 {formatCurrency(item.currentPrice)}

@@ -32,12 +32,12 @@ export const tokens = {
 } as const
 
 export const gradients = {
-  primary: "bg-gradient-to-r from-violet-600 to-indigo-600",
-  primaryLight: "bg-gradient-to-r from-violet-500 to-indigo-500",
-  success: "bg-gradient-to-r from-green-500 to-emerald-600",
-  danger: "bg-gradient-to-r from-red-500 to-rose-600",
-  warning: "bg-gradient-to-r from-amber-500 to-orange-600",
-  info: "bg-gradient-to-r from-blue-500 to-cyan-500",
-  card: "bg-gradient-to-br from-white to-violet-50 dark:from-zinc-900 dark:to-zinc-800",
-  glass: "bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl",
+  primary: "bg-[var(--accent)]",
+  primaryLight: "bg-[var(--accent-subtle)]",
+  success: "bg-[var(--success)]",
+  danger: "bg-[var(--danger)]",
+  warning: "bg-[var(--warning)]",
+  info: "bg-[var(--info)]",
+  card: "bg-[var(--surface)]",
+  glass: "bg-[var(--surface)]/90 backdrop-blur-md",
 }

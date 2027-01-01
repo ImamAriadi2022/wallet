@@ -143,19 +143,19 @@ export default function TabletProductivityWorkspace() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen bg-zinc-950 pb-28 text-white relative max-w-4xl mx-auto"
+      className="flex flex-col min-h-screen bg-[var(--background)] pb-28 text-[var(--text-primary)] relative max-w-4xl mx-auto"
     >
       {/* Top Header */}
-      <div className="px-6 pt-6 pb-4 flex items-center gap-4 border-b border-zinc-900 bg-zinc-950/80 backdrop-blur sticky top-0 z-40">
+      <div className="px-6 pt-6 pb-4 flex items-center gap-4 border-b border-[var(--border)] bg-[var(--background)] backdrop-blur sticky top-0 z-40">
         <button
           onClick={() => setActiveCategory("home")}
-          className="w-10 h-10 rounded-xl bg-zinc-900 hover:bg-zinc-850 flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
+          className="w-10 h-10 rounded-xl bg-[var(--surface)] hover:bg-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
-          <h1 className="text-base font-black uppercase tracking-wider text-white">Productivity Center (Tablet)</h1>
-          <p className="text-xs text-zinc-500 font-semibold mt-0.5">Kelola tugas, progres proyek, dan jalankan timer fokus Pomodoro</p>
+          <h1 className="text-base font-black uppercase tracking-wider text-[var(--text-primary)]">Productivity Center (Tablet)</h1>
+          <p className="text-xs text-[var(--text-tertiary)] font-semibold mt-0.5">Kelola tugas, progres proyek, dan jalankan timer fokus Pomodoro</p>
         </div>
       </div>
 
@@ -213,7 +213,7 @@ export default function TabletProductivityWorkspace() {
       </div>
 
       {/* Bottom Tab Navigation Bar */}
-      <div className="fixed bottom-0 inset-x-0 bg-zinc-950/90 backdrop-blur-lg border-t border-zinc-900 px-6 py-3 flex justify-around items-center z-40 max-w-4xl mx-auto">
+      <div className="fixed bottom-0 inset-x-0 bg-[var(--background)] backdrop-blur-lg border-t border-[var(--border)] px-6 py-3 flex justify-around items-center z-40 max-w-4xl mx-auto">
         {tabsConfig.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -225,12 +225,12 @@ export default function TabletProductivityWorkspace() {
             >
               <Icon
                 className={`w-6 h-6 transition-transform duration-200 ${
-                  isActive ? "text-violet-400 scale-110" : "text-zinc-650 hover:text-zinc-400"
+                  isActive ? "text-violet-400 scale-110" : "text-[var(--text-tertiary)] hover:text-zinc-400"
                 }`}
               />
               <span
                 className={`text-[10px] font-black uppercase tracking-wider transition-colors duration-200 ${
-                  isActive ? "text-violet-400" : "text-zinc-650"
+                  isActive ? "text-violet-400" : "text-[var(--text-tertiary)]"
                 }`}
               >
                 {tab.label}

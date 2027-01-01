@@ -13,15 +13,15 @@ export default function MobilePrivacyWorkspace() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen bg-zinc-950 pb-24"
+      className="flex flex-col min-h-screen bg-[var(--background)] pb-24"
     >
       <div className="px-4 pt-6 pb-4 flex items-center gap-3">
         <button onClick={() => setActiveCategory("home")}>
-          <ArrowLeft className="w-5 h-5 text-zinc-400" />
+          <ArrowLeft className="w-5 h-5 text-[var(--text-secondary)]" />
         </button>
         <div>
-          <h1 className="text-lg font-black text-white">Privacy</h1>
-          <p className="text-[10px] text-zinc-500">Vault & Passwords</p>
+          <h1 className="text-lg font-black text-[var(--text-primary)]">Privacy</h1>
+          <p className="text-[10px] text-[var(--text-tertiary)]">Vault & Passwords</p>
         </div>
       </div>
 
@@ -37,7 +37,7 @@ export default function MobilePrivacyWorkspace() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={cn("flex flex-col items-center gap-2 rounded-xl p-3 border border-zinc-800", item.color)}
+                className={cn("flex flex-col items-center gap-2 rounded-xl p-3 border border-[var(--border)]", item.color)}
               >
                 <Icon className="w-5 h-5" />
                 <span className="text-[9px] font-bold">{item.label}</span>
@@ -48,10 +48,10 @@ export default function MobilePrivacyWorkspace() {
       </div>
 
       <div className="px-4">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center">
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 text-center">
           <Shield className="w-10 h-10 text-rose-400 mx-auto mb-3" />
-          <h3 className="text-sm font-bold text-white mb-1">Secure Vault</h3>
-          <p className="text-[10px] text-zinc-500">Your private data is protected with encryption</p>
+          <h3 className="text-sm font-bold text-[var(--text-primary)] mb-1">Secure Vault</h3>
+          <p className="text-[10px] text-[var(--text-tertiary)]">Your private data is protected with encryption</p>
         </div>
       </div>
     </motion.div>

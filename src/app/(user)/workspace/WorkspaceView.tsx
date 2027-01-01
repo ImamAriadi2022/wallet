@@ -165,168 +165,159 @@ export default function WorkspaceView() {
       animate="show"
       className="space-y-6 max-w-7xl mx-auto"
     >
-      {/* COMMAND HERO HEADER (Apple-like Minimalism) */}
+      {/* COMMAND HEADER — Open Canvas (no boxed hero card clutter) */}
       <motion.div
         variants={itemVariants}
-        className="rounded-[14px] bg-[var(--surface)] border border-[var(--border)] p-6 shadow-[var(--shadow-card)]"
+        className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[var(--border)]"
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-medium text-[var(--accent)] tracking-wide">
-              NexAI OS
+        <div className="space-y-1">
+          <h1 className="text-[26px] md:text-[30px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+            {getGreeting()}, {currentUser?.name || 'Pengguna'}
+          </h1>
+          <p className="text-[14px] text-[var(--text-secondary)]">
+            <span className="text-[var(--text-primary)] font-medium tabular-nums">
+              {activeTasks.length} tugas aktif
             </span>
-            <h1 className="text-[28px] md:text-[32px] font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
-              {getGreeting()}, {currentUser?.name || 'Pengguna'}
-            </h1>
-            <p className="text-[14px] text-[var(--text-secondary)] max-w-xl leading-relaxed">
-              Anda memiliki{' '}
-              <span className="text-[var(--text-primary)] font-medium tabular-nums">
-                {activeTasks.length} tugas aktif
-              </span>{' '}
-              dan{' '}
-              <span className="text-[var(--text-primary)] font-medium tabular-nums">
-                {highPriorityTasks.length} prioritas tinggi
-              </span>{' '}
-              hari ini.
-            </p>
-          </div>
-
-          <div className="flex items-center px-4 py-2.5 rounded-[10px] bg-[var(--surface-secondary)] border border-[var(--border)] w-fit self-start md:self-center">
-            <span className="text-[20px] font-semibold text-[var(--text-primary)] tracking-tight tabular-nums">
-              {currentTime || '00:00:00'}
+            {' · '}
+            <span className="text-[var(--text-primary)] font-medium tabular-nums">
+              {highPriorityTasks.length} prioritas tinggi
             </span>
-          </div>
+            {' hari ini'}
+          </p>
         </div>
+
+        <span className="text-[13px] font-medium text-[var(--text-tertiary)] tabular-nums shrink-0">
+          {currentTime || '00:00:00'}
+        </span>
       </motion.div>
 
       {/* MAIN TWO COLUMN GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* LEFT COLUMN (2/3) */}
         <div className="lg:col-span-2 space-y-6">
           {/* TODAY'S TASKS */}
           <motion.div
             variants={itemVariants}
-            className="bg-[var(--surface)] rounded-[14px] p-5 border border-[var(--border)] shadow-[var(--shadow-card)]"
+            className="bg-[var(--surface)] rounded-[14px] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-violet-500" />
-                Tugas Hari Ini ({activeTasks.length})
-              </h3>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />
+                <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
+                  Tugas Hari Ini
+                </h3>
+                <span className="text-[11px] font-medium text-[var(--text-tertiary)] bg-[var(--surface-secondary)] px-2 py-0.5 rounded-full tabular-nums">
+                  {activeTasks.length}
+                </span>
+              </div>
               <Link
                 href="/tasks"
-                className="text-[10px] font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-0.5"
+                className="text-[12px] font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] flex items-center gap-0.5 transition-colors whitespace-nowrap"
               >
-                <span>Kelola Semua</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <span>Kelola semua</span>
+                <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
               </Link>
             </div>
 
             {activeTasks.length > 0 ? (
-              <div className="space-y-2">
+              <div className="divide-y divide-[var(--border)]">
                 {activeTasks.slice(0, 5).map((t, idx) => {
                   if (typeof console !== 'undefined') console.log('[RENDER] Task', { index: idx, id: t?.id, title: t?.title, status: t?.status, priority: t?.priority, hasDueDate: !!t?.dueDate })
                   return (
                   <div
                     key={t.id}
-                    className="flex items-start justify-between bg-zinc-50 dark:bg-zinc-900/40 p-3 rounded-xl border border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-100/50 dark:hover:bg-zinc-900/80 transition-all group"
+                    className="flex items-start justify-between gap-3 px-5 py-3.5 hover:bg-[var(--surface-secondary)]/60 transition-colors"
                   >
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
                       <button
                         onClick={() => handleTaskToggle(t.id, t.status, t.title)}
-                        className="text-zinc-400 hover:text-violet-500 dark:hover:text-violet-400 mt-0.5 transition-colors"
+                        className="text-[var(--text-tertiary)] hover:text-[var(--accent)] mt-0.5 transition-colors cursor-pointer shrink-0"
+                        aria-label={`Tandai ${t.title} selesai`}
                       >
-                        <Circle className="w-4 h-4" />
+                        <Circle className="w-4 h-4" strokeWidth={1.75} />
                       </button>
-                      <div>
-                        <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200 line-clamp-1">
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-medium text-[var(--text-primary)] truncate">
                           {t.title}
                         </p>
-                        <p className="text-[10px] text-zinc-400 line-clamp-1 mt-0.5">
-                          {t.description}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                          {t.priority === 'HIGH' && (
-                            <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200/50 dark:border-red-900/30">
-                              High
-                            </span>
-                          )}
-                          {t.priority === 'MEDIUM' && (
-                            <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200/50 dark:border-amber-900/30">
-                              Medium
-                            </span>
-                          )}
-                          {t.priority === 'LOW' && (
-                            <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/50">
-                              Low
-                            </span>
-                          )}
-                          <span className="text-[8px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 px-1.5 py-0.5 rounded">
-                            {t.dueDate}
-                          </span>
-                        </div>
+                        {t.description && (
+                          <p className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5">
+                            {t.description}
+                          </p>
+                        )}
                       </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {t.priority === 'HIGH' && (
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--danger)]/10 text-[var(--danger)]">
+                          Tinggi
+                        </span>
+                      )}
+                      {t.priority === 'MEDIUM' && (
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--warning)]/12 text-[var(--warning)]">
+                          Sedang
+                        </span>
+                      )}
+                      {t.priority === 'LOW' && (
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--surface-secondary)] text-[var(--text-secondary)]">
+                          Rendah
+                        </span>
+                      )}
+                      <span className="text-[11px] text-[var(--text-tertiary)] tabular-nums whitespace-nowrap">
+                        {t.dueDate}
+                      </span>
                     </div>
                   </div>
                   )
                 })}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-8 text-zinc-400">
-                <CheckCircle2 className="w-8 h-8 text-zinc-300 mb-2" />
-                <p className="text-xs">Hebat! Semua tugas telah diselesaikan.</p>
+              <div className="flex flex-col items-center justify-center py-12 px-5 text-center">
+                <CheckCircle2 className="w-6 h-6 text-[var(--text-tertiary)] mb-2" strokeWidth={1.5} />
+                <p className="text-[13px] font-medium text-[var(--text-secondary)]">Tidak ada tugas aktif</p>
+                <p className="text-[12px] text-[var(--text-tertiary)] mt-0.5">Semua pekerjaan hari ini sudah beres.</p>
               </div>
             )}
           </motion.div>
 
-          {/* ACTIVE WISHLIST */}
-
-
           {/* RECENT ACTIVITIES */}
           <motion.div
             variants={itemVariants}
-            className="glass-card rounded-2xl p-5 border border-zinc-200/50 dark:border-zinc-800/80 shadow-sm"
+            className="bg-[var(--surface)] rounded-[14px] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden"
           >
-            <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mb-4 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-emerald-500" />
-              Aktivitas OS Terbaru
-            </h3>
+            <div className="flex items-center gap-2 px-5 py-4 border-b border-[var(--border)]">
+              <Activity className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.75} />
+              <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
+                Aktivitas Terbaru
+              </h3>
+            </div>
 
             {activities.length > 0 ? (
-              <div className="space-y-3">
+              <div className="divide-y divide-[var(--border)]">
                 {activities.slice(0, 5).map((act, idx) => {
                   if (typeof console !== 'undefined') console.log('[RENDER] Activity', { index: idx, id: act?.id, type: act?.type, title: act?.title, hasTimestamp: !!act?.timestamp })
                   return (
-                  <div key={act?.id || idx} className="flex items-start justify-between">
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center mt-0.5 ${
-                          act.type === 'FINANCE'
-                            ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
-                            : act.type === 'TASK'
-                              ? 'bg-violet-100 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400'
-                              : act.type === 'PROJECT'
-                                ? 'bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400'
-                                : act.type === 'SOCIAL'
-                                  ? 'bg-pink-100 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400'
-                                  : 'bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400'
-                        }`}
-                      >
-                        {act.type === 'FINANCE' && <TrendingUp className="w-3.5 h-3.5" />}
-                        {act.type === 'TASK' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                        {act.type === 'PROJECT' && <Shield className="w-3.5 h-3.5" />}
-                        {act.type === 'SOCIAL' && <HeartHandshake className="w-3.5 h-3.5" />}
-                        {act.type === 'TRAVEL' && <Plane className="w-3.5 h-3.5" />}
+                  <div key={act?.id || idx} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-[var(--surface-secondary)]/40 transition-colors">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-secondary)] flex items-center justify-center shrink-0">
+                        {act.type === 'FINANCE' && <TrendingUp className="w-4 h-4 text-[var(--success)]" strokeWidth={1.75} />}
+                        {act.type === 'TASK' && <CheckCircle2 className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />}
+                        {act.type === 'PROJECT' && <Shield className="w-4 h-4 text-[var(--info)]" strokeWidth={1.75} />}
+                        {act.type === 'SOCIAL' && <HeartHandshake className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />}
+                        {act.type === 'TRAVEL' && <Plane className="w-4 h-4 text-[var(--info)]" strokeWidth={1.75} />}
+                        {!['FINANCE', 'TASK', 'PROJECT', 'SOCIAL', 'TRAVEL'].includes(act.type) && <Activity className="w-4 h-4" strokeWidth={1.75} />}
                       </div>
-                      <div>
-                        <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-medium text-[var(--text-primary)] truncate">
                           {act.title}
                         </p>
-                        <p className="text-[10px] text-zinc-400">{act.description}</p>
+                        <p className="text-[12px] text-[var(--text-tertiary)] truncate">
+                          {act.description}
+                        </p>
                       </div>
                     </div>
 
-                    <span className="text-[8px] font-bold text-zinc-400 mt-1 uppercase">
+                    <span className="text-[12px] text-[var(--text-tertiary)] tabular-nums shrink-0">
                       {new Date(act.timestamp).toLocaleTimeString('id-ID', {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -337,8 +328,8 @@ export default function WorkspaceView() {
                 })}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-6 text-zinc-400">
-                <p className="text-xs">Belum ada aktivitas.</p>
+              <div className="flex flex-col items-center justify-center py-10 px-5 text-center">
+                <p className="text-[13px] text-[var(--text-tertiary)]">Belum ada aktivitas tercatat.</p>
               </div>
             )}
           </motion.div>
@@ -346,58 +337,72 @@ export default function WorkspaceView() {
 
         {/* RIGHT COLUMN (1/3) */}
         <div className="space-y-6">
-          {/* QUICK COMMAND CENTER (FINANCE & SOCIAL SUMMARY) */}
+          {/* COHESIVE FINANCE & SOCIAL SUMMARY (Flat hairline dividers, no nested box soup) */}
           <motion.div
             variants={itemVariants}
-            className="glass-card rounded-2xl p-5 border border-zinc-200/50 dark:border-zinc-800/80 shadow-sm space-y-4"
+            className="bg-[var(--surface)] rounded-[14px] border border-[var(--border)] shadow-[var(--shadow-card)] overflow-hidden"
           >
-            <h3 className="text-sm font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              Financial & Social Command
-            </h3>
-
-            {/* Total Net Worth */}
-            <div className="bg-[var(--surface-secondary)] border border-[var(--border)] p-4 rounded-[12px]">
-              <p className="text-[11px] font-medium text-[var(--text-secondary)]">
-                Total Net Worth
-              </p>
-              <h4 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums mt-1">
-                {formatCurrency(netWorth)}
-              </h4>
-              <div className="flex justify-between items-center text-[11px] text-[var(--text-secondary)] tabular-nums mt-3 pt-3 border-t border-[var(--border)]">
-                <span>Income: {formatCurrency(monthlyIncome)}</span>
-                <span>Expense: {formatCurrency(monthlyExpense)}</span>
-              </div>
+            <div className="px-5 py-4 border-b border-[var(--border)]">
+              <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
+                Ringkasan Keuangan
+              </h3>
             </div>
 
-            {/* Social Amplop Spent */}
-            <div className="bg-[var(--surface-secondary)] p-4 rounded-[12px] border border-[var(--border)] flex items-center justify-between">
-              <div>
-                <p className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Total Amplop Sosial
+            <div className="divide-y divide-[var(--border)]">
+              {/* Total Net Worth */}
+              <div className="px-5 py-5">
+                <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+                  Kekayaan Bersih
                 </p>
-                <h4 className="text-base font-semibold text-[var(--text-primary)] tabular-nums mt-1">
-                  {formatCurrency(totalKondanganSpent)}
+                <h4 className="text-[28px] font-semibold tracking-tight text-[var(--text-primary)] tabular-nums mt-1 leading-tight">
+                  {formatCurrency(netWorth)}
                 </h4>
+                <div className="grid grid-cols-2 gap-4 mt-4 pt-3.5 border-t border-[var(--border)]">
+                  <div>
+                    <p className="text-[11px] font-medium text-[var(--text-tertiary)]">Pemasukan</p>
+                    <p className="text-[13px] font-semibold text-[var(--success)] tabular-nums mt-0.5">
+                      {formatCurrency(monthlyIncome)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium text-[var(--text-tertiary)]">Pengeluaran</p>
+                    <p className="text-[13px] font-semibold text-[var(--danger)] tabular-nums mt-0.5">
+                      {formatCurrency(monthlyExpense)}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <div className="w-9 h-9 rounded-[10px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">
-                <HeartHandshake className="w-4 h-4" strokeWidth={1.75} />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Link
-                href="/finance"
-                className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--accent)] bg-[var(--accent-subtle)] border border-[var(--border)] p-2.5 rounded-[10px] hover:bg-[var(--accent)] hover:text-[var(--primary-foreground)] transition-colors text-center"
-              >
-                Finance Dashboard
-              </Link>
-              <Link
-                href="/kondangan"
-                className="flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--surface-secondary)] border border-[var(--border)] p-2.5 rounded-[10px] hover:bg-[var(--surface-elevated)] hover:border-[var(--separator)] transition-colors text-center"
-              >
-                Kondangan Log
-              </Link>
+              {/* Social Amplop Spent */}
+              <div className="px-5 py-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+                    Amplop Sosial
+                  </p>
+                  <h4 className="text-[18px] font-semibold text-[var(--text-primary)] tabular-nums mt-0.5">
+                    {formatCurrency(totalKondanganSpent)}
+                  </h4>
+                </div>
+                <div className="w-9 h-9 rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-secondary)] flex items-center justify-center shrink-0">
+                  <HeartHandshake className="w-4 h-4" strokeWidth={1.75} />
+                </div>
+              </div>
+
+              {/* Quick Navigation (Single-line buttons) */}
+              <div className="p-4 grid grid-cols-2 gap-2.5 bg-[var(--surface-secondary)]/45">
+                <Link
+                  href="/finance"
+                  className="nx-button-primary whitespace-nowrap text-[13px] px-3"
+                >
+                  Keuangan
+                </Link>
+                <Link
+                  href="/kondangan"
+                  className="nx-button-secondary whitespace-nowrap text-[13px] px-3"
+                >
+                  Kondangan
+                </Link>
+              </div>
             </div>
           </motion.div>
 

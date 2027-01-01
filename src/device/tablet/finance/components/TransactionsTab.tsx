@@ -51,15 +51,15 @@ export default function TransactionsTab({
       {/* Transactions List */}
       <div className="col-span-2 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-black uppercase tracking-wider text-zinc-400">Mutasi Rekening</h3>
-          <div className="flex items-center gap-1 bg-zinc-900 rounded-xl p-1 border border-zinc-800/85">
+          <h3 className="text-sm font-black uppercase tracking-wider text-[var(--text-secondary)]">Mutasi Rekening</h3>
+          <div className="flex items-center gap-1 bg-[var(--surface)] rounded-xl p-1 border border-[var(--border)]">
             {(["ALL", "INCOME", "EXPENSE"] as const).map((filter) => (
               <button
                 key={filter}
                 onClick={() => setTxnFilter(filter)}
                 className={cn(
                   "px-4 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-colors",
-                  txnFilter === filter ? "bg-zinc-800 text-white border border-zinc-700" : "text-zinc-500 hover:text-white"
+                  txnFilter === filter ? "bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border)]" : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
                 )}
               >
                 {filter === "ALL" ? "Semua" : filter === "INCOME" ? "Pemasukan" : "Pengeluaran"}
@@ -73,14 +73,14 @@ export default function TransactionsTab({
             filteredTxns.map((txn) => (
               <div
                 key={txn.id}
-                className="flex items-center justify-between bg-zinc-900/50 border border-zinc-800/85 rounded-2xl px-5 py-3.5"
+                className="flex items-center justify-between bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-5 py-3.5"
               >
                 <div>
-                  <p className="text-sm font-bold text-white">{txn.description || "Transaksi"}</p>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">{txn.description || "Transaksi"}</p>
                   <div className="flex items-center gap-2.5 mt-1">
-                    <span className="text-[10px] text-zinc-500 font-semibold">{txn.transactionDate}</span>
+                    <span className="text-[10px] text-[var(--text-tertiary)] font-semibold">{txn.transactionDate}</span>
                     {txn.category && (
-                      <span className="text-[9px] bg-zinc-800 text-zinc-400 border border-zinc-700/50 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">
+                      <span className="text-[9px] bg-[var(--surface-secondary)] text-[var(--text-secondary)] border border-[var(--border)] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">
                         {txn.category}
                       </span>
                     )}
@@ -97,20 +97,20 @@ export default function TransactionsTab({
               </div>
             ))
           ) : (
-            <div className="text-center py-12 text-zinc-500 text-sm">Belum ada transaksi.</div>
+            <div className="text-center py-12 text-[var(--text-tertiary)] text-sm">Belum ada transaksi.</div>
           )}
         </div>
       </div>
 
       {/* Add Transaction Form (Inline for Tablet!) */}
-      <div className="bg-zinc-900/40 border border-zinc-850 rounded-2xl p-5 h-fit">
-        <h3 className="text-sm font-black uppercase tracking-wider text-zinc-300 flex items-center gap-2 mb-4">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 h-fit">
+        <h3 className="text-sm font-black uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-2 mb-4">
           <Wallet className="w-4 h-4 text-violet-400" />
           Tambah Transaksi
         </h3>
         <form onSubmit={handleSaveTransaction} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Tipe</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Tipe</label>
             <div className="grid grid-cols-2 gap-2">
               {(["EXPENSE", "INCOME"] as const).map((t) => (
                 <button
@@ -123,7 +123,7 @@ export default function TransactionsTab({
                       ? t === "EXPENSE"
                         ? "bg-red-950/40 border-red-800 text-red-400"
                         : "bg-emerald-950/40 border-emerald-800 text-emerald-400"
-                      : "bg-zinc-950 border-zinc-855 text-zinc-400"
+                      : "bg-[var(--background)] border-zinc-855 text-[var(--text-secondary)]"
                   )}
                 >
                   {t === "EXPENSE" ? "Pengeluaran" : "Pemasukan"}
@@ -133,36 +133,36 @@ export default function TransactionsTab({
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Deskripsi / Nama</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Deskripsi / Nama</label>
             <input
               type="text"
               value={txnForm.description}
               onChange={(e) => setTxnForm(prev => ({ ...prev, description: e.target.value }))}
               placeholder="Cth: Belanja Mingguan"
-              className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               required
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Nominal (Rp)</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Nominal (Rp)</label>
             <input
               type="number"
               value={txnForm.amount}
               onChange={(e) => setTxnForm(prev => ({ ...prev, amount: e.target.value }))}
               placeholder="0"
-              className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               required
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Akun</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Akun</label>
               <select
                 value={txnForm.accountId}
                 onChange={(e) => setTxnForm(prev => ({ ...prev, accountId: e.target.value }))}
-                className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
                 required
               >
                 {paymentAccounts.map((a) => (
@@ -172,12 +172,12 @@ export default function TransactionsTab({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Tanggal</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Tanggal</label>
               <input
                 type="date"
                 value={txnForm.transactionDate}
                 onChange={(e) => setTxnForm(prev => ({ ...prev, transactionDate: e.target.value }))}
-                className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
                 required
               />
             </div>

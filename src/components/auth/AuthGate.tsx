@@ -91,11 +91,8 @@ const AuthGate = React.memo(function AuthGate() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-950 text-zinc-100 p-4 font-sans relative overflow-hidden select-none">
-      <div className={cn("absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-violet-600/10 blur-[130px] pointer-events-none", radius.full)} />
-      <div className={cn("absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] bg-indigo-600/10 blur-[130px] pointer-events-none", radius.full)} />
-
-      <div className={cn("w-full max-w-md bg-white/5 dark:bg-zinc-900/40 backdrop-blur-2xl border border-white/10 dark:border-zinc-800/80 relative z-10", radius["3xl"], shadows["2xl"])}>
+    <div className="min-h-screen flex items-center justify-center bg-[var(--background)] text-[var(--text-primary)] p-4 font-sans select-none">
+      <div className="w-full max-w-[400px] bg-[var(--surface)] border border-[var(--border)] rounded-[20px] p-6 sm:p-8 shadow-[var(--shadow-elevated)]">
         <AnimatePresence mode="wait">
           {step === "onboarding" && <OnboardingCarousel slide={onboardingSlide} onNext={handleNextSlide} />}
           {step === "auth" && <AuthForm onLogin={handleLogin} onRegister={handleRegister} onForgotPassword={handleForgot} authError={authError} />}

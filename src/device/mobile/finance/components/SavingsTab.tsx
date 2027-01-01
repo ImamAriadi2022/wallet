@@ -28,8 +28,8 @@ export default function SavingsTab({
       {/* Header and Add Goal */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400">Daftar Target Tabungan</h3>
-          <p className="text-[10px] text-zinc-500 mt-0.5">Simpan uang ke tujuan impian</p>
+          <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">Daftar Target Tabungan</h3>
+          <p className="text-[10px] text-[var(--text-tertiary)] mt-0.5">Simpan uang ke tujuan impian</p>
         </div>
         <button
           onClick={() => setGoalModalOpen(true)}
@@ -49,12 +49,12 @@ export default function SavingsTab({
               <div
                 key={goal.id}
                 onClick={() => setProgressModalOpen(goal)}
-                className="bg-zinc-900/50 border border-zinc-800/85 rounded-2xl p-4 cursor-pointer hover:bg-zinc-900/80 transition-colors"
+                className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 cursor-pointer hover:bg-[var(--surface-secondary)] transition-colors"
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <h4 className="text-xs font-bold text-white">{goal.title}</h4>
-                    <p className="text-[9px] text-zinc-500 mt-0.5">Tempo: {goal.targetDate || "Tidak ada"}</p>
+                    <h4 className="text-xs font-bold text-[var(--text-primary)]">{goal.title}</h4>
+                    <p className="text-[9px] text-[var(--text-tertiary)] mt-0.5">Tempo: {goal.targetDate || "Tidak ada"}</p>
                   </div>
                   <span className="text-[9px] font-black px-2 py-0.5 bg-violet-950/40 text-violet-400 border border-violet-900/30 rounded-full">
                     Tabung
@@ -63,15 +63,15 @@ export default function SavingsTab({
 
                 {/* Progress Bar */}
                 <div className="mt-3">
-                  <div className="flex justify-between text-[9px] font-black text-zinc-400 mb-1">
+                  <div className="flex justify-between text-[9px] font-black text-[var(--text-secondary)] mb-1">
                     <span>{formatCurrency(goal.currentValue)} / {formatCurrency(goal.targetValue)}</span>
                     <span>{progress.toFixed(0)}%</span>
                   </div>
-                  <div className="w-full bg-zinc-800 rounded-full h-2.5 overflow-hidden">
+                  <div className="w-full bg-[var(--surface-secondary)] rounded-full h-2.5 overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${progress}%` }}
-                      className="bg-gradient-to-r from-violet-500 to-violet-700 h-2.5 rounded-full"
+                      className="bg-[var(--accent)] h-2 rounded-full"
                     />
                   </div>
                 </div>
@@ -79,7 +79,7 @@ export default function SavingsTab({
             )
           })
         ) : (
-          <div className="text-center py-10 text-zinc-500 text-xs">Belum ada target tabungan aktif.</div>
+          <div className="text-center py-10 text-[var(--text-tertiary)] text-xs">Belum ada target tabungan aktif.</div>
         )}
       </div>
     </motion.div>

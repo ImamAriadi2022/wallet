@@ -71,9 +71,9 @@ export default function CampaignAnalyticsTab({ campaignAnalytics, campaigns }: C
             const Icon = campaignTypeIcons[campaign.type]
             const compRate = a.views > 0 ? Math.round((a.completed / a.views) * 100) : 0
             return (
-              <div key={a.campaignId} className={cn("p-4 bg-zinc-950", colors.border.DEFAULT, radius.xl, "space-y-3")}>
+              <div key={a.campaignId} className={cn("p-4 bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "space-y-3")}>
                 <div className="flex items-center gap-2">
-                  <Icon className="w-4 h-4 text-zinc-400" />
+                  <Icon className="w-4 h-4 text-[var(--text-secondary)]" />
                   <span className={cn(typography.body.small, "font-bold", colors.text.inverse)}>{campaign.title}</span>
                   <span className={cn("text-[9px]", colors.text.secondary)}>{compRate}% completion</span>
                 </div>
@@ -83,7 +83,7 @@ export default function CampaignAnalyticsTab({ campaignAnalytics, campaigns }: C
                   <div><span className={cn("text-[9px]", colors.text.secondary, "block")}>Completed</span><span className={cn(typography.body.medium, "font-black", colors.text.inverse)}>{a.completed}</span></div>
                   <div><span className={cn("text-[9px]", colors.text.secondary, "block")}>Dismissed</span><span className={cn(typography.body.medium, "font-black", colors.text.inverse)}>{a.dismissed}</span></div>
                 </div>
-                <div className={cn("w-full h-2 bg-zinc-800", radius.full, "overflow-hidden")}>
+                <div className={cn("w-full h-2 bg-[var(--surface-secondary)]", radius.full, "overflow-hidden")}>
                   <div className={cn("h-full bg-sky-500", radius.full, "transition-all")} style={{ width: `${compRate}%` }} />
                 </div>
                 <div className={cn("flex justify-between text-[9px]", colors.text.secondary)}>

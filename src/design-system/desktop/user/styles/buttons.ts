@@ -10,21 +10,21 @@ export const button = {
     xl: "px-8 py-4 text-lg h-14",
   },
   variant: {
-    primary: `${colors.primary.bg} ${colors.text.inverse} ${colors.primary.hover} ${radius.button} shadow-sm hover:shadow-md`,
-    secondary: "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-700",
-    outline: `border-2 ${colors.primary.border} ${colors.primary.text} hover:${colors.primary.bg} hover:${colors.text.inverse} ${radius.button}`,
-    ghost: `${colors.primary.text} hover:${colors.surface.hover} ${radius.button}`,
-    danger: `${colors.danger.bg} ${colors.text.inverse} ${colors.danger.hover} ${radius.button} shadow-sm`,
-    success: `${colors.success.bg} ${colors.text.inverse} ${colors.success.hover} ${radius.button} shadow-sm`,
-    warning: `${colors.warning.bg} ${colors.text.inverse} ${colors.warning.hover} ${radius.button} shadow-sm`,
-    gradient: "bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:from-violet-700 hover:to-indigo-700 shadow-md hover:shadow-lg",
+    primary: "bg-[var(--accent)] text-[var(--primary-foreground)] hover:bg-[var(--accent-hover)] rounded-[8px]",
+    secondary: "bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--border)] rounded-[8px]",
+    outline: "border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--primary-foreground)] rounded-[8px]",
+    ghost: "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] rounded-[8px]",
+    danger: "bg-[var(--danger)] text-[var(--danger-foreground)] hover:opacity-90 rounded-[8px]",
+    success: "bg-[var(--success)] text-[var(--success-foreground)] hover:opacity-90 rounded-[8px]",
+    warning: "bg-[var(--warning)] text-[var(--warning-foreground)] hover:opacity-90 rounded-[8px]",
+    gradient: "bg-[var(--accent)] text-[var(--primary-foreground)] hover:bg-[var(--accent-hover)] rounded-[8px]",
   },
   icon: {
     only: "p-2.5 rounded-full",
     left: "flex-row",
     right: "flex-row-reverse",
   },
-  floating: `fixed bottom-20 right-4 ${radius.full} shadow-lg shadow-violet-500/25 z-30`,
+  floating: `fixed bottom-20 right-4 ${radius.full} shadow-[var(--shadow-elevated)] z-30`,
 }
 
 export const buttonVariants = ["primary", "secondary", "outline", "ghost", "danger", "success", "warning", "gradient"] as const

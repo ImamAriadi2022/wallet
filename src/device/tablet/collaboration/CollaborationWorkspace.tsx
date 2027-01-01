@@ -15,15 +15,15 @@ export default function TabletCollaborationWorkspace() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen bg-zinc-950 pb-24"
+      className="flex flex-col min-h-screen bg-[var(--background)] pb-24"
     >
       <div className="px-6 pt-6 pb-4 flex items-center gap-3">
         <button onClick={() => setActiveCategory("home")}>
-          <ArrowLeft className="w-5 h-5 text-zinc-400" />
+          <ArrowLeft className="w-5 h-5 text-[var(--text-secondary)]" />
         </button>
         <div>
-          <h1 className="text-xl font-black text-white">Collaboration</h1>
-          <p className="text-xs text-zinc-500">Team & Workspace</p>
+          <h1 className="text-xl font-black text-[var(--text-primary)]">Collaboration</h1>
+          <p className="text-xs text-[var(--text-tertiary)]">Team & Workspace</p>
         </div>
       </div>
 
@@ -35,7 +35,7 @@ export default function TabletCollaborationWorkspace() {
         ].map((item) => {
           const Icon = item.icon
           return (
-            <Link key={item.label} href={item.href} className={cn("flex items-center gap-3 rounded-xl px-5 py-3 border border-zinc-800", item.color)}>
+            <Link key={item.label} href={item.href} className={cn("flex items-center gap-3 rounded-xl px-5 py-3 border border-[var(--border)]", item.color)}>
               <Icon className="w-5 h-5" />
               <span className="text-sm font-bold">{item.label}</span>
             </Link>
@@ -44,18 +44,18 @@ export default function TabletCollaborationWorkspace() {
       </div>
 
       <div className="px-6">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-600 mb-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-3">
           Recent Activity
         </h3>
         <div className="grid grid-cols-2 gap-3">
           {activities.slice(0, 6).map((act) => (
-            <div key={act.id} className="flex items-center gap-3 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3">
+            <div key={act.id} className="flex items-center gap-3 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-4 py-3">
               <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
                 <MessageSquareText className="w-5 h-5 text-blue-400" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-zinc-300">{act.title}</p>
-                <p className="text-[10px] text-zinc-600">{act.description}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{act.title}</p>
+                <p className="text-[10px] text-[var(--text-tertiary)]">{act.description}</p>
               </div>
             </div>
           ))}

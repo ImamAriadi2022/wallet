@@ -38,24 +38,24 @@ export default function OnboardingCarousel({ slide, onNext }: Props) {
   return (
     <motion.div
       key="onboarding"
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.25 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.18 }}
       className="text-center space-y-6"
     >
       <div className="flex justify-center">
-        <div className={cn("w-24 h-24 bg-zinc-900/80 border border-zinc-850 flex items-center justify-center", radius["3xl"], shadows.xl)}>
+        <div className="w-20 h-20 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[20px] flex items-center justify-center">
           {slides[slide].icon}
         </div>
       </div>
 
       <div className="space-y-2">
-        <span className="text-[10px] font-black uppercase text-violet-400 tracking-wider">FITUR UTAMA</span>
-        <h2 className={cn("text-xl font-black leading-tight", colors.text.inverse)}>
+        <span className="text-[11px] font-medium uppercase text-[var(--accent)] tracking-wider">Fitur Utama</span>
+        <h2 className="text-[20px] font-semibold leading-tight tracking-tight text-[var(--text-primary)]">
           {slides[slide].title}
         </h2>
-        <p className={cn("text-xs font-semibold leading-relaxed px-4", colors.text.muted)}>
+        <p className="text-[13px] leading-relaxed px-2 text-[var(--text-secondary)]">
           {slides[slide].desc}
         </p>
       </div>
@@ -65,9 +65,8 @@ export default function OnboardingCarousel({ slide, onNext }: Props) {
           <div
             key={idx}
             className={cn(
-              "h-1.5 transition-all duration-200",
-              radius.full,
-              idx === slide ? "w-6 bg-violet-500" : "w-1.5 bg-zinc-800"
+              "h-1.5 rounded-full transition-all duration-200",
+              idx === slide ? "w-6 bg-[var(--accent)]" : "w-1.5 bg-[var(--separator)]"
             )}
           />
         ))}
@@ -75,10 +74,10 @@ export default function OnboardingCarousel({ slide, onNext }: Props) {
 
       <button
         onClick={onNext}
-        className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2", radius.xl, colors.text.inverse)}
+        className="w-full nx-button-primary min-h-[44px] font-medium"
       >
         <span>{slide === 2 ? "Setup Akun Sekarang" : "Lanjutkan"}</span>
-        <ArrowRight className="w-4 h-4" />
+        <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
       </button>
     </motion.div>
   )

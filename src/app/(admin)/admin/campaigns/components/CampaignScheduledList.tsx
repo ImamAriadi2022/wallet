@@ -63,13 +63,13 @@ export default function CampaignScheduledList({ campaigns }: CampaignScheduledLi
                 "bg-emerald-500/10 text-emerald-400": c.status === "ACTIVE",
                 "bg-amber-500/10 text-amber-400": c.status === "SCHEDULED",
                 "bg-blue-500/10 text-blue-400": c.status === "COMPLETED",
-                "bg-zinc-800 text-zinc-500": !["ACTIVE","SCHEDULED","COMPLETED"].includes(c.status),
+                "bg-[var(--surface-secondary)] text-[var(--text-tertiary)]": !["ACTIVE","SCHEDULED","COMPLETED"].includes(c.status),
               })}>{c.status}</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className={cn("text-[9px] bg-zinc-800 px-2 py-0.5", radius.badge, colors.text.muted, "uppercase font-bold")}>{c.type}</span>
-              <span className={cn("text-[9px] bg-zinc-800 px-2 py-0.5", radius.badge, colors.text.muted)}>{c.audience.replace(/_/g, " ")}</span>
-              <span className={cn("text-[9px] bg-zinc-800 px-2 py-0.5", radius.badge, colors.text.muted)}>Priority {c.priority}</span>
+              <span className={cn("text-[9px] bg-[var(--surface-secondary)] px-2 py-0.5", radius.badge, colors.text.muted, "uppercase font-bold")}>{c.type}</span>
+              <span className={cn("text-[9px] bg-[var(--surface-secondary)] px-2 py-0.5", radius.badge, colors.text.muted)}>{c.audience.replace(/_/g, " ")}</span>
+              <span className={cn("text-[9px] bg-[var(--surface-secondary)] px-2 py-0.5", radius.badge, colors.text.muted)}>Priority {c.priority}</span>
             </div>
             <div className={cn("flex items-center gap-4 text-[10px]", colors.text.secondary)}>
               <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {c.startsAt.slice(0, 10)}</span>
@@ -80,7 +80,7 @@ export default function CampaignScheduledList({ campaigns }: CampaignScheduledLi
             </div>
             <div className={cn("flex items-center gap-2 pt-2 border-t", colors.border.DEFAULT)}>
               <button onClick={() => updateCampaign(c.id, { status: "ACTIVE" })} className={cn("flex items-center gap-1 px-3 py-1.5 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400", radius.xl, "text-[10px] font-bold")}><Eye className="w-3 h-3" /> Activate</button>
-              <button onClick={() => updateCampaign(c.id, { status: c.status === "ARCHIVED" ? "COMPLETED" : "ARCHIVED" })} className={cn("flex items-center gap-1 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700", colors.text.muted, radius.xl, "text-[10px] font-bold")}><EyeOff className="w-3 h-3" /> Archive</button>
+              <button onClick={() => updateCampaign(c.id, { status: c.status === "ARCHIVED" ? "COMPLETED" : "ARCHIVED" })} className={cn("flex items-center gap-1 px-3 py-1.5 bg-[var(--surface-secondary)] hover:bg-[var(--separator)]", colors.text.muted, radius.xl, "text-[10px] font-bold")}><EyeOff className="w-3 h-3" /> Archive</button>
               <button onClick={() => deleteCampaign(c.id)} className={cn("flex items-center gap-1 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400", radius.xl, "text-[10px] font-bold")}><Trash2 className="w-3 h-3" /> Delete</button>
             </div>
           </div>

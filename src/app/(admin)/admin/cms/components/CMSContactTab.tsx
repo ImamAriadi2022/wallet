@@ -2,9 +2,9 @@
 
 import { useApp } from "@/context/AppContext"
 
-const inputClass = "w-full bg-zinc-800/50 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-violet-500/50 transition-colors"
-const labelClass = "text-xs font-medium text-zinc-400 mb-1.5 block"
-const sectionClass = "bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6 mb-6"
+const inputClass = "w-full bg-[var(--surface-secondary)] border border-[var(--border)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-violet-500/50 transition-colors"
+const labelClass = "text-xs font-medium text-[var(--text-secondary)] mb-1.5 block"
+const sectionClass = "bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 mb-6"
 
 export default function CMSContactTab() {
   const { landingContent, updateLandingContact } = useApp()

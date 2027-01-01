@@ -15,15 +15,15 @@ export default function TabletAgendaWorkspace() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen bg-zinc-950 pb-24"
+      className="flex flex-col min-h-screen bg-[var(--background)] pb-24"
     >
       <div className="px-6 pt-6 pb-4 flex items-center gap-3">
         <button onClick={() => setActiveCategory("home")}>
-          <ArrowLeft className="w-5 h-5 text-zinc-400" />
+          <ArrowLeft className="w-5 h-5 text-[var(--text-secondary)]" />
         </button>
         <div>
-          <h1 className="text-xl font-black text-white">Agenda</h1>
-          <p className="text-xs text-zinc-500">Calendar & Reminder</p>
+          <h1 className="text-xl font-black text-[var(--text-primary)]">Agenda</h1>
+          <p className="text-xs text-[var(--text-tertiary)]">Calendar & Reminder</p>
         </div>
       </div>
 
@@ -35,7 +35,7 @@ export default function TabletAgendaWorkspace() {
         ].map((item) => {
           const Icon = item.icon
           return (
-            <Link key={item.label} href={item.href} className={cn("flex items-center gap-3 rounded-xl px-5 py-3 border border-zinc-800", item.color)}>
+            <Link key={item.label} href={item.href} className={cn("flex items-center gap-3 rounded-xl px-5 py-3 border border-[var(--border)]", item.color)}>
               <Icon className="w-5 h-5" />
               <span className="text-sm font-bold">{item.label}</span>
             </Link>
@@ -44,7 +44,7 @@ export default function TabletAgendaWorkspace() {
       </div>
 
       <div className="px-6">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-600 mb-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-3">
           Today&apos;s Timeline
         </h3>
         <div className="space-y-4">
@@ -52,13 +52,13 @@ export default function TabletAgendaWorkspace() {
             <div key={act.id} className="flex gap-4">
               <div className="flex flex-col items-center">
                 <div className="w-3 h-3 rounded-full bg-amber-500 mt-1.5" />
-                {idx < 5 && <div className="w-px flex-1 bg-zinc-800 mt-1" />}
+                {idx < 5 && <div className="w-px flex-1 bg-[var(--surface-secondary)] mt-1" />}
               </div>
-              <div className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3">
-                <p className="text-sm font-semibold text-zinc-300">{act.title}</p>
+              <div className="flex-1 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-4 py-3">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{act.title}</p>
                 <div className="flex items-center gap-1.5 mt-1">
-                  <Clock className="w-3.5 h-3.5 text-zinc-600" />
-                  <span className="text-[10px] text-zinc-600">
+                  <Clock className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
+                  <span className="text-[10px] text-[var(--text-tertiary)]">
                     {new Date(act.timestamp).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
                   </span>
                 </div>

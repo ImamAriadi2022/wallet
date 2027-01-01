@@ -98,8 +98,8 @@ export default function CMSPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
               activeTab === tab.id
-                ? "bg-violet-600 text-white shadow-lg shadow-violet-600/20"
-                : "bg-zinc-800/50 text-zinc-400 hover:text-white border border-zinc-700/50"
+                ? "bg-violet-600 text-[var(--text-primary)] shadow-lg shadow-violet-600/20"
+                : "bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]"
             }`}
           >
             {tab.icon}

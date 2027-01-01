@@ -36,28 +36,28 @@ export default function AdminCoupons() {
       <div className={cn("p-6 space-y-4", colors.surface.DEFAULT, colors.border.DEFAULT, radius.dialog, shadows.card)}>
         <h3 className={cn("text-xs font-black uppercase tracking-wider", colors.text.inverse)}>Coupon Code Directory</h3>
 
-        <div className="divide-y divide-zinc-800">
+        <div className="divide-y divide-[var(--border)]">
           {coupons.map((c) => (
             <div key={c.code} className="py-3.5 flex items-center justify-between text-xs">
               <div>
-                <span className={cn("font-extrabold px-2 py-1 font-mono text-[10px]", colors.text.inverse, "bg-zinc-800 border border-zinc-700", radius.button)}>
+                <span className={cn("font-extrabold px-2 py-1 font-mono text-[10px]", colors.text.inverse, "bg-[var(--surface-secondary)] border border-[var(--border)]", radius.button)}>
                   {c.code}
                 </span>
-                <span className={cn("ml-2 font-bold", "text-zinc-550")}>{c.discountPercent}% discount</span>
+                <span className={cn("ml-2 font-bold", "text-[var(--text-tertiary)]")}>{c.discountPercent}% discount</span>
               </div>
 
               <div className="flex items-center gap-3">
                 <span className={cn("px-1.5 py-0.5 text-[8px] font-black uppercase", radius.badge,
                   c.status === "ACTIVE"
                     ? cn("bg-emerald-500/10", colors.success.text)
-                    : cn("bg-zinc-800", colors.text.muted)
+                    : cn("bg-[var(--surface-secondary)]", colors.text.muted)
                 )}>
                   {c.status}
                 </span>
 
                 <button
                   onClick={() => deleteCoupon(c.code)}
-                  className={cn("p-1.5 transition-colors outline-none", colors.danger.text, "hover:text-red-300", "bg-zinc-800 hover:bg-zinc-750", radius.button)}
+                  className={cn("p-1.5 transition-colors outline-none", colors.danger.text, "hover:text-red-300", "bg-[var(--surface-secondary)] hover:bg-zinc-750", radius.button)}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

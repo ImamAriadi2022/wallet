@@ -2,7 +2,7 @@ import { colors } from "../theme/colors"
 import { radius } from "../theme/radius"
 import { shadows } from "../theme/shadows"
 
-const cardHoverStyle = `hover:shadow-md hover:border-${colors.primary.DEFAULT}/30 transition-all duration-200`
+const cardHoverStyle = "hover:border-[var(--separator)] hover:bg-[var(--surface-secondary)] transition-colors duration-150"
 
 export const card = {
   base: `${colors.background.card} ${radius.card} ${shadows.card} overflow-hidden`,

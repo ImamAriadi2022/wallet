@@ -16,35 +16,35 @@ export default function BiometricSetup({ onComplete }: Props) {
   return (
     <motion.div
       key="biometric_setup"
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.25 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.18 }}
       className="text-center space-y-6"
     >
       <div className="flex justify-center">
-        <div className={cn("w-16 h-16 bg-violet-600/10 border border-violet-500/20 text-violet-400 flex items-center justify-center", radius.full, shadows.xl)}>
-          <Fingerprint className="w-8 h-8" />
+        <div className="w-16 h-16 bg-[var(--accent-subtle)] border border-[var(--border)] text-[var(--accent)] rounded-full flex items-center justify-center">
+          <Fingerprint className="w-8 h-8" strokeWidth={1.75} />
         </div>
       </div>
 
       <div className="space-y-2">
-        <span className="text-[10px] font-black uppercase text-emerald-400 tracking-wider">MANDATORY PIN BERHASIL DISIAPKAN</span>
-        <h3 className={cn("text-sm font-black uppercase tracking-wider", colors.text.inverse)}>Aktifkan Kunci Biometrik?</h3>
-        <p className={cn("text-xs font-semibold leading-relaxed px-4", colors.text.muted)}>
-          Gunakan simulasi sensor wajah (Face ID) atau sidik jari (Touch ID) WebAuthn untuk login cepat berikutnya.
+        <span className="text-[11px] font-medium uppercase text-[var(--success)] tracking-wider">PIN Berhasil Disiapkan</span>
+        <h3 className="text-[17px] font-semibold tracking-tight text-[var(--text-primary)]">Aktifkan Kunci Biometrik?</h3>
+        <p className="text-[13px] leading-relaxed px-2 text-[var(--text-secondary)]">
+          Gunakan simulasi sensor wajah (Face ID) atau sidik jari (Touch ID) untuk login cepat berikutnya.
         </p>
       </div>
 
-      <div className="space-y-2 pt-2">
+      <div className="space-y-2.5 pt-1">
         <button onClick={onComplete}
-          className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all flex items-center justify-center gap-2", radius.xl, colors.text.inverse)}>
-          <Smartphone className="w-4 h-4" />
-          <span>Aktifkan & Masuk ke Workspace</span>
+          className="w-full nx-button-primary min-h-[44px] font-medium">
+          <Smartphone className="w-4 h-4" strokeWidth={1.75} />
+          <span>Aktifkan &amp; Masuk</span>
         </button>
         <button onClick={onComplete}
-          className={cn("w-full bg-transparent hover:bg-white/5 border border-zinc-800 hover:text-white py-3 text-xs font-black transition-all", radius.xl, colors.text.muted)}>
-          Lewati Setup Biometrik
+          className="w-full nx-button-secondary min-h-[44px] font-medium">
+          Lewati
         </button>
       </div>
     </motion.div>

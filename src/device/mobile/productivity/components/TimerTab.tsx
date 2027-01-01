@@ -121,20 +121,20 @@ export default function TimerTab({
       className="flex flex-col items-center space-y-6"
     >
       <div className="text-center">
-        <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400">Timer Fokus Pomodoro</h3>
-        <p className="text-[10px] text-zinc-500 mt-0.5">Fokus penuh 25 menit lalu istirahat sejenak</p>
+        <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">Timer Fokus Pomodoro</h3>
+        <p className="text-[10px] text-[var(--text-tertiary)] mt-0.5">Fokus penuh 25 menit lalu istirahat sejenak</p>
       </div>
 
       {/* Mode Switches */}
-      <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-2xl w-full">
+      <div className="flex bg-[var(--surface)] border border-[var(--border)] p-1 rounded-2xl w-full">
         {(["WORK", "SHORT", "LONG"] as const).map((m) => (
           <button
             key={m}
             onClick={() => handleModeChange(m)}
             className={`flex-1 py-2 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${
               mode === m
-                ? "bg-zinc-800 text-white shadow"
-                : "text-zinc-500 hover:text-zinc-300"
+                ? "bg-[var(--surface-secondary)] text-[var(--text-primary)] shadow"
+                : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
             }`}
           >
             {m === "WORK" && "Fokus"}
@@ -183,7 +183,7 @@ export default function TimerTab({
 
         {/* Digital Clock display */}
         <div className="absolute flex flex-col items-center">
-          <span className="text-3xl font-black tracking-tight text-white">{formatTime(timeLeft)}</span>
+          <span className="text-3xl font-black tracking-tight text-[var(--text-primary)]">{formatTime(timeLeft)}</span>
           <span className={`text-[9px] font-black uppercase tracking-widest mt-1.5 px-2 py-0.5 rounded-full ${MODE_CONFIG[mode].color}`}>
             {config.label}
           </span>
@@ -195,7 +195,7 @@ export default function TimerTab({
         {/* Reset button */}
         <button
           onClick={resetTimer}
-          className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-850 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center active:scale-95 transition-all"
+          className="w-10 h-10 rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center active:scale-95 transition-all"
         >
           <RotateCcw className="w-4 h-4" />
         </button>
@@ -213,22 +213,22 @@ export default function TimerTab({
         </button>
 
         {/* Completed Indicator */}
-        <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-850 text-zinc-400 flex flex-col items-center justify-center">
-          <span className="text-xs font-black text-white">{completedSessions}</span>
-          <span className="text-[7px] uppercase font-bold text-zinc-500">Sesi</span>
+        <div className="w-10 h-10 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] flex flex-col items-center justify-center">
+          <span className="text-xs font-black text-[var(--text-primary)]">{completedSessions}</span>
+          <span className="text-[7px] uppercase font-bold text-[var(--text-tertiary)]">Sesi</span>
         </div>
       </div>
 
       {/* Daily Target Summary Card */}
-      <div className="bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-4.5 flex items-center justify-between w-full">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4.5 flex items-center justify-between w-full">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center border border-violet-500/10">
             <Award className="w-4.5 h-4.5" />
           </div>
           <div>
-            <h4 className="text-[10px] font-black text-zinc-400 uppercase tracking-wider">Total Hari Ini</h4>
-            <p className="text-xs font-semibold text-zinc-500 mt-0.5">
-              Target Fokus Harian: <span className="text-white font-bold">{focusMinutesToday} / 60 Menit</span>
+            <h4 className="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-wider">Total Hari Ini</h4>
+            <p className="text-xs font-semibold text-[var(--text-tertiary)] mt-0.5">
+              Target Fokus Harian: <span className="text-[var(--text-primary)] font-bold">{focusMinutesToday} / 60 Menit</span>
             </p>
           </div>
         </div>

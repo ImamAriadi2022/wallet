@@ -10,10 +10,10 @@ export default function SettingsFeedback() {
 
   if (moduleFlags.feedback === "DISABLED") {
     return (
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 text-center space-y-4">
-        <MessageSquareText className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />
-        <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Belum ada survey aktif saat ini.</h3>
-        <p className="text-xs text-zinc-500">Fitur feedback sedang dinonaktifkan oleh administrator.</p>
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-8 text-center space-y-2.5 shadow-[var(--shadow-card)]">
+        <MessageSquareText className="w-8 h-8 text-[var(--text-tertiary)] mx-auto" strokeWidth={1.5} />
+        <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Belum ada survey aktif saat ini.</h3>
+        <p className="text-[13px] text-[var(--text-secondary)]">Fitur feedback sedang dinonaktifkan oleh administrator.</p>
       </div>
     )
   }
@@ -22,10 +22,10 @@ export default function SettingsFeedback() {
 
   if (activeSurveys.length === 0) {
     return (
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 text-center space-y-4">
-        <MessageSquareText className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />
-        <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Belum ada survey aktif saat ini.</h3>
-        <p className="text-xs text-zinc-500">Silakan cek kembali nanti untuk survey terbaru.</p>
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-8 text-center space-y-2.5 shadow-[var(--shadow-card)]">
+        <MessageSquareText className="w-8 h-8 text-[var(--text-tertiary)] mx-auto" strokeWidth={1.5} />
+        <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Belum ada survey aktif saat ini.</h3>
+        <p className="text-[13px] text-[var(--text-secondary)]">Silakan cek kembali nanti untuk survey terbaru.</p>
       </div>
     )
   }
@@ -36,10 +36,10 @@ export default function SettingsFeedback() {
     )
     if (alreadySubmitted) {
       return (
-        <div key={campaign.id} className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 text-center space-y-4">
-          <Check className="w-10 h-10 text-emerald-500 mx-auto" />
-          <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{campaign.title}</h3>
-          <p className="text-xs text-zinc-500">Anda sudah mengisi survey ini. Terima kasih atas partisipasi Anda!</p>
+        <div key={campaign.id} className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-6 text-center space-y-2.5 shadow-[var(--shadow-card)]">
+          <Check className="w-8 h-8 text-[var(--success)] mx-auto" strokeWidth={1.75} />
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">{campaign.title}</h3>
+          <p className="text-[13px] text-[var(--text-secondary)]">Anda sudah mengisi survey ini. Terima kasih atas partisipasi Anda!</p>
         </div>
       )
     }
@@ -70,25 +70,25 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
 
   if (submitted) {
     return (
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 text-center space-y-4">
-        <Send className="w-10 h-10 text-emerald-500 mx-auto" />
-        <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Feedback Terkirim!</h3>
-        <p className="text-xs text-zinc-500">Terima kasih atas saran dan masukan Anda untuk NEXAI OS.</p>
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-8 text-center space-y-2.5 shadow-[var(--shadow-card)]">
+        <Send className="w-8 h-8 text-[var(--success)] mx-auto" strokeWidth={1.75} />
+        <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Feedback Terkirim!</h3>
+        <p className="text-[13px] text-[var(--text-secondary)]">Terima kasih atas saran dan masukan Anda untuk NexAI.</p>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 space-y-6">
+    <form onSubmit={handleSubmit} className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-6 space-y-6 shadow-[var(--shadow-card)]">
       <div>
-        <h3 className="text-sm font-bold text-zinc-900 dark:text-white">{campaign.title}</h3>
-        <p className="text-xs text-zinc-500 mt-1">{campaign.description}</p>
+        <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{campaign.title}</h3>
+        <p className="text-[13px] text-[var(--text-secondary)] mt-1">{campaign.description}</p>
       </div>
 
       {campaign.questions.map((q, idx) => (
         <div key={q.id} className="space-y-2">
-          <label className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 text-[10px] font-black flex items-center justify-center shrink-0">
+          <label className="text-[13px] font-medium text-[var(--text-primary)] flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums">
               {idx + 1}
             </span>
             {q.question}
@@ -101,29 +101,29 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
                   key={star}
                   type="button"
                   onClick={() => setAnswers(a => ({ ...a, [q.id]: String(star) }))}
-                  className={`p-2 rounded-xl transition-all ${
+                  className={`p-2 rounded-[8px] transition-colors cursor-pointer ${
                     answers[q.id] === String(star)
-                      ? "text-yellow-400 bg-yellow-400/10 border border-yellow-400/30"
-                      : "text-zinc-300 dark:text-zinc-600 hover:text-yellow-400"
+                      ? "text-[var(--warning)] bg-[var(--surface-secondary)] border border-[var(--border)]"
+                      : "text-[var(--text-tertiary)] hover:text-[var(--warning)]"
                   }`}
                 >
-                  <Star className={`w-6 h-6 ${answers[q.id] === String(star) ? "fill-yellow-400" : ""}`} />
+                  <Star className={`w-5 h-5 ${answers[q.id] === String(star) ? "fill-current" : ""}`} strokeWidth={1.75} />
                 </button>
               ))}
             </div>
           )}
 
           {q.type === "yes_no" && (
-            <div className="flex gap-3">
+            <div className="flex gap-2.5">
               {["yes", "no"].map(opt => (
                 <button
                   key={opt}
                   type="button"
                   onClick={() => setAnswers(a => ({ ...a, [q.id]: opt }))}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
+                  className={`px-4 py-2 rounded-[8px] text-[13px] font-medium transition-colors border cursor-pointer ${
                     answers[q.id] === opt
-                      ? "bg-violet-600 text-white border-violet-600"
-                      : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-violet-400"
+                      ? "bg-[var(--accent)] text-[var(--primary-foreground)] border-[var(--accent)]"
+                      : "bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border)] hover:border-[var(--separator)]"
                   }`}
                 >
                   {opt === "yes" ? "Ya" : "Tidak"}
@@ -139,10 +139,10 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
                   key={opt}
                   type="button"
                   onClick={() => setAnswers(a => ({ ...a, [q.id]: opt }))}
-                  className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+                  className={`w-full text-left px-4 py-2.5 rounded-[10px] text-[13px] font-medium transition-colors border cursor-pointer ${
                     answers[q.id] === opt
-                      ? "bg-violet-600 text-white border-violet-600"
-                      : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-violet-400"
+                      ? "bg-[var(--accent)] text-[var(--primary-foreground)] border-[var(--accent)]"
+                      : "bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border)] hover:border-[var(--separator)]"
                   }`}
                 >
                   {opt}
@@ -171,10 +171,10 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
                         }
                       })
                     }}
-                    className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+                    className={`w-full text-left px-4 py-2.5 rounded-[10px] text-[13px] font-medium transition-colors border cursor-pointer ${
                       isSelected
-                        ? "bg-violet-600 text-white border-violet-600"
-                        : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-violet-400"
+                        ? "bg-[var(--accent)] text-[var(--primary-foreground)] border-[var(--accent)]"
+                        : "bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border)] hover:border-[var(--separator)]"
                     }`}
                   >
                     {isSelected ? "✓ " : ""}{opt}
@@ -189,7 +189,7 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
               type="text"
               value={(answers[q.id] as string) || ""}
               onChange={e => setAnswers(a => ({ ...a, [q.id]: e.target.value }))}
-              className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+              className="nx-input"
               placeholder="Ketik jawaban Anda..."
             />
           )}
@@ -199,7 +199,7 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
               value={(answers[q.id] as string) || ""}
               onChange={e => setAnswers(a => ({ ...a, [q.id]: e.target.value }))}
               rows={3}
-              className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none resize-none"
+              className="nx-textarea resize-none"
               placeholder="Ketik jawaban Anda..."
             />
           )}
@@ -208,9 +208,9 @@ function FeedbackForm({ campaign, userName, userId, onSubmit }: {
 
       <button
         type="submit"
-        className="w-full nx-btn-primary-solid text-white py-3 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
+        className="w-full nx-button-primary min-h-[42px]"
       >
-        <Send className="w-4 h-4" />
+        <Send className="w-4 h-4" strokeWidth={1.75} />
         Kirim Feedback
       </button>
     </form>

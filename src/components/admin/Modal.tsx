@@ -67,10 +67,10 @@ export function Modal({ open, onClose, title, size = "md", children, footer, cla
             )}
           >
             {title && (
-              <div className={cn("flex items-center justify-between px-6 py-4 border-b sticky top-0", colors.border.DEFAULT, colors.background.card)}>
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--surface)]">
                 <h2 className={cn(typography.headline.small, colors.text.primary)}>{title}</h2>
-                <button onClick={onClose} className={cn("p-1 transition-colors", colors.text.muted, `hover:${colors.text.primary}`, `hover:${colors.surface.hover}`, radius.lg)}>
-                  <X className="w-5 h-5" />
+                <button onClick={onClose} className="p-1.5 transition-colors text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] rounded-[8px] cursor-pointer">
+                  <X className="w-5 h-5" strokeWidth={1.75} />
                 </button>
               </div>
             )}

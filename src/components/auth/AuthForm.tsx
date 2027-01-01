@@ -29,67 +29,68 @@ export default function AuthForm({ onLogin, onRegister, onForgotPassword, authEr
   return (
     <motion.div
       key="auth"
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.25 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.18 }}
     >
-      <div className="flex flex-col items-center mb-6">
-        <div className={cn("w-10 h-10 bg-zinc-900 flex items-center justify-center mb-2 overflow-hidden", radius["2xl"], shadows.md)}>
-          <Image src="/assets/logonexai.webp" alt="Nexai" width={40} height={40} className="w-full h-full object-cover" />
+      <div className="flex flex-col items-center mb-7">
+        <div className="w-12 h-12 rounded-[12px] border border-[var(--border)] bg-[var(--surface-secondary)] flex items-center justify-center mb-3 overflow-hidden">
+          <Image src="/assets/logonexai.webp" alt="Nexai" width={48} height={48} className="w-full h-full object-cover" />
         </div>
-        <h2 className={cn("text-lg font-black tracking-tight", colors.text.inverse)}>NEXAI OS</h2>
-        <p className={cn("text-[10px] mt-0.5", colors.text.secondary)}>Personal Intelligent Operating System</p>
+        <h2 className="text-[20px] font-semibold tracking-tight text-[var(--text-primary)]">NexAI</h2>
+        <p className="text-[13px] text-[var(--text-secondary)] mt-1 text-center">Personal Workspace</p>
       </div>
 
       {authView === "login" && (
         <form onSubmit={(e) => { e.preventDefault(); onLogin(email, password) }} className="space-y-4">
-          <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Masuk ke Sistem</h3>
+          <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Masuk ke Akun</h3>
 
           {authError && (
-            <div className={cn("text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 font-semibold", radius.xl)}>
+            <div className="text-[13px] bg-[var(--danger)]/10 border border-[var(--danger)]/25 text-[var(--danger)] p-3 font-medium rounded-[10px]">
               {authError}
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Alamat Email</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Alamat Email</label>
             <div className="relative">
-              <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
               <input type="email" placeholder="nama@email.com" value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:ring-1 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none transition-colors", radius.input, colors.border.focus, colors.text.inverse)} />
+                className="nx-input pl-10 min-h-[44px]" />
             </div>
           </div>
 
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Password</label>
+              <label className="text-[12px] font-medium text-[var(--text-secondary)]">Password</label>
               <button type="button" onClick={() => setAuthView("forgot")}
-                className="text-[10px] font-black text-violet-400 hover:text-violet-300">Lupa?</button>
+                className="text-[12px] font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] rounded-[6px] cursor-pointer">Lupa password?</button>
             </div>
             <div className="relative">
-              <Key className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+              <Key className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
               <input type={showPassword ? "text" : "password"} placeholder="••••••••" value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:ring-1 py-3 pl-11 pr-11 text-xs font-semibold placeholder-zinc-650 outline-none transition-colors", radius.input, colors.border.focus, colors.text.inverse)} />
+                className="nx-input pl-10 pr-11 min-h-[44px]" />
               <button type="button" onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3.5 text-zinc-550 hover:text-zinc-400">
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-[7px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer z-10 focus-visible:outline-offset-0"
+                aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}>
+                {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.75} /> : <Eye className="w-4 h-4" strokeWidth={1.75} />}
               </button>
             </div>
           </div>
 
           <button type="submit"
-            className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all duration-200", radius.xl, colors.text.inverse)}>
-            Verifikasi Akun
+            className="w-full nx-button-primary min-h-[44px] font-medium mt-2">
+            Masuk
           </button>
 
-          <div className="text-center mt-5">
-            <p className={cn("text-xs font-semibold", colors.text.secondary)}>
+          <div className="text-center pt-3">
+            <p className="text-[13px] text-[var(--text-secondary)]">
               Belum punya akun?{" "}
               <button type="button" onClick={() => setAuthView("register")}
-                className="font-black text-violet-400 hover:text-violet-300 transition-colors">Daftar Baru</button>
+                className="font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] cursor-pointer">Daftar Baru</button>
             </p>
           </div>
         </form>
@@ -97,64 +98,64 @@ export default function AuthForm({ onLogin, onRegister, onForgotPassword, authEr
 
       {authView === "register" && (
         <form onSubmit={(e) => { e.preventDefault(); onRegister(name, email, username, password) }} className="space-y-4">
-          <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Buat Akun Baru</h3>
+          <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Buat Akun Baru</h3>
 
           {authError && (
-            <div className={cn("text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-3 font-semibold", radius.xl)}>
+            <div className="text-[13px] bg-[var(--danger)]/10 border border-[var(--danger)]/25 text-[var(--danger)] p-3 font-medium rounded-[10px]">
               {authError}
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Nama Lengkap</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Nama Lengkap</label>
             <div className="relative">
-              <User className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
               <input type="text" placeholder="Nama Lengkap" value={name}
                 onChange={(e) => setName(e.target.value)}
-                className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)} />
+                className="nx-input pl-10 min-h-[44px]" />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Email</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Email</label>
             <div className="relative">
-              <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
               <input type="email" placeholder="nama@email.com" value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)} />
+                className="nx-input pl-10 min-h-[44px]" />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Username</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Username</label>
             <div className="relative">
-              <UserCheck className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+              <UserCheck className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
               <input type="text" placeholder="username_kamu" value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)} />
+                className="nx-input pl-10 min-h-[44px]" />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Password</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Password</label>
             <div className="relative">
-              <Key className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+              <Key className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
               <input type="password" placeholder="••••••••" value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)} />
+                className="nx-input pl-10 min-h-[44px]" />
             </div>
           </div>
 
           <button type="submit"
-            className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all", radius.xl, colors.text.inverse)}>
+            className="w-full nx-button-primary min-h-[44px] font-medium mt-2">
             Daftar Akun Baru
           </button>
 
-          <div className="text-center mt-5">
-            <p className={cn("text-xs font-semibold", colors.text.secondary)}>
+          <div className="text-center pt-3">
+            <p className="text-[13px] text-[var(--text-secondary)]">
               Sudah punya akun?{" "}
               <button type="button" onClick={() => setAuthView("login")}
-                className="font-black text-violet-400 hover:text-violet-300 transition-colors">Masuk</button>
+                className="font-medium text-[var(--accent)] hover:text-[var(--accent-hover)] cursor-pointer">Masuk</button>
             </p>
           </div>
         </form>
@@ -162,43 +163,43 @@ export default function AuthForm({ onLogin, onRegister, onForgotPassword, authEr
 
       {authView === "forgot" && (
         <form onSubmit={(e) => { e.preventDefault(); onForgotPassword(forgotEmail); setForgotSent(true) }} className="space-y-4">
-          <h3 className={cn("text-sm font-bold mb-2", colors.text.inverse)}>Lupa Password</h3>
-          <p className={cn("text-xs font-semibold leading-relaxed", colors.text.muted)}>
-            Masukkan email terdaftar. Kami akan mengirimkan mock link pemulihan akun Anda.
+          <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">Lupa Password</h3>
+          <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+            Masukkan email terdaftar. Kami akan mengirimkan link pemulihan akun Anda.
           </p>
 
           {!forgotSent ? (
             <>
               <div className="space-y-1.5">
-                <label className={cn("text-[10px] font-black uppercase tracking-wider", colors.text.muted)}>Email Address</label>
+                <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Email Address</label>
                 <div className="relative">
-                  <Mail className={cn("absolute left-3.5 top-3.5 w-4 h-4", colors.text.secondary)} />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)] pointer-events-none z-10" strokeWidth={1.75} />
                   <input type="email" placeholder="nama@email.com" value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
-                    className={cn("w-full bg-zinc-950/40 border border-zinc-800 focus:border-violet-500 py-3 pl-11 pr-4 text-xs font-semibold placeholder-zinc-650 outline-none", radius.xl, colors.text.inverse)} />
+                    className="nx-input pl-10 min-h-[44px]" />
                 </div>
               </div>
               <button type="submit"
-                className={cn("w-full nx-btn-primary nx-btn-primary-glow py-3.5 text-xs font-black transition-all", radius.xl, colors.text.inverse)}>
+                className="w-full nx-button-primary min-h-[44px] font-medium">
                 Kirim Kode Reset
               </button>
             </>
           ) : (
-            <div className="text-center space-y-4 py-2">
-              <div className={cn("w-12 h-12 bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center justify-center mx-auto", radius.full)}>
-                <Mail className="w-6 h-6" />
+            <div className="text-center space-y-3 py-2">
+              <div className="w-11 h-11 bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center mx-auto rounded-full">
+                <Mail className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <h4 className={cn("text-xs font-bold", colors.text.inverse)}>Email Terkirim</h4>
-              <p className={cn("text-[11px] font-semibold max-w-xs mx-auto", colors.text.muted)}>
-                Mock link instruksi pemulihan telah dikirim ke <span className={cn("font-bold", colors.text.inverse)}>{forgotEmail}</span>.
+              <h4 className="text-[14px] font-semibold text-[var(--text-primary)]">Email Terkirim</h4>
+              <p className="text-[13px] text-[var(--text-secondary)] max-w-xs mx-auto">
+                Link instruksi pemulihan telah dikirim ke <span className="font-medium text-[var(--text-primary)]">{forgotEmail}</span>.
               </p>
             </div>
           )}
 
-          <div className="text-center mt-6">
+          <div className="text-center pt-3">
             <button type="button" onClick={() => { setForgotSent(false); setAuthView("login") }}
-              className={cn("text-xs font-black hover:text-zinc-200", colors.text.muted)}>
-              Batal & Kembali ke Login
+              className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer">
+              Kembali ke Login
             </button>
           </div>
         </form>

@@ -30,11 +30,11 @@ export default function SettingsSecurity() {
 
   return (
     <>
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
-        <h3 className="text-xs font-bold text-zinc-900 dark:text-white mb-2">Setup Kode PIN</h3>
-        <p className="text-[10px] text-zinc-400 mb-4">PIN ini digunakan untuk mengamankan layar kunci Biometrik / PIN pad `/unlock` Anda.</p>
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 sm:p-6 shadow-[var(--shadow-card)]">
+        <h3 className="text-[14px] font-semibold text-[var(--text-primary)] mb-1">Setup Kode PIN</h3>
+        <p className="text-[12px] text-[var(--text-secondary)] mb-4">PIN ini digunakan untuk mengamankan layar kunci Biometrik / PIN pad Anda.</p>
 
-        <form onSubmit={handleSavePin} className="flex gap-2 max-w-sm">
+        <form onSubmit={handleSavePin} className="flex gap-2.5 max-w-sm">
           <div className="relative flex-1">
             <input
               type={showPin ? "text" : "password"}
@@ -43,73 +43,78 @@ export default function SettingsSecurity() {
               required
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
-              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl py-2.5 pl-4 pr-10 text-xs font-medium dark:text-white outline-none"
+              className="nx-input pr-11 min-h-[42px]"
             />
             <button
               type="button"
               onClick={() => setShowPin(!showPin)}
-              className="absolute right-3.5 top-3 text-zinc-500"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-[7px] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors cursor-pointer"
+              aria-label={showPin ? "Sembunyikan PIN" : "Lihat PIN"}
             >
-              {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPin ? <EyeOff className="w-4 h-4" strokeWidth={1.75} /> : <Eye className="w-4 h-4" strokeWidth={1.75} />}
             </button>
           </div>
           <button
             type="submit"
             disabled={pinInput.length !== 4}
-            className="nx-btn-primary-solid disabled:bg-zinc-200 dark:disabled:bg-zinc-800 text-white rounded-xl px-4 py-2.5 text-xs font-bold transition-all shadow-sm"
+            className="nx-button-primary min-h-[42px] whitespace-nowrap"
           >
             Set PIN
           </button>
         </form>
 
         {pinSuccess && (
-          <span className="text-[10px] font-bold text-emerald-500 mt-2 flex items-center gap-1">
-            <Check className="w-3.5 h-3.5" /> PIN Keamanan Baru Berhasil Diaktifkan!
+          <span className="text-[12px] font-medium text-[var(--success)] mt-2.5 flex items-center gap-1.5">
+            <Check className="w-4 h-4" strokeWidth={1.75} /> PIN Keamanan Baru Berhasil Diaktifkan!
           </span>
         )}
         {pinError && (
-          <span className="text-[10px] font-bold text-red-500 mt-2 block">{pinError}</span>
+          <span className="text-[12px] font-medium text-[var(--danger)] mt-2.5 block">{pinError}</span>
         )}
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
-        <h3 className="text-xs font-bold text-zinc-900 dark:text-white mb-4">Sesi Browser Aktif</h3>
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] overflow-hidden shadow-[var(--shadow-card)]">
+        <div className="px-5 sm:px-6 py-4 border-b border-[var(--border)]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Sesi Browser Aktif</h3>
+        </div>
 
-        <div className="space-y-3.5">
+        <div className="divide-y divide-[var(--border)]">
           {activeSessions.map((sess) => (
             <div
               key={sess.id}
-              className="flex items-center justify-between p-3.5 bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-100 dark:border-zinc-850 rounded-2xl"
+              className="flex items-center justify-between gap-3 px-5 sm:px-6 py-3.5"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-8.5 h-8.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-300 flex items-center justify-center">
-                  <Smartphone className="w-4 h-4" />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-[10px] bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-secondary)] flex items-center justify-center shrink-0">
+                  <Smartphone className="w-4 h-4" strokeWidth={1.75} />
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-zinc-900 dark:text-white">{sess.device}</h4>
-                  <div className="flex items-center gap-3 text-[9px] text-zinc-450 mt-0.5 font-bold">
-                    <span className="flex items-center gap-0.5"><MapPin className="w-3 h-3 text-zinc-400" />{sess.location}</span>
-                    <span>IP: {sess.ipAddress}</span>
+                <div className="min-w-0">
+                  <h4 className="text-[13px] font-medium text-[var(--text-primary)] truncate">{sess.device}</h4>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[var(--text-tertiary)] mt-0.5">
+                    <span className="flex items-center gap-1"><MapPin className="w-3 h-3" strokeWidth={1.75} />{sess.location}</span>
+                    <span className="tabular-nums">IP: {sess.ipAddress}</span>
                   </div>
                 </div>
               </div>
-              <span className="text-[9px] text-zinc-400 font-bold">{sess.startedAt}</span>
+              <span className="text-[11px] text-[var(--text-tertiary)] tabular-nums shrink-0">{sess.startedAt}</span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
-        <h3 className="text-xs font-bold text-zinc-900 dark:text-white mb-4">Riwayat Log Masuk</h3>
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] overflow-hidden shadow-[var(--shadow-card)]">
+        <div className="px-5 sm:px-6 py-4 border-b border-[var(--border)]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Riwayat Log Masuk</h3>
+        </div>
 
-        <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1 no-scrollbar text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+        <div className="divide-y divide-[var(--border)] max-h-56 overflow-y-auto">
           {loginHistory.map((log) => (
-            <div key={log.id} className="flex justify-between items-center p-2 bg-zinc-50 dark:bg-zinc-950/40 border border-zinc-100 dark:border-zinc-850 rounded-xl">
-              <div className="flex items-center gap-2">
-                <span className={`w-2 h-2 rounded-full ${log.status === "Success" ? "bg-emerald-500" : "bg-red-500"}`} />
-                <span>{log.device} ({log.location})</span>
+            <div key={log.id} className="flex justify-between items-center gap-3 px-5 sm:px-6 py-3 text-[12px]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className={`w-2 h-2 rounded-full shrink-0 ${log.status === "Success" ? "bg-[var(--success)]" : "bg-[var(--danger)]"}`} />
+                <span className="text-[var(--text-primary)] truncate">{log.device} ({log.location})</span>
               </div>
-              <span className="text-[9px] text-zinc-400 font-bold">{log.timestamp}</span>
+              <span className="text-[11px] text-[var(--text-tertiary)] tabular-nums shrink-0">{log.timestamp}</span>
             </div>
           ))}
         </div>

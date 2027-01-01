@@ -29,8 +29,8 @@ export default function DebtsTab({
       {/* Header and Add Debt */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400">Hutang & Piutang</h3>
-          <p className="text-[10px] text-zinc-500 mt-0.5">Catatan pinjaman uang sosial</p>
+          <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">Hutang & Piutang</h3>
+          <p className="text-[10px] text-[var(--text-tertiary)] mt-0.5">Catatan pinjaman uang sosial</p>
         </div>
         <button
           onClick={() => setDebtModalOpen(true)}
@@ -48,7 +48,7 @@ export default function DebtsTab({
             <div
               key={debt.id}
               onClick={() => setPayDebtModalOpen(debt)}
-              className="bg-zinc-900/50 border border-zinc-800/85 rounded-2xl p-4 cursor-pointer hover:bg-zinc-900/80 transition-colors flex justify-between items-center"
+              className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 cursor-pointer hover:bg-[var(--surface-secondary)] transition-colors flex justify-between items-center"
             >
               <div>
                 <div className="flex items-center gap-2">
@@ -62,10 +62,10 @@ export default function DebtsTab({
                   >
                     {debt.type === "DEBT" ? "Hutang" : "Piutang"}
                   </span>
-                  <h4 className="text-xs font-bold text-white">{debt.name}</h4>
+                  <h4 className="text-xs font-bold text-[var(--text-primary)]">{debt.name}</h4>
                 </div>
                 {debt.dueDate && (
-                  <p className="text-[9px] text-zinc-500 mt-1">Jatuh Tempo: {debt.dueDate}</p>
+                  <p className="text-[9px] text-[var(--text-tertiary)] mt-1">Jatuh Tempo: {debt.dueDate}</p>
                 )}
               </div>
 
@@ -73,12 +73,12 @@ export default function DebtsTab({
                 <p className={cn("text-xs font-black", debt.type === "DEBT" ? "text-red-400" : "text-emerald-400")}>
                   {formatCurrency(debt.remainingAmount)}
                 </p>
-                <span className="text-[8px] text-zinc-500 font-bold block mt-0.5">Tap untuk bayar</span>
+                <span className="text-[8px] text-[var(--text-tertiary)] font-bold block mt-0.5">Tap untuk bayar</span>
               </div>
             </div>
           ))
         ) : (
-          <div className="text-center py-10 text-zinc-500 text-xs">Belum ada hutang/piutang aktif.</div>
+          <div className="text-center py-10 text-[var(--text-tertiary)] text-xs">Belum ada hutang/piutang aktif.</div>
         )}
       </div>
     </motion.div>

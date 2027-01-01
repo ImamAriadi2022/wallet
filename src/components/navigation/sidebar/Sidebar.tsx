@@ -12,9 +12,9 @@ export default function Sidebar() {
   const isAdmin = currentUser.username === "admin"
 
   return (
-    <aside className={cn("hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 border-r p-6 z-30 transition-colors duration-300", colors.border.light, colors.background.card)}>
+    <aside className="hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 border-r border-[var(--border)] bg-[var(--surface)] px-3.5 py-5 z-30 transition-colors duration-150">
       <SidebarHeader isAdmin={isAdmin} />
-      <nav className="flex-1 flex flex-col gap-0.5 overflow-y-auto pr-1 no-scrollbar">
+      <nav className="flex-1 flex flex-col gap-0.5 overflow-y-auto px-0.5">
         <SidebarMenu isAdmin={isAdmin} />
       </nav>
       <SidebarUserSection />

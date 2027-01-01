@@ -17,13 +17,13 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: `${colors.primary.bg} ${colors.text.inverse} ${colors.primary.hover} ${colors.primary.ring}`,
-  secondary: `${colors.secondary.bg} ${colors.text.inverse} ${colors.secondary.hover} ${colors.secondary.ring}`,
-  outline: `border-2 ${colors.primary.border} ${colors.primary.text} hover:${colors.primary.bg} hover:${colors.text.inverse}`,
+  primary: `${colors.primary.bg} text-[var(--primary-foreground)] ${colors.primary.hover} ${colors.primary.ring}`,
+  secondary: "bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--border)]",
+  outline: "border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--primary-foreground)]",
   ghost: `${colors.primary.text} ${colors.surface.hover}`,
-  danger: `${colors.danger.bg} ${colors.text.inverse} ${colors.danger.hover} ${colors.danger.ring}`,
-  success: `${colors.success.bg} ${colors.text.inverse} ${colors.success.hover} ${colors.success.ring}`,
-  warning: `${colors.warning.bg} ${colors.text.inverse} ${colors.warning.hover} ${colors.warning.ring}`,
+  danger: `${colors.danger.bg} text-[var(--danger-foreground)] ${colors.danger.hover} ${colors.danger.ring}`,
+  success: `${colors.success.bg} text-[var(--success-foreground)] ${colors.success.hover} ${colors.success.ring}`,
+  warning: `${colors.warning.bg} text-[var(--warning-foreground)] ${colors.warning.hover} ${colors.warning.ring}`,
 }
 
 const sizeStyles: Record<ButtonSize, string> = {

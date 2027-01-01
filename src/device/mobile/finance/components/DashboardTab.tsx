@@ -43,17 +43,23 @@ export default function DashboardTab({
       className="space-y-4"
     >
       {/* Summary Cards */}
-      <div className="bg-gradient-to-br from-violet-600 to-violet-800 rounded-2xl p-5 shadow-lg border border-violet-500/20">
-        <p className="text-[10px] font-black uppercase tracking-wider text-violet-200">Kekayaan Bersih</p>
-        <h2 className="text-2xl font-black text-white mt-1">{formatCurrency(netWorth)}</h2>
-        <div className="flex gap-4 mt-3 pt-3 border-t border-white/10 text-[10px] text-violet-200">
-          <div className="flex items-center gap-1.5">
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-300" />
-            <span>Pemasukan: {formatCurrency(monthlyIncome)}</span>
+      <div className="bg-[var(--surface)] rounded-[14px] p-5 shadow-[var(--shadow-card)] border border-[var(--border)]">
+        <p className="text-[12px] font-medium text-[var(--text-secondary)]">Kekayaan Bersih</p>
+        <h2 className="text-[28px] font-semibold tracking-tight text-[var(--text-primary)] tabular-nums mt-1 leading-tight">{formatCurrency(netWorth)}</h2>
+        <div className="grid grid-cols-2 gap-4 mt-4 pt-3.5 border-t border-[var(--border)]">
+          <div>
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-tertiary)]">
+              <TrendingUp className="w-3.5 h-3.5 text-[var(--success)]" strokeWidth={1.75} />
+              <span>Pemasukan</span>
+            </div>
+            <p className="text-[13px] font-semibold text-[var(--success)] tabular-nums mt-0.5">{formatCurrency(monthlyIncome)}</p>
           </div>
-          <div className="flex items-center gap-1.5">
-            <TrendingDown className="w-3.5 h-3.5 text-red-300" />
-            <span>Pengeluaran: {formatCurrency(monthlyExpense)}</span>
+          <div>
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-tertiary)]">
+              <TrendingDown className="w-3.5 h-3.5 text-[var(--danger)]" strokeWidth={1.75} />
+              <span>Pengeluaran</span>
+            </div>
+            <p className="text-[13px] font-semibold text-[var(--danger)] tabular-nums mt-0.5">{formatCurrency(monthlyExpense)}</p>
           </div>
         </div>
       </div>
@@ -61,35 +67,35 @@ export default function DashboardTab({
       {/* Merged Balance Card (Physical + Digital Balance) */}
       <button
         onClick={() => setActiveTab("transactions")}
-        className="w-full text-left bg-zinc-900/50 hover:bg-zinc-900 border border-zinc-800/80 rounded-2xl p-4.5 transition-all flex items-center justify-between"
+        className="w-full text-left bg-[var(--surface)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] rounded-2xl p-4.5 transition-all flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/10">
             <Wallet className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-xs font-black text-zinc-400 uppercase tracking-wider">Balance (Cash + Saldo)</h3>
-            <p className="text-lg font-black text-white mt-0.5">{formatCurrency(balance)}</p>
+            <h3 className="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider">Balance (Cash + Saldo)</h3>
+            <p className="text-lg font-black text-[var(--text-primary)] mt-0.5">{formatCurrency(balance)}</p>
           </div>
         </div>
-        <PlusCircle className="w-5 h-5 text-zinc-600" />
+        <PlusCircle className="w-5 h-5 text-[var(--text-tertiary)]" />
       </button>
 
       {/* Tabungan Summary */}
       <button
         onClick={() => setActiveTab("savings")}
-        className="w-full text-left bg-zinc-900/50 hover:bg-zinc-900 border border-zinc-800/80 rounded-2xl p-4.5 transition-all flex items-center justify-between"
+        className="w-full text-left bg-[var(--surface)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] rounded-2xl p-4.5 transition-all flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center border border-violet-500/10">
             <PiggyBank className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-xs font-black text-zinc-400 uppercase tracking-wider">Tabungan & Goals</h3>
-            <p className="text-lg font-black text-white mt-0.5">{formatCurrency(tabungan)}</p>
+            <h3 className="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider">Tabungan & Goals</h3>
+            <p className="text-lg font-black text-[var(--text-primary)] mt-0.5">{formatCurrency(tabungan)}</p>
           </div>
         </div>
-        <div className="text-[10px] text-zinc-500 font-bold bg-zinc-850 px-2 py-0.5 rounded-full border border-zinc-800 uppercase">
+        <div className="text-[10px] text-[var(--text-tertiary)] font-bold bg-[var(--surface-secondary)] px-2 py-0.5 rounded-full border border-[var(--border)] uppercase">
           {activeGoalsCount} Target
         </div>
       </button>
@@ -97,20 +103,20 @@ export default function DashboardTab({
       {/* Hutang Piutang Summary */}
       <button
         onClick={() => setActiveTab("debts")}
-        className="w-full text-left bg-zinc-900/50 hover:bg-zinc-900 border border-zinc-800/80 rounded-2xl p-4.5 transition-all flex items-center justify-between"
+        className="w-full text-left bg-[var(--surface)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] rounded-2xl p-4.5 transition-all flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center border border-rose-500/10">
             <HandCoins className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-xs font-black text-zinc-400 uppercase tracking-wider">Hutang & Piutang</h3>
-            <p className="text-sm font-semibold text-zinc-300 mt-1">
+            <h3 className="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider">Hutang & Piutang</h3>
+            <p className="text-sm font-semibold text-[var(--text-primary)] mt-1">
               Hutang: <span className="text-red-400 font-black">{formatCurrency(totalHutang)}</span> · Piutang: <span className="text-emerald-400 font-black">{formatCurrency(totalPiutang)}</span>
             </p>
           </div>
         </div>
-        <div className="text-[10px] text-zinc-500 font-bold bg-zinc-850 px-2 py-0.5 rounded-full border border-zinc-800 uppercase">
+        <div className="text-[10px] text-[var(--text-tertiary)] font-bold bg-[var(--surface-secondary)] px-2 py-0.5 rounded-full border border-[var(--border)] uppercase">
           {activeDebtsCount} Pinjaman
         </div>
       </button>
@@ -118,18 +124,18 @@ export default function DashboardTab({
       {/* Amplop Kondangan Summary */}
       <button
         onClick={() => setActiveTab("kondangan")}
-        className="w-full text-left bg-zinc-900/50 hover:bg-zinc-900 border border-zinc-800/80 rounded-2xl p-4.5 transition-all flex items-center justify-between"
+        className="w-full text-left bg-[var(--surface)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] rounded-2xl p-4.5 transition-all flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center border border-pink-500/10">
             <Gift className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-xs font-black text-zinc-400 uppercase tracking-wider">Amplop Kondangan</h3>
-            <p className="text-lg font-black text-white mt-0.5">{formatCurrency(totalKondanganSpent)}</p>
+            <h3 className="text-xs font-black text-[var(--text-secondary)] uppercase tracking-wider">Amplop Kondangan</h3>
+            <p className="text-lg font-black text-[var(--text-primary)] mt-0.5">{formatCurrency(totalKondanganSpent)}</p>
           </div>
         </div>
-        <div className="text-[10px] text-zinc-500 font-bold bg-zinc-850 px-2 py-0.5 rounded-full border border-zinc-800 uppercase">
+        <div className="text-[10px] text-[var(--text-tertiary)] font-bold bg-[var(--surface-secondary)] px-2 py-0.5 rounded-full border border-[var(--border)] uppercase">
           {weddingEventsCount} Acara
         </div>
       </button>

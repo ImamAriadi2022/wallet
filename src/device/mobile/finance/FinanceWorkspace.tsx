@@ -341,17 +341,17 @@ export default function MobileFinanceWorkspace() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen bg-zinc-950 pb-36 text-white relative"
+      className="flex flex-col min-h-screen bg-[var(--background)] pb-36 text-[var(--text-primary)] relative"
     >
       {/* Header */}
-      <div className="px-4 pt-6 pb-3 flex items-center justify-between border-b border-zinc-900">
+      <div className="px-4 pt-6 pb-3 flex items-center justify-between border-b border-[var(--border)]">
         <div className="flex items-center gap-3">
           <button onClick={() => setActiveCategory("home")} className="hover:text-violet-400 transition-colors">
-            <ArrowLeft className="w-5 h-5 text-zinc-400" />
+            <ArrowLeft className="w-5 h-5 text-[var(--text-secondary)]" />
           </button>
           <div>
             <h1 className="text-lg font-black tracking-tight">Finance Dashboard</h1>
-            <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">Mobile Hub</p>
+            <p className="text-[10px] text-[var(--text-tertiary)] font-semibold uppercase tracking-wider">Mobile Hub</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 text-[9px] font-black text-emerald-400 bg-emerald-950/40 border border-emerald-900/30 px-2 py-0.5 rounded-full uppercase tracking-wider">
@@ -495,7 +495,7 @@ export default function MobileFinanceWorkspace() {
         )}
       </AnimatePresence>
       {/* Bottom Sub-Navigation Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-zinc-900/95 border-t border-zinc-800/80 backdrop-blur-md px-2 py-2 flex items-center justify-around">
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] backdrop-blur-md px-2 py-2 flex items-center justify-around">
         {tabsConfig.map((tab) => {
           const Icon = tab.icon
           const active = activeTab === tab.id
@@ -505,7 +505,7 @@ export default function MobileFinanceWorkspace() {
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[10px] font-bold transition-all shrink-0",
-                active ? "text-violet-400" : "text-zinc-500 hover:text-white"
+                active ? "text-violet-400" : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
               )}
             >
               <Icon className="w-4.5 h-4.5" />

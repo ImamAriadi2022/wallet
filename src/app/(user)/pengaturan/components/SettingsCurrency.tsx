@@ -4,10 +4,10 @@ import { DollarSign } from "lucide-react"
 
 export default function SettingsCurrency() {
   return (
-    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 text-center space-y-4">
-      <DollarSign className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />
-      <h3 className="text-sm font-bold text-zinc-900 dark:text-white">Pengaturan Mata Uang</h3>
-      <p className="text-xs text-zinc-500">Fitur pengaturan mata uang dan format akan segera tersedia.</p>
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-8 text-center space-y-2.5 shadow-[var(--shadow-card)]">
+      <DollarSign className="w-8 h-8 text-[var(--text-tertiary)] mx-auto" strokeWidth={1.5} />
+      <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">Pengaturan Mata Uang</h3>
+      <p className="text-[13px] text-[var(--text-secondary)]">Fitur pengaturan mata uang dan format akan segera tersedia.</p>
     </div>
   )
 }

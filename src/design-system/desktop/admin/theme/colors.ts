@@ -102,7 +102,7 @@ export const colors = {
     link: "text-[var(--accent)] hover:text-[var(--accent-hover)]",
   },
   border: {
-    DEFAULT: "border border-[var(--border)]",
+    DEFAULT: "border-[var(--border)]",
     light: "border-[var(--border)]",
     focus: "focus:border-[var(--accent)]",
   },

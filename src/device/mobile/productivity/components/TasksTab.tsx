@@ -48,7 +48,7 @@ export default function TasksTab({
   const priorityColors = {
     HIGH: "bg-red-500/10 text-red-400 border-red-900/20",
     MEDIUM: "bg-amber-500/10 text-amber-400 border-amber-900/20",
-    LOW: "bg-zinc-800 text-zinc-400 border-zinc-700/50",
+    LOW: "bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--border)]",
     URGENT: "bg-rose-500/15 text-rose-500 border-rose-900/30"
   }
 
@@ -62,8 +62,8 @@ export default function TasksTab({
       {/* Header and Add button */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400">Daftar Tugas</h3>
-          <p className="text-[10px] text-zinc-500 mt-0.5">Kelola tugas dan aktivitas harian</p>
+          <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">Daftar Tugas</h3>
+          <p className="text-[10px] text-[var(--text-tertiary)] mt-0.5">Kelola tugas dan aktivitas harian</p>
         </div>
         <button
           onClick={() => setIsAdding(!isAdding)}
@@ -82,27 +82,27 @@ export default function TasksTab({
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             onSubmit={handleSubmit}
-            className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3.5 overflow-hidden"
+            className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5 overflow-hidden"
           >
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Judul Tugas</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Judul Tugas</label>
               <input
                 type="text"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Cth: Siapkan materi presentasi"
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
                 required
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Prioritas</label>
+                <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Prioritas</label>
                 <select
                   value={newPriority}
                   onChange={(e) => setNewPriority(e.target.value as any)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2 py-2.5 text-xs text-white focus:outline-none focus:border-violet-500 appearance-none"
+                  className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-2 py-2.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500 appearance-none"
                 >
                   <option value="HIGH">Tinggi</option>
                   <option value="MEDIUM">Sedang</option>
@@ -111,12 +111,12 @@ export default function TasksTab({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Tenggat Waktu</label>
+                <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Tenggat Waktu</label>
                 <input
                   type="date"
                   value={newDueDate}
                   onChange={(e) => setNewDueDate(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+                  className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none"
                 />
               </div>
             </div>
@@ -133,15 +133,15 @@ export default function TasksTab({
       </AnimatePresence>
 
       {/* Filter Tabs */}
-      <div className="flex bg-zinc-900/40 border border-zinc-850 p-1 rounded-xl">
+      <div className="flex bg-[var(--surface)] border border-[var(--border)] p-1 rounded-xl">
         {(["ALL", "TODO", "DONE", "HIGH"] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setFilter(tab)}
             className={`flex-1 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${
               filter === tab
-                ? "bg-zinc-800 text-white shadow-sm"
-                : "text-zinc-500 hover:text-zinc-300"
+                ? "bg-[var(--surface-secondary)] text-[var(--text-primary)] shadow-sm"
+                : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
             }`}
           >
             {tab === "ALL" && "Semua"}
@@ -158,12 +158,12 @@ export default function TasksTab({
           filteredTasks.map((t) => (
             <div
               key={t.id}
-              className="flex items-center justify-between bg-zinc-900/50 border border-zinc-800/85 rounded-2xl px-4 py-3"
+              className="flex items-center justify-between bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-4 py-3"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <button
                   onClick={() => onToggleTask(t.id, t.status, t.title)}
-                  className="text-zinc-500 hover:text-violet-400 shrink-0"
+                  className="text-[var(--text-tertiary)] hover:text-violet-400 shrink-0"
                 >
                   {t.status === "DONE" ? (
                     <div className="w-5.5 h-5.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -175,13 +175,13 @@ export default function TasksTab({
                 </button>
 
                 <div className="min-w-0 flex-1">
-                  <p className={`text-xs font-semibold ${t.status === "DONE" ? "text-zinc-500 line-through" : "text-zinc-200"}`}>
+                  <p className={`text-xs font-semibold ${t.status === "DONE" ? "text-[var(--text-tertiary)] line-through" : "text-[var(--text-primary)]"}`}>
                     {t.title}
                   </p>
-                  <div className="flex items-center gap-2 mt-1 text-[9px] text-zinc-500 font-semibold">
+                  <div className="flex items-center gap-2 mt-1 text-[9px] text-[var(--text-tertiary)] font-semibold">
                     {t.dueDate && (
                       <span className="flex items-center gap-1 shrink-0">
-                        <Calendar className="w-3 h-3 text-zinc-650" />
+                        <Calendar className="w-3 h-3 text-[var(--text-tertiary)]" />
                         {t.dueDate}
                       </span>
                     )}
@@ -194,14 +194,14 @@ export default function TasksTab({
 
               <button
                 onClick={() => onDeleteTask(t.id)}
-                className="text-zinc-600 hover:text-red-400 p-1 duration-150 shrink-0 ml-3"
+                className="text-[var(--text-tertiary)] hover:text-red-400 p-1 duration-150 shrink-0 ml-3"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))
         ) : (
-          <div className="text-center py-10 text-zinc-500 text-xs">Belum ada tugas di daftar ini.</div>
+          <div className="text-center py-10 text-[var(--text-tertiary)] text-xs">Belum ada tugas di daftar ini.</div>
         )}
       </div>
     </motion.div>

@@ -68,7 +68,7 @@ export function ConfirmDialog({
               <button
                 onClick={onClose}
                 disabled={loading}
-                className={cn("px-4 py-2 text-sm font-medium transition-colors", colors.text.secondary, `hover:${colors.surface.hover}`, radius.lg)}
+                className="px-4 py-2 text-sm font-medium transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] rounded-[8px] cursor-pointer"
               >
                 {cancelLabel}
               </button>

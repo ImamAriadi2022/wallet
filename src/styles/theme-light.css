@@ -2,27 +2,27 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Official design.md Light Mode Palette */
-  --background: #F5F5F7;
+  /* Light Mode Palette (design.md refined for crisp WCAG AA+ contrast) */
+  --background: #F4F4F6;
   --surface: #FFFFFF;
-  --surface-secondary: #F0F0F2;
+  --surface-secondary: #ECECF0;
   --surface-elevated: #FFFFFF;
 
-  --text-primary: #1D1D1F;
-  --text-secondary: #6E6E73;
-  --text-tertiary: #98989D;
+  --text-primary: #0F0F12;
+  --text-secondary: #4E4E56;
+  --text-tertiary: #6E6E77;
 
-  --border: #E5E5EA;
-  --separator: #D1D1D6;
+  --border: #DCDCE2;
+  --separator: #C6C6CE;
 
-  --accent: #635BDB;
-  --accent-hover: #5149C6;
-  --accent-subtle: #EFEEFF;
+  --accent: #5548D9;
+  --accent-hover: #463AC2;
+  --accent-subtle: #ECEAFE;
 
-  --success: #248A55;
-  --warning: #B7791F;
-  --danger: #D93036;
-  --info: #2673C9;
+  --success: #16794B;
+  --warning: #9A6300;
+  --danger: #C92A2A;
+  --info: #1D62B5;
 
   /* Backwards-compatible aliases used across existing components */
   --card: var(--surface);
@@ -39,7 +39,7 @@
   --warning-foreground: #FFFFFF;
   --danger-foreground: #FFFFFF;
   --focus-ring: var(--accent);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.08);
-  --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.12);
+  --shadow-card: 0 1px 2px rgba(15, 15, 18, 0.045);
+  --shadow-elevated: 0 8px 24px rgba(15, 15, 18, 0.09);
+  --shadow-modal: 0 18px 44px rgba(15, 15, 18, 0.14);
 }

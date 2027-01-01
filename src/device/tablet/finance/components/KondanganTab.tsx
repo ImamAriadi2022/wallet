@@ -56,17 +56,17 @@ export default function KondanganTab({
       <div className="col-span-2 space-y-5">
         {/* Stats Row */}
         <div className="grid grid-cols-3 gap-4">
-          <div className="bg-zinc-900/50 border border-zinc-850 rounded-2xl p-4.5">
-            <span className="text-[9px] uppercase font-bold text-zinc-500 block">Total Pengeluaran</span>
-            <span className="text-lg font-black text-white mt-1 block">{formatCurrency(totalKondanganSpent)}</span>
+          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4.5">
+            <span className="text-[9px] uppercase font-bold text-[var(--text-tertiary)] block">Total Pengeluaran</span>
+            <span className="text-lg font-black text-[var(--text-primary)] mt-1 block">{formatCurrency(totalKondanganSpent)}</span>
           </div>
-          <div className="bg-zinc-900/50 border border-zinc-850 rounded-2xl p-4.5">
-            <span className="text-[9px] uppercase font-bold text-zinc-500 block">Rata-rata Amplop</span>
-            <span className="text-lg font-black text-white mt-1 block">{formatCurrency(Math.round(rataRataKondangan))}</span>
+          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4.5">
+            <span className="text-[9px] uppercase font-bold text-[var(--text-tertiary)] block">Rata-rata Amplop</span>
+            <span className="text-lg font-black text-[var(--text-primary)] mt-1 block">{formatCurrency(Math.round(rataRataKondangan))}</span>
           </div>
-          <div className="bg-zinc-900/50 border border-zinc-850 rounded-2xl p-4.5">
-            <span className="text-[9px] uppercase font-bold text-zinc-500 block">Jumlah Acara</span>
-            <span className="text-lg font-black text-white mt-1 block">{jumlahAcara}</span>
+          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4.5">
+            <span className="text-[9px] uppercase font-bold text-[var(--text-tertiary)] block">Jumlah Acara</span>
+            <span className="text-lg font-black text-[var(--text-primary)] mt-1 block">{jumlahAcara}</span>
           </div>
         </div>
 
@@ -77,23 +77,23 @@ export default function KondanganTab({
               .map((event) => (
                 <div
                   key={event.id}
-                  className="flex items-center justify-between bg-zinc-900/50 border border-zinc-800/85 rounded-2xl px-5 py-3.5"
+                  className="flex items-center justify-between bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-5 py-3.5"
                 >
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <p className="text-sm font-bold text-white">{event.personName}</p>
+                      <p className="text-sm font-bold text-[var(--text-primary)]">{event.personName}</p>
                       <span className="text-[9px] bg-pink-950/40 text-pink-400 border border-pink-900/30 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">
                         {event.eventType}
                       </span>
                     </div>
-                    <div className="flex items-center gap-3.5 mt-1.5 text-xs text-zinc-500 font-semibold">
+                    <div className="flex items-center gap-3.5 mt-1.5 text-xs text-[var(--text-tertiary)] font-semibold">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-zinc-600" />
+                        <Calendar className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
                         {event.eventDate}
                       </span>
                       {event.location && (
                         <span className="flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-zinc-600" />
+                          <MapPin className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
                           {event.location}
                         </span>
                       )}
@@ -105,37 +105,37 @@ export default function KondanganTab({
                 </div>
               ))
           ) : (
-            <div className="text-center py-12 text-zinc-500 text-sm">Belum ada catatan kondangan.</div>
+            <div className="text-center py-12 text-[var(--text-tertiary)] text-sm">Belum ada catatan kondangan.</div>
           )}
         </div>
       </div>
 
       {/* Right Side: Add Kondangan Form */}
-      <div className="bg-zinc-900/40 border border-zinc-850 rounded-2xl p-5 h-fit">
-        <h3 className="text-sm font-black uppercase tracking-wider text-zinc-300 flex items-center gap-2 mb-4">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 h-fit">
+        <h3 className="text-sm font-black uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-2 mb-4">
           <Gift className="w-4 h-4 text-violet-400" />
           Tambah Kondangan
         </h3>
         <form onSubmit={handleSaveKondangan} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Nama Penerima / Acara</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Nama Penerima / Acara</label>
             <input
               type="text"
               value={kondanganForm.personName}
               onChange={(e) => setKondanganForm(prev => ({ ...prev, personName: e.target.value }))}
               placeholder="Cth: Rian & Susi"
-              className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               required
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Jenis Acara</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Jenis Acara</label>
               <select
                 value={kondanganForm.eventType}
                 onChange={(e) => setKondanganForm(prev => ({ ...prev, eventType: e.target.value }))}
-                className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               >
                 {["Pernikahan", "Khitanan", "Syukuran", "Wisuda", "Ulang Tahun", "Lainnya"].map((t) => (
                   <option key={t} value={t}>{t}</option>
@@ -144,12 +144,12 @@ export default function KondanganTab({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Tanggal</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Tanggal</label>
               <input
                 type="date"
                 value={kondanganForm.eventDate}
                 onChange={(e) => setKondanganForm(prev => ({ ...prev, eventDate: e.target.value }))}
-                className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
                 required
               />
             </div>
@@ -157,23 +157,23 @@ export default function KondanganTab({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Nominal (Rp)</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Nominal (Rp)</label>
               <input
                 type="number"
                 value={kondanganForm.amount}
                 onChange={(e) => setKondanganForm(prev => ({ ...prev, amount: e.target.value }))}
                 placeholder="0"
-                className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Akun</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Akun</label>
               <select
                 value={kondanganForm.accountId}
                 onChange={(e) => setKondanganForm(prev => ({ ...prev, accountId: e.target.value }))}
-                className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
                 required
               >
                 {paymentAccounts.map((a) => (
@@ -185,24 +185,24 @@ export default function KondanganTab({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Lokasi</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Lokasi</label>
               <input
                 type="text"
                 value={kondanganForm.location}
                 onChange={(e) => setKondanganForm(prev => ({ ...prev, location: e.target.value }))}
                 placeholder="Cth: Jakarta"
-                className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Catatan</label>
+              <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Catatan</label>
               <input
                 type="text"
                 value={kondanganForm.notes}
                 onChange={(e) => setKondanganForm(prev => ({ ...prev, notes: e.target.value }))}
                 placeholder="Cth: Teman Kantor"
-                className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               />
             </div>
           </div>

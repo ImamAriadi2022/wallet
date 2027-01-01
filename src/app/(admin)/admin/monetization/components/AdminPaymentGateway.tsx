@@ -61,7 +61,7 @@ export default function AdminPaymentGateway({ mrr, arr, totalSubscribers, adminU
             { key: "xendit" as const, name: "Xendit Gateway Asia", disabled: true, note: "Deprecated / Locked" },
           ].map((g) => (
             <div key={g.key} className={cn("p-4.5 border space-y-3 transition-colors", radius.dialog,
-              g.disabled ? cn("bg-zinc-950/40 border-zinc-900 opacity-60") : cn(colors.surface.secondary, colors.border.DEFAULT)
+              g.disabled ? cn("bg-[var(--background)] border-[var(--border)] opacity-60") : cn(colors.surface.secondary, colors.border.DEFAULT)
             )}>
               <div className="flex justify-between items-center">
                 <div>
@@ -73,7 +73,7 @@ export default function AdminPaymentGateway({ mrr, arr, totalSubscribers, adminU
                     ? cn("bg-emerald-500/10 border border-emerald-500/20", colors.success.text)
                     : paymentGatewayConfig[g.key] === "COMING_SOON"
                     ? cn("bg-violet-500/10 border border-violet-500/20", colors.primary.text)
-                    : cn("bg-zinc-800", colors.text.muted)
+                    : cn("bg-[var(--surface-secondary)]", colors.text.muted)
                 )}>
                   {paymentGatewayConfig[g.key]}
                 </span>
@@ -115,7 +115,7 @@ export default function AdminPaymentGateway({ mrr, arr, totalSubscribers, adminU
                   <td className={cn("py-3 font-bold", colors.text.inverse)}>{inv.id}</td>
                   <td className="py-3">{inv.user}</td>
                   <td className="py-3">
-                    <span className={cn("px-2 py-0.5 text-[10px]", "bg-zinc-800 border border-zinc-700", "text-zinc-300", radius.badge)}>
+                    <span className={cn("px-2 py-0.5 text-[10px]", "bg-[var(--surface-secondary)] border border-[var(--border)]", "text-[var(--text-primary)]", radius.badge)}>
                       {inv.plan}
                     </span>
                   </td>

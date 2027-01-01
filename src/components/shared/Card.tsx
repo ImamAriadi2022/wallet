@@ -21,7 +21,7 @@ const variantStyles: Record<CardVariant, string> = {
   elevated: `${shadows.lg}`,
   outlined: `border ${colors.border.DEFAULT}`,
   flat: `${shadows.none}`,
-  interactive: `${shadows.sm} hover:${shadows.md} cursor-pointer transition-all duration-200 hover:-translate-y-0.5`,
+  interactive: `${shadows.sm} hover:shadow-[var(--shadow-elevated)] cursor-pointer transition-all duration-150`,
 }
 
 const paddingStyles = {

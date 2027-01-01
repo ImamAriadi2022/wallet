@@ -68,12 +68,12 @@ export default function CampaignNewForm({ showCreate, onClose }: CampaignNewForm
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className={cn("w-full max-w-lg", colors.background.card, colors.border.DEFAULT, "rounded-3xl p-6 space-y-6")}>
         <div className="flex items-center justify-between">
           <h3 className={cn(typography.body.medium, "font-black", colors.text.inverse)}>Create New Campaign</h3>
-          <button onClick={onClose} className={cn(colors.text.muted, "hover:text-white")}><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className={cn(colors.text.muted, "hover:text-[var(--text-primary)]")}><X className="w-4 h-4" /></button>
         </div>
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="space-y-1">
             <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Campaign Type</label>
-            <select value={newCampaign.type} onChange={e => setNewCampaign({ ...newCampaign, type: e.target.value as CampaignType })} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")}>
+            <select value={newCampaign.type} onChange={e => setNewCampaign({ ...newCampaign, type: e.target.value as CampaignType })} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")}>
               <option value="FEEDBACK">Feedback Survey</option>
               <option value="TESTIMONIAL">Testimonial</option>
               <option value="ROADMAP_VOTING">Roadmap Voting</option>
@@ -82,26 +82,26 @@ export default function CampaignNewForm({ showCreate, onClose }: CampaignNewForm
           </div>
           <div className="space-y-1">
             <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Title</label>
-            <input type="text" value={newCampaign.title} onChange={e => setNewCampaign({ ...newCampaign, title: e.target.value })} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none focus:border-sky-500")} placeholder="Nama campaign..." />
+            <input type="text" value={newCampaign.title} onChange={e => setNewCampaign({ ...newCampaign, title: e.target.value })} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none focus:border-sky-500")} placeholder="Nama campaign..." />
           </div>
           <div className="space-y-1">
             <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Description</label>
-            <textarea value={newCampaign.description} onChange={e => setNewCampaign({ ...newCampaign, description: e.target.value })} rows={2} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none focus:border-sky-500 resize-none")} placeholder="Deskripsi campaign..." />
+            <textarea value={newCampaign.description} onChange={e => setNewCampaign({ ...newCampaign, description: e.target.value })} rows={2} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none focus:border-sky-500 resize-none")} placeholder="Deskripsi campaign..." />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Start Date</label>
-              <input type="date" value={newCampaign.startsAt} onChange={e => setNewCampaign({ ...newCampaign, startsAt: e.target.value })} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")} />
+              <input type="date" value={newCampaign.startsAt} onChange={e => setNewCampaign({ ...newCampaign, startsAt: e.target.value })} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")} />
             </div>
             <div className="space-y-1">
               <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>End Date</label>
-              <input type="date" value={newCampaign.endsAt} onChange={e => setNewCampaign({ ...newCampaign, endsAt: e.target.value })} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")} />
+              <input type="date" value={newCampaign.endsAt} onChange={e => setNewCampaign({ ...newCampaign, endsAt: e.target.value })} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Audience</label>
-              <select value={newCampaign.audience} onChange={e => setNewCampaign({ ...newCampaign, audience: e.target.value as CampaignAudience })} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")}>
+              <select value={newCampaign.audience} onChange={e => setNewCampaign({ ...newCampaign, audience: e.target.value as CampaignAudience })} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")}>
                 <option value="ALL_USERS">All Users</option>
                 <option value="NEW_USERS">New Users</option>
                 <option value="ACTIVE_USERS">Active Users</option>
@@ -115,7 +115,7 @@ export default function CampaignNewForm({ showCreate, onClose }: CampaignNewForm
             </div>
             <div className="space-y-1">
               <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Frequency</label>
-              <select value={newCampaign.frequency} onChange={e => setNewCampaign({ ...newCampaign, frequency: e.target.value as CampaignFrequency })} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")}>
+              <select value={newCampaign.frequency} onChange={e => setNewCampaign({ ...newCampaign, frequency: e.target.value as CampaignFrequency })} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")}>
                 <option value="IMMEDIATELY">Show Immediately</option>
                 <option value="AFTER_3_DAYS">After 3 Days</option>
                 <option value="AFTER_7_DAYS">After 7 Days</option>
@@ -125,10 +125,10 @@ export default function CampaignNewForm({ showCreate, onClose }: CampaignNewForm
           </div>
           <div className="space-y-1">
             <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Link (optional)</label>
-            <input type="text" value={newCampaign.link} onChange={e => setNewCampaign({ ...newCampaign, link: e.target.value })} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none focus:border-sky-500")} placeholder="/testimoni" />
+            <input type="text" value={newCampaign.link} onChange={e => setNewCampaign({ ...newCampaign, link: e.target.value })} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none focus:border-sky-500")} placeholder="/testimoni" />
           </div>
 
-          <div className={cn("space-y-3 p-4 bg-zinc-950", colors.border.DEFAULT, radius.xl)}>
+          <div className={cn("space-y-3 p-4 bg-[var(--background)]", colors.border.DEFAULT, radius.xl)}>
             <div className="flex items-center justify-between">
               <span className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Enable Scheduled Reminder</span>
               <button onClick={() => setNewCampaign({ ...newCampaign, reminderEnabled: !newCampaign.reminderEnabled })} className={cn("w-9 h-5 transition-colors", radius.full, newCampaign.reminderEnabled ? "bg-sky-500" : "bg-zinc-700")}>
@@ -139,11 +139,11 @@ export default function CampaignNewForm({ showCreate, onClose }: CampaignNewForm
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className={cn("text-[8px] font-black uppercase", colors.text.muted)}>Reminder Time 1</label>
-                  <input type="time" value={newCampaign.reminderTime1} onChange={e => setNewCampaign({ ...newCampaign, reminderTime1: e.target.value })} className={cn("w-full bg-zinc-900", colors.border.DEFAULT, radius.xl, "px-3 py-2 text-[10px] font-bold", colors.text.inverse, "outline-none")} />
+                  <input type="time" value={newCampaign.reminderTime1} onChange={e => setNewCampaign({ ...newCampaign, reminderTime1: e.target.value })} className={cn("w-full bg-[var(--surface)]", colors.border.DEFAULT, radius.xl, "px-3 py-2 text-[10px] font-bold", colors.text.inverse, "outline-none")} />
                 </div>
                 <div className="space-y-1">
                   <label className={cn("text-[8px] font-black uppercase", colors.text.muted)}>Reminder Time 2</label>
-                  <input type="time" value={newCampaign.reminderTime2} onChange={e => setNewCampaign({ ...newCampaign, reminderTime2: e.target.value })} className={cn("w-full bg-zinc-900", colors.border.DEFAULT, radius.xl, "px-3 py-2 text-[10px] font-bold", colors.text.inverse, "outline-none")} />
+                  <input type="time" value={newCampaign.reminderTime2} onChange={e => setNewCampaign({ ...newCampaign, reminderTime2: e.target.value })} className={cn("w-full bg-[var(--surface)]", colors.border.DEFAULT, radius.xl, "px-3 py-2 text-[10px] font-bold", colors.text.inverse, "outline-none")} />
                 </div>
               </div>
             )}
@@ -152,7 +152,7 @@ export default function CampaignNewForm({ showCreate, onClose }: CampaignNewForm
           {newCampaign.type === "TESTIMONIAL" && (
             <div className="space-y-1">
               <label className={cn("text-[9px] font-black uppercase", colors.text.muted)}>Resubmission Policy</label>
-              <select value={newCampaign.resubmissionPolicy} onChange={e => setNewCampaign({ ...newCampaign, resubmissionPolicy: e.target.value as ResubmissionPolicy })} className={cn("w-full bg-zinc-950", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")}>
+              <select value={newCampaign.resubmissionPolicy} onChange={e => setNewCampaign({ ...newCampaign, resubmissionPolicy: e.target.value as ResubmissionPolicy })} className={cn("w-full bg-[var(--background)]", colors.border.DEFAULT, radius.xl, "px-3 py-2.5", typography.body.small, "font-bold", colors.text.inverse, "outline-none")}>
                 <option value="DISABLED">Disable Re-Request (Default)</option>
                 <option value="ALLOWED">Allow Re-Submission</option>
                 <option value="FORCED">Force Re-Request</option>
@@ -161,7 +161,7 @@ export default function CampaignNewForm({ showCreate, onClose }: CampaignNewForm
           )}
           <div className="flex gap-2 pt-2">
             <button type="submit" className={cn("flex-1 bg-sky-600 hover:bg-sky-500", colors.text.inverse, "py-2.5", radius.xl, typography.body.small, "font-bold")}>Create Campaign</button>
-            <button type="button" onClick={onClose} className={cn("flex-1 bg-zinc-800 hover:bg-zinc-700", colors.text.muted, "py-2.5", radius.xl, typography.body.small, "font-bold")}>Cancel</button>
+            <button type="button" onClick={onClose} className={cn("flex-1 bg-[var(--surface-secondary)] hover:bg-[var(--separator)]", colors.text.muted, "py-2.5", radius.xl, typography.body.small, "font-bold")}>Cancel</button>
           </div>
         </form>
       </motion.div>

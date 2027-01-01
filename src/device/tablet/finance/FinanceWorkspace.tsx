@@ -323,17 +323,17 @@ export default function TabletFinanceWorkspace() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col min-h-screen bg-zinc-950 pb-36 text-white relative"
+      className="flex flex-col min-h-screen bg-[var(--background)] pb-36 text-[var(--text-primary)] relative"
     >
       {/* Header */}
-      <div className="px-6 pt-6 pb-4 flex items-center justify-between border-b border-zinc-900">
+      <div className="px-6 pt-6 pb-4 flex items-center justify-between border-b border-[var(--border)]">
         <div className="flex items-center gap-4">
           <button onClick={() => setActiveCategory("home")} className="hover:text-violet-400 transition-colors">
-            <ArrowLeft className="w-6 h-6 text-zinc-400" />
+            <ArrowLeft className="w-6 h-6 text-[var(--text-secondary)]" />
           </button>
           <div>
             <h1 className="text-2xl font-black tracking-tight">Finance Overview</h1>
-            <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">Tablet Command Workspace</p>
+            <p className="text-xs text-[var(--text-tertiary)] font-semibold uppercase tracking-wider">Tablet Command Workspace</p>
           </div>
         </div>
         <div className="flex items-center gap-2 text-xs font-black text-emerald-400 bg-emerald-950/40 border border-emerald-900/30 px-3 py-1 rounded-full uppercase tracking-wider">
@@ -432,7 +432,7 @@ export default function TabletFinanceWorkspace() {
         )}
       </AnimatePresence>
       {/* Bottom Sub-Navigation Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-zinc-900/95 border-t border-zinc-800/80 backdrop-blur-md px-6 py-2.5 flex items-center justify-around">
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] backdrop-blur-md px-6 py-2.5 flex items-center justify-around">
         {tabsConfig.map((tab) => {
           const Icon = tab.icon
           const active = activeTab === tab.id
@@ -442,7 +442,7 @@ export default function TabletFinanceWorkspace() {
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "flex flex-col items-center gap-1.5 px-4 py-1.5 rounded-2xl text-xs font-bold transition-all shrink-0",
-                active ? "text-violet-400" : "text-zinc-500 hover:text-white"
+                active ? "text-violet-400" : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
               )}
             >
               <Icon className="w-5 h-5" />

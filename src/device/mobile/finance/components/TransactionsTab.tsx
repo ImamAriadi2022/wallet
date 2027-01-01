@@ -30,14 +30,14 @@ export default function TransactionsTab({
     >
       {/* Header and Add Button */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1 bg-zinc-900 rounded-xl p-1 border border-zinc-800/85">
+        <div className="flex items-center gap-1 bg-[var(--surface)] rounded-xl p-1 border border-[var(--border)]">
           {(["ALL", "INCOME", "EXPENSE"] as const).map((filter) => (
             <button
               key={filter}
               onClick={() => setTxnFilter(filter)}
               className={cn(
                 "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors",
-                txnFilter === filter ? "bg-zinc-800 text-white border border-zinc-700" : "text-zinc-500 hover:text-white"
+                txnFilter === filter ? "bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border)]" : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
               )}
             >
               {filter === "ALL" ? "Semua" : filter === "INCOME" ? "Masuk" : "Keluar"}
@@ -60,14 +60,14 @@ export default function TransactionsTab({
           filteredTxns.map((txn) => (
             <div
               key={txn.id}
-              className="flex items-center justify-between bg-zinc-900/50 border border-zinc-800/85 rounded-2xl px-4 py-3"
+              className="flex items-center justify-between bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-4 py-3"
             >
               <div className="min-w-0">
-                <p className="text-xs font-bold text-white truncate">{txn.description || "Transaksi Tanpa Judul"}</p>
+                <p className="text-xs font-bold text-[var(--text-primary)] truncate">{txn.description || "Transaksi Tanpa Judul"}</p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-[9px] text-zinc-500 font-semibold">{txn.transactionDate}</span>
+                  <span className="text-[9px] text-[var(--text-tertiary)] font-semibold">{txn.transactionDate}</span>
                   {txn.category && (
-                    <span className="text-[8px] bg-zinc-800 text-zinc-400 border border-zinc-700/50 px-1.5 py-0.25 rounded-md font-bold uppercase tracking-wider">
+                    <span className="text-[8px] bg-[var(--surface-secondary)] text-[var(--text-secondary)] border border-[var(--border)] px-1.5 py-0.25 rounded-md font-bold uppercase tracking-wider">
                       {txn.category}
                     </span>
                   )}
@@ -84,7 +84,7 @@ export default function TransactionsTab({
             </div>
           ))
         ) : (
-          <div className="text-center py-10 text-zinc-500 text-xs">Belum ada transaksi.</div>
+          <div className="text-center py-10 text-[var(--text-tertiary)] text-xs">Belum ada transaksi.</div>
         )}
       </div>
     </motion.div>

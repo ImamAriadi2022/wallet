@@ -44,14 +44,14 @@ export default function DebtsTab({
     >
       {/* Debts List */}
       <div className="col-span-2 space-y-4">
-        <h3 className="text-sm font-black uppercase tracking-wider text-zinc-400">Daftar Hutang & Piutang Aktif</h3>
+        <h3 className="text-sm font-black uppercase tracking-wider text-[var(--text-secondary)]">Daftar Hutang & Piutang Aktif</h3>
         <div className="grid grid-cols-2 gap-4">
           {activeDebtsList.length > 0 ? (
             activeDebtsList.map((debt) => (
               <div
                 key={debt.id}
                 onClick={() => setPayDebtModalOpen(debt)}
-                className="bg-zinc-900/50 border border-zinc-800/85 rounded-2xl p-5 cursor-pointer hover:bg-zinc-900/80 transition-colors flex justify-between items-center"
+                className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 cursor-pointer hover:bg-[var(--surface-secondary)] transition-colors flex justify-between items-center"
               >
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
@@ -65,10 +65,10 @@ export default function DebtsTab({
                     >
                       {debt.type === "DEBT" ? "Hutang" : "Piutang"}
                     </span>
-                    <h4 className="text-sm font-bold text-white">{debt.name}</h4>
+                    <h4 className="text-sm font-bold text-[var(--text-primary)]">{debt.name}</h4>
                   </div>
                   {debt.dueDate && (
-                    <p className="text-[10px] text-zinc-500">Tempo: {debt.dueDate}</p>
+                    <p className="text-[10px] text-[var(--text-tertiary)]">Tempo: {debt.dueDate}</p>
                   )}
                 </div>
 
@@ -76,25 +76,25 @@ export default function DebtsTab({
                   <p className={cn("text-sm font-black", debt.type === "DEBT" ? "text-red-400" : "text-emerald-400")}>
                     {formatCurrency(debt.remainingAmount)}
                   </p>
-                  <span className="text-[9px] text-zinc-500 font-bold block mt-1 uppercase">Bayar/Cicil</span>
+                  <span className="text-[9px] text-[var(--text-tertiary)] font-bold block mt-1 uppercase">Bayar/Cicil</span>
                 </div>
               </div>
             ))
           ) : (
-            <div className="col-span-2 text-center py-12 text-zinc-500 text-sm">Belum ada hutang/piutang aktif.</div>
+            <div className="col-span-2 text-center py-12 text-[var(--text-tertiary)] text-sm">Belum ada hutang/piutang aktif.</div>
           )}
         </div>
       </div>
 
       {/* Add Debt Form (Inline for Tablet!) */}
-      <div className="bg-zinc-900/40 border border-zinc-850 rounded-2xl p-5 h-fit">
-        <h3 className="text-sm font-black uppercase tracking-wider text-zinc-300 flex items-center gap-2 mb-4">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 h-fit">
+        <h3 className="text-sm font-black uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-2 mb-4">
           <HandCoins className="w-4 h-4 text-violet-400" />
           Catat Hutang / Piutang
         </h3>
         <form onSubmit={handleSaveDebt} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Tipe</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Tipe</label>
             <div className="grid grid-cols-2 gap-2">
               {(["DEBT", "RECEIVABLE"] as const).map((t) => (
                 <button
@@ -107,7 +107,7 @@ export default function DebtsTab({
                       ? t === "DEBT"
                         ? "bg-red-950/40 border-red-800 text-red-400"
                         : "bg-emerald-950/40 border-emerald-800 text-emerald-400"
-                      : "bg-zinc-950 border-zinc-855 text-zinc-400"
+                      : "bg-[var(--background)] border-zinc-855 text-[var(--text-secondary)]"
                   )}
                 >
                   {t === "DEBT" ? "Hutang" : "Piutang"}
@@ -117,36 +117,36 @@ export default function DebtsTab({
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Nama Kontak / Keperluan</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Nama Kontak / Keperluan</label>
             <input
               type="text"
               value={debtForm.name}
               onChange={(e) => setDebtForm(prev => ({ ...prev, name: e.target.value }))}
               placeholder="Cth: Budi (Pinjam Uang)"
-              className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               required
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Nominal (Rp)</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Nominal (Rp)</label>
             <input
               type="number"
               value={debtForm.amount}
               onChange={(e) => setDebtForm(prev => ({ ...prev, amount: e.target.value }))}
               placeholder="0"
-              className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               required
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Jatuh Tempo</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-tertiary)]">Jatuh Tempo</label>
             <input
               type="date"
               value={debtForm.dueDate}
               onChange={(e) => setDebtForm(prev => ({ ...prev, dueDate: e.target.value }))}
-              className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500"
+              className="w-full bg-[var(--background)] border border-[var(--border)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-violet-500"
               required
             />
           </div>

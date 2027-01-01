@@ -271,7 +271,7 @@ export default function ProfileView() {
                     </div>
 
                     {!dev.isCurrent && (
-                      <button className={cn("text-[10px] font-bold px-2 py-1 border transition-colors", colors.danger.text, `hover:${colors.danger.text}`, colors.danger.light, colors.danger.border, radius.lg)}>
+                      <button className="text-[11px] font-medium px-2.5 py-1 border border-[var(--danger)]/30 text-[var(--danger)] bg-[var(--danger)]/5 hover:bg-[var(--danger)]/15 transition-colors rounded-[8px] cursor-pointer">
                         Cabut Izin
                       </button>
                     )}

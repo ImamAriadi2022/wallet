@@ -11,18 +11,20 @@ interface Props {
 
 export default function SidebarHeader({ isAdmin }: Props) {
   return (
-    <div className="mb-6 select-none">
-      <div className="flex items-center gap-2 mb-2">
-        <div className={cn("w-8 h-8 bg-zinc-900 flex items-center justify-center overflow-hidden", radius.lg, shadows.md)}>
+    <div className="mb-5 px-2 select-none">
+      <div className="flex items-center gap-2.5">
+        <div className="w-8 h-8 rounded-[8px] border border-[var(--border)] bg-[var(--surface-secondary)] flex items-center justify-center overflow-hidden shrink-0">
           <Image src="/assets/logonexai.webp" alt="Nexai" width={32} height={32} className="w-full h-full object-cover" />
         </div>
-        <h1 className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-zinc-50 to-zinc-400">
-          {isAdmin ? "Admin Console" : "NEXAI OS"}
-        </h1>
+        <div className="min-w-0">
+          <h1 className="font-semibold text-[15px] tracking-tight text-[var(--text-primary)] leading-tight truncate">
+            {isAdmin ? "NexAI Admin" : "NexAI"}
+          </h1>
+          <p className="text-[11px] font-medium text-[var(--text-tertiary)] leading-tight mt-0.5 truncate">
+            {isAdmin ? "System Console" : "Personal Workspace"}
+          </p>
+        </div>
       </div>
-      <p className="text-[9px] uppercase font-bold tracking-wider text-zinc-450 dark:text-zinc-500">
-        {isAdmin ? "NEXAI System Control" : "AI-Powered Personal OS"}
-      </p>
     </div>
   )
 }

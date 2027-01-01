@@ -19,7 +19,7 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"]
 
-export default function PengaturanView() {
+export default function PengaturanView({ hideHeader = false }: { hideHeader?: boolean } = {}) {
   const [activeTab, setActiveTab] = useState<TabId>("umum")
 
   const tabPanels: Record<TabId, React.ReactNode> = {
@@ -32,15 +32,17 @@ export default function PengaturanView() {
 
   return (
     <div className="space-y-6 pb-10 max-w-5xl mx-auto">
-      <div className="space-y-1">
-        <h2 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
-          <Settings className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
-          Pengaturan
-        </h2>
-        <p className="text-[13px] text-[var(--text-secondary)]">
-          Kelola akun, tampilan Light/Dark/System, keamanan, dan privasi data Anda.
-        </p>
-      </div>
+      {!hideHeader && (
+        <div className="space-y-1">
+          <h2 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2.5">
+            <Settings className="w-6 h-6 text-[var(--accent)]" strokeWidth={1.75} />
+            Pengaturan
+          </h2>
+          <p className="text-[13px] text-[var(--text-secondary)]">
+            Kelola akun, tampilan Light/Dark/System, keamanan, dan privasi data Anda.
+          </p>
+        </div>
+      )}
 
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="lg:w-56 flex flex-row lg:flex-col gap-1 overflow-x-auto no-scrollbar border-b lg:border-b-0 lg:border-r border-[var(--border)] pb-3 lg:pb-0 lg:pr-5 shrink-0">

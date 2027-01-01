@@ -167,13 +167,13 @@ export default function SettingsProfile() {
   }
 
   return (
-    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
-      <h3 className="text-xs font-bold text-zinc-900 dark:text-white mb-4">Informasi Profil</h3>
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[14px] p-5 sm:p-6 shadow-[var(--shadow-card)]">
+      <h3 className="text-[14px] font-semibold text-[var(--text-primary)] mb-4">Informasi Profil</h3>
 
-      <form onSubmit={handleSaveProfile} className="space-y-4">
+      <form onSubmit={handleSaveProfile} className="space-y-5">
         {/* Avatar Upload Section */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-zinc-50 dark:bg-zinc-950/40 border border-zinc-150 dark:border-zinc-850 rounded-2xl mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-650 flex items-center justify-center font-extrabold text-lg text-white shadow-md border border-zinc-205 dark:border-zinc-805 overflow-hidden shrink-0 relative group">
+        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-[var(--surface-secondary)] border border-[var(--border)] rounded-[12px]">
+          <div className="w-16 h-16 rounded-full bg-[var(--accent)] flex items-center justify-center font-semibold text-lg text-[var(--primary-foreground)] border border-[var(--border)] overflow-hidden shrink-0 relative group">
             {currentUser.avatar && currentUser.avatar.startsWith("/") ? (
               <img
                 src={currentUser.avatar}
@@ -190,17 +190,17 @@ export default function SettingsProfile() {
             )}
           </div>
           <div className="flex-1 text-center sm:text-left space-y-1">
-            <h4 className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5 justify-center sm:justify-start">
-              <Camera className="w-4 h-4 text-violet-500" />
+            <h4 className="text-[13px] font-semibold text-[var(--text-primary)] flex items-center gap-1.5 justify-center sm:justify-start">
+              <Camera className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />
               Foto Profil
             </h4>
-            <p className="text-[9px] text-zinc-400 font-semibold leading-relaxed">
+            <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
               Pilih foto baru. Otomatis dikonversi ke WebP untuk menghemat penyimpanan. Max 5MB.
             </p>
             <div className="flex items-center justify-center sm:justify-start gap-2.5 pt-1">
               <label
-                className={`cursor-pointer bg-violet-600 hover:bg-violet-500 text-white font-bold text-[10px] px-3.5 py-1.5 rounded-xl transition-all shadow-sm select-none ${
-                  isUploading ? "opacity-60 cursor-not-allowed" : ""
+                className={`nx-button-primary min-h-[34px] text-[12px] px-3.5 select-none ${
+                  isUploading ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
                 }`}
               >
                 {isUploading ? "Mengunggah..." : "Pilih Foto"}
@@ -213,77 +213,77 @@ export default function SettingsProfile() {
                 />
               </label>
               {uploadError && (
-                <span className="text-[9px] font-bold text-red-500">{uploadError}</span>
+                <span className="text-[12px] font-medium text-[var(--danger)]">{uploadError}</span>
               )}
             </div>
           </div>
         </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Nama Lengkap</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Nama Lengkap</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+              className="nx-input"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Username</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Username</label>
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+              className="nx-input"
             />
           </div>
           <div className="space-y-1.5 hidden">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Paket Akun (Plan)</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Paket Akun (Plan)</label>
             <input
               type="text"
               value={`${currentUser.plan} Plan`}
               disabled
-              className="w-full bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl px-4 py-2.5 text-xs font-bold text-zinc-500 dark:text-zinc-400 outline-none cursor-not-allowed"
+              className="nx-input opacity-60 cursor-not-allowed"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Bio Singkat</label>
+          <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Bio Singkat</label>
           <textarea
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             rows={3}
-            className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none resize-none"
+            className="nx-textarea resize-none"
           />
-          </div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Bahasa</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Bahasa</label>
             <input
               type="text"
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+              className="nx-input"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Currency</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Currency</label>
             <input
               type="text"
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+              className="nx-input"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Timezone</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Timezone</label>
             <select
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+              className="nx-select"
             >
               {(timezones.some((t) => t.value === timezone)
                 ? timezones
@@ -296,11 +296,11 @@ export default function SettingsProfile() {
             </select>
           </div>
           <div className="space-y-1.5 md:col-span-2">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-450">Format Tanggal</label>
+            <label className="text-[12px] font-medium text-[var(--text-secondary)] block">Format Tanggal</label>
             <select
               value={dateFormat}
               onChange={(e) => setDateFormat(e.target.value)}
-              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:border-violet-500 rounded-xl px-4 py-2.5 text-xs font-medium dark:text-white outline-none"
+              className="nx-select"
             >
               {(dateFormats.some((d) => d.value === dateFormat)
                 ? dateFormats
@@ -314,21 +314,21 @@ export default function SettingsProfile() {
           </div>
         </div>
 
-        <div className="flex justify-between items-center pt-2">
+        <div className="flex flex-wrap justify-between items-center gap-3 pt-2">
           {saveProfileError && (
-            <span className="text-[10px] font-bold text-red-500 flex items-center gap-1">
-              <AlertCircle className="w-3.5 h-3.5" /> {saveProfileError}
+            <span className="text-[12px] font-medium text-[var(--danger)] flex items-center gap-1.5">
+              <AlertCircle className="w-4 h-4" strokeWidth={1.75} /> {saveProfileError}
             </span>
           )}
           {saveProfileSuccess && (
-            <span className="text-[10px] font-bold text-emerald-500 flex items-center gap-1">
-              <Check className="w-3.5 h-3.5" /> Profil berhasil diperbarui!
+            <span className="text-[12px] font-medium text-[var(--success)] flex items-center gap-1.5">
+              <Check className="w-4 h-4" strokeWidth={1.75} /> Profil berhasil diperbarui!
             </span>
           )}
           <button
             type="submit"
             disabled={isSaving}
-            className="ml-auto nx-btn-primary-solid text-white rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            className="ml-auto nx-button-primary min-h-[40px] px-5"
           >
             {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
           </button>

@@ -53,7 +53,7 @@ export default function CampaignManager() {
           const active = activeTab === tab.id
           const Icon = tab.icon
           return (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={cn("flex items-center gap-2 px-4 py-2", radius.xl, typography.body.small, "font-bold transition-all whitespace-nowrap", active ? "bg-sky-500/10 border border-sky-500/20 text-sky-400" : `${colors.text.muted} hover:text-white hover:bg-zinc-800/50`)}>
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={cn("flex items-center gap-2 px-4 py-2 rounded-[10px] text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer", active ? "bg-[var(--accent-subtle)] border border-[var(--border)] text-[var(--accent)]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]")}>
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
               {tab.badge !== undefined && tab.badge > 0 && <span className={cn("bg-red-500", colors.text.inverse, "text-[8px] font-black px-1.5 py-0.5", radius.badge)}>{tab.badge}</span>}

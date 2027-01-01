@@ -57,27 +57,27 @@ export default function PinSetup({ onPinSet, pinError, onErrorClear }: Props) {
   return (
     <motion.div
       key="pin_setup"
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.25 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.18 }}
       className="flex flex-col items-center"
     >
-      <div className={cn("w-12 h-12 bg-violet-650/10 border border-violet-500/20 flex items-center justify-center text-violet-400 mb-4", radius.full)}>
-        <ShieldCheck className="w-6 h-6" />
+      <div className="w-12 h-12 bg-[var(--accent-subtle)] border border-[var(--border)] rounded-full flex items-center justify-center text-[var(--accent)] mb-4">
+        <ShieldCheck className="w-6 h-6" strokeWidth={1.75} />
       </div>
 
-      <h3 className={cn("text-sm font-black uppercase tracking-wider text-center", colors.text.inverse)}>
+      <h3 className="text-[15px] font-semibold tracking-tight text-center text-[var(--text-primary)]">
         {step === "enter" ? "Buat PIN Keamanan Baru" : "Konfirmasi PIN Keamanan Baru"}
       </h3>
-      <p className={cn("text-[10px] font-semibold text-center mt-1 max-w-xs leading-relaxed", colors.text.muted)}>
+      <p className="text-[12px] text-center mt-1 max-w-xs leading-relaxed text-[var(--text-secondary)]">
         {step === "enter"
-          ? "Sistem NEXAI mewajibkan kode PIN 4-digit untuk mengamankan data terenkripsi lokal Anda."
+          ? "Masukkan kode PIN 4-digit untuk mengamankan workspace Anda."
           : "Masukkan kembali 4-digit PIN Anda untuk memverifikasi kecocokan."}
       </p>
 
       {pinError && (
-        <div className={cn("text-[10px] font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 mt-3 text-center", radius.xl)}>
+        <div className="text-[12px] font-medium text-[var(--danger)] bg-[var(--danger)]/10 border border-[var(--danger)]/25 px-3 py-1.5 mt-3 text-center rounded-[10px]">
           {pinError}
         </div>
       )}
@@ -87,28 +87,28 @@ export default function PinSetup({ onPinSet, pinError, onErrorClear }: Props) {
           const filled = idx < currentVal.length
           return (
             <div key={idx} className={cn(
-              "w-3.5 h-3.5 transition-all duration-150", radius.full,
-              filled ? "bg-violet-500 scale-110 shadow-lg shadow-violet-500/50" : "bg-zinc-800"
+              "w-3.5 h-3.5 rounded-full transition-all duration-150",
+              filled ? "bg-[var(--accent)] scale-110" : "bg-[var(--separator)]"
             )} />
           )
         })}
       </div>
 
-      <div className="grid grid-cols-3 gap-3 w-full max-w-[240px] mt-2">
+      <div className="grid grid-cols-3 gap-3 w-full max-w-[240px] mt-1">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
           <button key={num} type="button" onClick={() => handleClick(num)}
-            className={cn("w-14 h-14 bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-sm font-bold transition-all outline-none", radius.full, colors.text.inverse)}>
+            className="w-14 h-14 bg-[var(--surface-secondary)] hover:bg-[var(--border)] active:bg-[var(--accent-subtle)] border border-[var(--border)] rounded-full flex items-center justify-center text-[16px] font-semibold text-[var(--text-primary)] transition-colors cursor-pointer mx-auto tabular-nums">
             {num}
           </button>
         ))}
         <div />
         <button type="button" onClick={() => handleClick("0")}
-          className={cn("w-14 h-14 bg-white/5 hover:bg-white/10 active:bg-violet-600/20 border border-white/5 flex items-center justify-center text-sm font-bold transition-all outline-none", radius.full, colors.text.inverse)}>
+          className="w-14 h-14 bg-[var(--surface-secondary)] hover:bg-[var(--border)] active:bg-[var(--accent-subtle)] border border-[var(--border)] rounded-full flex items-center justify-center text-[16px] font-semibold text-[var(--text-primary)] transition-colors cursor-pointer mx-auto tabular-nums">
           0
         </button>
         <button type="button" onClick={handleClear}
-          className={cn("w-14 h-14 bg-white/5 hover:bg-white/10 flex items-center justify-center text-[10px] font-black outline-none", radius.full, colors.text.muted)}>
-          Clear
+          className="w-14 h-14 bg-transparent hover:bg-[var(--surface-secondary)] rounded-full flex items-center justify-center text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer mx-auto">
+          Hapus
         </button>
       </div>
     </motion.div>
