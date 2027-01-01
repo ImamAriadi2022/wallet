@@ -72,7 +72,7 @@ export default function AdminDashboard({
   totalSubscribers, freeUsers, proUsers, lifetimeUsers, enterpriseUsers,
   mrr, arr, systemLogs, router,
 }: AdminDashboardProps) {
-  const { aiAnalytics } = useApp()
+  const { } = useApp()
   const [dashboard, setDashboard] = useState<DashboardSnapshot | null>(null)
   const [systemHealth, setSystemHealth] = useState<SystemHealthSnapshot | null>(null)
 
@@ -115,7 +115,6 @@ export default function AdminDashboard({
   const dashboardMrr = subscriptionSummary?.mrr ?? mrr
   const dashboardArr = subscriptionSummary?.arr ?? arr
   const dashboardTotalSubscribers = dashboard?.totalActiveSubscriptions ?? totalSubscribers
-  const dashboardAiToday = aiAnalytics?.todayRequests ?? aiUsage.used
   const liveSystemLogs = adminActivityLogs.length > 0
     ? adminActivityLogs.slice(0, 5).map((log) => `[${log.timestamp}] ${log.action} - ${log.details}`)
     : [

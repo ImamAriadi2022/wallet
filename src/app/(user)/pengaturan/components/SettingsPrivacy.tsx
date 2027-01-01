@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import { useApp } from "@/context/AppContext"
+import { apiClient } from "@/lib/api-client"
 import { FileOutput, FileInput, ToggleLeft, ToggleRight } from "lucide-react"
 
 export default function SettingsPrivacy() {

@@ -77,19 +77,6 @@ type PromptRegistryRecord = {
   updatedAt: string
 }
 
-type AIAnalyticsPayload = {
-  ai: AIAnalyticsSummary
-  quotaTrend?: { date: string; requests: number }[]
-}
-
-const PROMPT_KEY_MAP: Record<keyof PromptRegistry, { feature: string; name: string }> = {
-  goalRoadmap: { feature: "GOAL_ROADMAP", name: "Goal Roadmap Prompt" },
-  taskBreakdown: { feature: "TASK_BREAKDOWN", name: "Task Breakdown Prompt" },
-  travelPlanner: { feature: "TRAVEL_PLANNER", name: "Travel Planner Prompt" },
-  wishlistPlanner: { feature: "WISHLIST_SAVING_PLAN", name: "Wishlist Planner Prompt" },
-  projectMilestone: { feature: "PROJECT_MILESTONE", name: "Project Milestone Prompt" },
-}
-
 function prettifyAction(action: string) {
   return action
     .replace(/_/g, " ")
@@ -118,13 +105,13 @@ function formatDateOnly(value?: string | Date | null) {
 function getPlanMeta(planSlug?: string | null) {
   switch ((planSlug || "").toLowerCase()) {
     case "pro":
-      return { plan: "PRO" as const, dailyAiQuota: 50, storageLimit: "2 GB" }
+      return { plan: "PRO" as const, storageLimit: "2 GB" }
     case "lifetime":
-      return { plan: "LIFETIME" as const, dailyAiQuota: 100, storageLimit: "20 GB" }
+      return { plan: "LIFETIME" as const, storageLimit: "20 GB" }
     case "enterprise":
-      return { plan: "ENTERPRISE" as const, dailyAiQuota: 999999, storageLimit: "100 GB" }
+      return { plan: "ENTERPRISE" as const, storageLimit: "100 GB" }
     default:
-      return { plan: "FREE" as const, dailyAiQuota: 3, storageLimit: "50 MB" }
+      return { plan: "FREE" as const, storageLimit: "50 MB" }
   }
 }
 
@@ -148,7 +135,6 @@ function mapAdminUserRecordToAdminUser(user: AdminUserRecord): AdminUser {
       : (user.subscription?.status?.toUpperCase() as AdminUser["status"]) || "ACTIVE",
     startedAt,
     expiredAt,
-    dailyAiQuota: user.aiQuota?.dailyLimit ?? planMeta.dailyAiQuota,
     storageLimit: planMeta.storageLimit,
   }
 }
@@ -174,29 +160,6 @@ function mapApiIntegrationsToProductConfig(items: ApiIntegrationItem[]): Partial
       next.apiMetalsEndpoint = item.endpoint
     }
   }
-  return next
-}
-
-function mapPromptRecordsToRegistry(records: PromptRegistryRecord[]): PromptRegistry {
-  const next: PromptRegistry = {
-    goalRoadmap: "",
-    taskBreakdown: "",
-    travelPlanner: "",
-    wishlistPlanner: "",
-    projectMilestone: "",
-  }
-
-  for (const key of Object.keys(PROMPT_KEY_MAP) as (keyof PromptRegistry)[]) {
-    const config = PROMPT_KEY_MAP[key]
-    const record = [...records]
-      .filter((item) => item.isActive && (item.feature === config.feature || item.name === config.name))
-      .sort((a, b) => b.version - a.version)[0]
-
-    if (record) {
-      next[key] = record.promptTemplate
-    }
-  }
-
   return next
 }
 
@@ -248,7 +211,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   })
 
   const [sharedContents, setSharedContents] = useState<SharedContent[]>([])
-  const [aiAnalytics, setAiAnalytics] = useState<AIAnalyticsSummary | null>(null)
   const [paymentGatewayConfig, setPaymentGatewayConfig] = useState<PaymentGatewayConfig>({ stripe: "OFF", midtrans: "ACTIVE", xendit: "OFF" })
   const [adminActivityLogs, setAdminActivityLogs] = useState<AdminActivityLog[]>([])
   const [coupons, setCoupons] = useState<Coupon[]>([])

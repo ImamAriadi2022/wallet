@@ -619,33 +619,18 @@ export default function TasksView() {
             projects={projects}
           />
 
-      {/* CONTENT */}
-      {viewMode === "board" ? (
-        <TaskBoard
-          filteredTasks={filteredTasks}
-          statuses={statuses}
-          statusColors={statusColors}
-          activeMenuId={activeTaskMenu}
-          onToggleMenu={setActiveTaskMenu}
-          onOpenEdit={openEditModal}
-          onDuplicate={duplicateTask}
-          onConvertToProject={setShowConvertConfirm}
-          onDelete={setShowDeleteConfirm}
-          getProjectName={getProjectName}
-          getProjectColor={getProjectColor}
-        />
-      ) : (
-        <TaskList
-          tasks={filteredTasks}
-          statuses={statuses}
-          statusColors={statusColors}
-          onStatusChange={handleStatusChange}
-          onOpenEdit={openEditModal}
-          onDuplicate={duplicateTask}
-          onDelete={setShowDeleteConfirm}
-          getProjectName={getProjectName}
-          getProjectColor={getProjectColor}
-        />
+          <TaskList
+            tasks={filteredTasks}
+            statuses={statuses}
+            statusColors={statusColors}
+            onStatusChange={handleStatusChange}
+            onOpenEdit={openEditModal}
+            onDuplicate={duplicateTask}
+            onDelete={setShowDeleteConfirm}
+            getProjectName={getProjectName}
+            getProjectColor={getProjectColor}
+          />
+        </>
       )}
 
       <TaskForm

@@ -77,7 +77,7 @@ export default function MobileProductivityWorkspace() {
       status: "TODO" as const,
       priority,
       dueDate: dueDate || "",
-      projectId: null,
+      projectId: undefined,
       labels: [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()

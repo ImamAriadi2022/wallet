@@ -61,7 +61,6 @@ export class AuthService {
         description: 'Free tier for new users',
         price: 0,
         durationDays: 0,
-        dailyAIQuota: 3,
         maxTeams: 2,
         maxProjects: 5,
         maxGoals: 10,
@@ -76,7 +75,6 @@ export class AuthService {
         description: 'Free tier for new users',
         price: 0,
         durationDays: 0,
-        dailyAIQuota: 3,
         maxTeams: 2,
         maxProjects: 5,
         maxGoals: 10,
@@ -126,11 +124,6 @@ export class AuthService {
         },
         privacyPreference: {
           create: {},
-        },
-        aiQuota: {
-          create: {
-            dailyLimit: 3,
-          },
         },
       },
       include: {

@@ -196,7 +196,8 @@ export default function PWARegister({ showInstallPrompt = true }: PWARegisterCor
     let isAppBackgrounded = false;
 
     const handleVisibilityChange = () => {
-      const isHidden = document.hidden || document.webkitHidden || document.msHidden;
+      const doc = document as Document & { webkitHidden?: boolean; msHidden?: boolean };
+      const isHidden = doc.hidden || doc.webkitHidden || doc.msHidden;
 
       if (isHidden && !isAppBackgrounded) {
         isAppBackgrounded = true;
@@ -206,7 +207,8 @@ export default function PWARegister({ showInstallPrompt = true }: PWARegisterCor
         root.classList.add('pwa-backgrounded');
 
         visibilityTimer = setTimeout(() => {
-          if (document.hidden || document.webkitHidden || document.msHidden) {
+          const doc = document as Document & { webkitHidden?: boolean; msHidden?: boolean };
+          if (doc.hidden || doc.webkitHidden || doc.msHidden) {
             console.log('[PWA] App backgrounded for 5+ seconds - forcing auth persistence')
           }
           visibilityTimer = null;

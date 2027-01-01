@@ -67,7 +67,7 @@ interface AuthContextType {
   currentUser: UserProfile
   featureFlags: FeatureFlags
   userSettings: {
-    theme: "LIGHT" | "DARK" | "SYSTEM"
+    theme?: "LIGHT" | "DARK" | "SYSTEM"
     language: string
     currency: string
     timezone: string

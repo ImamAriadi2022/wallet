@@ -126,7 +126,6 @@ export default function SettingsProfile() {
     setName(currentUser.name)
     setUsername(currentUser.username)
     setBio(currentUser.bio)
-    setTheme(userSettings.theme)
     setLanguage(userSettings.language)
     setCurrency(userSettings.currency)
     setTimezone(userSettings.timezone)

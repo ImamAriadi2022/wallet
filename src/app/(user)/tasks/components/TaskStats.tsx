@@ -101,7 +101,7 @@ export default function TaskStats(props: TaskStatsProps) {
     // Decide start: if today is active start from today, else start from yesterday
     if (activeDates.has(todayStr)) {
       // count forward from today
-      let cursor = new Date()
+      const cursor = new Date()
       while (true) {
         const ds = cursor.toISOString().split("T")[0]
         if (activeDates.has(ds)) {
@@ -116,7 +116,7 @@ export default function TaskStats(props: TaskStatsProps) {
       yesterday.setDate(yesterday.getDate() - 1)
       const yd = yesterday.toISOString().split("T")[0]
       if (activeDates.has(yd)) {
-        let cursor = new Date(yesterday)
+        const cursor = new Date(yesterday)
         while (true) {
           const ds = cursor.toISOString().split("T")[0]
           if (activeDates.has(ds)) {

@@ -37,9 +37,6 @@ export class AdminUserService {
               plan: { select: { name: true, slug: true } },
             },
           },
-          aiQuota: {
-            select: { dailyLimit: true },
-          },
         },
         skip: (page - 1) * limit,
         take: limit,
